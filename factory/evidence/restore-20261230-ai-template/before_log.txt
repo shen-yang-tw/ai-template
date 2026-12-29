@@ -1,0 +1,10 @@
+8a654b9 docs: 依專案監督者複審結果更新交付分數為 98 分並記錄退回重做
+531ece8 fix: 開始／結束狀態隱藏 HUD 與方向鈕，避免與開始卡片重疊（SCORING 外觀扣分修正）
+a41aa99 docs: 修正專案監督者模型名稱為 openrouter/deepseek/deepseek-v4.1-flash-1214
+a5fbd3f docs: 修正 README/TDD 用語，新增 icon.svg favicon 連結
+b6d599c feat: 新增 icon.svg 並連結為 favicon（消除瀏覽器 favicon 404）
+e2f04ac docs: HANDOVER-STATE 補充入口總閘門 11/11 PASS 證據
+37c2abb docs: 交付證據（截圖、README-DELIVERY、HANDOVER-STATE 補充部署與伺服器證據）
+c5080b1 chore: 移除 repo 根目錄 index.html（GitHub Pages 改由 deploy.yml 從專案資料夾部署）
+3a57fb9 chore: 同步遊戲入口 index.html 至 repo 根目錄（GitHub Pages 靜態來源）
+751b985 feat: 橘貓接星星手機小遊戲（index.html + Next.js/React/TypeScript/Tailwind 前端技術棘）

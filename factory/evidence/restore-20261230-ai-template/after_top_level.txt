@@ -1,0 +1,8 @@
+      1 AGENTS.md
+      1 CHANGELOG.md
+      1 CLAUDE.md
+    365 factory
+      1 GEMINI.md
+      1 .github
+      1 .gitignore
+      1 README.md

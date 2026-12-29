@@ -1,0 +1,8 @@
+.github
+.gitignore
+AGENTS.md
+CHANGELOG.md
+CLAUDE.md
+GEMINI.md
+README.md
+factory
