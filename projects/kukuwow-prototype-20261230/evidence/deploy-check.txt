@@ -1,11 +1,14 @@
-=== Deploy check 2026-12-30T00:41:04+08:00 ===
-200 10489 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
+=== Deploy check Stage 2 2026-12-30T01:22:21+08:00 ===
+200 13310 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
 200 178260 image/webp  https://shen-yang-tw.github.io/ai-template/assets/room.webp
 200 24292 image/webp  https://shen-yang-tw.github.io/ai-template/assets/sprite.webp
-200 11562 image/png  https://shen-yang-tw.github.io/ai-template/icon.png
-css=/ai-template/_next/static/chunks/0kui_s86152wx.css
-css 200 26194 text/css; charset=utf-8
+200 22108 image/png  https://shen-yang-tw.github.io/ai-template/icon-192.png
+200 638 application/manifest+json; charset=utf-8  https://shen-yang-tw.github.io/ai-template/manifest.webmanifest
+200 3322 application/javascript; charset=utf-8  https://shen-yang-tw.github.io/ai-template/sw.js
+css=/ai-template/_next/static/chunks/05g_w5p3ky4pd.css
+css 200 34152 text/css; charset=utf-8
 js=/ai-template/_next/static/chunks/0uyl-6artxdov.js
 js 200 16905 application/javascript; charset=utf-8
 <title>酷酷窩 kukuwow｜動畫小樣原型
 <html lang="zh-Hant">
+CSP meta: 1

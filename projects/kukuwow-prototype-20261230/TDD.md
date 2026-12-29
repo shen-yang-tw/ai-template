@@ -46,3 +46,49 @@
 - e2e 自動測試共 31 項全 PASS（`evidence/flow-test.txt`、`evidence/flow-test.json`）；4G 等效首屏可互動 2132ms（預算 3000ms）、飛行段 60.1 fps（門檻 50）、飛到正面 respond 約 1.0s（預算 4s）、0 第三方請求、0 console 錯誤。
 - 弱掃：`npm audit` 0 vulnerabilities（升級 Next 16.5.3 / React 19.3.1 / PostCSS 8.5.35 後複掃）；靜態掃描無 eval／innerHTML／外部 script／金鑰／追蹤器。
 - 全廠閘門、前端技術棧、伺服器常駐、手機通知與部署 HTTP 200 均通過（見 `README-DELIVERY.md` 與 `HANDOVER-STATE.md`）。
+
+---
+
+## 7. 第二階段（MVP 最小核心）測試與實跑結果（2026-12-30）
+
+> 對應 `SDD-STAGE2.md` v1.1（規格 95 PASS）。第一階段 31 項 e2e 全部保留且維持 PASS，第二階段新增 31 項，合計 **62／62 PASS**。
+
+### 7.1 單元測試（Node 24 內建 TypeScript type stripping）
+- 指令：`node --test scripts/unit/*.test.ts`（於專案目錄）
+- 結果：**20／20 PASS**（`evidence/unit-test.txt`）；涵蓋 `life.ts`（時段、`?clock`／`?day` 測試鉤、天數、植物／寵物階段、親密度、離線摘要 29／30 分界）與 `dlp.ts`（台灣身分證、Luhn 信用卡、密碼、API key、私鑰、一般句子不誤報、去重）。
+- 備註：Node 會印 `MODULE_TYPELESS_PACKAGE_JSON` 效能提醒（不影響結果；因 `postcss.config.js` 仍為 CommonJS 故不設 `type: module`）。
+
+### 7.2 靜態檢查與建置
+- `npx tsc --noEmit` → EXIT_CODE=0（`evidence/typecheck-stage2.txt`）。
+- `npm run build`（Next 16.5.3 靜態輸出 `out/`）→ PASS（`evidence/next-build-stage2.txt`）。
+- `python3 factory/frontend_stack_check.py --project projects/kukuwow-prototype-20261230` → 全 PASS。
+- `python3 factory/full_factory_gate.py --repo-root . --project projects/kukuwow-prototype-20261230` → 全 PASS。
+- 弱掃：`npm audit` 0 vulnerabilities；靜態掃描無 eval／innerHTML／外部 script／金鑰樣式／追蹤器（`evidence/security-scan.txt`）。
+
+### 7.3 e2e 第二階段新增案例（Chrome headless CDP；`scripts/e2e.mjs`）
+| 對應模組 | 實測斷言 | 結果 |
+| --- | --- | --- |
+| M3 離線摘要 | 將 lastVisit 改為 3 小時 12 分前、firstVisit 改 10 天前重載 → 小精靈 bubble 含「離開」與時長 | PASS |
+| M1 時段 | `?clock=08` → `data-period=morning`、狀態牌含早晨／早餐；`?clock=23&day=20` → `night`、狀態牌含夜晚 | PASS |
+| M4 互動 | 點角色出現聊天／一起做事／看狀態／換衣服四選項；狀態面板顯示開花／成貓／第 20 天／親密度／本機示範 | PASS |
+| M4 聊天 | 本機示範聊天有回覆、親密度 +1 | PASS |
+| M4 換衣服 | 選白色 T 恤 → bubble 確認且 localStorage 記住 `outfit=tee` | PASS |
+| M4 一起做事 | 觸發完整任務流程（任務板出現「一起準備下午茶」） | PASS |
+| M9 離線 | dispatch offline → 離線提示條出現；online → 消失 | PASS |
+| M8 個人化 | 口語「我想改造我的家」開啟面板、改名「阿晨」、切節慶風格 → `data-style=festival` 且持久化；首次任務完成主動邀請、可略過 | PASS |
+| M7 DLP | 身分證 `A123456789` 與卡號 `4111 1111 1111 1111` 被阻擋、不送出、不記原文（log 只記已阻擋） | PASS |
+| M5 OAuth PKCE | 產生授權網址含 `code_challenge_method=S256`、`code_challenge=SHA-256(verifier)`、`state`、`callback_url`；verifier 存 sessionStorage；中文說明英文頁面；取消清除 verifier | PASS |
+| M5 回跳 | CDP Fetch 攔截 `POST /api/v1/auth/keys`：驗 `code` 與 `code_verifier`；回傳金鑰存 localStorage、verifier 用後即刪、URL `?code&state` 清除、金鑰不出現在畫面 | PASS |
+| M6 真實任務 | 已連結＋攔截 `/chat/completions`：Authorization Bearer 使用者金鑰、model `openrouter/auto`、messages 含任務；成品顯示 AI 文字與「AI 回覆」標示 | PASS |
+| M6 429 | 自訂模型 slug 回 429 → 自動改 `openrouter/auto` 重試成功（2 次請求序列） | PASS |
+| M6 401 | 回 401 → 白話 toast 說明授權失效、清除金鑰、改用本機示範成品完成 | PASS |
+| M5 中斷 | 重連後按中斷連結 → 金鑰清除、狀態回本機示範 | PASS |
+| M9 PWA | manifest link 存在且可讀（名稱酷酷窩）、Service Worker `ready.active=true`、scope 正確 | PASS |
+| M10 隱私 | 匯出 JSON 含 profile 與「阿晨」且不含測試金鑰；刪除資料需兩段確認，localStorage `kw_*` 4→0、狀態重置 | PASS |
+| M11 手機 | 390×844：個人化面板／角色互動卡（四選項按鈕 ≥44px）／狀態面板皆在視窗內、無水平溢出、實拍截圖 | PASS |
+| 效能 | 4G 等效（1.6Mbps／150ms，繞過並清除 SW 快取之冷啟動）首屏可互動 **2176ms** ≤3000ms；飛行段 **60.2 fps** ≥50；respond **1019ms** ≤4000ms；console 0、非 mock HTTP 錯誤 0、第三方網域 0（僅允許使用者主動連結之 OpenRouter，測試以 CDP mock） | PASS |
+
+### 7.4 部署實測（GitHub Pages）
+- Workflow `Deploy 酷酷窩原型 to GitHub Pages` run `52573582619` 成功（Next 16 靜態輸出上傳部署）。
+- `https://shen-yang-tw.github.io/ai-template/` HTTP 200；HTML／CSS／JS／room.webp／sprite.webp／icon-192.png／manifest.webmanifest／sw.js 皆 200（`evidence/deploy-check.txt`）。
+- 部署站 Chrome headless 390×844 檢查（`evidence/deploy-dom.txt`）：`?clock=14` → `data-period=afternoon`、CSP meta 存在、manifest 可讀（2 icons）、Service Worker 啟用且 scope 為 `/ai-template/`、無水平溢出、console 0 錯誤、HTTP 錯誤 0。

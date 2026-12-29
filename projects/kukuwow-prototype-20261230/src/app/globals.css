@@ -1734,7 +1734,7 @@ input:focus-visible {
 }
 
 .stage[data-period='night'] .period-overlay {
-  background: linear-gradient(180deg, rgba(8, 14, 44, 0.68), rgba(12, 18, 46, 0.6) 60%, rgba(4, 8, 22, 0.76));
+  background: linear-gradient(180deg, rgba(8, 16, 58, 0.72), rgba(10, 18, 52, 0.64) 60%, rgba(4, 8, 26, 0.8));
 }
 
 .stage[data-period='night'] .room-sun {
@@ -2256,6 +2256,12 @@ input:focus-visible {
     top: calc(env(safe-area-inset-top, 0px) + 56px);
     padding: 7px 12px;
     font-size: 12px;
+  }
+
+  .toast {
+    top: calc(env(safe-area-inset-top, 0px) + 138px);
+    font-size: 12px;
+    padding: 7px 12px;
   }
 
   .choice-pill {

@@ -745,11 +745,18 @@ export default function KukuwowHome() {
     setChatOpen(true);
     setChatMsgs((prev) => {
       if (prev.length > 0) return prev;
-      const name = profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName');
-      return [{ id: Date.now(), from: 'char' as const, text: translate(langRef.current, 'chatLocal1').replace('{name}', name) }];
+      const greetingKey =
+        period === 'morning'
+          ? 'chatGreetingMorning'
+          : period === 'evening'
+            ? 'chatGreetingEvening'
+            : period === 'night'
+              ? 'chatGreetingNight'
+              : 'chatGreetingAfternoon';
+      return [{ id: Date.now(), from: 'char' as const, text: translate(langRef.current, greetingKey) }];
     });
     getAudio().click();
-  }, []);
+  }, [period]);
 
   const sendChat = useCallback(async () => {
     const text = chatInput.trim();
@@ -1337,8 +1344,16 @@ export default function KukuwowHome() {
   /* ------------------------------ 角色互動 ------------------------------ */
   const onCharacterClick = useCallback(() => {
     charIdxRef.current += 1;
-    const idx = ((charIdxRef.current - 1) % 3) + 1;
-    setCharBubble(t(`characterBubble${idx}`));
+    const pick = (charIdxRef.current - 1) % 3;
+    const lines =
+      period === 'morning'
+        ? ['characterMorning1', 'characterMorning2', 'characterMorning3']
+        : period === 'evening'
+          ? ['characterEvening1', 'characterEvening2', 'characterEvening3']
+          : period === 'night'
+            ? ['characterNight1', 'characterNight2', 'characterNight3']
+            : ['characterBubble1', 'characterBubble2', 'characterBubble3'];
+    setCharBubble(t(lines[pick]));
     setInteractionOpen(true);
     setChatOpen(false);
     setStatusOpen(false);
@@ -1347,7 +1362,7 @@ export default function KukuwowHome() {
     getAudio().click();
     if (charTimerRef.current !== null) window.clearTimeout(charTimerRef.current);
     charTimerRef.current = window.setTimeout(() => setCharBubble(''), 5000);
-  }, [t, updateProfile]);
+  }, [period, t, updateProfile]);
 
   /* ------------------------------ 聲音開關 ------------------------------ */
   const toggleSound = useCallback(async () => {

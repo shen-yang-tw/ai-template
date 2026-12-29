@@ -1,9 +1,9 @@
 === 酷酷窩動畫小樣原型 e2e 實跑結果 ===
-時間：2026-12-29T17:18:49.201Z
+時間：2026-12-29T17:27:49.080Z
 網址：http://127.0.0.1:8931/
 [PASS] 首次開啟自動播放短劇（可跳過）
 [PASS] DOM desktop 無裁切/溢出/遮擋、按鈕尺寸合格
-[PASS] 小精靈飛到正前方 respond ≤ 4000ms — 1034ms
+[PASS] 小精靈飛到正前方 respond ≤ 4000ms — 1051ms
 [PASS] 小精靈複述使用者重點
 [PASS] 暫停時任務進度停止 — 20 -> 20
 [PASS] 繼續後任務進度前進 — 20 -> 35
@@ -39,13 +39,13 @@
 [PASS] 敏感資料（身分證）被阻擋不送出、不記原文 — 這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。請移除後再試，或改用
 [PASS] 敏感資料（信用卡）被阻擋不送出 — 這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。
 [PASS] AI 帳號面板：未連結時為本機示範模式、無外部請求 — 本機示範模式（未連結 AI 帳號）
-[PASS] OAuth 連結產生 PKCE S256 授權網址、verifier 存 sessionStorage 與中文說明 — state=LYXE7C…
+[PASS] OAuth 連結產生 PKCE S256 授權網址、verifier 存 sessionStorage 與中文說明 — state=kIeajm…
 [PASS] 取消授權會清除 verifier
 [PASS] OAuth 回跳：state 驗證、換金鑰、verifier 用後即刪、URL 清理 — status=已連結 OpenRouter（你的帳號・
 [PASS] 金鑰只存本機、不出現在畫面
 [PASS] 已連結時用使用者金鑰呼叫 OpenRouter 完成真實任務 — model=openrouter/auto
 [PASS] AI 成品含模型回覆與「AI 回覆」標示 — AI 回覆 / AI 整理完成：3 個資料夾、12 個檔案，重要檔案放最前面
-[PASS] 匯出本機資料且不含 AI 金鑰 — bytes=2198
+[PASS] 匯出本機資料且不含 AI 金鑰 — bytes=2200
 [PASS] 429 額度時自動改用備援模型重試成功 — acme/model-x -> openrouter/auto
 [PASS] 401 授權失效：白話說明、清除金鑰、改用示範結果完成 — 你的 OpenRouter 授權失效了，請重新連結；這次先用示範
 [PASS] 中斷連結清除本機金鑰並回到示範模式 — 本機示範模式（未連結 AI 帳號）
@@ -54,13 +54,13 @@
 [PASS] 手機首次開啟短劇可跳過
 [PASS] DOM mobile 無裁切/溢出/遮擋、按鈕尺寸合格
 [PASS] 手機選項卡/氣泡/小精靈在視窗內
-[PASS] 手機完整流程可完成 — respond=1034ms
+[PASS] 手機完整流程可完成 — respond=1007ms
 [PASS] 手機個人化面板在視窗內、無溢出、按鈕≥44px
 [PASS] 手機角色互動卡在視窗內、四選項按鈕≥44px
 [PASS] 手機角色狀態面板在視窗內、無溢出
-[PASS] 4G 等效首屏可互動 ≤ 3000ms — 2176ms (DCL 592ms)
-[PASS] 飛行段平均 FPS ≥ 50 — 60.2 fps
-[PASS] 飛到正面 respond ≤ 4000ms（效能重測） — 1019ms
+[PASS] 4G 等效首屏可互動 ≤ 3000ms — 2186ms (DCL 588ms)
+[PASS] 飛行段平均 FPS ≥ 50 — 60.3 fps
+[PASS] 飛到正面 respond ≤ 4000ms（效能重測） — 1021ms
 [PASS] 無第三方網路請求（僅允許使用者主動連結的 OpenRouter；無 CDN／追蹤）
 [PASS] Console 無致命錯誤
 
@@ -68,16 +68,16 @@ consoleErrors: 0
 externalRequests: 0
 
 perf: {
-  "interactive4gMs": 2176,
+  "interactive4gMs": 2186,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 592,
-    "load": 2169,
-    "transfer": 4179
+    "dcl": 588,
+    "load": 2176,
+    "transfer": 4183
   },
-  "respondMs": 1019,
+  "respondMs": 1021,
   "respondBudgetMs": 4000,
-  "avgFps": 60.2,
+  "avgFps": 60.3,
   "fpsTarget": 50,
   "consoleErrors": [],
   "networkHosts": [

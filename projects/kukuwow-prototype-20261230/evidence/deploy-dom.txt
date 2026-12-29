@@ -1,0 +1,26 @@
+{
+  "testurl": "https://shen-yang-tw.github.io/ai-template/?clock=14",
+  "dom": {
+    "title": "酷酷窩 kukuwow｜動畫小樣原型",
+    "period": "afternoon",
+    "style": "default",
+    "ai": "demo",
+    "life": "☀️午後・泡杯茶，看書工作在一起第 1 天",
+    "dock": {
+      "w": 374,
+      "h": 56
+    },
+    "overflow": false,
+    "metaCSP": true
+  },
+  "sw": {
+    "scope": "https://shen-yang-tw.github.io/ai-template/",
+    "active": true
+  },
+  "manifest": {
+    "name": "酷酷窩 kukuwow",
+    "icons": 2
+  },
+  "errors": [],
+  "httpErrors": []
+}

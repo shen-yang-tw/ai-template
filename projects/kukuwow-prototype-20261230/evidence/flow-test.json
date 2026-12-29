@@ -1,27 +1,27 @@
 {
-  "time": "2026-12-29T17:18:49.201Z",
+  "time": "2026-12-29T17:27:49.080Z",
   "base": "http://127.0.0.1:8931/",
   "desktop": {
-    "respondMs": 1034
+    "respondMs": 1051
   },
   "stage2": {
     "summary": "你離開了約 3 小時 12 分鐘，小晨剛剛在夜晚・把燈調柔，準備休息，開花（開得正好），幼貓（愛撒嬌）。"
   },
   "mobile": {
-    "respondMs": 1034,
+    "respondMs": 1007,
     "consoleErrorsBeforeMobile": 0
   },
   "perf": {
-    "interactive4gMs": 2176,
+    "interactive4gMs": 2186,
     "budgetMs": 3000,
     "navTiming": {
-      "dcl": 592,
-      "load": 2169,
-      "transfer": 4179
+      "dcl": 588,
+      "load": 2176,
+      "transfer": 4183
     },
-    "respondMs": 1019,
+    "respondMs": 1021,
     "respondBudgetMs": 4000,
-    "avgFps": 60.2,
+    "avgFps": 60.3,
     "fpsTarget": 50,
     "consoleErrors": [],
     "networkHosts": [
@@ -43,7 +43,7 @@
     {
       "name": "小精靈飛到正前方 respond ≤ 4000ms",
       "ok": true,
-      "detail": "1034ms"
+      "detail": "1051ms"
     },
     {
       "name": "小精靈複述使用者重點",
@@ -223,7 +223,7 @@
     {
       "name": "OAuth 連結產生 PKCE S256 授權網址、verifier 存 sessionStorage 與中文說明",
       "ok": true,
-      "detail": "state=LYXE7C…"
+      "detail": "state=kIeajm…"
     },
     {
       "name": "取消授權會清除 verifier",
@@ -253,7 +253,7 @@
     {
       "name": "匯出本機資料且不含 AI 金鑰",
       "ok": true,
-      "detail": "bytes=2198"
+      "detail": "bytes=2200"
     },
     {
       "name": "429 額度時自動改用備援模型重試成功",
@@ -298,7 +298,7 @@
     {
       "name": "手機完整流程可完成",
       "ok": true,
-      "detail": "respond=1034ms"
+      "detail": "respond=1007ms"
     },
     {
       "name": "手機個人化面板在視窗內、無溢出、按鈕≥44px",
@@ -318,17 +318,17 @@
     {
       "name": "4G 等效首屏可互動 ≤ 3000ms",
       "ok": true,
-      "detail": "2176ms (DCL 592ms)"
+      "detail": "2186ms (DCL 588ms)"
     },
     {
       "name": "飛行段平均 FPS ≥ 50",
       "ok": true,
-      "detail": "60.2 fps"
+      "detail": "60.3 fps"
     },
     {
       "name": "飛到正面 respond ≤ 4000ms（效能重測）",
       "ok": true,
-      "detail": "1019ms"
+      "detail": "1021ms"
     },
     {
       "name": "無第三方網路請求（僅允許使用者主動連結的 OpenRouter；無 CDN／追蹤）",
