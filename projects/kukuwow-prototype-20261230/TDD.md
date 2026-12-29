@@ -3,16 +3,16 @@
 ## 1. 測試環境
 - Node.js 24、Python 3.14、Google Chrome（headless 截圖與 DOM 實測）。
 - 測試尺寸：桌機 `1440×900`、手機 `390×844`。
-- 本機預覽：`nohup python3 -m http.server 8931 --bind 0.0.0.0 --directory projects/kukuwow-prototype-20261230`。
+- 本機預覽：`setsid nohup python3 scripts/serve.py 8931 0.0.0.0`（服務 `out/`，gzip／keep-alive）。
 
 ## 2. 測試案例（必須全部實跑）
 | ID | 類別 | 步驟 | 期望結果 | 證據 |
 | --- | --- | --- | --- | --- |
-| T01 | 靜態 | `curl -sI http://127.0.0.1:8931/` | HTTP 200、`text/html` | `evidence/http.txt` |
+| T01 | 靜態 | `curl -sI http://127.0.0.1:8931/` | HTTP 200、`text/html` | `evidence/http.txt`、`evidence/deploy-check.txt` |
 | T02 | 靜態弱掃 | 掃 `index.html`、JS/CSS | 無 `eval(`、無 `innerHTML` 插入使用者輸入、無外部 `http(s)` script/link、無金鑰樣式 | `evidence/security-scan.txt` |
 | T03 | 多語系 | 檢查 `index.html` lang 與禁用詞 | `lang="zh-Hant"`、無「用戶／數據／視頻／軟件／項目／默認」 | `evidence/locale-check.txt` |
 | T04 | 前端技術棧 | `python3 factory/frontend_stack_check.py --project projects/kukuwow-prototype-20261230` | 全 PASS | 終端輸出 |
-| T05 | Next 建置 | `npm run build` | 建置成功、無 TypeScript 錯誤 | `evidence/next-build.txt` |
+| T05 | Next 建置 | `npx tsc --noEmit` + `npm run build`（Next 16.5.3／React 19.3.1） | 建置成功、無 TypeScript 錯誤 | `evidence/typecheck.txt`、`evidence/next-build.txt` |
 | T06 | 全廠閘門 | `python3 factory/full_factory_gate.py --repo-root . --project projects/kukuwow-prototype-20261230` | 全 PASS | 終端輸出 |
 | T07 | 桌機畫面 | `scripts/e2e.mjs` 以 Chrome headless CDP 1440×900 載入首頁，跳過 demo 後截圖 | 房間完整、小精靈／角色／說話入口／任務板皆在視窗內（`getBoundingClientRect` 全部在視窗內）、`scrollWidth ≤ innerWidth`、console 無致命錯誤、無第三方網路請求 | `screenshots/desktop-1440x900.png`、`evidence/dom-desktop.json` |
 | T08 | 手機畫面 | 同上，390×844（`deviceScaleFactor=1`、mobile emulation） | 同上、主要按鈕／輸入框高度 ≥ 44px、不裁切主要按鈕 | `screenshots/mobile-390x844.png`、`evidence/dom-mobile.json` |
@@ -41,3 +41,8 @@
 ## 5. 通過門檻
 - 功能測試 T01–T12、T14–T17 全數 PASS；T13 美術檢視通過。
 - 交付閘門評分依 `factory/SCORING.md` L1 門檻 ≥ 90 分，且由非執行工人之監督者獨立評分（本專案由工廠監督者 `openrouter/qwen/qwen3.8-flash` 獨立複核）。
+
+## 6. 實跑結果摘要（2026-12-30）
+- e2e 自動測試共 31 項全 PASS（`evidence/flow-test.txt`、`evidence/flow-test.json`）；4G 等效首屏可互動 2132ms（預算 3000ms）、飛行段 60.1 fps（門檻 50）、飛到正面 respond 約 1.0s（預算 4s）、0 第三方請求、0 console 錯誤。
+- 弱掃：`npm audit` 0 vulnerabilities（升級 Next 16.5.3 / React 19.3.1 / PostCSS 8.5.35 後複掃）；靜態掃描無 eval／innerHTML／外部 script／金鑰／追蹤器。
+- 全廠閘門、前端技術棧、伺服器常駐、手機通知與部署 HTTP 200 均通過（見 `README-DELIVERY.md` 與 `HANDOVER-STATE.md`）。

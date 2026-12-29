@@ -62,14 +62,32 @@ def prepare_sprite() -> None:
                 outside[ny][nx] = True
                 q.append((nx, ny))
 
+    # 只保留最大連通主體，移除黑底殘留的星屑／雜點（避免邊緣方形或碎屑殘影）
+    seen = [[False] * w for _ in range(h)]
+    best: list[tuple[int, int]] = []
+    for sy in range(h):
+        for sx in range(w):
+            if outside[sy][sx] or seen[sy][sx]:
+                continue
+            comp: list[tuple[int, int]] = []
+            dq: deque[tuple[int, int]] = deque([(sx, sy)])
+            seen[sy][sx] = True
+            while dq:
+                cx, cy = dq.popleft()
+                comp.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not outside[ny][nx] and not seen[ny][nx]:
+                        seen[ny][nx] = True
+                        dq.append((nx, ny))
+            if len(comp) > len(best):
+                best = comp
+
     alpha = Image.new("L", (w, h), 0)
     ap = alpha.load()
-    for y in range(h):
-        for x in range(w):
-            if not outside[y][x]:
-                ap[x, y] = 255
-    # 內縮 1px 去掉黑底抗鋸齒邊，再柔化避免硬邊
-    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.3))
+    for x, y in best:
+        ap[x, y] = 255
+    # 內縮 2px 去掉黑底抗鋸齒邊與殘留暗邊，再柔化避免硬邊
+    alpha = alpha.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.3))
 
     out = im.convert("RGBA")
     out.putalpha(alpha)

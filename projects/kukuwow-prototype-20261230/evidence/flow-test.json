@@ -1,24 +1,24 @@
 {
-  "time": "2026-12-29T16:31:05.716Z",
+  "time": "2026-12-29T16:38:09.399Z",
   "base": "http://127.0.0.1:8931/",
   "desktop": {
-    "respondMs": 1032
+    "respondMs": 1038
   },
   "mobile": {
-    "respondMs": 1034,
+    "respondMs": 1030,
     "consoleErrorsBeforeMobile": 0
   },
   "perf": {
-    "interactive4gMs": 1897,
+    "interactive4gMs": 2095,
     "budgetMs": 3000,
     "navTiming": {
-      "dcl": 512,
-      "load": 1892,
-      "transfer": 3277
+      "dcl": 515,
+      "load": 2087,
+      "transfer": 3537
     },
-    "respondMs": 1025,
+    "respondMs": 1020,
     "respondBudgetMs": 4000,
-    "avgFps": 60.2,
+    "avgFps": 60.3,
     "fpsTarget": 50,
     "consoleErrors": [],
     "networkHosts": [
@@ -39,7 +39,7 @@
     {
       "name": "小精靈飛到正前方 respond ≤ 4000ms",
       "ok": true,
-      "detail": "1032ms"
+      "detail": "1038ms"
     },
     {
       "name": "小精靈複述使用者重點",
@@ -49,12 +49,12 @@
     {
       "name": "暫停時任務進度停止",
       "ok": true,
-      "detail": "23 -> 23"
+      "detail": "20 -> 20"
     },
     {
       "name": "繼續後任務進度前進",
       "ok": true,
-      "detail": "23 -> 38"
+      "detail": "20 -> 35"
     },
     {
       "name": "模型卡含四張模型＋找不到想要的",
@@ -154,22 +154,22 @@
     {
       "name": "手機完整流程可完成",
       "ok": true,
-      "detail": "respond=1034ms"
+      "detail": "respond=1030ms"
     },
     {
       "name": "4G 等效首屏可互動 ≤ 3000ms",
       "ok": true,
-      "detail": "1897ms (DCL 512ms)"
+      "detail": "2095ms (DCL 515ms)"
     },
     {
       "name": "飛行段平均 FPS ≥ 50",
       "ok": true,
-      "detail": "60.2 fps"
+      "detail": "60.3 fps"
     },
     {
       "name": "飛到正面 respond ≤ 4000ms（效能重測）",
       "ok": true,
-      "detail": "1025ms"
+      "detail": "1020ms"
     },
     {
       "name": "無第三方網路請求（零外部 CDN／追蹤）",

@@ -2,27 +2,21 @@
 > kukuwow-prototype@0.1.0 build
 > next build && node scripts/postbuild.mjs
 
-  ▲ Next.js 14.2.35
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.mjs took 19ms
 
-   Creating an optimized production build ...
- ✓ Compiled successfully
-   Linting and checking validity of types ...
-   Collecting page data ...
-   Generating static pages (0/4) ...
-   Generating static pages (1/4) 
-   Generating static pages (2/4) 
-   Generating static pages (3/4) 
- ✓ Generating static pages (4/4)
-   Finalizing page optimization ...
-   Collecting build traces ...
+  Creating an optimized production build ...
+✓ Compiled successfully in 668ms
+  Running TypeScript ...
+  Finished TypeScript in 1523ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/3) ...
+✓ Generating static pages using 3 workers (3/3) in 132ms
+  Finalizing page optimization ...
 
-Route (app)                              Size     First Load JS
-┌ ○ /                                    13.3 kB         101 kB
-└ ○ /_not-found                          873 B          88.3 kB
-+ First Load JS shared by all            87.4 kB
-  ├ chunks/117-4c827454be2c0cd3.js       31.9 kB
-  ├ chunks/fd9d1056-88c8a1669018f964.js  53.6 kB
-  └ other shared chunks (total)          1.92 kB
+Route (app)
+┌ ○ /
+└ ○ /_not-found
 
 
 ○  (Static)  prerendered as static content

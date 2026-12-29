@@ -1,14 +1,14 @@
 {
-  "interactive4gMs": 1897,
+  "interactive4gMs": 2095,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 512,
-    "load": 1892,
-    "transfer": 3277
+    "dcl": 515,
+    "load": 2087,
+    "transfer": 3537
   },
-  "respondMs": 1025,
+  "respondMs": 1020,
   "respondBudgetMs": 4000,
-  "avgFps": 60.2,
+  "avgFps": 60.3,
   "fpsTarget": 50,
   "consoleErrors": [],
   "networkHosts": [

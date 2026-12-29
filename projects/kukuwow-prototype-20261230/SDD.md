@@ -32,7 +32,7 @@
 | M-Demo 新手 demo | 第一次開啟短 demo，可跳過、可重看 | 4 幕字幕／角色生活 → 說一句需求 → 小精靈到正面回應 → 工作與成品上架 → 提示「換你說一句試試」；結束無縫接回同一房間，不填設定 | 可跳過、可重看、不阻塞輸入 |
 | M-A11y 無障礙 | 大字、色弱友善、鍵盤可操作 | 主要按鈕 ≥ 44px 觸控區、對比清楚、`aria-label`、`prefers-reduced-motion` 降載、語音輸入（Web Speech API：不支援時語音鈕顯示白話提示「這個瀏覽器不支援語音，先用打字也可以」並聚焦輸入框；口語換語言在無語音時改由輸入框打「換英文」執行；皆寫入操作提示） | 鍵盤可送訊息、可開關控制卡 |
 | M-Next Next.js 前端 | 唯一前端來源，符合工廠硬性技術棧 | `package.json`（next/react/typescript/tailwindcss）、`tsconfig.json`、`src/app/*.tsx`、Tailwind 設定；`npm run build` 靜態輸出 `out/` 並由 postbuild 複製根 `index.html` | `frontend_stack_check.py` 全 PASS、`next build` PASS |
-| M-Deploy 部署 | GitHub Pages 自動部署＋本機 nohup 預覽 | `.github/workflows/deploy-pages.yml` 推送後 `npm ci && npm run build`（`NEXT_PUBLIC_BASE_PATH=/ai-template`）上傳 `out/`；本機以 `nohup python3 -m http.server <port> --bind 0.0.0.0 --directory out` 常駐 | 部署連結 HTTP 200、`server_keepalive_check.py` PASS |
+| M-Deploy 部署 | GitHub Pages 自動部署＋本機 nohup 預覽 | `.github/workflows/deploy-pages.yml` 推送後 `npm ci && npm run build`（`NEXT_PUBLIC_BASE_PATH=/ai-template`）上傳 `out/`；本機以 `setsid nohup python3 projects/kukuwow-prototype-20261230/scripts/serve.py <port> 0.0.0.0` 常駐（gzip＋keep-alive＋安全標頭） | 部署連結 HTTP 200、`server_keepalive_check.py` PASS |
 
 ## 3. 使用介面與視覺規格
 - **畫面**：一隻手機直式（390×844）與電腦橫式（1440×900）皆呈現完整房間；主場景比例 16:9 以 `object-fit: cover` 置中，重點元素（角色、任務板、小精靈路徑）落在安全區域，不被系統列／輸入列遮擋。
@@ -42,7 +42,7 @@
 - **運鏡**：點任務板／成品架以 CSS transform 推近成全螢幕面板；關閉拉回；小精靈回應時放大到畫面正前方 1.15–1.25 倍。
 
 ## 4. 技術架構（單一前端來源）
-- **唯一來源＝Next.js App Router 專案**：`src/app/{layout.tsx,page.tsx,globals.css}`、`src/components/*.tsx`、`next.config.mjs`（`output: 'export'`、`images.unoptimized: true`、`basePath/assetPrefix` 由環境變數 `NEXT_PUBLIC_BASE_PATH` 控制，GitHub Pages 建置時設 `/ai-template`，本機為空）、Tailwind 設定與 `package.json`。
+- **唯一來源＝Next.js App Router 專案**（Next.js 16.5.3 + React 19.3.1 + TypeScript 5.5.4 + Tailwind CSS 3.4.1；原 Next 14.2.35 經 `npm audit` 發現 high／critical 相依漏洞，升級至修補版後複掃 0 vulnerabilities）：`src/app/{layout.tsx,page.tsx,globals.css}`、`src/components/*.tsx`、`next.config.mjs`（`output: 'export'`、`images.unoptimized: true`、`basePath/assetPrefix` 由環境變數 `NEXT_PUBLIC_BASE_PATH` 控制，GitHub Pages 建置時設 `/ai-template`，本機為空）、Tailwind 設定與 `package.json`。
 - **靜態輸出＝`out/`**：`npm run build` 產生 `out/`（含 `index.html`、`_next/`、`assets/`）；GitHub Pages workflow 直接上傳 `out/`，本機預覽伺服器直接服務 `out/`，**沒有另寫第二套手寫 HTML**。
 - **根 `index.html`**：由 `scripts/postbuild.mjs` 在 build 後自動從 `out/index.html` 複製（同一份建置产物，供全廠閘門檢查存在與 lang／禁用詞；不手動編輯）。`screenshots/`、`evidence/` 不進部署包。
 - **素材**：放 `public/assets/`，建置時自動進 `out/assets/`；圖片用相對路徑 `assets/xxx.webp` 以支援子路徑部署。素材由 AI 圖像生成（參考圖 01／06），人工檢查—不合格重畫；不使用未授權素材。
@@ -73,7 +73,7 @@
 
 ## 8. 部署與封裝
 - 預設採 **GitHub Pages** 自動部署：`.github/workflows/deploy-pages.yml` 於 push `main` 時在專案目錄執行 `npm ci && npm run build`（`NEXT_PUBLIC_BASE_PATH=/ai-template`），以 `actions/upload-pages-artifact` 上傳 `out/`，`actions/deploy-pages` 發佈；推送即更新。建置失敗不部署。
-- 本機預覽：`nohup python3 -m http.server <port> --bind 0.0.0.0 --directory projects/kukuwow-prototype-20261230/out > /tmp/opencode/kukuwow-proto.log 2>&1 &`，交付報告記 PID、日誌與區網 URL。
+- 本機預覽：`setsid nohup python3 projects/kukuwow-prototype-20261230/scripts/serve.py 8931 0.0.0.0 > /tmp/opencode/kukuwow-proto.log 2>&1 &`（gzip／keep-alive／CSP 等安全標頭），交付報告記 PID、日誌與區網 URL。
 - 交付產生截圖：`screenshots/desktop-1440x900.png`、`screenshots/mobile-390x844.png`（Chrome headless 實拍，由 `scripts/e2e.mjs` 產生）。
 - **派工證據產生方式**：本文件完成後由專案監督者以 `opencode run -m opencode/deepseek-v4.1-flash-free` 派工工人（子會話 ID 與煙霧測試輸出存入 `HANDOVER-STATE.md`）；驗收與交付評分由工廠監督者 `opencode run -m openrouter/qwen/qwen3.8-flash` 獨立執行（輸出存 `evidence/*-score-qwen.txt`），不得由工人自評。
 - **手機通知產生方式**：完成時執行 `python3 factory/notify_phone.py --message "..."` 實際發送 ntfy，並跑 `notify_phone_check.py --send` 留證於 `factory/evidence/phone-notify.log`。

@@ -1,2 +1,19 @@
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: kukuwow-prototype@0.1.0
+npm warn Found: react@18.3.1
+npm warn node_modules/react
+npm warn   peer react@"^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0" from next@16.5.3
+npm warn   node_modules/next
+npm warn     next@"16.5.3" from the root project
+npm warn   3 more (react-dom, styled-jsx, the root project)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer react@"^18.3.1" from react-dom@18.3.1
+npm warn node_modules/react-dom
+npm warn   peer react-dom@"^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0" from next@16.5.3
+npm warn   node_modules/next
+npm warn   1 more (the root project)
 
-added 107 packages in 19s
+removed 2 packages, and changed 3 packages in 922ms
+
+removed 1 package, and changed 2 packages in 928ms

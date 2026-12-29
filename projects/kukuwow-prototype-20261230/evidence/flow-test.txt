@@ -1,12 +1,12 @@
 === 酷酷窩動畫小樣原型 e2e 實跑結果 ===
-時間：2026-12-29T16:31:05.716Z
+時間：2026-12-29T16:38:09.399Z
 網址：http://127.0.0.1:8931/
 [PASS] 首次開啟自動播放短劇（可跳過）
 [PASS] DOM desktop 無裁切/溢出/遮擋、按鈕尺寸合格
-[PASS] 小精靈飛到正前方 respond ≤ 4000ms — 1032ms
+[PASS] 小精靈飛到正前方 respond ≤ 4000ms — 1038ms
 [PASS] 小精靈複述使用者重點
-[PASS] 暫停時任務進度停止 — 23 -> 23
-[PASS] 繼續後任務進度前進 — 23 -> 38
+[PASS] 暫停時任務進度停止 — 20 -> 20
+[PASS] 繼續後任務進度前進 — 20 -> 35
 [PASS] 模型卡含四張模型＋找不到想要的 — count=5
 [PASS] 點模型卡即切換、小精靈外觀模型變更 — model=fast
 [PASS] 切換模型後模型卡關閉、任務未中斷
@@ -26,10 +26,10 @@
 [PASS] 手機首次開啟短劇可跳過
 [PASS] DOM mobile 無裁切/溢出/遮擋、按鈕尺寸合格
 [PASS] 手機選項卡/氣泡/小精靈在視窗內
-[PASS] 手機完整流程可完成 — respond=1034ms
-[PASS] 4G 等效首屏可互動 ≤ 3000ms — 1897ms (DCL 512ms)
-[PASS] 飛行段平均 FPS ≥ 50 — 60.2 fps
-[PASS] 飛到正面 respond ≤ 4000ms（效能重測） — 1025ms
+[PASS] 手機完整流程可完成 — respond=1030ms
+[PASS] 4G 等效首屏可互動 ≤ 3000ms — 2095ms (DCL 515ms)
+[PASS] 飛行段平均 FPS ≥ 50 — 60.3 fps
+[PASS] 飛到正面 respond ≤ 4000ms（效能重測） — 1020ms
 [PASS] 無第三方網路請求（零外部 CDN／追蹤）
 [PASS] Console 無致命錯誤
 
@@ -37,16 +37,16 @@ consoleErrors: 0
 externalRequests: 0
 
 perf: {
-  "interactive4gMs": 1897,
+  "interactive4gMs": 2095,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 512,
-    "load": 1892,
-    "transfer": 3277
+    "dcl": 515,
+    "load": 2087,
+    "transfer": 3537
   },
-  "respondMs": 1025,
+  "respondMs": 1020,
   "respondBudgetMs": 4000,
-  "avgFps": 60.2,
+  "avgFps": 60.3,
   "fpsTarget": 50,
   "consoleErrors": [],
   "networkHosts": [

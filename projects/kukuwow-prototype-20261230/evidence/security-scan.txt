@@ -1,0 +1,12 @@
+=== 弱掃 2026-12-30T00:38:15+08:00（最終）===
+--- 1) npm audit ---
+found 0 vulnerabilities
+--- 2) 靜態掃描（src/scripts/public/index.html）---
+eval(): 0
+innerHTML: 0
+dangerouslySetInnerHTML: 0
+external script/link tags: 0
+secret patterns: 0
+trackers: 0
+forbidden terms in index.html: 0
+<html lang="zh-Hant">
