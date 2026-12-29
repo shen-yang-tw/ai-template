@@ -1,0 +1,7 @@
+=== 免費模型先用完再付費檢查 ===
+config: /tmp/fbp/good.json
+chain : ['opencode/deepseek-v4.1-flash-free', 'opencode/iceman-free', 'openrouter/qwen/qwen3.8-flash', 'openrouter/z-ai/glm-5.3']
+free in chain: ['opencode/deepseek-v4.1-flash-free', 'opencode/iceman-free']
+paid in chain: ['openrouter/qwen/qwen3.8-flash', 'openrouter/z-ai/glm-5.3']
+[PASS] 免費模型排在付費模型之前（免費先用完再付費）。
+fbp_good=0

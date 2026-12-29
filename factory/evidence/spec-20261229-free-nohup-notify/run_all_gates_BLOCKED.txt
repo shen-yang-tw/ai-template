@@ -1,0 +1,67 @@
+=== 開工前監督者登記程式檢查 ===
+workspace: /home/shenny/Works/ai-template
+registry:  /home/shenny/Works/ai-template/factory/supervisor-registry.md
+registry_last_updated: 2026-12-29 21:26 Asia/Taipei）
+--- 登記角色摘要（已讀取） ---
+| **工廠監督者** | `openrouter/particle-ai/particle-1:free` | OpenRouter（免費池） | **正常**：`SMOKE_OK`（`ses_d3e268948ffeEcYIegyR5iQgqF`，cost 0）；本專案規格閘門 78→85→92→**97 PASS**；最終三閘門 **派工 95／驗收 97／交付 96 PASS、overall_pass=true**（會話 `ses_d3e1eff13ffeyHvoD0Q7tR5jiP`，cost 0） | 1. `openrouter/nvidia/nemotron-3.5-lightning:free`（SMOKE_OK，cost 0；大型審查較慢）<br>2. `opencode/iceman-free`（正常；僅於專案監督者換手後啟用）<br>3. Gemini（0%，待 2027-01-05 回復） |
+| **專案監督者** | `opencode/iceman-free` | OpenCode 內建（免費） | **正常**：`SMOKE_OK 6*7=42`（`ses_d3e35fdb1ffe3vS3VcaDJLBVez`，cost 0）；角色確認回覆正常（`ses_d3e3492e4ffeKIjjKkGmG6qJ8P`，cost 0）。原任 `flint-v1.1-free` 回傳 429（`retryAfterMs=4176000`），依 `QUOTA.md` 自動交接 | 1. `opencode/deepseek-v4.1-flash-free`（重試後正常；啟用時工人換手）<br>2. `opencode/muse-ember-1.1-free`（目前 429，待回復） |
+| **工人（輪替）** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（Orca 主會話） | OpenRouter（Orca 主會話） | **正常**：本會話已實際回應需求並操作工具（讀取工廠文件、執行登記檢查、備份）；工人備援 `opencode/deepseek-v4.1-flash-free` 煙霧測試 `SMOKE_OK 6*7=42`（`ses_d3e35d7b8ffebvIXqnOQSpcVnk`，重試後成功，工具回報 cost 0.0018） | 1. `opencode/deepseek-v4.1-flash-free`（重試後正常）<br>2. `opencode/iceman-free`（僅於專案監督者換手後啟用） |
+[PASS] 監督者登記檢查通過，可以開工。
+=== 開工前監督者選擇程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+[PASS] registry_exists
+[PASS] factory_supervisor_selected
+[PASS] project_supervisor_selected
+factory_supervisor: `openrouter/particle-ai/particle-1:free`
+project_supervisor: `opencode/iceman-free`
+[PASS] supervisors_different_model factory=`openrouter/particle-ai/particle-1:free` project=`opencode/iceman-free`
+[PASS] supervisors_different_family factory_family=`openrouter project_family=iceman
+[PASS] factory_has_status_or_quota **正常**：`SMOKE_OK`（`ses_d3e268948ffeEcYIegyR5iQgqF`，cost 0）；本專案規格閘門 78→85→92→**97 PASS**；最終三閘門 **派工 95／驗收 97／交付 96 PASS、o
+[PASS] project_has_status_or_quota **正常**：`SMOKE_OK 6*7=42`（`ses_d3e35fdb1ffe3vS3VcaDJLBVez`，cost 0）；角色確認回覆正常（`ses_d3e3492e4ffeKIjjKkGmG6qJ8P`，cost 0）。原任 `
+[PASS] factory_has_real_test_evidence
+[PASS] project_has_real_test_evidence
+[PASS] criteria_strongest_recorded
+[PASS] criteria_quota_recorded
+[PASS] criteria_stable_recorded
+[PASS] criteria_different_family_recorded
+[PASS] criteria_real_test_recorded
+---
+[PASS] 兩位監督者選擇檢查通過（已選定、不同家族、有實測/額度/穩定證據）。
+=== 交付前網頁伺服器檢查 ===
+url: http://127.0.0.1:8877/index.html
+http_status: 200
+info: 32
+server_reachable: PASS
+[PASS] 伺服器已開啟，可提供手機連線。
+=== 伺服器 nohup 背景保持檢查 ===
+url: http://127.0.0.1:8877/index.html
+http_status: 200
+reachable: PASS
+listeners_on_port_8877: [3155393]
+  pid=3155393 name=python3 ppid=3050180 sighup_ignored=True tty="?"
+[PASS] 伺服器以 nohup 背景常駐、可連線，關閉終端機後仍可服務手機。
+=== 免費模型先用完再付費檢查 ===
+config: /home/shenny/.config/opencode/rate-limit-fallback.json
+chain : ['openrouter/deepseek/deepseek-v4.1-flash-1214', 'openrouter/qwen/qwen3.8-flash', 'openrouter/z-ai/glm-5.3']
+free in chain: []
+paid in chain: ['openrouter/deepseek/deepseek-v4.1-flash-1214', 'openrouter/qwen/qwen3.8-flash', 'openrouter/z-ai/glm-5.3']
+[FAIL] 仍有可用免費模型 ['opencode/iceman-free'] 未排在付費模型之前（免費模型應先用完再付費）
+[BLOCKED] 免費優先未滿足（1 項）。不准以此鏈派工／交付。
+
+$ /usr/bin/python3 factory/preflight_registry_check.py --repo-root .
+
+$ /usr/bin/python3 factory/supervisor_selection_check.py --repo-root .
+
+$ /usr/bin/python3 factory/server_delivery_check.py --url http://127.0.0.1:8877/index.html
+
+$ /usr/bin/python3 factory/server_keepalive_check.py --url http://127.0.0.1:8877/index.html --port 8877
+
+$ /usr/bin/python3 factory/free_before_paid_check.py --config /home/shenny/.config/opencode/rate-limit-fallback.json --free-candidates opencode/iceman-free
+
+=== ENTRY GATE SUMMARY ===
+[PASS] preflight_registry
+[PASS] supervisor_selection
+[PASS] server_delivery
+[PASS] server_keepalive
+[FAIL] free_before_paid
+[BLOCKED] 1 gate(s) failed. 規格評分/派工/部署/弱掃未過，不准動工或結束。

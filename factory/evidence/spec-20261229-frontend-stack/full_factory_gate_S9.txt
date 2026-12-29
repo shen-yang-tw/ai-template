@@ -1,0 +1,19 @@
+=== full_factory_gate S9 (compliant fixture) ===
+[PASS] [S9-前端技術棧] frontend_next
+[PASS] [S9-前端技術棧] frontend_react
+[PASS] [S9-前端技術棧] frontend_typescript+tsconfig
+[PASS] [S9-前端技術棧] frontend_tailwind
+[PASS] [S9-前端技術棧] frontend_ts_tsx_sources
+[PASS] [S9-前端技術棧] frontend_app_or_src_dir
+rc=0
+=== full_factory_gate S9 (bad fixture) ===
+[PASS] [S9-前端技術棧] frontend_next
+[PASS] [S9-前端技術棧] frontend_react
+[FAIL] [S9-前端技術棧] frontend_typescript+tsconfig
+[FAIL] [S9-前端技術棧] frontend_tailwind
+[PASS] [S9-前端技術棧] frontend_ts_tsx_sources
+[PASS] [S9-前端技術棧] frontend_app_or_src_dir
+[STAGE FAIL] S9-前端技術棧 count=2
+ - S9-前端技術棧:frontend_typescript+tsconfig
+ - S9-前端技術棧:frontend_tailwind
+rc=1

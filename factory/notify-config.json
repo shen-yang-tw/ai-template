@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "provider": "ntfy",
+  "server": "https://ntfy.sh",
+  "topic": "ai-factory-complete-shenny-7f3a2c",
+  "note": "手機請安裝 ntfy App，訂閱此 topic 即可收到完工／需同意／額度用完／失敗通知。公開服務：知道 topic 的人都能看，勿含機密。"
+}

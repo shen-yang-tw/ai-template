@@ -1,0 +1,54 @@
+=== 開工前監督者登記程式檢查 ===
+workspace: /home/shenny/Works/ai-template
+registry:  /home/shenny/Works/ai-template/factory/supervisor-registry.md
+registry_last_updated: 2026-12-29 21:50 Asia/Taipei）
+--- 登記角色摘要（已讀取） ---
+| **工廠監督者** | `openrouter/qwen/qwen3.8-flash` | OpenRouter（強模型池） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。依新硬閘門「監督者必須最強模型」自 `particle-1:free`（weak）交棒 | 1. `openrouter/z-ai/glm-5.4`（strong，`SMOKE_OK`，`ses_d3df16248ffexnFveI6VCTgLuA`）<br>2. `openrouter/qwen/qwen3.7-max`（同家族備援，待實測）<br>3. Gemini（0%，待 2027-01-05 回復；回復後為最強，優先回任） |
+| **專案監督者** | `openrouter/z-ai/glm-5.4` | OpenRouter（強模型池） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df16248ffexnFveI6VCTgLuA`）。依新硬閘門自 `iceman-free`（weak）交棒 | 1. `openrouter/z-ai/glm-5.3`（strong，`SMOKE_OK`）<br>2. `openrouter/qwen/qwen3.8-flash`（strong，`SMOKE_OK`） |
+| **工人（輪替）** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（Orca 主會話） | OpenRouter（Orca 主會話） | **正常**：本會話已實際回應需求並操作工具（讀取工廠文件、執行登記檢查、備份）；工人備援 `opencode/deepseek-v4.1-flash-free` 煙霧測試 `SMOKE_OK 6*7=42`（`ses_d3e35d7b8ffebvIXqnOQSpcVnk`，重試後成功，工具回報 cost 0.0018） | 1. `opencode/deepseek-v4.1-flash-free`（weak，工人可）<br>2. `opencode/iceman-free`（weak，僅可當工人備援） |
+[PASS] 監督者登記檢查通過，可以開工。
+=== 開工前監督者選擇程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+[PASS] registry_exists
+[PASS] factory_supervisor_selected
+[PASS] project_supervisor_selected
+factory_supervisor: `openrouter/qwen/qwen3.8-flash`
+project_supervisor: `openrouter/z-ai/glm-5.4`
+[PASS] supervisors_different_model factory=`openrouter/qwen/qwen3.8-flash` project=`openrouter/z-ai/glm-5.4`
+[PASS] supervisors_different_family factory_family=qwen project_family=glm
+[PASS] factory_has_status_or_quota **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。依新硬閘門「監督者必須最強模型」自 `particle-1:free`（weak）交棒 1. `openr
+[PASS] project_has_status_or_quota **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df16248ffexnFveI6VCTgLuA`）。依新硬閘門自 `iceman-free`（weak）交棒 1. `openrouter/z-ai/glm-
+[PASS] factory_has_real_test_evidence
+[PASS] project_has_real_test_evidence
+[PASS] criteria_strongest_recorded
+[PASS] criteria_quota_recorded
+[PASS] criteria_stable_recorded
+[PASS] criteria_different_family_recorded
+[PASS] criteria_real_test_recorded
+---
+[PASS] 兩位監督者選擇檢查通過（已選定、不同家族、有實測/額度/穩定證據）。
+=== 監督者「最強模型」程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+parsed: {'工廠監督者': 'openrouter/qwen/qwen3.8-flash', '專案監督者': 'openrouter/z-ai/glm-5.4', '工人': 'openrouter/deepseek/deepseek-v4.1-flash-1214'}
+  工廠監督者: openrouter/qwen/qwen3.8-flash -> strong
+[PASS] 工廠監督者_present
+[PASS] 工廠監督者_is_strong tier=strong
+  專案監督者: openrouter/z-ai/glm-5.4 -> strong
+[PASS] 專案監督者_present
+[PASS] 專案監督者_is_strong tier=strong
+  工人: openrouter/deepseek/deepseek-v4.1-flash-1214 -> strong（weak 當工人＝允許）
+[PASS] worker_role_allows_weak tier=strong
+[PASS] 兩位監督者皆為最強（strong）等級；弱模型僅用於工人。
+
+$ /usr/bin/python3 factory/preflight_registry_check.py --repo-root .
+
+$ /usr/bin/python3 factory/supervisor_selection_check.py --repo-root .
+
+$ /usr/bin/python3 factory/supervisor_strength_check.py --repo-root .
+
+=== ENTRY GATE SUMMARY ===
+[PASS] preflight_registry
+[PASS] supervisor_selection
+[PASS] supervisor_strength
+[PASS] all gates passed.
+rc=0

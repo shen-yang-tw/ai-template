@@ -1,0 +1,38 @@
+{
+  "updated": "2026-12-29",
+  "basis": "排行榜 + supervisor-benchmark 固定測試集 + 實測可用性（見 supervisor-registry.md）",
+  "policy": "兩個監督者必須屬 strong；weak 只能當工人。監督者偏好：①先測 Gemini 免費，可用則當工廠監督者，不可用則用 Qwen 當工廠監督者；②專案監督者用 DeepSeek；③後續工人先免費再付費。",
+  "strong_models": [
+    "agy/gemini",
+    "gemini",
+    "openrouter/google/gemini-3.8-flash",
+    "openrouter/google/gemini-3.5-flash",
+    "openrouter/google/gemini-3.1-pro-preview",
+    "openrouter/qwen/qwen3.8-flash",
+    "openrouter/qwen/qwen3.7-max",
+    "openrouter/deepseek/deepseek-v4.1-flash-1214",
+    "openrouter/deepseek/deepseek-v4.1-flash",
+    "openrouter/deepseek/deepseek-v4-pro",
+    "openrouter/z-ai/glm-5.4",
+    "openrouter/z-ai/glm-5.3"
+  ],
+  "weak_patterns": ["tiny", "mini", "nano", "lightning", "lite", "small", "big-pickle", "gemma", "lfm-"],
+  "weak_models": [
+    "opencode/iceman-free",
+    "opencode/flint-v1.1-free",
+    "opencode/hy4-flash-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/muse-ember-1.1-free",
+    "opencode/big-pickle",
+    "opencode/nemotron-3.5-lightning-free",
+    "opencode/nemotron-3.5-super-vl-free",
+    "opencode/deepseek-v4.1-flash-free",
+    "openrouter/particle-ai/particle-1:free",
+    "openrouter/recursive/flint-v1.1:free",
+    "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "openrouter/nvidia/nemotron-3.5-super-vl:free",
+    "openrouter/z-ai/glm-5.3:free",
+    "openrouter/google/gemma-4-26b-a4b-it:free"
+  ],
+  "strong_patterns": ["claude", "gpt-", "gemini", "qwen3.8", "qwen3.7", "glm-5.4", "glm-5.3", "deepseek-v4.1", "deepseek-v4-pro"]
+}

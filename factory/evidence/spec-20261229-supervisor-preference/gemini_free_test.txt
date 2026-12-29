@@ -1,0 +1,8 @@
+=== Gemini 免費可用性實測 (agy) ===
+2026-12-29T13:57:09Z
+--- agy usage ---
+Gemini Models	Weekly Limit Remaining	0%	2027-01-05T01:18:33Z
+--- agy real call ---
+error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 155h21m18s.
+AGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 155h21m18s.","status":"RESOURCE_EXHAUSTED","error_code":429,"code_kind":"http","retryable":true,"error_id":"efdd4e7d-0bd0-4597-9290-16b04425ae20-1"}
+{"conversation_id":"ac53cb2a-229f-40ae-9e93-2b6ee9c8314f","status":"ERROR","response":"","error":"Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 155h21m18s.","duration_seconds":1.7873118620000001,"num_turns":1,"usage":{"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":0},"finished_reason":"error"}

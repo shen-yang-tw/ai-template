@@ -1,0 +1,13 @@
+=== 監督者「最強模型」程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+parsed: {'工廠監督者': 'openrouter/qwen/qwen3.8-flash', '專案監督者': 'openrouter/deepseek/deepseek-v4.1-flash-1214', '工人': 'opencode/deepseek-v4.1-flash-free'}
+  工廠監督者: openrouter/qwen/qwen3.8-flash -> strong
+[PASS] 工廠監督者_present
+[PASS] 工廠監督者_is_strong tier=strong
+  專案監督者: openrouter/deepseek/deepseek-v4.1-flash-1214 -> strong
+[PASS] 專案監督者_present
+[PASS] 專案監督者_is_strong tier=strong
+  工人: opencode/deepseek-v4.1-flash-free -> weak（weak 當工人＝允許）
+[PASS] worker_role_allows_weak tier=weak
+[PASS] 兩位監督者皆為最強（strong）等級；弱模型僅用於工人。
+rc=0

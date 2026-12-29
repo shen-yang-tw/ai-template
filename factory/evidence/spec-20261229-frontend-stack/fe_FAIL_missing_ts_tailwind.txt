@@ -1,0 +1,12 @@
+=== 前端技術棧硬閘門（Next.js + React + TypeScript + Tailwind）===
+project: /tmp/fe-bad
+[PASS] Next.js（next 依賴）
+[PASS] React（react 依賴）
+[FAIL] TypeScript（typescript 依賴 + tsconfig.json）
+[FAIL] Tailwind CSS（tailwindcss 依賴 + 設定/使用）
+[PASS] TypeScript/TSX 原始碼
+[PASS] app/ 或 pages/ 或 src/ 目錄
+[BLOCKED] 前端技術棧缺漏（2 項），缺一退回：
+ - TypeScript（typescript 依賴 + tsconfig.json）
+ - Tailwind CSS（tailwindcss 依賴 + 設定/使用）
+rc=1

@@ -1,0 +1,17 @@
+=== 監督者「最強模型」程式檢查 ===
+registry: /tmp/ssc/weak.md
+parsed: {'工廠監督者': 'openrouter/particle-ai/particle-1:free', '專案監督者': 'opencode/iceman-free', '工人': 'openrouter/deepseek/deepseek-v4.1-flash-1214'}
+  工廠監督者: openrouter/particle-ai/particle-1:free -> weak
+[PASS] 工廠監督者_present
+[FAIL] 工廠監督者_is_strong tier=weak
+  專案監督者: opencode/iceman-free -> weak
+[PASS] 專案監督者_present
+[FAIL] 專案監督者_is_strong tier=weak
+  工人: openrouter/deepseek/deepseek-v4.1-flash-1214 -> strong（weak 當工人＝允許）
+[PASS] worker_role_allows_weak tier=strong
+[FAIL] 疑似以弱模型暫代監督者：opencode/iceman-free opencode/iceman-free
+[BLOCKED] 監督者強度檢查失敗：3 項。弱模型不得頂替監督者，弱模型只能當工人。
+ - 工廠監督者_is_strong
+ - 專案監督者_is_strong
+ - weak_model_substituting_supervisor
+rc=1

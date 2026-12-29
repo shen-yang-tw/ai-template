@@ -1,0 +1,8 @@
+=== 免費模型先用完再付費檢查 ===
+config: /tmp/fbp/bad.json
+chain : ['openrouter/qwen/qwen3.8-flash', 'opencode/iceman-free']
+free in chain: ['opencode/iceman-free']
+paid in chain: ['openrouter/qwen/qwen3.8-flash']
+[FAIL] 付費模型 openrouter/qwen/qwen3.8-flash 排在某個「尚未用完」的免費模型 opencode/iceman-free 之前（違反免費優先）
+[BLOCKED] 免費優先未滿足（1 項）。不准以此鏈派工／交付。
+rc=1

@@ -1,0 +1,10 @@
+=== 監督者偏好檢查（Gemini 免費 → Qwen／專案 DeepSeek／工人先免費再付費）===
+factory_supervisor: openrouter/qwen/qwen3.8-flash
+project_supervisor: openrouter/deepseek/deepseek-v4.1-flash-1214
+gemini_free: unavailable (agy usage 每週剩餘 0%)
+[PASS] gemini_status_determined
+[PASS] factory_supervisor_is_qwen Gemini 免費不可用，工廠監督者須為 Qwen；實際=openrouter/qwen/qwen3.8-flash
+[PASS] project_supervisor_is_deepseek 專案監督者須為 DeepSeek；實際=openrouter/deepseek/deepseek-v4.1-flash-1214
+[PASS] worker_free_first 工人須先免費再付費；實際 primary=opencode/deepseek-v4.1-flash-free
+[PASS] 監督者偏好符合：工廠＝Gemini/Qwen（依 Gemini 可用性）、專案＝DeepSeek、工人先免費再付費。
+rc=0
