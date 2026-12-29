@@ -88,7 +88,7 @@
 | M11 手機 | 390×844：個人化面板／角色互動卡（四選項按鈕 ≥44px）／狀態面板皆在視窗內、無水平溢出、實拍截圖 | PASS |
 | 效能 | 4G 等效（1.6Mbps／150ms，繞過並清除 SW 快取之冷啟動）首屏可互動 **2176ms** ≤3000ms；飛行段 **60.2 fps** ≥50；respond **1019ms** ≤4000ms；console 0、非 mock HTTP 錯誤 0、第三方網域 0（僅允許使用者主動連結之 OpenRouter，測試以 CDP mock） | PASS |
 
-### 7.4 部署實測（GitHub Pages）
-- Workflow `Deploy 酷酷窩原型 to GitHub Pages` run `52573582619` 成功（Next 16 靜態輸出上傳部署）。
-- `https://shen-yang-tw.github.io/ai-template/` HTTP 200；HTML／CSS／JS／room.webp／sprite.webp／icon-192.png／manifest.webmanifest／sw.js 皆 200（`evidence/deploy-check.txt`）。
-- 部署站 Chrome headless 390×844 檢查（`evidence/deploy-dom.txt`）：`?clock=14` → `data-period=afternoon`、CSP meta 存在、manifest 可讀（2 icons）、Service Worker 啟用且 scope 為 `/ai-template/`、無水平溢出、console 0 錯誤、HTTP 錯誤 0。
+### 7.4 部署實測（GitHub Pages，最終）
+- Workflow `Deploy 酷酷窩原型 to GitHub Pages` 最終 run `52575624687` 成功（commit `e323e93`，Next 16 靜態輸出上傳部署；前次 run `52573582619` 為第二階段初版，已由最終版取代）。
+- `https://shen-yang-tw.github.io/ai-template/` HTTP 200；HTML／CSS／JS／room.webp／sprite.webp／icon-192.png／manifest.webmanifest／sw.js 皆 200（`evidence/deploy-check.txt`；`evidence/deploy-dom.txt`）。
+- 部署站 Chrome headless 390×844 檢查（`evidence/deploy-dom.txt`，`?clock=23`）：`data-period=night`、生活狀態牌顯示夜晚、點角色 bubble 為夜晚台詞「夜深了，我把燈調柔一點剛剛好。」、互動卡出現、換衣服 toast rect y=138..170 不與任務板 y=61..117 重疊、CSP meta 存在、manifest 可讀（酷酷窩、2 icons）、Service Worker 啟用且 scope 為 `https://shen-yang-tw.github.io/ai-template/`、無水平溢出、console 0 錯誤、HTTP 錯誤 0。

@@ -117,8 +117,8 @@
 |---|---|---|
 | 基準備份 | `.backups/`（工廠既有備份機制） | 開工前未覆蓋任何既有檔案 |
 | Git Commit | `main`：`2c6eaab`（初版）→ `4e50bf0`（升級修補＋清理＋44px＋gzip 伺服器）→ 本最終交付 commit | 每階段提交並推送 `origin/main` |
-| GitHub Pages | 已上線：https://shen-yang-tw.github.io/ai-template/ （Actions run `52565767690` 成功，HTTP 200 實測） | push main 自動建置部署，失敗不部署、可回滾上一版 |
-| 本機伺服器 | `setsid nohup python3 projects/kukuwow-prototype-20261230/scripts/serve.py 8931 0.0.0.0`，PID `3346570`，日誌 `/tmp/opencode/kukuwow-proto.log` | `server_keepalive_check.py` PASS |
+| GitHub Pages | 已上線：https://shen-yang-tw.github.io/ai-template/ （Actions run `52575624687` 成功（最終），HTTP 200 實測） | push main 自動建置部署，失敗不部署、可回滾上一版 |
+| 本機伺服器 | `setsid nohup python3 projects/kukuwow-prototype-20261230/scripts/serve.py 8931 0.0.0.0`，PID `3378863`，日誌 `/tmp/opencode/kukuwow-proto.log` | `server_keepalive_check.py` PASS |
 | 回復方式 | `git revert` 上一 commit（或 GitHub Actions 重新部署上一版）＋重新啟動 `serve.py` | 即可回復上一階段 |
 | 下一輪第一個具體動作 | 實機手機（iOS Safari／Android Chrome）開連結驗收動畫質感與語音/音效；確認後再擴大開發下一模組（真實模型 API／自訂角色） | — |
 
@@ -128,7 +128,7 @@
 
 ## 九、交付證據（皆已補齊）
 - 部署連結（GitHub Pages）：https://shen-yang-tw.github.io/ai-template/ （HTTP 200；HTML／CSS／JS／圖片皆 200，`evidence/deploy-check.txt`）
-- 手機可開連結：GitHub Pages 連結＋本機區網 http://192.168.72.119:8931/ （伺服器已開啟，PID 3346570，日誌 `/tmp/opencode/kukuwow-proto.log`）
+- 手機可開連結：GitHub Pages 連結＋本機區網 http://192.168.72.119:8931/ （伺服器已開啟，PID 3378863，日誌 `/tmp/opencode/kukuwow-proto.log`）
 - 桌面截圖：`screenshots/desktop-1440x900.png`（1440×900）
 - 手機截圖：`screenshots/mobile-390x844.png`（390×844）；另有流程／選項卡／模型卡／成品架等截圖
 - 裁切／溢出／遮擋檢查：DOM 檢查桌面與手機皆 0 失敗（`evidence/dom-desktop.json`、`dom-mobile.json`、`dom-mobile-options.json`）；實拍目視無重疊／裁切
@@ -138,3 +138,62 @@
 - 手機通知：已實送成功（`factory/evidence/phone-notify.log`）
 - 入口總閘門 `run_all_gates.py`：**11／11 全數 PASS**（preflight_registry、supervisor_selection、supervisor_strength、supervisor_preference、spec_gate、full_factory_gate、delivery_hardgate、server_delivery、server_keepalive、free_before_paid、notify_phone；結果見 `evidence/run-all-gates.txt`）
 - 未完成／風險限制：無實機手機（僅 Chrome headless 390×844 手機模擬）、語音與音效未在實機聽感驗收（詳見 `README-DELIVERY.md` 第 8 節）。
+
+---
+
+# 第二階段（MVP 最小核心，2026-12-30）— 總帳更新
+
+> 承接第一階段（動畫小樣，已完成驗收 92 PASS／交付 94 PASS）。本階段依 `SDD-STAGE2.md` v1.1 實作並交付；以下為本階段補充紀錄。目前狀態：**第二階段已完成並上線**。
+
+## 十、第二階段開工前檢查與規格閘門
+- [x] 開工前重新執行 `preflight_registry_check.py --handover .../HANDOVER-STATE.md` → PASS；`supervisor_selection_check.py`、`supervisor_strength_check.py`、`supervisor_preference_check.py` → 全 PASS（2026-12-30）。
+- [x] 工廠監督者：`openrouter/qwen/qwen3.8-flash`（strong）；專案監督者：`openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，本會話）；工人：`opencode/deepseek-v4.1-flash-free`（weak 僅工人）。
+- SDD 撰寫：**專案監督者**撰寫 `SDD-STAGE2.md`（v1.0 → 依退回意見修正 v1.1）。
+- 規格閘門評分：**95 PASS**（門檻 ≥95；工廠監督者 Qwen：初評 90 FAIL 會話 `ses_d3d4312d4ffeAeJ6zRuFf1Jt1F`，複評 95 PASS 會話 `ses_d3d419f67ffeFecuU2d280lrkd`；`evidence/stage2-spec-score-qwen.json`、`stage2-spec-score-qwen-v1.1.json`）。
+- 可派工：是（規格閘門通過後才派工）。
+- 派工閘門 Stage 2：**通過**。工人派工子會話 `ses_d3d407185ffe1k2wHqkkgxwkJn`（模型 `opencode/deepseek-v4.1-flash-free`，cost 0.001263），完成 `src/lib/life.ts`、`src/lib/dlp.ts`、`scripts/unit/life.test.ts`、`scripts/unit/dlp.test.ts`（`evidence/worker-stage2.json`）；煙霧測試沿用同模型 `ses_d3d668a05ffe9Gs6pANRRkwXxA` → `SMOKE_OK 6*7=42`；監督（Qwen／DeepSeek）≠ 工人（deepseek-free），監督者皆 strong。
+
+## 十一、第二階段驗證、弱掃與三閘門評分表
+### 11.1 派工閘門：通過（見上）
+### 11.2 驗收閘門
+- 實跑單元測試：`node --test scripts/unit/*.test.ts` → **20／20 PASS**（`evidence/unit-test.txt`）。
+- 實跑 e2e：`node scripts/e2e.mjs` → **62／62 PASS**（第一階段 31 項迴歸＋第二階段 31 項；`evidence/flow-test.txt`、`flow-test.json`；console 0、非 mock HTTP 錯誤 0、第三方網域 0）。
+- 效能（冷啟動、繞過並清 SW 快取）：4G 等效首屏 **2186ms** ≤3000ms；FPS **60.3** ≥50；respond **1021ms** ≤4000ms（`evidence/perf.json`）。
+- 弱掃：`npm audit` 0 vulnerabilities；靜態掃描 0（`evidence/security-scan.txt`）；型別 `tsc --noEmit` EXIT 0（`evidence/typecheck-stage2.txt`）；建置 PASS（`evidence/next-build-stage2.txt`）。
+- 前端技術棧 PASS、全廠閘門 PASS、CSP 雙軌、PWA manifest＋SW active、部署站 headless 實測通過（`evidence/deploy-dom.txt`）。
+- 工廠監督者獨立複評：**93 PASS**（L2 門檻 ≥93；目標 38/40、品質 18/20、驗證 18/20、合規 19/20；會話 `ses_d3d231fe4ffem7msW2jmWksfE4`，`evidence/stage2-acceptance-score-qwen-v3.json`）。前次 78 FAIL 因「修正未推上線」已修正並複評通過。
+- **結果：驗收閘門通過**
+
+### 11.3 交付閘門（工廠監督者獨立評分）
+| 評分項目 | 配分 | 分數 | 說明 |
+| --- | --- | --- | --- |
+| 目標達成／功能正確 | 40 | 38 | 12 模組全落地、部署站實查新版已上線；無實機／OAuth 僅 CDP mock（-2） |
+| 品質與清晰度 | 20 | 18 | 報告 8 節完整、退回分類與實機清單齊；文件舊 run／舊 PID 已同步（-2） |
+| 驗證與測試 | 20 | 18 | e2e 62/62、unit 20/20、gates 11/11、部署實測；音效未實聽、CSP unsafe-inline（-2） |
+| 合規與安全 | 20 | 19 | T1、公開提醒、派工／獨立評分／通知齊；localStorage 金鑰為已揭露折衷（-1） |
+| **總分** | **100** | **93 PASS** | L2 門檻 ≥93，**交付閘門通過** |
+
+> 獨立評分由工廠監督者 `openrouter/qwen/qwen3.8-flash` 完成（非執行工人；與專案監督者不同模型不同家族），會話 `ses_d3d207259ffeYhyXsTnt3l4qaW`，含自行 curl 部署站與實查線上 JS chunk 確認修正已上線；證據 `evidence/stage2-delivery-score-qwen.json`。
+
+### 11.4 第二階段退回重做紀錄（分類）
+1. `指令不清`：SDD-STAGE2 v1.0 初評 90 FAIL → v1.1 補 PKCE 生命週期、CSP meta、差異說明、`?day` 測試鉤、單元測試工具鏈、PWA 風險 → 95 PASS。
+2. `模型能力／測試工具`：e2e 首輪 429 備援未觸發（mock 讀錯 CDP 欄位 postData）、手機面板動畫位移量測、狀態面板漏字 `statusAffinity`、夜間 overlay 合成階層／多層漸層未生效（改單層深藍＋暖燈 glow）、手機 toast 遮任務板（移到 top+138px）、4G 量測被 SW 快取加速（量測前繞過並清 SW 快取）→ 全部修正，62/62 PASS。
+3. `合規／弱掃`：單元測試 fixture 含金鑰樣式被全廠密鑰掃描命中 → 改執行期字串拼接，full_factory_gate PASS。
+4. `退回`：驗收第二次複評 78 FAIL（線上仍是舊版）→ commit `e323e93` 推送部署＋線上實測夜晚台詞／toast／SW → 複評 93 PASS；交付評分 93 PASS（並依建議同步 TDD run 號、部署 DOM 描述與總帳 PID）。
+
+### 11.5 第二階段實跑結果摘要
+- 單元測試 20／20 PASS（`evidence/unit-test.txt`）；型別 `tsc --noEmit` EXIT 0（`evidence/typecheck-stage2.txt`）；建置 PASS（`evidence/next-build-stage2.txt`）。
+- e2e 62／62 PASS（`evidence/flow-test.txt`、`flow-test.json`）；console 0、非 mock HTTP 錯誤 0、第三方網域 0。
+- 效能（`evidence/perf.json`）：4G 等效首屏 **2186ms** ≤3000ms、FPS **60.3** ≥50、respond **1021ms** ≤4000ms。
+- 弱掃：`npm audit` 0 vulnerabilities、靜態掃描 0（`evidence/security-scan.txt`）。
+- 部署：https://shen-yang-tw.github.io/ai-template/ HTTP 200（run `52575624687`）；部署站 390×844 headless 實測通過（`evidence/deploy-dom.txt`）；本機 nohup 常駐開機中（PID `3378863`，日誌 `/tmp/opencode/kukuwow-proto.log`，keepalive PASS）。
+- 入口總閘門 `run_all_gates.py`：**11／11 全數 PASS**（`evidence/run-all-gates-stage2.txt`）；手機通知已實送（`factory/evidence/phone-notify.log`）。
+- 截圖：`screenshots/` 含 `desktop-1440x900.png`、`desktop-day-1440x900.png`、`mobile-390x844.png`、`desktop-return-summary.png`、`desktop-interaction.png`、`desktop-chat.png`、`desktop-night-status.png`、`desktop-personalize.png`、`desktop-ai-panel.png`、`desktop-ai-connected.png`、`desktop-ai-done.png`、`mobile-390x844-personalize.png`、`mobile-390x844-interaction.png`、`mobile-390x844-status.png`、`deploy-mobile-night.png` 等，皆實拍與 DOM 邊界檢查無裁切／溢出／遮擋。
+
+### 11.6 第二階段預設值與差異說明
+- 外部 AI 僅 OpenRouter OAuth PKCE；預設模型 `openrouter/auto`（可自訂 slug）；模型費由使用者帳號自付、平台不經手；逾時 25 秒、429 備援、401 清金鑰白話請重連、其餘錯誤退回本機示範成品。
+- 金鑰儲存差異：需求「存入平台」指正式後端；本階段無平台後端，改存使用者本機 origin-scoped localStorage（不經伺服器、不進 DOM/log/匯出、可隨時中斷清除）；正式帳號階段改伺服器加密保管。
+- 個人化範圍差異：本階段落地邀請＋名字／關係／家風格；完整角色外觀／年紀／寵物植物種類／房間格局／搬家列後續，不以假按鈕假裝完成。
+- 換衣服以選項紀錄與狀態／台詞呈現，分層圖層換裝列後續；`?clock=HH`／`?day=N` 僅為測試與截圖輔助鉤。
+- Service Worker 同來源快取、跨來源 API 不攔截；CSP 雙軌（伺服器標頭＋meta，Next hydration 需 `'unsafe-inline'`）；DLP Fail-Closed；音效沿用 Web Audio 合成、預設關閉。
+- 目前狀態：第二階段完成；下一輪建議：①實機 iOS/Android 5 分鐘驗收（安裝 PWA、離線、語音、音效、OpenRouter 真金鑰授權）；②真實金鑰補測 OAuth 與模型回應；③下一階段做分層角色／個人化素材與換裝圖層、雲端帳號同步。

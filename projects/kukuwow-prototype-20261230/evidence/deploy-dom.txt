@@ -1,17 +1,28 @@
 {
-  "testurl": "https://shen-yang-tw.github.io/ai-template/?clock=14",
-  "dom": {
-    "title": "酷酷窩 kukuwow｜動畫小樣原型",
-    "period": "afternoon",
-    "style": "default",
-    "ai": "demo",
-    "life": "☀️午後・泡杯茶，看書工作在一起第 1 天",
-    "dock": {
-      "w": 374,
-      "h": 56
-    },
+  "testurl": "https://shen-yang-tw.github.io/ai-template/?clock=23",
+  "nightInfo": {
+    "period": "night",
+    "life": "🌙夜晚・把燈調柔，準備休息在一起第 1 天",
+    "hasNightLine": true,
     "overflow": false,
     "metaCSP": true
+  },
+  "charBubble": "夜深了，我把燈調柔一點剛剛好。",
+  "interaction": true,
+  "rects": {
+    "toast": {
+      "x": 111,
+      "y": 138,
+      "right": 279,
+      "bottom": 170
+    },
+    "board": {
+      "x": 204,
+      "y": 61,
+      "right": 380,
+      "bottom": 117
+    },
+    "toastText": "好，換上「白色 T 恤」了。"
   },
   "sw": {
     "scope": "https://shen-yang-tw.github.io/ai-template/",
