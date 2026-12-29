@@ -1,28 +1,32 @@
 {
-  "time": "2026-12-29T16:38:09.399Z",
+  "time": "2026-12-29T17:18:49.201Z",
   "base": "http://127.0.0.1:8931/",
   "desktop": {
-    "respondMs": 1038
+    "respondMs": 1034
+  },
+  "stage2": {
+    "summary": "你離開了約 3 小時 12 分鐘，小晨剛剛在夜晚・把燈調柔，準備休息，開花（開得正好），幼貓（愛撒嬌）。"
   },
   "mobile": {
-    "respondMs": 1030,
+    "respondMs": 1034,
     "consoleErrorsBeforeMobile": 0
   },
   "perf": {
-    "interactive4gMs": 2095,
+    "interactive4gMs": 2176,
     "budgetMs": 3000,
     "navTiming": {
-      "dcl": 515,
-      "load": 2087,
-      "transfer": 3537
+      "dcl": 592,
+      "load": 2169,
+      "transfer": 4179
     },
-    "respondMs": 1020,
+    "respondMs": 1019,
     "respondBudgetMs": 4000,
-    "avgFps": 60.3,
+    "avgFps": 60.2,
     "fpsTarget": 50,
     "consoleErrors": [],
     "networkHosts": [
-      "127.0.0.1:8931"
+      "127.0.0.1:8931",
+      "openrouter.ai"
     ]
   },
   "results": [
@@ -39,7 +43,7 @@
     {
       "name": "小精靈飛到正前方 respond ≤ 4000ms",
       "ok": true,
-      "detail": "1038ms"
+      "detail": "1034ms"
     },
     {
       "name": "小精靈複述使用者重點",
@@ -102,6 +106,16 @@
       "detail": ""
     },
     {
+      "name": "首次任務完成後出現個人化邀請、可幫角色取名",
+      "ok": true,
+      "detail": "好，以後他就叫「阿晨」。"
+    },
+    {
+      "name": "個人化可選關係與家的風格（暖夜燈）",
+      "ok": true,
+      "detail": "style=night"
+    },
+    {
       "name": "點角色有生活化對話回應",
       "ok": true,
       "detail": ""
@@ -137,6 +151,136 @@
       "detail": ""
     },
     {
+      "name": "離線返回：小精靈飛到正面白話摘要離開期間變化",
+      "ok": true,
+      "detail": "你離開了約 3 小時 12 分鐘，小晨剛剛在夜晚・把燈調柔，準備休息，開花（開得正好），幼貓（愛撒嬌）。"
+    },
+    {
+      "name": "真實時間時段：早晨（?clock=08）狀態牌顯示早晨活動",
+      "ok": true,
+      "detail": "🌅早晨・慢慢醒來，準備早餐在一起第 1 天"
+    },
+    {
+      "name": "真實時間時段：夜晚（?clock=23）狀態牌顯示夜晚活動",
+      "ok": true,
+      "detail": "🌙夜晚・把燈調柔，準備休息在一起第 20 天"
+    },
+    {
+      "name": "點角色出現四項互動選項（聊天／一起做事／看狀態／換衣服）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "看狀態面板：成長（?day=20 開花／成貓）、天數、親密度、AI 模式",
+      "ok": true,
+      "detail": "{\"plant\":\"開花（開得正好）\",\"pet\":\"成貓（穩穩陪著你）\",\"days\":\"20\",\"ai\":\"本機示範（尚未連結 AI 帳號）\",\"affinity\":\"初識（1 / 100）\"}"
+    },
+    {
+      "name": "和角色聊天（本機示範）有回覆且親密度增加",
+      "ok": true,
+      "detail": "aff 1->3"
+    },
+    {
+      "name": "換衣服選項卡生效並記住穿搭",
+      "ok": true,
+      "detail": "outfit=tee"
+    },
+    {
+      "name": "「一起做事」觸發小精靈完整任務流程",
+      "ok": true,
+      "detail": "一起準備下午茶"
+    },
+    {
+      "name": "離線提示條出現且白話說明",
+      "ok": true,
+      "detail": "📴 目前離線：可看快取房間，AI 任務與同步需連線"
+    },
+    {
+      "name": "恢復連線提示條消失",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "口語「改造我的家」可開個人化並切換節慶風格、改名",
+      "ok": true,
+      "detail": "style=festival"
+    },
+    {
+      "name": "敏感資料（身分證）被阻擋不送出、不記原文",
+      "ok": true,
+      "detail": "這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。請移除後再試，或改用"
+    },
+    {
+      "name": "敏感資料（信用卡）被阻擋不送出",
+      "ok": true,
+      "detail": "這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。"
+    },
+    {
+      "name": "AI 帳號面板：未連結時為本機示範模式、無外部請求",
+      "ok": true,
+      "detail": "本機示範模式（未連結 AI 帳號）"
+    },
+    {
+      "name": "OAuth 連結產生 PKCE S256 授權網址、verifier 存 sessionStorage 與中文說明",
+      "ok": true,
+      "detail": "state=LYXE7C…"
+    },
+    {
+      "name": "取消授權會清除 verifier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OAuth 回跳：state 驗證、換金鑰、verifier 用後即刪、URL 清理",
+      "ok": true,
+      "detail": "status=已連結 OpenRouter（你的帳號・"
+    },
+    {
+      "name": "金鑰只存本機、不出現在畫面",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "已連結時用使用者金鑰呼叫 OpenRouter 完成真實任務",
+      "ok": true,
+      "detail": "model=openrouter/auto"
+    },
+    {
+      "name": "AI 成品含模型回覆與「AI 回覆」標示",
+      "ok": true,
+      "detail": "AI 回覆 / AI 整理完成：3 個資料夾、12 個檔案，重要檔案放最前面"
+    },
+    {
+      "name": "匯出本機資料且不含 AI 金鑰",
+      "ok": true,
+      "detail": "bytes=2198"
+    },
+    {
+      "name": "429 額度時自動改用備援模型重試成功",
+      "ok": true,
+      "detail": "acme/model-x -> openrouter/auto"
+    },
+    {
+      "name": "401 授權失效：白話說明、清除金鑰、改用示範結果完成",
+      "ok": true,
+      "detail": "你的 OpenRouter 授權失效了，請重新連結；這次先用示範"
+    },
+    {
+      "name": "中斷連結清除本機金鑰並回到示範模式",
+      "ok": true,
+      "detail": "本機示範模式（未連結 AI 帳號）"
+    },
+    {
+      "name": "PWA manifest 與 Service Worker 註冊成功",
+      "ok": true,
+      "detail": "{\"manifestName\":\"酷酷窩 kukuwow\",\"swInfo\":{\"scope\":\"http://127.0.0.1:8931/\",\"active\":true}}"
+    },
+    {
+      "name": "刪除全部資料需兩段確認、清空本機 kw_* 鍵並重置",
+      "ok": true,
+      "detail": "4->0"
+    },
+    {
       "name": "手機首次開啟短劇可跳過",
       "ok": true,
       "detail": ""
@@ -154,25 +298,40 @@
     {
       "name": "手機完整流程可完成",
       "ok": true,
-      "detail": "respond=1030ms"
+      "detail": "respond=1034ms"
+    },
+    {
+      "name": "手機個人化面板在視窗內、無溢出、按鈕≥44px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "手機角色互動卡在視窗內、四選項按鈕≥44px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "手機角色狀態面板在視窗內、無溢出",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "4G 等效首屏可互動 ≤ 3000ms",
       "ok": true,
-      "detail": "2095ms (DCL 515ms)"
+      "detail": "2176ms (DCL 592ms)"
     },
     {
       "name": "飛行段平均 FPS ≥ 50",
       "ok": true,
-      "detail": "60.3 fps"
+      "detail": "60.2 fps"
     },
     {
       "name": "飛到正面 respond ≤ 4000ms（效能重測）",
       "ok": true,
-      "detail": "1020ms"
+      "detail": "1019ms"
     },
     {
-      "name": "無第三方網路請求（零外部 CDN／追蹤）",
+      "name": "無第三方網路請求（僅允許使用者主動連結的 OpenRouter；無 CDN／追蹤）",
       "ok": true,
       "detail": ""
     },

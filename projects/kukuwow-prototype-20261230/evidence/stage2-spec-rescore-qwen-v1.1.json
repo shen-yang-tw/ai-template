@@ -1,0 +1,34 @@
+{
+  "gate": "spec",
+  "stage": "Stage2 MVP 最小核心",
+  "document": "projects/kukuwow-prototype-20261230/SDD-STAGE2.md",
+  "version": "v1.1",
+  "reviewer": {
+    "role": "工廠監督者",
+    "model": "openrouter/qwen/qwen3.8-flash",
+    "registry": "factory/supervisor-registry.md（已讀取，2026-12-29 22:00 指派）",
+    "author_model": "openrouter/deepseek/deepseek-v4.1-flash-1214（專案監督者，不同模型，獨立評分成立）"
+  },
+  "standard": "factory/SCORING.md 100分制（目標40/品質20/驗證20/合規20）；規格閘門門檻 ≥95 PASS",
+  "previous": { "score": 90, "result": "FAIL", "issues": 7 },
+  "recheck_of_7_fixes": {
+    "1_M5_PKCE生命週期": "已修：verifier/state 存 sessionStorage（kw_oauth_pkce_v1）TTL 10 分鐘、回跳先驗 state＋逾期不發請求、finally 用後即刪、history.replaceState 清 ?code/?state、金鑰僅 origin localStorage 且不入 DOM/log/匯出",
+    "2_CSP雙軌": "已修：serve.py HTTP 標頭＋layout.tsx meta httpEquiv 涵蓋 GitHub Pages，frame-ancestors 限制如實註明",
+    "3_差距與差異說明": "已修：M8 列外觀/年紀/性別/寵物/房間格局/城市差距與素材工期理由；M5 列金鑰存本機與規劃原文差異",
+    "4_M2確定性測試鉤": "已修：?day=N（1–3650，非法值忽略，記憶體覆寫不改真實資料）",
+    "5_單元測試工具鏈": "已修：node --test scripts/unit/*.test.ts（Node 24 TS stripping）＋ tsc 編譯退路",
+    "6_PWA實機風險": "已修：§11 列風險＋交付附實機 5 分鐘驗收清單",
+    "7_錯字": "已修：複查未見明顯錯字"
+  },
+  "score": 95,
+  "breakdown": {
+    "目標達成_功能正確": { "得分": 38, "满分": 40, "扣分": "M6 429 備援模型仍為 openrouter/auto，預設即 auto 時切換形同虛設（-1）；M9『更新自動』未指明 SW skipWaiting/clients.claim 機制與驗收（-1）" },
+    "品質與清晰度": { "得分": 19, "满分": 20, "扣分": "M5 表格单元格過長過密，可讀性略降（-1）" },
+    "驗證與測試": { "得分": 19, "满分": 20, "扣分": "M7 單元測試未列誤報邊界案例；OAuth 真實交換僅以 CDP 攔截模擬（已誠實揭露為風險，扣 1）" },
+    "合規與安全": { "得分": 19, "满分": 20, "扣分": "meta CSP 採 script-src 'unsafe-inline'（Next 靜態輸出必然取捨，已有無 innerHTML 緩解，扣 1）" }
+  },
+  "strengths": "12 模組皆有可驗收標準與確定性測試鉤（?clock/?day）；31 項既有 e2e 迴歸防護＋新增 ≥14 項；CDP Fetch 模擬 OAuth／AI 零成本零真鑰；T1/DLP Fail-Closed/防提示詞注入/雙語/台灣用語齊備；範圍外項目明確不假裝完成",
+  "result": "PASS",
+  "decision": "允許進入派工階段（依 DISPATCH 登記監督/工人/會話 ID/煙霧測試；工人免費優先）",
+  "timestamp": "2026-12-30 Asia/Taipei"
+}

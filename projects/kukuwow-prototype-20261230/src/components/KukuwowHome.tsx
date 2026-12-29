@@ -5,6 +5,44 @@ import type { CSSProperties, FormEvent } from 'react';
 import { detectLang, translate } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 import { getAudio } from '@/lib/audio';
+import {
+  getPeriod,
+  getClockOverride,
+  getDayOverride,
+  periodActivityKey,
+  computeDaysTogether,
+  plantStage,
+  petStage,
+  affinityLevel,
+  nextAffinity,
+  describeAway,
+} from '@/lib/life';
+import type { Period } from '@/lib/life';
+import { detectSensitive } from '@/lib/dlp';
+import {
+  AUTO_MODEL,
+  buildAuthUrl,
+  clearPkce,
+  createPkce,
+  exchangeCode,
+  loadPkce,
+  runChatCompletion,
+  savePkce,
+} from '@/lib/openrouter';
+import type { ChatMessage } from '@/lib/openrouter';
+import {
+  KEYS,
+  clearAllAppData,
+  clearApiKey,
+  collectExportData,
+  loadApiKey,
+  readJSON,
+  readString,
+  removeKey,
+  saveApiKey,
+  writeJSON,
+  writeString,
+} from '@/lib/storage';
 
 type Phase = 'idle' | 'toFront' | 'respond' | 'toWork' | 'working' | 'done';
 type TaskStatus = 'working' | 'done' | 'cancelled';
@@ -20,6 +58,82 @@ interface ProductItem {
   id: number;
   name: string;
   desc: string;
+  body?: string;
+  isAi?: boolean;
+  model?: string;
+}
+
+type Relation = 'partner' | 'bestfriend' | 'family' | 'roommate';
+type HomeStyle = 'default' | 'night' | 'festival';
+type Outfit = 'cardigan' | 'tee' | 'stripe';
+
+interface Profile {
+  name: string;
+  relation: Relation;
+  style: HomeStyle;
+  outfit: Outfit;
+  firstVisit: string;
+  lastVisit: string;
+  affinity: number;
+  invited: boolean;
+}
+
+interface ChatMsg {
+  id: number;
+  from: 'me' | 'char';
+  text: string;
+  isAi?: boolean;
+}
+
+const RELATIONS: Relation[] = ['partner', 'bestfriend', 'family', 'roommate'];
+const STYLES: HomeStyle[] = ['default', 'night', 'festival'];
+const OUTFITS: Outfit[] = ['cardigan', 'tee', 'stripe'];
+const RELATION_KEY: Record<Relation, string> = {
+  partner: 'relationPartner',
+  bestfriend: 'relationBestfriend',
+  family: 'relationFamily',
+  roommate: 'relationRoommate',
+};
+const STYLE_KEY: Record<HomeStyle, string> = {
+  default: 'styleDefault',
+  night: 'styleNight',
+  festival: 'styleFestival',
+};
+const OUTFIT_KEY: Record<Outfit, string> = {
+  cardigan: 'outfitCardigan',
+  tee: 'outfitTee',
+  stripe: 'outfitStripe',
+};
+
+function emptyProfile(firstVisit = ''): Profile {
+  return {
+    name: '',
+    relation: 'partner',
+    style: 'default',
+    outfit: 'cardigan',
+    firstVisit,
+    lastVisit: '',
+    affinity: 0,
+    invited: false,
+  };
+}
+
+function sanitizeProfile(raw: unknown, nowIso: string): Profile {
+  const base = emptyProfile(nowIso);
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Partial<Profile>;
+  return {
+    name: typeof r.name === 'string' ? r.name.slice(0, 24) : base.name,
+    relation: RELATIONS.includes(r.relation as Relation) ? (r.relation as Relation) : base.relation,
+    style: STYLES.includes(r.style as HomeStyle) ? (r.style as HomeStyle) : base.style,
+    outfit: OUTFITS.includes(r.outfit as Outfit) ? (r.outfit as Outfit) : base.outfit,
+    firstVisit: typeof r.firstVisit === 'string' && r.firstVisit ? r.firstVisit : nowIso,
+    lastVisit: typeof r.lastVisit === 'string' ? r.lastVisit : '',
+    affinity: typeof r.affinity === 'number' && Number.isFinite(r.affinity)
+      ? Math.max(0, Math.min(100, Math.floor(r.affinity)))
+      : 0,
+    invited: Boolean(r.invited),
+  };
 }
 
 interface LogItem {
@@ -106,6 +220,18 @@ interface SpeechRecognitionLike {
 }
 type SpeechCtor = new () => SpeechRecognitionLike;
 
+function taskPrompt(lang: Lang): string {
+  return lang === 'zh'
+    ? '你是酷酷窩小精靈，請用繁體中文以 1 到 2 句完成使用者的生活任務，語氣自然精簡，適合直接放進成品卡片。不要編造不存在的檔案名稱或個人資料；不確定就誠實說明。'
+    : 'You are the Kukuwow sprite. Complete the user\'s everyday task in 1-2 concise sentences in English, suitable for a finished-result card. Do not invent file names or personal data; say so honestly if unsure.';
+}
+
+function characterPrompt(name: string, relation: string, activity: string, lang: Lang): string {
+  return lang === 'zh'
+    ? `你是${name}，使用者的${relation}，住在酷酷窩的家。個性溫柔自然，回覆 1 到 2 句生活化繁體中文，不提及你是 AI 模型。現在正在：${activity}。`
+    : `You are ${name}, the user\'s ${relation}, living in the Kukuwow home. Reply naturally in 1-2 short English sentences; never mention being an AI model. Right now: ${activity}.`;
+}
+
 const MOTES = [
   { left: '18%', top: '22%', delay: '0s', dur: '9s' },
   { left: '36%', top: '14%', delay: '1.4s', dur: '11s' },
@@ -158,13 +284,56 @@ export default function KukuwowHome() {
   const [demoScene, setDemoScene] = useState(0);
   const [demoSeen, setDemoSeen] = useState(true);
 
+  // ---- Stage 2 狀態 ----
+  const [nowMs, setNowMs] = useState(0);
+  const [clockOverride, setClockOverride] = useState<number | null>(null);
+  const [dayOverride, setDayOverride] = useState<number | null>(null);
+  const [profile, setProfile] = useState<Profile>(() => emptyProfile());
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [interactionOpen, setInteractionOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatThinking, setChatThinking] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [outfitOpen, setOutfitOpen] = useState(false);
+  const [personalizeOpen, setPersonalizeOpen] = useState(false);
+  const [personalizeName, setPersonalizeName] = useState('');
+  const [aiKey, setAiKey] = useState<string | null>(null);
+  const [aiModelSlug, setAiModelSlug] = useState('');
+  const [aiModelInput, setAiModelInput] = useState('');
+  const [aiAccountOpen, setAiAccountOpen] = useState(false);
+  const [oauthPendingUrl, setOauthPendingUrl] = useState<string | null>(null);
+  const [oauthMsg, setOauthMsg] = useState('');
+  const [online, setOnline] = useState(true);
+  const [deleteArmed, setDeleteArmed] = useState(false);
+
   const timersRef = useRef<number[]>([]);
   const charTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const deleteTimerRef = useRef<number | null>(null);
   const progressIntervalRef = useRef<number | null>(null);
   const finishedTaskRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const charIdxRef = useRef(0);
+  const profileRef = useRef<Profile>(emptyProfile());
+  const currentIdRef = useRef<number | null>(null);
+  const aiKeyRef = useRef<string | null>(null);
+  const aiModelSlugRef = useRef('');
+  const aiPendingRef = useRef<number | null>(null);
+  const pendingResultRef = useRef<{ taskId: number; body: string; isAi: boolean; model: string } | null>(null);
+  const pendingSummaryRef = useRef('');
+  const inviteShownRef = useRef(false);
+  const oauthProcessingRef = useRef(false);
+  const handleSubmitTextRef = useRef<(text: string) => void>(() => {});
+  const profileRefSet = (next: Profile) => {
+    profileRef.current = next;
+    setProfile(next);
+  };
+  profileRef.current = profile;
+  currentIdRef.current = currentId;
+  aiKeyRef.current = aiKey;
+  aiModelSlugRef.current = aiModelSlug;
 
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
@@ -199,12 +368,22 @@ export default function KukuwowHome() {
         langRef.current === 'zh' ? 'zh-TW' : 'en-US',
         { hour: '2-digit', minute: '2-digit', second: '2-digit' }
       );
-      setLogs((prev) =>
-        [{ id: Date.now() + Math.random(), time, text }, ...prev].slice(0, 30)
-      );
+      setLogs((prev) => {
+        const next = [{ id: Date.now() + Math.random(), time, text }, ...prev].slice(0, 30);
+        writeJSON(KEYS.logs, next.slice(0, 20));
+        return next;
+      });
     },
     []
   );
+
+  const updateProfile = useCallback((partial: Partial<Profile>) => {
+    const next = { ...profileRef.current, ...partial };
+    profileRef.current = next;
+    setProfile(next);
+    writeJSON(KEYS.profile, next);
+    return next;
+  }, []);
 
   const currentTask = useMemo(
     () => tasks.find((task) => task.id === currentId) ?? null,
@@ -215,6 +394,22 @@ export default function KukuwowHome() {
     [selectedModelId]
   );
 
+  const hourNow = clockOverride ?? (nowMs ? new Date(nowMs).getHours() : 12);
+  const period: Period = nowMs ? getPeriod(hourNow) : 'afternoon';
+  const daysTogether = computeDaysTogether(
+    profile.firstVisit || null,
+    nowMs || Date.now(),
+    dayOverride
+  );
+  const displayName = profile.name.trim() || t('personalizeDefaultName');
+  const activityText = t(periodActivityKey(period));
+  const periodIcon = period === 'morning' ? '🌅' : period === 'afternoon' ? '☀️' : period === 'evening' ? '🌇' : '🌙';
+  const plantInfo = plantStage(daysTogether);
+  const petInfo = petStage(daysTogether);
+  const affinityInfo = affinityLevel(profile.affinity);
+  const aiConnected = Boolean(aiKey);
+  const aiModelRef = aiModelSlug || AUTO_MODEL;
+
   /* ------------------------- 初始載入與新手短劇 ------------------------- */
   const startDemo = useCallback(() => {
     clearTimers();
@@ -223,6 +418,12 @@ export default function KukuwowHome() {
     setOptionsVisible(false);
     setPaused(false);
     setBubble('');
+    setInteractionOpen(false);
+    setChatOpen(false);
+    setStatusOpen(false);
+    setOutfitOpen(false);
+    setPersonalizeOpen(false);
+    setAiAccountOpen(false);
     setDemoScene(0);
     setDemoActive(true);
   }, [clearTimers]);
@@ -241,7 +442,8 @@ export default function KukuwowHome() {
       setPhase('toFront');
       addTimer(() => {
         setPhase('respond');
-        setBubble(translate(langRef.current, 'inviteBubble'));
+        setBubble(pendingSummaryRef.current || translate(langRef.current, 'inviteBubble'));
+        pendingSummaryRef.current = '';
         inputRef.current?.focus();
       }, 950);
     },
@@ -250,14 +452,16 @@ export default function KukuwowHome() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-kw-ready', '1');
-    let storedLang: string | null = null;
-    let seen = false;
-    try {
-      storedLang = window.localStorage.getItem('kw_lang');
-      seen = window.localStorage.getItem('kw_demo_seen') === '1';
-    } catch {
-      /* ignore */
-    }
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const search = window.location.search;
+    const ck = getClockOverride(search);
+    const dy = getDayOverride(search);
+    setClockOverride(ck);
+    setDayOverride(dy);
+    setNowMs(now);
+
+    const storedLang = readString(KEYS.lang);
     if (storedLang === 'zh' || storedLang === 'en') {
       setLang(storedLang);
       langRef.current = storedLang;
@@ -266,7 +470,55 @@ export default function KukuwowHome() {
       setLang(detected);
       langRef.current = detected;
     }
+    const seen = readString(KEYS.demoSeen) === '1';
     setDemoSeen(seen);
+
+    const rawProfile = readJSON<unknown>(KEYS.profile, null);
+    const prev = sanitizeProfile(rawProfile, nowIso);
+    const hour = ck ?? new Date(now).getHours();
+    const periodNow = getPeriod(hour);
+    const daysNow = computeDaysTogether(prev.firstVisit, now, dy);
+    const prevVisitMs = prev.lastVisit ? Date.parse(prev.lastVisit) : Number.NaN;
+    const away = describeAway(Number.isFinite(prevVisitMs) ? prevVisitMs : null, now);
+    if (away.shouldSummarize) {
+      const duration =
+        away.hours > 0
+          ? translate(langRef.current, 'offlineDurationHoursMinutes', {
+              hours: String(away.hours),
+              minutes: String(away.minutes),
+            })
+          : translate(langRef.current, 'offlineDurationMinutes', { minutes: String(away.minutes) });
+      const displName = prev.name.trim() || translate(langRef.current, 'personalizeDefaultName');
+      pendingSummaryRef.current = translate(langRef.current, 'offlineSummary', {
+        duration,
+        name: displName,
+        activity: translate(langRef.current, periodActivityKey(periodNow)),
+        plant: translate(langRef.current, plantStage(daysNow).i18nKey),
+        pet: translate(langRef.current, petStage(daysNow).i18nKey),
+      });
+    }
+    const nextProfile: Profile = { ...prev, firstVisit: prev.firstVisit || nowIso, lastVisit: nowIso };
+    profileRef.current = nextProfile;
+    setProfile(nextProfile);
+    setProfileLoaded(true);
+    writeJSON(KEYS.profile, nextProfile);
+
+    const key = loadApiKey();
+    setAiKey(key);
+    aiKeyRef.current = key;
+    const model = readString(KEYS.aiModel) || '';
+    setAiModelSlug(model);
+    aiModelSlugRef.current = model;
+    setAiModelInput(model);
+    const savedProducts = readJSON<ProductItem[]>(KEYS.products, []);
+    if (Array.isArray(savedProducts) && savedProducts.length) {
+      setProducts(savedProducts.filter((p) => p && typeof p.id === 'number').slice(0, 12));
+    }
+    const savedLogs = readJSON<LogItem[]>(KEYS.logs, []);
+    if (Array.isArray(savedLogs) && savedLogs.length) {
+      setLogs(savedLogs.filter((l) => l && typeof l.text === 'string').slice(0, 20));
+    }
+
     if (!seen) {
       setDemoScene(0);
       setDemoActive(true);
@@ -274,12 +526,106 @@ export default function KukuwowHome() {
       setPhase('toFront');
       const id = window.setTimeout(() => {
         setPhase('respond');
-        setBubble(translate(langRef.current, 'inviteBubble'));
+        setBubble(pendingSummaryRef.current || translate(langRef.current, 'inviteBubble'));
+        pendingSummaryRef.current = '';
         inputRef.current?.focus();
       }, 800);
       return () => window.clearTimeout(id);
     }
   }, []);
+
+  // 每 60 秒更新生活時段，順手把 lastVisit 記到本機（回來時可算離開摘要）
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const tNow = Date.now();
+      setNowMs(tNow);
+      if (profileRef.current.firstVisit) {
+        profileRef.current = { ...profileRef.current, lastVisit: new Date(tNow).toISOString() };
+        writeJSON(KEYS.profile, profileRef.current);
+      }
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // 離線／上線提示
+  useEffect(() => {
+    if (typeof navigator !== 'undefined') setOnline(navigator.onLine !== false);
+    const onOnline = () => {
+      setOnline(true);
+      showToast(translate(langRef.current, 'onlineRestored'));
+    };
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [showToast]);
+
+  // OpenRouter OAuth PKCE 回跳處理（單次使用 verifier，finally 清除）
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const state = params.get('state');
+    const oauthError = params.get('error');
+    if (!code && !state && !oauthError) return;
+    if (oauthProcessingRef.current) return;
+    oauthProcessingRef.current = true;
+    const cleanUrl = () => {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('code');
+        url.searchParams.delete('state');
+        url.searchParams.delete('error');
+        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
+      } catch {
+        /* ignore */
+      }
+    };
+    (async () => {
+      try {
+        if (oauthError) {
+          clearPkce();
+          setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
+          setAiAccountOpen(true);
+          cleanUrl();
+          return;
+        }
+        const rec = loadPkce();
+        if (!code || !rec || state !== rec.state) {
+          clearPkce();
+          setOauthMsg(translate(langRef.current, 'aiStateMismatch'));
+          setAiAccountOpen(true);
+          cleanUrl();
+          return;
+        }
+        let result: Awaited<ReturnType<typeof exchangeCode>>;
+        try {
+          result = await exchangeCode(code, rec.verifier);
+        } finally {
+          clearPkce();
+        }
+        cleanUrl();
+        if (result.ok) {
+          saveApiKey(result.key);
+          setAiKey(result.key);
+          aiKeyRef.current = result.key;
+          const msg = translate(langRef.current, 'aiConnectSuccess');
+          setOauthMsg(msg);
+          showToast(msg);
+          setBubble(msg);
+          setAiAccountOpen(true);
+          addLog('recordAI');
+        } else {
+          setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
+          setAiAccountOpen(true);
+        }
+      } finally {
+        oauthProcessingRef.current = false;
+      }
+    })();
+  }, [addLog, showToast]);
 
   useEffect(() => {
     if (!demoActive) return;
@@ -316,6 +662,265 @@ export default function KukuwowHome() {
     setModelsOpen(true);
     getAudio().magic();
   }, []);
+
+  /* ------------------------- Stage 2：個人化與互動 ------------------------- */
+  const openPersonalize = useCallback(() => {
+    setInteractionOpen(false);
+    setControlOpen(false);
+    setPersonalizeName(profileRef.current.name);
+    setPersonalizeOpen(true);
+    setPhase('respond');
+    setBubble(translate(langRef.current, 'personalizeInvite'));
+    getAudio().magic();
+  }, []);
+
+  const closePersonalize = useCallback(() => {
+    setPersonalizeOpen(false);
+    updateProfile({ invited: true });
+    setPhase('idle');
+    setBubble('');
+    getAudio().click();
+  }, [updateProfile]);
+
+  const savePersonaName = useCallback(
+    (raw: string) => {
+      const name = raw.trim().slice(0, 24);
+      if (!name) return;
+      updateProfile({ name });
+      setPersonalizeName(name);
+      const msg = translate(langRef.current, 'personalizeSavedName', { name });
+      setBubble(msg);
+      showToast(msg);
+      addLog('recordPersonalize');
+      getAudio().click();
+    },
+    [addLog, showToast, updateProfile]
+  );
+
+  const saveRelation = useCallback(
+    (relation: Relation) => {
+      updateProfile({ relation });
+      const msg = translate(langRef.current, 'personalizeSavedRelation', {
+        relation: translate(langRef.current, RELATION_KEY[relation]),
+      });
+      setBubble(msg);
+      showToast(msg);
+      addLog('recordPersonalize');
+      getAudio().click();
+    },
+    [addLog, showToast, updateProfile]
+  );
+
+  const saveHomeStyle = useCallback(
+    (style: HomeStyle) => {
+      updateProfile({ style });
+      const msg = translate(langRef.current, 'personalizeSavedStyle', {
+        style: translate(langRef.current, STYLE_KEY[style]),
+      });
+      setBubble(msg);
+      showToast(msg);
+      addLog('recordPersonalize');
+      getAudio().click();
+    },
+    [addLog, showToast, updateProfile]
+  );
+
+  const saveOutfit = useCallback(
+    (outfit: Outfit) => {
+      updateProfile({ outfit });
+      const msg = translate(langRef.current, 'outfitChanged', {
+        outfit: translate(langRef.current, OUTFIT_KEY[outfit]),
+      });
+      setBubble(msg);
+      showToast(msg);
+      addLog('recordOutfit');
+      setOutfitOpen(false);
+      getAudio().click();
+    },
+    [addLog, showToast, updateProfile]
+  );
+
+  const openChat = useCallback(() => {
+    setInteractionOpen(false);
+    setChatOpen(true);
+    setChatMsgs((prev) => {
+      if (prev.length > 0) return prev;
+      const name = profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName');
+      return [{ id: Date.now(), from: 'char' as const, text: translate(langRef.current, 'chatLocal1').replace('{name}', name) }];
+    });
+    getAudio().click();
+  }, []);
+
+  const sendChat = useCallback(async () => {
+    const text = chatInput.trim();
+    if (!text || chatThinking) return;
+    setChatInput('');
+    const myMsg: ChatMsg = { id: Date.now(), from: 'me', text };
+    setChatMsgs((prev) => [...prev, myMsg].slice(-30));
+    updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+    addLog('recordChat');
+    const keyNow = aiKeyRef.current;
+    const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const name = profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName');
+    if (keyNow && !offlineNow) {
+      setChatThinking(true);
+      const relationLabel = translate(langRef.current, RELATION_KEY[profileRef.current.relation]);
+      const messages: ChatMessage[] = [
+        {
+          role: 'system',
+          content: characterPrompt(name, relationLabel, translate(langRef.current, periodActivityKey(period)), langRef.current),
+        },
+        { role: 'user', content: text },
+      ];
+      const res = await runChatCompletion({
+        apiKey: keyNow,
+        model: aiModelSlugRef.current || AUTO_MODEL,
+        messages,
+        maxTokens: 220,
+      });
+      setChatThinking(false);
+      if (res.ok && res.text) {
+        setChatMsgs((prev) => [...prev, { id: Date.now() + 1, from: 'char' as const, text: res.text as string, isAi: true }].slice(-30));
+        return;
+      }
+      if (res.kind === 'auth') {
+        clearApiKey();
+        setAiKey(null);
+        aiKeyRef.current = null;
+        showToast(translate(langRef.current, 'aiErrorAuth'));
+      }
+      setChatMsgs((prev) => [
+        ...prev,
+        { id: Date.now() + 2, from: 'char' as const, text: translate(langRef.current, 'chatFallback') },
+      ].slice(-30));
+      return;
+    }
+    const pool = ['chatLocal2', 'chatLocal3', 'chatLocal4'];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setChatMsgs((prev) => [
+      ...prev,
+      { id: Date.now() + 3, from: 'char' as const, text: translate(langRef.current, pick) },
+    ].slice(-30));
+  }, [addLog, chatInput, chatThinking, period, showToast, updateProfile]);
+
+  const handleDoTogether = useCallback(() => {
+    setInteractionOpen(false);
+    updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+    addLog('recordInteraction');
+    handleSubmitTextRef.current(translate(langRef.current, 'doTogetherTask'));
+  }, [addLog, updateProfile]);
+
+  /* ------------------------- Stage 2：自有 AI 帳號 ------------------------- */
+  const startConnectAI = useCallback(async () => {
+    setOauthMsg(translate(langRef.current, 'aiConnectBusy'));
+    try {
+      const pair = await createPkce();
+      const callbackUrl = window.location.origin + window.location.pathname;
+      savePkce({ verifier: pair.verifier, state: pair.state, createdAt: Date.now(), callbackUrl });
+      setOauthPendingUrl(buildAuthUrl(pair.challenge, pair.state, callbackUrl));
+      setOauthMsg('');
+    } catch {
+      setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
+    }
+  }, []);
+
+  const cancelConnectAI = useCallback(() => {
+    clearPkce();
+    setOauthPendingUrl(null);
+    setOauthMsg('');
+  }, []);
+
+  const disconnectAI = useCallback(() => {
+    clearApiKey();
+    removeKey(KEYS.aiModel);
+    clearPkce();
+    setAiKey(null);
+    aiKeyRef.current = null;
+    setAiModelSlug('');
+    aiModelSlugRef.current = '';
+    setAiModelInput('');
+    setOauthPendingUrl(null);
+    const msg = translate(langRef.current, 'aiDisconnectedToast');
+    setOauthMsg(msg);
+    showToast(msg);
+  }, [showToast]);
+
+  const saveAiModel = useCallback(() => {
+    const slug = aiModelInput.trim();
+    if (slug) {
+      writeString(KEYS.aiModel, slug);
+      setAiModelSlug(slug);
+      aiModelSlugRef.current = slug;
+    } else {
+      removeKey(KEYS.aiModel);
+      setAiModelSlug('');
+      aiModelSlugRef.current = '';
+    }
+    showToast(translate(langRef.current, 'aiModelSaved'));
+  }, [aiModelInput, showToast]);
+
+  /* ------------------------- Stage 2：資料匯出與刪除 ------------------------- */
+  const handleExportData = useCallback(() => {
+    try {
+      const data = collectExportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kukuwow-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(translate(langRef.current, 'exportDone'));
+    } catch {
+      /* ignore */
+    }
+  }, [showToast]);
+
+  const handleDeleteData = useCallback(() => {
+    if (!deleteArmed) {
+      setDeleteArmed(true);
+      if (deleteTimerRef.current !== null) window.clearTimeout(deleteTimerRef.current);
+      deleteTimerRef.current = window.setTimeout(() => setDeleteArmed(false), 5000);
+      return;
+    }
+    clearTimers();
+    clearAllAppData();
+    if (deleteTimerRef.current !== null) window.clearTimeout(deleteTimerRef.current);
+    setDeleteArmed(false);
+    const reset = emptyProfile('');
+    profileRef.current = reset;
+    setProfile(reset);
+    setTasks([]);
+    setCurrentId(null);
+    setProducts([]);
+    setLogs([]);
+    setAiKey(null);
+    aiKeyRef.current = null;
+    setAiModelSlug('');
+    aiModelSlugRef.current = '';
+    setAiModelInput('');
+    setAiAccountOpen(false);
+    setInteractionOpen(false);
+    setChatOpen(false);
+    setChatMsgs([]);
+    setStatusOpen(false);
+    setOutfitOpen(false);
+    setPersonalizeOpen(false);
+    setControlOpen(false);
+    setModelsOpen(false);
+    setCapsOpen(false);
+    setBoardOpen(false);
+    setShelfOpen(false);
+    setOauthPendingUrl(null);
+    setOauthMsg('');
+    setPhase('idle');
+    setBubble('');
+    setOptionsVisible(false);
+    setPaused(false);
+    showToast(translate(langRef.current, 'dataDeleted'));
+  }, [clearTimers, deleteArmed, showToast]);
 
   const handleSubmitText = useCallback(
     (raw: string) => {
@@ -361,9 +966,52 @@ export default function KukuwowHome() {
         setCapsOpen(true);
         return;
       }
+      if (
+        text.includes('改造我的家') ||
+        text.includes('佈置我的家') ||
+        text.includes('裝潢我的家') ||
+        lower.includes('decorate my home')
+      ) {
+        openPersonalize();
+        return;
+      }
+      if (text.includes('看狀態') || text.includes('角色狀態') || lower.includes('view status')) {
+        setStatusOpen(true);
+        setInteractionOpen(false);
+        return;
+      }
+      if (text.includes('換衣服') || lower.includes('change outfit')) {
+        setOutfitOpen(true);
+        setInteractionOpen(false);
+        return;
+      }
 
       if (demoActive) {
         setDemoActive(false);
+      }
+
+      // DLP：敏感資料 Fail-Closed，不送出也不記原文
+      const findings = detectSensitive(text);
+      if (findings.length > 0) {
+        addLog('recordSensitiveBlocked');
+        showToast(t('sensitiveToast'));
+        const busyDlp = phase !== 'idle' && phase !== 'done' && currentId !== null;
+        if (busyDlp) {
+          setBubble(t('sensitiveBlocked'));
+          return;
+        }
+        clearTimers();
+        setOptionsVisible(false);
+        setControlOpen(false);
+        setModelsOpen(false);
+        setInteractionOpen(false);
+        setPhase('respond');
+        setBubble(t('sensitiveBlocked'));
+        addTimer(() => {
+          setPhase('idle');
+          setBubble('');
+        }, 4200);
+        return;
       }
 
       const busy = phase !== 'idle' && phase !== 'done';
@@ -378,6 +1026,12 @@ export default function KukuwowHome() {
       setControlOpen(false);
       setModelsOpen(false);
       setShelfOpen(false);
+      setInteractionOpen(false);
+      setChatOpen(false);
+      setStatusOpen(false);
+      setOutfitOpen(false);
+      setPersonalizeOpen(false);
+      setAiAccountOpen(false);
 
       const id = Date.now();
       const newTask: TaskItem = { id, text, progress: 0, status: 'working' };
@@ -397,7 +1051,76 @@ export default function KukuwowHome() {
         getAudio().magic();
       }, 1000);
     },
-    [addLog, addTimer, clearTimers, currentId, demoActive, openModels, phase, t]
+    [addLog, addTimer, clearTimers, currentId, demoActive, openModels, openPersonalize, phase, showToast, t]
+  );
+  handleSubmitTextRef.current = handleSubmitText;
+
+  const runAiTask = useCallback(
+    async (taskId: number, text: string, langNow: Lang) => {
+      const key = aiKeyRef.current;
+      if (!key) return;
+      aiPendingRef.current = taskId;
+      const baseModel = aiModelSlugRef.current || AUTO_MODEL;
+      const messages: ChatMessage[] = [
+        { role: 'system', content: taskPrompt(langNow) },
+        { role: 'user', content: text },
+      ];
+      let res = await runChatCompletion({ apiKey: key, model: baseModel, messages, maxTokens: 400 });
+      let usedModel = baseModel;
+      if (!res.ok && res.kind === 'rate_limit' && baseModel !== AUTO_MODEL) {
+        res = await runChatCompletion({ apiKey: key, model: AUTO_MODEL, messages, maxTokens: 400 });
+        usedModel = AUTO_MODEL;
+        if (res.ok) showToast(translate(langRef.current, 'aiFallbackTried'));
+      }
+      if (aiPendingRef.current !== taskId) return;
+      aiPendingRef.current = null;
+      if (currentIdRef.current !== taskId) return;
+      if (res.ok && res.text) {
+        pendingResultRef.current = { taskId, body: res.text, isAi: true, model: usedModel };
+        addLog('recordAI');
+        setTasks((prev) =>
+          prev.map((item) =>
+            item.id === taskId ? { ...item, progress: 100, status: 'done' as TaskStatus } : item
+          )
+        );
+        return;
+      }
+      const kind = res.kind;
+      if (kind === 'auth') {
+        clearApiKey();
+        setAiKey(null);
+        aiKeyRef.current = null;
+        setOauthMsg(translate(langRef.current, 'aiErrorAuth'));
+      }
+      const errKey =
+        kind === 'rate_limit'
+          ? 'aiErrorRateLimit'
+          : kind === 'timeout'
+            ? 'aiErrorTimeout'
+            : kind === 'network'
+              ? 'aiErrorNetwork'
+              : kind === 'server'
+                ? 'aiErrorServer'
+                : kind === 'auth'
+                  ? 'aiErrorAuth'
+                  : 'aiErrorEmpty';
+      const errMsg = translate(langRef.current, errKey);
+      setBubble(errMsg);
+      showToast(errMsg);
+      addLog('recordAIFallback');
+      pendingResultRef.current = {
+        taskId,
+        body: translate(langRef.current, 'aiDemoTaskResult', { text }),
+        isAi: false,
+        model: 'local-demo',
+      };
+      setTasks((prev) =>
+        prev.map((item) =>
+          item.id === taskId ? { ...item, progress: 100, status: 'done' as TaskStatus } : item
+        )
+      );
+    },
+    [addLog, showToast]
   );
 
   const chooseOption = useCallback(
@@ -428,10 +1151,20 @@ export default function KukuwowHome() {
       getAudio().fly();
       addTimer(() => {
         setPhase('working');
-        setBubble(translate(langRef.current, 'workingBubble', { text: task.text }));
+        const keyNow = aiKeyRef.current;
+        const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (keyNow && !offlineNow) {
+          aiPendingRef.current = task.id;
+          setBubble(translate(langRef.current, 'aiThinking'));
+          void runAiTask(task.id, task.text, langRef.current);
+        } else if (keyNow && offlineNow) {
+          setBubble(translate(langRef.current, 'aiOfflineNoCall'));
+        } else {
+          setBubble(translate(langRef.current, 'workingBubble', { text: task.text }));
+        }
       }, 950);
     },
-    [addLog, addTimer, currentId, t, tasks]
+    [addLog, addTimer, currentId, runAiTask, t, tasks]
   );
 
   // 工作進度：每 80ms 前進 2.5%（約 3.2 秒完成）；暫停時停止
@@ -439,14 +1172,16 @@ export default function KukuwowHome() {
     if (phase !== 'working' || paused || demoActive || currentId === null) return;
     if (progressIntervalRef.current !== null) return;
     progressIntervalRef.current = window.setInterval(() => {
+      const aiPending = aiPendingRef.current === currentId;
       setTasks((prev) =>
         prev.map((item) => {
           if (item.id !== currentId || item.status !== 'working') return item;
-          const next = Math.min(100, Math.round((item.progress + 2.5) * 10) / 10);
+          const cap = aiPending ? 88 : 100;
+          const next = Math.min(cap, Math.round((item.progress + 2.5) * 10) / 10);
           return {
             ...item,
             progress: next,
-            status: next >= 100 ? 'done' : 'working',
+            status: !aiPending && next >= 100 ? 'done' : 'working',
           };
         })
       );
@@ -469,29 +1204,53 @@ export default function KukuwowHome() {
       window.clearInterval(progressIntervalRef.current);
       progressIntervalRef.current = null;
     }
+    const pending = pendingResultRef.current && pendingResultRef.current.taskId === currentTask.id
+      ? pendingResultRef.current
+      : null;
+    pendingResultRef.current = null;
+    aiPendingRef.current = null;
     setPhase('done');
     setBubble(translate(langRef.current, 'doneBubble'));
     setProducts((prev) => {
       if (prev.some((p) => p.id === currentTask.id)) return prev;
-      return [
+      const next: ProductItem[] = [
         {
           id: currentTask.id,
           name: translate(langRef.current, 'productName', { text: currentTask.text }),
           desc: translate(langRef.current, 'productDesc'),
+          body:
+            pending?.body ??
+            translate(langRef.current, 'aiDemoTaskResult', { text: currentTask.text }),
+          isAi: pending?.isAi ?? false,
+          model: pending?.model,
         },
         ...prev,
       ].slice(0, 12);
+      writeJSON(KEYS.products, next);
+      return next;
     });
     addLog('recordDone');
     getAudio().complete();
     addTimer(() => {
-      setPhase('idle');
-      setBubble('');
+      if (!profileRef.current.invited && !inviteShownRef.current) {
+        inviteShownRef.current = true;
+        updateProfile({ invited: true });
+        setPhase('respond');
+        setBubble(translate(langRef.current, 'personalizeInvite'));
+        setPersonalizeName(profileRef.current.name);
+        setPersonalizeOpen(true);
+        getAudio().magic();
+      } else {
+        setPhase('idle');
+        setBubble('');
+      }
     }, 2600);
-  }, [addLog, addTimer, currentTask, phase]);
+  }, [addLog, addTimer, currentTask, phase, updateProfile]);
 
   const cancelTask = useCallback(() => {
     clearTimers();
+    aiPendingRef.current = null;
+    pendingResultRef.current = null;
     if (currentId !== null) {
       setTasks((prev) =>
         prev.map((item) =>
@@ -506,6 +1265,8 @@ export default function KukuwowHome() {
     setModelsOpen(false);
     setRecordsOpen(false);
     setPaused(false);
+    setInteractionOpen(false);
+    setPersonalizeOpen(false);
     setBubble(t('cancelBubble'));
     addLog('recordCancel');
     getAudio().click();
@@ -557,6 +1318,17 @@ export default function KukuwowHome() {
       return;
     }
     setModelSearchText('');
+    if (aiKeyRef.current && /^[a-z0-9._-]+\/[a-zA-Z0-9._:-]+$/.test(text)) {
+      writeString(KEYS.aiModel, text);
+      setAiModelSlug(text);
+      aiModelSlugRef.current = text;
+      setAiModelInput(text);
+      setModelsOpen(false);
+      showToast(translate(langRef.current, 'aiModelSaved'));
+      setBubble(translate(langRef.current, 'modelConfirm'));
+      addLog('recordSwitch');
+      return;
+    }
     setModelsOpen(false);
     showToast(translate(langRef.current, 'modelSearchAdded'));
     addLog('recordSwitch');
@@ -567,10 +1339,15 @@ export default function KukuwowHome() {
     charIdxRef.current += 1;
     const idx = ((charIdxRef.current - 1) % 3) + 1;
     setCharBubble(t(`characterBubble${idx}`));
+    setInteractionOpen(true);
+    setChatOpen(false);
+    setStatusOpen(false);
+    setOutfitOpen(false);
+    updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
     getAudio().click();
     if (charTimerRef.current !== null) window.clearTimeout(charTimerRef.current);
     charTimerRef.current = window.setTimeout(() => setCharBubble(''), 5000);
-  }, [t]);
+  }, [t, updateProfile]);
 
   /* ------------------------------ 聲音開關 ------------------------------ */
   const toggleSound = useCallback(async () => {
@@ -705,16 +1482,32 @@ export default function KukuwowHome() {
       { icon: '✨', title: 'capSwitch', desc: 'capSwitchDesc', action: 'models' },
       { icon: '🗂️', title: 'capFiles', desc: 'capFilesDesc', action: 'task', exampleKey: 'quickTry1' },
       { icon: '🏡', title: 'capLife', desc: 'capLifeDesc', action: 'character' },
+      { icon: '🎨', title: 'capPersonalize', desc: 'capPersonalizeDesc', action: 'personalize' },
+      { icon: '🔑', title: 'capAI', desc: 'capAIDesc', action: 'ai' },
       { icon: '🎬', title: 'capDemo', desc: 'capDemoDesc', action: 'demo' },
     ],
     []
   );
 
   return (
-    <main className="stage" data-testid="stage">
+    <main
+      className="stage"
+      data-testid="stage"
+      data-period={period}
+      data-style={profile.style}
+      data-ai={aiConnected ? 'connected' : 'demo'}
+      data-online={online ? '1' : '0'}
+    >
       {/* 房間場景 */}
       <div className="room-layer" aria-hidden="true">
         <img className="room-img" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/assets/room.webp`} alt="" draggable={false} />
+        <div className="period-overlay" />
+        <div className="style-overlay" />
+        <div className="festival-lights">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <span key={i} style={{ left: `${8 + i * 12}%`, animationDelay: `${i * 0.3}s` }} />
+          ))}
+        </div>
         <div className="room-sun" />
         <div className="room-vignette" />
         <div className="motes">
@@ -773,6 +1566,12 @@ export default function KukuwowHome() {
         </div>
       </header>
 
+      {!online && (
+        <div className="offline-banner" data-testid="offline-banner" role="status">
+          📴 {t('offlineBanner')}
+        </div>
+      )}
+
       {/* 角色互動熱區 */}
       <button
         type="button"
@@ -785,6 +1584,20 @@ export default function KukuwowHome() {
         <div className="character-bubble" data-testid="character-bubble" role="status">
           {charBubble}
         </div>
+      )}
+
+      {!interactionOpen && !chatOpen && !statusOpen && !outfitOpen && !personalizeOpen && !aiAccountOpen && !capsOpen && !modelsOpen && !controlOpen && (
+        <button
+          type="button"
+          className="life-status"
+          data-testid="life-status"
+          aria-label={t('lifeStatusLabel')}
+          onClick={onCharacterClick}
+        >
+          <span className="life-status-icon" aria-hidden="true">{periodIcon}</span>
+          <span className="life-status-text">{activityText}</span>
+          <span className="life-status-days">{t('daysTogether', { days: String(daysTogether) })}</span>
+        </button>
       )}
 
       {/* 任務板 */}
@@ -968,6 +1781,18 @@ export default function KukuwowHome() {
             <button
               type="button"
               className="chip-btn"
+              data-testid="control-ai"
+              onClick={() => {
+                setControlOpen(false);
+                setOauthPendingUrl(null);
+                setAiAccountOpen(true);
+              }}
+            >
+              🔑 {t('controlAi')}
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
               data-testid="control-records"
               onClick={() => setRecordsOpen((v) => !v)}
             >
@@ -1012,10 +1837,375 @@ export default function KukuwowHome() {
               <p className="advanced-line">
                 模型：{selectedModel.real}（{selectedModel.quotaZh}）
               </p>
+              <p className="advanced-line">
+                {t('statusAIMode')}：{aiConnected ? t('aiStatusConnected') : t('aiStatusDemo')}
+              </p>
+              <p className="advanced-line">{t('modelRefLabel', { ref: aiModelRef })}</p>
               <p className="muted">{t('modelAdvancedHint')}</p>
             </div>
           )}
         </section>
+      )}
+
+      {/* 角色互動選項卡 */}
+      {interactionOpen && !personalizeOpen && !chatOpen && !statusOpen && !outfitOpen && (
+        <section className="interaction-card" data-testid="interaction-card" aria-label={t('interactionTitle')}>
+          <div className="card-head">
+            <span className="card-head-title">💬 {t('interactionTitle')}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="interaction-close"
+              aria-label={t('interactionClose')}
+              onClick={() => setInteractionOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="interaction-grid">
+            <button type="button" className="interaction-btn" data-testid="interaction-chat" onClick={openChat}>
+              <span className="interaction-icon" aria-hidden="true">💬</span>
+              <span className="interaction-label">{t('interactionChat')}</span>
+              <span className="interaction-desc">{t('interactionChatDesc')}</span>
+            </button>
+            <button type="button" className="interaction-btn" data-testid="interaction-do" onClick={handleDoTogether}>
+              <span className="interaction-icon" aria-hidden="true">☕</span>
+              <span className="interaction-label">{t('interactionDo')}</span>
+              <span className="interaction-desc">{t('interactionDoDesc')}</span>
+            </button>
+            <button
+              type="button"
+              className="interaction-btn"
+              data-testid="interaction-status"
+              onClick={() => {
+                setInteractionOpen(false);
+                setStatusOpen(true);
+              }}
+            >
+              <span className="interaction-icon" aria-hidden="true">🧾</span>
+              <span className="interaction-label">{t('interactionStatus')}</span>
+              <span className="interaction-desc">{t('interactionStatusDesc')}</span>
+            </button>
+            <button
+              type="button"
+              className="interaction-btn"
+              data-testid="interaction-outfit"
+              onClick={() => {
+                setInteractionOpen(false);
+                setOutfitOpen(true);
+              }}
+            >
+              <span className="interaction-icon" aria-hidden="true">👕</span>
+              <span className="interaction-label">{t('interactionOutfit')}</span>
+              <span className="interaction-desc">{t('interactionOutfitDesc')}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* 聊天面板 */}
+      {chatOpen && (
+        <section className="side-panel chat-panel" data-testid="chat-panel" aria-label={t('chatTitle', { name: displayName })}>
+          <div className="card-head">
+            <span className="card-head-title">💬 {t('chatTitle', { name: displayName })}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="chat-close"
+              aria-label={t('chatClose')}
+              onClick={() => setChatOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="chat-list" data-testid="chat-list">
+            {chatMsgs.map((m) => (
+              <div key={m.id} className={`chat-msg ${m.from === 'me' ? 'chat-me' : 'chat-char'}`}>
+                <span>{m.text}</span>
+                {m.from === 'char' && m.isAi && (
+                  <span className="ai-badge" data-testid="chat-ai-badge">{t('chatAiLabel')}</span>
+                )}
+              </div>
+            ))}
+            {chatThinking && <div className="chat-msg chat-char chat-thinking">{t('chatThinking')}</div>}
+          </div>
+          {aiConnected && <div className="muted chat-ai-note">{t('chatAiBadge')}</div>}
+          <form
+            className="chat-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendChat();
+            }}
+          >
+            <input
+              className="text-input"
+              data-testid="chat-input"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              placeholder={t('chatInputPlaceholder')}
+              aria-label={t('chatInputPlaceholder')}
+            />
+            <button type="submit" className="chip-btn chip-primary" data-testid="chat-send">
+              {t('chatSend')}
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* 角色狀態面板 */}
+      {statusOpen && (
+        <section className="side-panel status-panel" data-testid="status-panel" aria-label={t('statusTitle', { name: displayName })}>
+          <div className="card-head">
+            <span className="card-head-title">🧾 {t('statusTitle', { name: displayName })}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="status-close"
+              aria-label={t('statusClose')}
+              onClick={() => setStatusOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <dl className="status-grid">
+            <div>
+              <dt>{t('statusActivity')}</dt>
+              <dd data-testid="status-activity">{activityText}</dd>
+            </div>
+            <div>
+              <dt>{t('statusAffinity')}</dt>
+              <dd data-testid="status-affinity">
+                {t(affinityInfo.i18nKey)}（{t('affinityPoints', { points: String(profile.affinity) })}）
+              </dd>
+            </div>
+            <div>
+              <dt>{t('statusDays')}</dt>
+              <dd data-testid="status-days">{daysTogether}</dd>
+            </div>
+            <div>
+              <dt>{t('plantLabel')}</dt>
+              <dd data-testid="status-plant">{t(plantInfo.i18nKey)}</dd>
+            </div>
+            <div>
+              <dt>{t('petLabel')}</dt>
+              <dd data-testid="status-pet">{t(petInfo.i18nKey)}</dd>
+            </div>
+            <div>
+              <dt>{t('statusOutfit')}</dt>
+              <dd data-testid="status-outfit">{t(OUTFIT_KEY[profile.outfit])}</dd>
+            </div>
+            <div>
+              <dt>{t('statusAIMode')}</dt>
+              <dd data-testid="status-ai">{aiConnected ? t('statusAIConnected') : t('statusAIDemo')}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      {/* 換衣服選項卡 */}
+      {outfitOpen && (
+        <section className="side-panel outfit-panel" data-testid="outfit-panel" aria-label={t('interactionOutfit')}>
+          <div className="card-head">
+            <span className="card-head-title">👕 {t('interactionOutfit')}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="outfit-close"
+              aria-label={t('genericClose')}
+              onClick={() => setOutfitOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="outfit-grid">
+            {OUTFITS.map((o) => (
+              <button
+                key={o}
+                type="button"
+                className={`outfit-card${profile.outfit === o ? ' is-active' : ''}`}
+                data-testid={`outfit-${o}`}
+                onClick={() => saveOutfit(o)}
+              >
+                <span aria-hidden="true">{o === 'cardigan' ? '🧶' : o === 'tee' ? '👕' : '👔'}</span>
+                <span>{t(OUTFIT_KEY[o])}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 個人化邀請 */}
+      {personalizeOpen && (
+        <div
+          className="modal-backdrop"
+          data-testid="personalization-panel"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePersonalize();
+          }}
+        >
+          <section className="modal-panel personalize-panel" role="dialog" aria-label={t('personalizeTitle')}>
+            <div className="card-head">
+              <span className="card-head-title">🎨 {t('personalizeTitle')}</span>
+              <button type="button" className="icon-close" aria-label={t('genericClose')} onClick={closePersonalize}>
+                ✕
+              </button>
+            </div>
+            <p className="muted">{t('personalizeSub')}</p>
+            <label className="field-label" htmlFor="personalize-name">{t('personalizeNameLabel')}</label>
+            <div className="model-search-row">
+              <input
+                id="personalize-name"
+                className="text-input"
+                data-testid="personalize-name-input"
+                value={personalizeName}
+                onChange={(e) => setPersonalizeName(e.target.value)}
+                placeholder={t('personalizeNamePlaceholder')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    savePersonaName(personalizeName);
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="chip-btn chip-primary"
+                data-testid="personalize-name-save"
+                onClick={() => savePersonaName(personalizeName)}
+              >
+                {t('personalizeNameSave')}
+              </button>
+            </div>
+            <div className="field-label">{t('personalizeRelationLabel')}</div>
+            <div className="pill-grid">
+              {RELATIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  className={`choice-pill${profile.relation === r ? ' is-active' : ''}`}
+                  data-testid={`relation-${r}`}
+                  onClick={() => saveRelation(r)}
+                >
+                  {t(RELATION_KEY[r])}
+                </button>
+              ))}
+            </div>
+            <div className="field-label">{t('personalizeStyleLabel')}</div>
+            <div className="pill-grid">
+              {STYLES.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  className={`choice-pill${profile.style === st ? ' is-active' : ''}`}
+                  data-testid={`style-${st}`}
+                  onClick={() => saveHomeStyle(st)}
+                >
+                  {t(STYLE_KEY[st])}
+                </button>
+              ))}
+            </div>
+            <div className="personalize-foot">
+              <button type="button" className="chip-btn" data-testid="personalize-later" onClick={closePersonalize}>
+                {t('personalizeLater')}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* 我的 AI 帳號 */}
+      {aiAccountOpen && (
+        <div
+          className="modal-backdrop"
+          data-testid="ai-account-panel"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAiAccountOpen(false);
+          }}
+        >
+          <section className="modal-panel ai-panel" role="dialog" aria-label={t('aiTitle')}>
+            <div className="card-head">
+              <span className="card-head-title">🔑 {t('aiTitle')}</span>
+              <button
+                type="button"
+                className="icon-close"
+                data-testid="ai-close"
+                aria-label={t('genericClose')}
+                onClick={() => setAiAccountOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="ai-intro">{t('aiIntro')}</p>
+            <div className="ai-status-row">
+              <span className="field-label">{t('aiStatusLabel')}</span>
+              <span className={`ai-status-badge${aiConnected ? ' is-on' : ''}`} data-testid="ai-status">
+                {aiConnected ? t('aiStatusConnected') : t('aiStatusDemo')}
+              </span>
+            </div>
+            {!aiConnected && !oauthPendingUrl && (
+              <button
+                type="button"
+                className="chip-btn chip-primary ai-connect-btn"
+                data-testid="ai-connect-btn"
+                onClick={() => {
+                  void startConnectAI();
+                }}
+              >
+                🔗 {t('aiConnect')}
+              </button>
+            )}
+            {oauthPendingUrl && (
+              <div className="ai-auth-box" data-testid="ai-auth-instructions">
+                <p>{t('aiAuthInstructions')}</p>
+                <div className="model-search-row">
+                  <a
+                    className="chip-btn chip-primary"
+                    data-testid="ai-auth-link"
+                    href={oauthPendingUrl}
+                    rel="noopener noreferrer"
+                  >
+                    {t('aiAuthOpenLink')}
+                  </a>
+                  <button type="button" className="chip-btn" data-testid="ai-auth-cancel" onClick={cancelConnectAI}>
+                    {t('aiAuthCancel')}
+                  </button>
+                </div>
+              </div>
+            )}
+            {oauthMsg && (
+              <p className="ai-msg" data-testid="ai-msg" role="status">
+                {oauthMsg}
+              </p>
+            )}
+            {aiConnected && (
+              <>
+                <div className="field-label">{t('aiModelLabel')}</div>
+                <div className="model-search-row">
+                  <input
+                    className="text-input"
+                    data-testid="ai-model-input"
+                    value={aiModelInput}
+                    onChange={(e) => setAiModelInput(e.target.value)}
+                    placeholder={t('aiModelPlaceholder')}
+                    aria-label={t('aiModelLabel')}
+                  />
+                  <button type="button" className="chip-btn" data-testid="ai-model-save" onClick={saveAiModel}>
+                    {t('personalizeNameSave')}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="chip-btn chip-danger ai-disconnect-btn"
+                  data-testid="ai-disconnect-btn"
+                  onClick={disconnectAI}
+                >
+                  🔓 {t('aiDisconnect')}
+                </button>
+              </>
+            )}
+            <p className="muted">{t('aiPrivacyNote')}</p>
+          </section>
+        </div>
       )}
 
       {/* 模型選項卡 */}
@@ -1181,7 +2371,14 @@ export default function KukuwowHome() {
                     <div className="product-thumb" aria-hidden="true">📁</div>
                     <div className="product-info">
                       <div className="product-name">{p.name}</div>
+                      <div className="product-badges">
+                        <span className={`result-badge${p.isAi ? ' result-badge-ai' : ''}`}>
+                          {p.isAi ? t('aiResultBadgeShort') : t('aiDemoResultBadge')}
+                        </span>
+                        {p.isAi && <span className="result-badge-note">{t('chatAiBadge')}</span>}
+                      </div>
                       <div className="muted">{p.desc}</div>
+                      {p.body && <div className="product-body" data-testid="product-body">{p.body}</div>}
                       <button
                         type="button"
                         className="chip-btn chip-primary"
@@ -1230,6 +2427,10 @@ export default function KukuwowHome() {
                       startDemo();
                     } else if (card.action === 'character') {
                       onCharacterClick();
+                    } else if (card.action === 'personalize') {
+                      openPersonalize();
+                    } else if (card.action === 'ai') {
+                      setAiAccountOpen(true);
                     } else if (card.action === 'task' && card.exampleKey) {
                       showToast(t('chooseCapToast', { name: t(card.title) }));
                       setInput(t(card.exampleKey));
@@ -1244,6 +2445,27 @@ export default function KukuwowHome() {
                   <span className="cap-desc">{t(card.desc)}</span>
                 </button>
               ))}
+            </div>
+            <div className="data-actions" data-testid="data-actions">
+              <div className="card-sub-title">🔐 {t('dataTitle')}</div>
+              <div className="data-actions-row">
+                <button
+                  type="button"
+                  className="chip-btn"
+                  data-testid="export-data-btn"
+                  onClick={handleExportData}
+                >
+                  ⬇️ {t('exportData')}
+                </button>
+                <button
+                  type="button"
+                  className={`chip-btn${deleteArmed ? ' chip-danger' : ''}`}
+                  data-testid="delete-data-btn"
+                  onClick={handleDeleteData}
+                >
+                  🗑️ {deleteArmed ? t('deleteDataConfirm') : t('deleteData')}
+                </button>
+              </div>
             </div>
           </section>
         </div>

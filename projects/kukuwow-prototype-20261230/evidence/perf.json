@@ -1,17 +1,18 @@
 {
-  "interactive4gMs": 2095,
+  "interactive4gMs": 2176,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 515,
-    "load": 2087,
-    "transfer": 3537
+    "dcl": 592,
+    "load": 2169,
+    "transfer": 4179
   },
-  "respondMs": 1020,
+  "respondMs": 1019,
   "respondBudgetMs": 4000,
-  "avgFps": 60.3,
+  "avgFps": 60.2,
   "fpsTarget": 50,
   "consoleErrors": [],
   "networkHosts": [
-    "127.0.0.1:8931"
+    "127.0.0.1:8931",
+    "openrouter.ai"
   ]
 }

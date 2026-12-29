@@ -1,0 +1,36 @@
+(node:3401769) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/dlp.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ luhnValid：有效／無效卡號與非數字輸入 (1.367593ms)
+✔ detectSensitive：台灣身分證（前後不接英數字） (1.746022ms)
+✔ detectSensitive：信用卡號需空格/連字符可選且通過 Luhn (0.693927ms)
+✔ detectSensitive：密碼 keyword + 分隔符 + 值 (0.296817ms)
+✔ detectSensitive：API key（sk- 前綴或 api_key= 形式） (0.290348ms)
+✔ detectSensitive：私鑰片段 (1.708384ms)
+✔ detectSensitive：一般句子不誤報 (0.169293ms)
+✔ detectSensitive：多種類型同時命中且依類型去重 (0.232896ms)
+(node:3401770) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/life.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ getPeriod：四時段邊界（早晨 6–10／午後 11–16／傍晚 17–21／夜晚 22–5） (1.438885ms)
+✔ getPeriod：hour 對 24 取模並整數化（含負數與小數） (1.167267ms)
+✔ getClockOverride：合法 0–23 整數；非法/缺回 null (0.611008ms)
+✔ getDayOverride：合法 1–3650 整數；非法/缺回 null (0.260376ms)
+✔ periodActivityKey：四時段對應文案 key (0.2013ms)
+✔ computeDaysTogether：override 合法優先，不改寫真實資料 (0.231155ms)
+✔ computeDaysTogether：首次拜訪起算（不足一天算第 1 天；無效回 1） (0.211249ms)
+✔ plantStage：1–2 小芽、3–6 小盆、>=7 開花（含 i18nKey） (1.104784ms)
+✔ petStage：1–13 幼貓、14–59 成貓、>=60 穩重貓（含 i18nKey） (0.364238ms)
+✔ affinityLevel：0–9／10–29／30–59／60+ 四級與 key (0.361401ms)
+✔ nextAffinity：+1 並夾在 0–100 (0.201752ms)
+✔ describeAway：>=30 分鐘才摘要；29 分鐘與未來時間回 false/0/0 (0.262774ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.1667

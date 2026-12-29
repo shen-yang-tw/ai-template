@@ -32,9 +32,10 @@ MIME = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".ico": "image/x-icon",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
     ".woff2": "font/woff2",
 }
-COMPRESSIBLE = {".html", ".js", ".css", ".json", ".txt", ".svg"}
+COMPRESSIBLE = {".html", ".js", ".css", ".json", ".txt", ".svg", ".webmanifest"}
 _GZIP_CACHE: dict[tuple[str, float, int], bytes] = {}
 
 
@@ -95,7 +96,8 @@ class Handler(BaseHTTPRequestHandler):
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": (
                 "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                "script-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self'; "
+                "script-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai; "
+                "media-src 'self'; worker-src 'self'; manifest-src 'self'; "
                 "frame-ancestors 'none'; base-uri 'self'"
             ),
         }

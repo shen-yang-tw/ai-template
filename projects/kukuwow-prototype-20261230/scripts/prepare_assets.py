@@ -3,7 +3,7 @@
 
 - room.webp  -> public/assets/room.webp（1600x900，品質 78，目標 <250KB）
 - sprite.webp（純黑底）-> public/assets/sprite.webp（480px RGBA 透明底，保留發光邊）
-- 同時輸出 public/icon.png（128）作為 App 圖示
+- 同時輸出 public/icon.png（128）與 icon-192.png／icon-512.png（PWA manifest）
 
 用法：python3 scripts/prepare_assets.py（在專案目錄執行）
 """
@@ -112,13 +112,17 @@ def prepare_sprite() -> None:
     if old_png.exists():
         old_png.unlink()
 
-    # App 圖示：把透明小精靈放在溫暖的底色上（128px 小檔）
-    icon_bg = Image.new("RGB", (128, 128), (255, 238, 205))
-    sprite = canvas.resize((116, 116), Image.LANCZOS)
-    icon_bg.paste(sprite, (6, 7), sprite)
-    icon_path = ROOT / "public" / "icon.png"
-    icon_bg.save(icon_path, "PNG", optimize=True)
-    print(f"icon.png -> {icon_path.stat().st_size} bytes")
+    # App 圖示：把透明小精靈放在溫暖的底色上（128 / 192 / 512）
+    for size in (128, 192, 512):
+        icon_bg = Image.new("RGB", (size, size), (255, 238, 205))
+        inner = int(size * 0.9)
+        sprite = canvas.resize((inner, inner), Image.LANCZOS)
+        offset = (size - inner) // 2
+        icon_bg.paste(sprite, (offset, offset + int(size * 0.01)), sprite)
+        name = "icon.png" if size == 128 else f"icon-{size}.png"
+        icon_path = ROOT / "public" / name
+        icon_bg.save(icon_path, "PNG", optimize=True)
+        print(f"{name} -> {icon_path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
