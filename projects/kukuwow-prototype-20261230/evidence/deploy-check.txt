@@ -1,9 +1,11 @@
-=== Deploy check 2026-12-30T00:33:08+08:00 ===
-200 8889 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
+=== Deploy check 2026-12-30T00:41:04+08:00 ===
+200 10489 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
 200 178260 image/webp  https://shen-yang-tw.github.io/ai-template/assets/room.webp
-200 31714 image/webp  https://shen-yang-tw.github.io/ai-template/assets/sprite.webp
-200 12667 image/png  https://shen-yang-tw.github.io/ai-template/icon.png
-css=/ai-template/_next/static/css/d2d2b8ee5da92425.css
-css 200 28418 text/css; charset=utf-8
-\n酷酷窩\n🔕\n🎬\n💡\n📋 今日任務\n0\n點看全部 ›\n🗄️ 成品架\n0\n點看成品 ›\n待命中\n1 / 5\n\n"
-}
+200 24292 image/webp  https://shen-yang-tw.github.io/ai-template/assets/sprite.webp
+200 11562 image/png  https://shen-yang-tw.github.io/ai-template/icon.png
+css=/ai-template/_next/static/chunks/0kui_s86152wx.css
+css 200 26194 text/css; charset=utf-8
+js=/ai-template/_next/static/chunks/0uyl-6artxdov.js
+js 200 16905 application/javascript; charset=utf-8
+<title>酷酷窩 kukuwow｜動畫小樣原型
+<html lang="zh-Hant">

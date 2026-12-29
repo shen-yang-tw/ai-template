@@ -1,0 +1,41 @@
+{
+  "gate": "交付閘門（L1，門檻≥90）",
+  "scorer": "openrouter/qwen/qwen3.8-flash（工廠監督者，strong，獨立評分，非執行工人）",
+  "scorer_session": "本會話（Orca 主會話）",
+  "worker": "opencode/deepseek-v4.1-flash-free（ses_d3d64fe09ffe9xwVecMfYpGwtK，不同模型）",
+  "timestamp": "2026-12-30T00:55:00+08:00",
+  "score": 94,
+  "result": "PASS",
+  "breakdown": {
+    "goal_40": 38,
+    "quality_20": 19,
+    "verification_20": 18,
+    "compliance_20": 19
+  },
+  "independent_checks_by_scorer": [
+    "curl https://shen-yang-tw.github.io/ai-template/ → HTTP 200，10489B（與 deploy-check.txt 一致）",
+    "curl http://192.168.72.119:8931/ → HTTP 200；ps 確認 PID 3346570 serve.py 常駐存活",
+    "evidence/ 與 screenshots/ 檔案逐一存在（含 dom-desktop/mobile.json、flow-test、perf.json、npm audit、驗收評分 log）",
+    "perf.json 實值核對：interactive4gMs 2095（≤3000）、avgFps 60.3（≥50）、respondMs 1020（≤4000）、consoleErrors 0、networkHosts 僅本機"
+  ],
+  "deductions": {
+    "goal": "模型卡／任務為本機模擬（屬小樣範圍內）、Safari 語音支援未實機驗證，扣2",
+    "quality": "typecheck.txt 為 0 字节空檔佐證較弱、舊 delivery-score-qwen.json 為未完成 log（已由本檔取代），扣1",
+    "verification": "無實機手機（僅 Chrome headless 模擬）、音效未實聽（皆工具限制，已列風險），扣2",
+    "compliance": "ntfy 公開 topic 與 Pages 公開連結為已知風險並已提醒，扣1"
+  },
+  "hardgate_checklist": {
+    "監督者登記與選擇": "PASS（registry＋程式檢查）",
+    "派工證據": "PASS（監督≠工人、子會話 ID、煙霧 SMOKE_OK）",
+    "獨立評分": "PASS（本檔，Qwen 非工人）",
+    "雙端可開連結": "PASS（Pages 200＋區網 200，評分者實測）",
+    "部署與自動更新": "PASS（Actions run 52565767690）",
+    "程式檢查": "PASS（tsc/build/frontend_stack/full_factory_gate/audit 0）",
+    "畫面無裁切": "PASS（DOM 檢查 0 失敗、截圖齊）",
+    "nohup 常駐": "PASS（server_keepalive_check）",
+    "手機通知": "PASS（notify_phone_check --send）",
+    "免費優先": "PASS（工人免費池，429 自動重試有紀錄）",
+    "公開連結提醒": "PASS（報告與畫面皆有）",
+    "一頁報告8節": "PASS"
+  }
+}
