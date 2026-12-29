@@ -190,5 +190,10 @@ temp/
 
 # --- 專案專屬與私有規則（ai-template 僅保留工廠模板，排除 projects/） ---
 # 專案只推專案資料夾到自己的 repo；工作區 repo（ai-template）不含 projects/
+# 例外：酷酷窩動畫小樣原型（2026-12-30）需經 GitHub Pages 自動部署上線（硬閘門），
+# 僅納入本專案原始碼與交付證據，其餘 projects/ 仍排除。
 projects/
+!projects/
+projects/*
+!projects/kukuwow-prototype-20261230/
 # AGENTS.local.md

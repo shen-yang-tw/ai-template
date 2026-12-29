@@ -1,0 +1,120 @@
+{
+  "data": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "rects": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900,
+        "right": 1440,
+        "bottom": 900
+      },
+      "task-board": {
+        "x": 1177,
+        "y": 75,
+        "w": 246,
+        "h": 92,
+        "right": 1422,
+        "bottom": 167
+      },
+      "shelf": {
+        "x": 16,
+        "y": 705,
+        "w": 231,
+        "h": 92,
+        "right": 247,
+        "bottom": 797
+      },
+      "dock": {
+        "x": 360,
+        "y": 826,
+        "w": 720,
+        "h": 60,
+        "right": 1080,
+        "bottom": 886
+      },
+      "input": {
+        "x": 420,
+        "y": 834,
+        "w": 600,
+        "h": 44,
+        "right": 1020,
+        "bottom": 878
+      },
+      "send-btn": {
+        "x": 1028,
+        "y": 834,
+        "w": 44,
+        "h": 44,
+        "right": 1072,
+        "bottom": 878
+      },
+      "mic-btn": {
+        "x": 368,
+        "y": 834,
+        "w": 44,
+        "h": 44,
+        "right": 412,
+        "bottom": 878
+      },
+      "sprite": {
+        "x": 570,
+        "y": 174,
+        "w": 300,
+        "h": 300,
+        "right": 870,
+        "bottom": 474
+      },
+      "character-hotspot": {
+        "x": 374,
+        "y": 225,
+        "w": 346,
+        "h": 594,
+        "right": 720,
+        "bottom": 819
+      }
+    },
+    "topBtns": [
+      {
+        "w": 94,
+        "h": 42,
+        "label": "開啟聲音"
+      },
+      {
+        "w": 94,
+        "h": 42,
+        "label": "重看短劇"
+      },
+      {
+        "w": 94,
+        "h": 42,
+        "label": "我會什麼"
+      }
+    ],
+    "overflow": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "bodyScrollWidth": 1440
+    },
+    "phase": "respond",
+    "plaque": {
+      "x": 678,
+      "y": 138,
+      "right": 762,
+      "bottom": 166
+    },
+    "bubble": {
+      "x": 620,
+      "y": 85,
+      "right": 820,
+      "bottom": 128
+    }
+  },
+  "fails": []
+}

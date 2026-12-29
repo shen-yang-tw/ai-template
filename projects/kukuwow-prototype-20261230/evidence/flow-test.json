@@ -1,0 +1,189 @@
+{
+  "time": "2026-12-29T16:31:05.716Z",
+  "base": "http://127.0.0.1:8931/",
+  "desktop": {
+    "respondMs": 1032
+  },
+  "mobile": {
+    "respondMs": 1034,
+    "consoleErrorsBeforeMobile": 0
+  },
+  "perf": {
+    "interactive4gMs": 1897,
+    "budgetMs": 3000,
+    "navTiming": {
+      "dcl": 512,
+      "load": 1892,
+      "transfer": 3277
+    },
+    "respondMs": 1025,
+    "respondBudgetMs": 4000,
+    "avgFps": 60.2,
+    "fpsTarget": 50,
+    "consoleErrors": [],
+    "networkHosts": [
+      "127.0.0.1:8931"
+    ]
+  },
+  "results": [
+    {
+      "name": "首次開啟自動播放短劇（可跳過）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DOM desktop 無裁切/溢出/遮擋、按鈕尺寸合格",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "小精靈飛到正前方 respond ≤ 4000ms",
+      "ok": true,
+      "detail": "1032ms"
+    },
+    {
+      "name": "小精靈複述使用者重點",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "暫停時任務進度停止",
+      "ok": true,
+      "detail": "23 -> 23"
+    },
+    {
+      "name": "繼續後任務進度前進",
+      "ok": true,
+      "detail": "23 -> 38"
+    },
+    {
+      "name": "模型卡含四張模型＋找不到想要的",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "點模型卡即切換、小精靈外觀模型變更",
+      "ok": true,
+      "detail": "model=fast"
+    },
+    {
+      "name": "切換模型後模型卡關閉、任務未中斷",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "控制卡看紀錄有內容",
+      "ok": true,
+      "detail": "items=7"
+    },
+    {
+      "name": "進階資訊顯示模型名稱與額度",
+      "ok": true,
+      "detail": "模型：Gemini Flash（免費（每週剩 72%））"
+    },
+    {
+      "name": "任務完成、進度 100%",
+      "ok": true,
+      "detail": "100%"
+    },
+    {
+      "name": "成品架全螢幕顯示完成品",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "成品架返回房間",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "任務板全螢幕顯示已完成狀態",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "點角色有生活化對話回應",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "我會什麼能力清單可開",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "口語「換英文」切換英文介面",
+      "ok": true,
+      "detail": "Say something, e.g. tidy up yesterday’s files"
+    },
+    {
+      "name": "口語「換中文」切回中文介面",
+      "ok": true,
+      "detail": "說一句話，例如：幫我整理昨天的檔案"
+    },
+    {
+      "name": "選「先不用」取消任務並白話回報",
+      "ok": true,
+      "detail": "好，先取消這個任務，需要再叫我。"
+    },
+    {
+      "name": "模型卡最後一張「找不到想要的？」可開搜尋卡",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重看短劇可重新播放",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "手機首次開啟短劇可跳過",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DOM mobile 無裁切/溢出/遮擋、按鈕尺寸合格",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "手機選項卡/氣泡/小精靈在視窗內",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "手機完整流程可完成",
+      "ok": true,
+      "detail": "respond=1034ms"
+    },
+    {
+      "name": "4G 等效首屏可互動 ≤ 3000ms",
+      "ok": true,
+      "detail": "1897ms (DCL 512ms)"
+    },
+    {
+      "name": "飛行段平均 FPS ≥ 50",
+      "ok": true,
+      "detail": "60.2 fps"
+    },
+    {
+      "name": "飛到正面 respond ≤ 4000ms（效能重測）",
+      "ok": true,
+      "detail": "1025ms"
+    },
+    {
+      "name": "無第三方網路請求（零外部 CDN／追蹤）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Console 無致命錯誤",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "httpErrors": [],
+  "pass": true
+}

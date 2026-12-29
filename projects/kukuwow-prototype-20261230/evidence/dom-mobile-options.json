@@ -1,0 +1,39 @@
+{
+  "cards": [
+    {
+      "x": 8,
+      "y": 684,
+      "right": 128,
+      "bottom": 760,
+      "h": 76
+    },
+    {
+      "x": 135,
+      "y": 684,
+      "right": 255,
+      "bottom": 760,
+      "h": 76
+    },
+    {
+      "x": 262,
+      "y": 684,
+      "right": 382,
+      "bottom": 760,
+      "h": 76
+    }
+  ],
+  "bubble": {
+    "x": 55,
+    "y": 141,
+    "right": 335,
+    "bottom": 180
+  },
+  "sprite": {
+    "x": 104,
+    "y": 211,
+    "right": 290,
+    "bottom": 397
+  },
+  "innerWidth": 390,
+  "innerHeight": 844
+}

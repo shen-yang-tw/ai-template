@@ -1,0 +1,120 @@
+{
+  "data": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "rects": {
+      "stage": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "right": 390,
+        "bottom": 844
+      },
+      "task-board": {
+        "x": 204,
+        "y": 61,
+        "w": 177,
+        "h": 56,
+        "right": 380,
+        "bottom": 117
+      },
+      "shelf": {
+        "x": 10,
+        "y": 61,
+        "w": 138,
+        "h": 56,
+        "right": 148,
+        "bottom": 117
+      },
+      "dock": {
+        "x": 8,
+        "y": 778,
+        "w": 374,
+        "h": 56,
+        "right": 382,
+        "bottom": 834
+      },
+      "input": {
+        "x": 64,
+        "y": 784,
+        "w": 262,
+        "h": 44,
+        "right": 326,
+        "bottom": 828
+      },
+      "send-btn": {
+        "x": 332,
+        "y": 784,
+        "w": 44,
+        "h": 44,
+        "right": 376,
+        "bottom": 828
+      },
+      "mic-btn": {
+        "x": 14,
+        "y": 784,
+        "w": 44,
+        "h": 44,
+        "right": 58,
+        "bottom": 828
+      },
+      "sprite": {
+        "x": 105,
+        "y": 214,
+        "w": 179,
+        "h": 179,
+        "right": 285,
+        "bottom": 394
+      },
+      "character-hotspot": {
+        "x": 55,
+        "y": 270,
+        "w": 265,
+        "h": 473,
+        "right": 320,
+        "bottom": 743
+      }
+    },
+    "topBtns": [
+      {
+        "w": 44,
+        "h": 44,
+        "label": "開啟聲音"
+      },
+      {
+        "w": 44,
+        "h": 44,
+        "label": "重看短劇"
+      },
+      {
+        "w": 44,
+        "h": 44,
+        "label": "我會什麼"
+      }
+    ],
+    "overflow": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "bodyScrollWidth": 390
+    },
+    "phase": "respond",
+    "plaque": {
+      "x": 157,
+      "y": 184,
+      "right": 232,
+      "bottom": 208
+    },
+    "bubble": {
+      "x": 104,
+      "y": 141,
+      "right": 286,
+      "bottom": 180
+    }
+  },
+  "fails": []
+}
