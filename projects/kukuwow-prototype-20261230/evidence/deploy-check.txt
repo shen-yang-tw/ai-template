@@ -1,13 +1,10 @@
 === 第五階段部署檢查 evidence/deploy-check.txt ===
 時間：2026-12-30
-commit：ed7cb71e30e814bdffdec6be440a0a41fc59edde
-workflow run：52705974767（Deploy 酷酷窩原型 to GitHub Pages）conclusion=success
+最終應用 commit：03fd9ed82fb5a6d8c445994db17a77ec1cc3db1b（修正 Pixi 角色 256 畫布與待機呼吸）
+workflow run：52708431443（Deploy 酷酷窩原型 to GitHub Pages）conclusion=success
+先前部署：ed7cb71（run 52705974767 success）、d3669a8（run 52707169080 success）
 部署 URL：https://shen-yang-tw.github.io/ai-template/ → HTTP 200
-資產抽檢：
-- assets/stage5/panoramas/living.webp → 200
-- assets/stage5/sprites/pot-seed-8.webp → 200
-- assets/stage5/spine/male.json → 200
-- assets/stage5/turnaround/cat.webp → 200
-- assets/stage5/angles/cat-0.webp → 200
+資產抽檢：assets/stage5/panoramas/living.webp 200、sprites/pot-seed-8.webp 200、spine/male.json 200、turnaround/cat.webp 200、angles/cat-0.webp 200
 部署站 e2e-stage5：45/45 PASS（evidence/flow-test-stage5.json base=deploy URL）
-部署站真連線寵物＋人物聊天：PASS（evidence/stage5-live-chat.txt/.json）
+部署站真連線寵物＋人物聊天：PASS（evidence/stage5-live-chat.txt/.json，HTTP 200、nonce 命中、金鑰不外洩）
+部署站媒體稽核：PASS（evidence/stage5-media-audit.txt）

@@ -1,6 +1,6 @@
 {
-  "time": "2026-12-30T08:04:18.539Z",
-  "base": "http://127.0.0.1:8931/",
+  "time": "2026-12-30T08:08:07.513Z",
+  "base": "https://shen-yang-tw.github.io/ai-template/",
   "passed": 45,
   "failed": 0,
   "total": 45,
@@ -20,7 +20,7 @@
     {
       "name": "拖曳全景 240px → PSV yaw 改變 ≥30°（0.5rad）",
       "ok": true,
-      "detail": "delta=5.97rad angle=342"
+      "detail": "delta=5.98rad angle=342"
     },
     {
       "name": "視差分層：家具/人物動物/前景 transform 不同且都隨 yaw 改變",
@@ -115,17 +115,17 @@
     {
       "name": "小精靈完成任務後自動打包成品包上架商店（格式/版本/作者/權限）",
       "ok": true,
-      "detail": "{\"id\":\"sprite-task-1798617812558\",\"version\":\"1.0.0\"}"
+      "detail": "{\"id\":\"sprite-task-1798618042035\",\"version\":\"1.0.0\"}"
     },
     {
       "name": "商店頁有官方區／使用者創作區／搜尋骨架",
       "ok": true,
-      "detail": "pkg=sprite-task-1798617812558"
+      "detail": "pkg=sprite-task-1798618042035"
     },
     {
       "name": "商店成品包可安裝（先跳權限同意）且只寫自己的 kw_pkg_ 範圍",
       "ok": true,
-      "detail": "[{\"id\":\"sprite-task-1798617812558\",\"version\":\"1.0.0\",\"installedAt\":1798617818797,\"enabled\":true}]"
+      "detail": "[{\"id\":\"sprite-task-1798618042035\",\"version\":\"1.0.0\",\"installedAt\":1798618048251,\"enabled\":true}]"
     },
     {
       "name": "成品包更新版本號遞增且保留舊版歷史",
@@ -195,7 +195,7 @@
     {
       "name": "一鍵匯出完整備份 JSON（含自訂/世界/商店/記憶，不含 AI 金鑰）",
       "ok": true,
-      "detail": "bytes=4576"
+      "detail": "bytes=4572"
     },
     {
       "name": "清除本機後匯入備份→家與自訂/商店完整還原",

@@ -1,7 +1,7 @@
-=== 第五階段 e2e（http://127.0.0.1:8931/）===
+=== 第五階段 e2e（https://shen-yang-tw.github.io/ai-template/）===
 [PASS] Photo Sphere Viewer 載入 equirectangular 全景（5 場景檔案存在） — {"engine":"photo-sphere-viewer","ready":"true","canvas":true,"yawApi":true,"yaw0":0}
 [PASS] 五張 2:1 全景圖皆 HTTP 200 — [["living",200],["bedroom",200],["kitchen",200],["bathroom",200],["courtyard",200]]
-[PASS] 拖曳全景 240px → PSV yaw 改變 ≥30°（0.5rad） — delta=5.97rad angle=342
+[PASS] 拖曳全景 240px → PSV yaw 改變 ≥30°（0.5rad） — delta=5.98rad angle=342
 [PASS] 視差分層：家具/人物動物/前景 transform 不同且都隨 yaw 改變 — ["translateX(119.7px)","translateX(273.6px)","translateX(444.6px)"]
 [PASS] 8 個角色 Spine JSON/atlas 完整（≥10 bones、≥8 slots、≥5 animations、11 圖層） — {"male":"11/8/6/11","female":"11/8/6/11","cat":"11/8/6/11","dog":"11/8/6/11","rabbit":"11/8/6/11","bird":"11/8/6/11","hamster":"11/8/6/11","sprite":"11/8/6/11"}
 [PASS] PixiJS + Spine 渲染人物/寵物/小精靈 canvas（骨骼動畫） — [{"actor":"male","renderer":"pixi","spine":"true","ready":"true","canvas":true,"anim":"sit"},{"actor":"female","renderer":"pixi","spine":"true","ready":"true","canvas":true,"anim":"sit"},{"actor":"cat","renderer":"pixi","spine":"true","ready":"true","canvas":true,"anim":"sit"},{"actor":"dog","renderer":"pixi","spine":"true","ready":"true","canvas":true,"anim":"sit"},{"actor":"sprite","renderer":"pixi","spine":"true","ready":"true","canvas":true,"anim":"idle"}]
@@ -20,9 +20,9 @@
 [PASS] 節日活動（中秋）跟真實日期走＋可互動 — 🥮 今天是中秋節庭院烤肉 / 中秋夜的庭院升起炭火，大家圍著烤棉花
 [PASS] 自訂即時套用場景（髮色/服裝/身高體型/寵物種類/盆器） — {"hairColor":"blonde","outfit":"hoodie","body":"tall","species":"rabbit","potStyle":"blue"}
 [PASS] 自訂重整後仍保留（localStorage） — {"hairColor":"blonde","species":"rabbit"}
-[PASS] 小精靈完成任務後自動打包成品包上架商店（格式/版本/作者/權限） — {"id":"sprite-task-1798617812558","version":"1.0.0"}
-[PASS] 商店頁有官方區／使用者創作區／搜尋骨架 — pkg=sprite-task-1798617812558
-[PASS] 商店成品包可安裝（先跳權限同意）且只寫自己的 kw_pkg_ 範圍 — [{"id":"sprite-task-1798617812558","version":"1.0.0","installedAt":1798617818797,"enabled":true}]
+[PASS] 小精靈完成任務後自動打包成品包上架商店（格式/版本/作者/權限） — {"id":"sprite-task-1798618042035","version":"1.0.0"}
+[PASS] 商店頁有官方區／使用者創作區／搜尋骨架 — pkg=sprite-task-1798618042035
+[PASS] 商店成品包可安裝（先跳權限同意）且只寫自己的 kw_pkg_ 範圍 — [{"id":"sprite-task-1798618042035","version":"1.0.0","installedAt":1798618048251,"enabled":true}]
 [PASS] 成品包更新版本號遞增且保留舊版歷史 — 1.0.0→1.0.1
 [PASS] 成品包可回復舊版（保留歷史） — v=1.0.2 history=2
 [PASS] 成品包可移除並清除 installed 記錄
@@ -36,7 +36,7 @@
 [PASS] AI 花費達 80% 顯示白話警告（估算花費/上限） — 提醒：AI 估算花費已達 84%（US$4.20 / US$5.00），接近上限
 [PASS] AI 花費達 100% 自動停止送出並用白話說明下一步（無英文錯誤碼） — AI 估算花費已達上限 US$5.20 / US$5.00，已自動停止送出。請到
 [PASS] 工程師模式面板：派工指令/模型狀態/花費顯示 — {"usage":"估算花費：US$5.20 / US$5.00（104%）"}
-[PASS] 一鍵匯出完整備份 JSON（含自訂/世界/商店/記憶，不含 AI 金鑰） — bytes=4576
+[PASS] 一鍵匯出完整備份 JSON（含自訂/世界/商店/記憶，不含 AI 金鑰） — bytes=4572
 [PASS] 清除本機後匯入備份→家與自訂/商店完整還原 — {"hair":"red","species":"bird","store":1}
 [PASS] 手機主畫面：六個 44×44 圓鈕＋icon 32px（73%）齊全不溢出 — ["ai-account-btn:44x44/32","engineer-toggle:44x44/32","sound-btn:44x44/32","replay-demo-btn:44x44/32","capabilities-btn:44x44/32","shop-btn:44x44/32"]
 [PASS] 手機狀態文字完整顯示不截斷（無 ellipsis） — {"text":"午後・泡杯茶，看書工作","clipped":false,"overflow":"clip","whiteSpace":"normal"}

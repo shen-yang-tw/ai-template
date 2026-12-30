@@ -1,12 +1,12 @@
 === 第五階段真連線聊天實測（非 mock，真實 OpenRouter API）===
-時間：2026-12-30T07:50:48.756Z
+時間：2026-12-30T08:08:07.975Z
 網址：https://shen-yang-tw.github.io/ai-template/
 模型：nvidia/nemotron-3-ultra-550b-a55b:free（免費模型；金鑰由執行期 opencode auth export 注入測試瀏覽器，不列印）
-寵物（貓）問題：請用一句話回我，開頭要有貓叫聲，並包含代號 PET-OPUN5。
-  氣泡：AI 回覆：喵～主人好，小橘聽到代號 PET-OPUN5 就知道妳要摸摸我了對吧？快來讓我蹭蹭～
+寵物（貓）問題：請用一句話回我，開頭要有貓叫聲，並包含代號 PET-PP6ZW。
+  氣泡：AI 回覆：喵～主人好，小橘聽到代號 PET-PP6ZW 就知道是要給摸摸或點心了喔～🧡
   AI標示：true / 叫聲：true / HTTP：200 / 動作：(無) / 通過：true
-人物（男）問題：請用一句話回我，並包含代號 HUM-NXP6H。
-  氣泡：AI 回覆：手邊這杯茶剛好入喉，代號 HUM-NXP6H 已收到，繼續看書囉。
+人物（男）問題：請用一句話回我，並包含代號 HUM-BJVPA。
+  氣泡：AI 回覆：下午茶香氣正濃，我在書頁間偷閒給你遞杯溫潤的烏龍——代號 HUM-BJVPA 已收到，放心去忙吧。
   AI標示：true / HTTP：200 / 通過：true
 金鑰外洩：false
 截圖：screenshots/stage5-live-chat.png

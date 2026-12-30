@@ -3,7 +3,7 @@
 > 手機與電腦點開連結即可驗收。本階段依使用者第五階段 16 節硬性驗收標準逐項完成並附實測證據；**e2e-stage5 45 組（聚合 100+ 斷言，桌機 1440×900＋手機 390×844）全 PASS**、真連線寵物與人物聊天（非 mock）以真實 OpenRouter 免費模型實測 PASS；**語音實機（麥克風/TTS）與跨裝置雲端同步兩項依規定誠實標「未完成」**，其餘限制詳見第 6 節。
 
 ## 1. 預覽連結與開啟方式
-- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 應用 commit `ed7cb71` push main 觸發 `.github/workflows/deploy-pages.yml` run `52705974767` 成功、文件 commit `d3669a8` run `52707169080` 成功；部署站 e2e-stage5 **45/45 PASS**、真連線聊天 PASS（`evidence/flow-test-stage5.json` base 為 Pages URL、`evidence/deploy-check.txt`）。
+- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 最終應用 commit `03fd9ed`（修正 Pixi 角色 256 畫布與待機呼吸）push main 觸發 `.github/workflows/deploy-pages.yml` run `52708431443` 成功（先前 ed7cb71 run 52705974767、d3669a8 run 52707169080 皆成功）；部署站 e2e-stage5 **45/45 PASS**、真連線聊天 PASS、媒體稽核 PASS（`evidence/flow-test-stage5.json` base 為 Pages URL、`evidence/stage5-live-chat.*`、`evidence/stage5-media-audit.txt`、`evidence/deploy-check.txt`）。
 - **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ —— 以 `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 背景常駐，日誌 `/tmp/opencode/kukuwow-proto.log`，`server_keepalive_check.py` PASS。
 - ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端、無追蹤；OpenRouter 金鑰只存在你的裝置 localStorage（不進匯出、日誌、DOM），照片自訂為 T2-Local 只留本機。
 - 語音：底部麥克風按鈕先顯示權限白話說明，同意才啟用；不同意仍可打字。**實機語音項目未完成（見第 6 節）**，headless 以 `?voiceDemo=1` 測試鉤驗證 UI 流程。
@@ -42,7 +42,7 @@
 | 16 | 安全、隱私、提示詞注入、成品包沙箱 | `security.ts` sanitizeUntrusted（控制字元/HTML/URL/長度）、wrapUntrusted（阻擋 `</UNTRUSTED_DATA>`）、validatePackage（types/permissions/depth≤4/proto 鍵禁止/URL 禁止/icon 安全路徑/SHA）；`stage5-security.test.ts` ≥12 注入樣本全通過；e2e 寵物/商店注入 `<script>` 不執行、純文字顯示、system 固定、記憶入 UNTRUSTED_DATA；照片 T2-Local 同意卡；DLP Fail-Closed；OpenRouter 回應純文字 | `evidence/worker-stage5-core.json`、`evidence/flow-test-stage5.txt`、`SDD-STAGE5.md §16.5` |
 
 ## 4. 本機與部署站實跑結果摘要
-- **e2e-stage5**：本機 45/45 PASS、**部署站**（`E2E_URL=https://shen-yang-tw.github.io/ai-template/`）**45/45 PASS**（`evidence/flow-test-stage5.txt/.json` base 為 Pages URL）；桌面 1440×900＋手機 390×844、console error 0。
+- **e2e-stage5**：本機 45/45 PASS、**部署站**（`E2E_URL=https://shen-yang-tw.github.io/ai-template/`，最終 commit `03fd9ed`／run `52708431443`）**45/45 PASS**（`evidence/flow-test-stage5.txt/.json` base 為 Pages URL）；桌面 1440×900＋手機 390×844、console error 0。
 - **單元測試**：`stage5-core.test.ts`＋`stage5-security.test.ts` **63/63 PASS**（`evidence/worker-stage5-core.json`）；Stage4 既有 112 測試亦保留。
 - **媒體稽核**：`python3 scripts/stage5-media-audit.py` → **PASS**（5 全景 2:1/接縫、27 精靈圖 8 格/非鏡像、8×8 角度切圖、idle/motion/spin 連續像素差與 GIF；`evidence/stage5-media-audit.txt`）。
 - **真連線聊天**：`node scripts/stage5-live-chat.mjs` 本機與**部署站**皆 **PASS**（寵物＋人物真實 OpenRouter HTTP 200、nonce 命中、AI 標示、金鑰不外洩；`evidence/stage5-live-chat.txt/.json`）。
