@@ -1,0 +1,360 @@
+{
+  "base": "http://127.0.0.1:8940/",
+  "time": "2026-12-30T21:55:23.881Z",
+  "desktop": {},
+  "mobile": {},
+  "results": [
+    {
+      "name": "asset_head_brand_sha256",
+      "ok": true,
+      "detail": "dfeccbef6d39"
+    },
+    {
+      "name": "asset_head_intro_sha256",
+      "ok": true,
+      "detail": "de0c42eba7ac"
+    },
+    {
+      "name": "asset_music_sha256_and_license",
+      "ok": true,
+      "detail": "1d7e386c079d"
+    },
+    {
+      "name": "asset_source_sheet_unchanged",
+      "ok": true,
+      "detail": "source"
+    },
+    {
+      "name": "static_bgm_no_synthesis_uses_audio_file",
+      "ok": true,
+      "detail": "bgmBytes=1668"
+    },
+    {
+      "name": "desktop_intro_asset_head_no_frame_center_left_elf",
+      "ok": true,
+      "detail": "{\"ok\":true,\"headSrc\":\"/assets/elves/elf-head-intro.webp\",\"headLoaded\":true,\"headW\":120,\"headH\":132,\"noFrame\":true,\"centerDiff\":0,\"headAbove\":true,\"overlap\":false,\"exact\":true,\"textAlign\":\"left\",\"noReplay\":true,\"btnText\":\"看完了，開始吧\"}"
+    },
+    {
+      "name": "desktop_intro_waits_no_auto_close",
+      "ok": true,
+      "detail": "wait=3500"
+    },
+    {
+      "name": "desktop_brand_head_asset_no_frame_maximized",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/elves/elf-head-brand.webp\",\"loaded\":true,\"w\":52,\"h\":52,\"radius\":\"0px\",\"borderW\":0,\"bg\":\"rgba(0, 0, 0, 0)\",\"text\":\"酷酷窩 動畫小樣原型\"}"
+    },
+    {
+      "name": "desktop_layout_brand_gap_badge0",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"firstBtn\":958,\"badge\":\"0\",\"overflow\":true}"
+    },
+    {
+      "name": "desktop_bgm_default_on_loaded_paused",
+      "ok": true,
+      "detail": "{\"label\":\"關閉聲音\",\"pressed\":\"true\",\"music\":\"on\",\"status\":\"背景音樂已開啟（等待首次互動）\",\"audioSrc\":\"/assets/audio/relaxing-calm-loop.mp3\",\"duration\":19.313469,\"readyState\":4,\"dbg\":{\"soundOn\":true,\"musicOn\":false,\"userMuted\":false,\"paused\":true,\"currentTime\":0,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":false}}"
+    },
+    {
+      "name": "desktop_bgm_plays_on_first_gesture",
+      "ok": true,
+      "detail": "{\"paused\":false,\"t\":0.458934,\"vol\":0.7}"
+    },
+    {
+      "name": "desktop_bgm_currentTime_advances",
+      "ok": true,
+      "detail": "dv=0.45"
+    },
+    {
+      "name": "desktop_bgm_off_by_button",
+      "ok": true,
+      "detail": "{\"label\":\"開啟聲音\",\"pressed\":\"false\",\"music\":\"off\",\"status\":\"背景音樂已關閉\",\"audioSrc\":\"/assets/audio/relaxing-calm-loop.mp3\",\"duration\":19.313469,\"readyState\":4,\"dbg\":{\"soundOn\":false,\"musicOn\":false,\"userMuted\":true,\"paused\":true,\"currentTime\":1.510293,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":false}}"
+    },
+    {
+      "name": "desktop_bgm_on_again",
+      "ok": true,
+      "detail": "{\"label\":\"關閉聲音\",\"pressed\":\"true\",\"music\":\"on\",\"status\":\"背景音樂播放中\",\"audioSrc\":\"/assets/audio/relaxing-calm-loop.mp3\",\"duration\":19.313469,\"readyState\":4,\"dbg\":{\"soundOn\":true,\"musicOn\":true,\"userMuted\":false,\"paused\":false,\"currentTime\":2.018558,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":true}}"
+    },
+    {
+      "name": "desktop_language_switches_to_english",
+      "ok": true,
+      "detail": "{\"lang\":\"en\",\"labels\":[\"Sound Off\",\"Replay\",\"Help\",\"Shop\",\"Engineer\",\"Settings\"],\"taskTitle\":\"Today's Tasks\",\"placeholder\":\"Say something, e.g. organize yesterday's files\",\"panelTitle\":\"Settings\",\"stored\":\"en\"}"
+    },
+    {
+      "name": "desktop_language_persists_and_bgm_armed_after_reload",
+      "ok": true,
+      "detail": "{\"lang\":\"en\",\"label\":\"Sound Off\",\"music\":\"on\",\"dbg\":{\"soundOn\":true,\"musicOn\":false,\"userMuted\":false,\"paused\":true,\"currentTime\":0,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":false},\"intro\":false}"
+    },
+    {
+      "name": "desktop_reload_chat_gesture_plays_audio",
+      "ok": true,
+      "detail": "{\"soundOn\":true,\"musicOn\":true,\"userMuted\":false,\"paused\":false,\"currentTime\":0.44353,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":true}"
+    },
+    {
+      "name": "desktop_language_back_to_zh",
+      "ok": true,
+      "detail": "{\"lang\":\"zh-Hant\",\"label\":\"商店\",\"taskTitle\":\"今日任務\"}"
+    },
+    {
+      "name": "desktop_chat_creates_task_badge1",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"body\":\"1 個任務等待處理\"}"
+    },
+    {
+      "name": "desktop_chat_creates_second_task_badge2",
+      "ok": true,
+      "detail": "badge=2"
+    },
+    {
+      "name": "desktop_task_panel_lists_tasks",
+      "ok": true,
+      "detail": "{\"text\":\"今日任務 把想做的事交給我，我會幫你整理 × 整理昨天的檔案 待處理 第二句話 待處理\",\"count\":2}"
+    },
+    {
+      "name": "desktop_tasks_persist_reload",
+      "ok": true,
+      "detail": "{\"badge\":\"2\",\"intro\":false}"
+    },
+    {
+      "name": "desktop_buy_opens_confirm_before_charge",
+      "ok": true,
+      "detail": "{\"open\":true,\"text\":\"購買確認 確定要購買「南瓜抱枕」（180 星星幣）嗎？ 取消 確定\",\"balance\":\"1,280\",\"overlap\":false,\"chatIn\":true}"
+    },
+    {
+      "name": "desktop_buy_cancel_keeps_balance",
+      "ok": true,
+      "detail": "{\"dialog\":false,\"balance\":\"1,280\",\"btn\":\"購買\"}"
+    },
+    {
+      "name": "desktop_buy_confirm_charges_and_feedback",
+      "ok": true,
+      "detail": "{\"dialog\":false,\"balance\":\"1,100\",\"feedback\":\"已購買「南瓜抱枕」！已放入小窩\",\"btn\":\"已購買\",\"disabled\":true}"
+    },
+    {
+      "name": "desktop_delete_opens_confirm_before_clear",
+      "ok": true,
+      "detail": "{\"open\":true,\"text\":\"刪除確認 確定要刪除所有紀錄嗎？此操作無法復原。 取消 確定\",\"msgs\":4,\"badge\":\"2\",\"history\":157}"
+    },
+    {
+      "name": "desktop_delete_cancel_keeps_data",
+      "ok": true,
+      "detail": "{\"dialog\":false,\"msgs\":4,\"badge\":\"2\"}"
+    },
+    {
+      "name": "desktop_delete_confirm_clears_history_tasks",
+      "ok": true,
+      "detail": "{\"dialog\":false,\"msgs\":0,\"badge\":\"0\",\"feedback\":\"已清除所有紀錄，無法復原\",\"history\":\"[]\",\"tasks\":\"[]\"}"
+    },
+    {
+      "name": "desktop_replay_no_forbidden_text_with_chat_visible",
+      "ok": true,
+      "detail": "{\"open\":true,\"exact\":true,\"noReplay\":true,\"overlap\":false,\"chatIn\":true,\"btn\":\"看完了\"}"
+    },
+    {
+      "name": "mobile_intro_asset_head_no_frame_center_left_elf",
+      "ok": true,
+      "detail": "{\"ok\":true,\"headSrc\":\"/assets/elves/elf-head-intro.webp\",\"headLoaded\":true,\"headW\":92,\"headH\":100,\"noFrame\":true,\"centerDiff\":0,\"headAbove\":true,\"overlap\":false,\"exact\":true,\"textAlign\":\"left\",\"noReplay\":true,\"btnText\":\"看完了，開始吧\"}"
+    },
+    {
+      "name": "mobile_intro_waits_no_auto_close",
+      "ok": true,
+      "detail": "wait=3500"
+    },
+    {
+      "name": "mobile_brand_head_asset_no_frame_maximized",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/elves/elf-head-brand.webp\",\"loaded\":true,\"w\":26,\"h\":26,\"radius\":\"0px\",\"borderW\":0,\"bg\":\"rgba(0, 0, 0, 0)\",\"text\":\"酷酷窩\"}"
+    },
+    {
+      "name": "mobile_bgm_default_on_loaded_paused",
+      "ok": true,
+      "detail": "{\"label\":\"關閉聲音\",\"pressed\":\"true\",\"music\":\"on\",\"status\":\"背景音樂已開啟（等待首次互動）\",\"audioSrc\":\"/assets/audio/relaxing-calm-loop.mp3\",\"duration\":19.313469,\"readyState\":4,\"dbg\":{\"soundOn\":true,\"musicOn\":false,\"userMuted\":false,\"paused\":true,\"currentTime\":0,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":false}}"
+    },
+    {
+      "name": "mobile_bgm_plays_on_first_gesture",
+      "ok": true,
+      "detail": "{\"paused\":false,\"t\":0.386923,\"vol\":0.7}"
+    },
+    {
+      "name": "mobile_bgm_currentTime_advances",
+      "ok": true,
+      "detail": "dv=0.44"
+    },
+    {
+      "name": "mobile_layout_brand_gap_chat_safe",
+      "ok": true,
+      "detail": "{\"brandRight\":81.515625,\"firstBtn\":92,\"bar\":{\"x\":12,\"right\":378,\"bottom\":828,\"y\":766},\"sceneBottom\":740,\"W\":390,\"H\":844,\"overflow\":true}"
+    },
+    {
+      "name": "mobile_chat_creates_task",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"body\":\"1 個任務等待處理\"}"
+    },
+    {
+      "name": "mobile_task_panel_lists_task_with_chat_visible",
+      "ok": true,
+      "detail": "{\"text\":\"今日任務 把想做的事交給我，我會幫你整理 × 手機任務 待處理\",\"chatIn\":true}"
+    },
+    {
+      "name": "mobile_buy_confirm_visible_with_chat",
+      "ok": true,
+      "detail": "{\"open\":true,\"balance\":\"1,280\",\"overlap\":false,\"chatIn\":true}"
+    },
+    {
+      "name": "mobile_reload_tasks_persist_default_on_paused",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"intro\":false,\"music\":\"on\",\"dbg\":{\"soundOn\":true,\"musicOn\":false,\"userMuted\":false,\"paused\":true,\"currentTime\":0,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":false}}"
+    },
+    {
+      "name": "mobile_reload_chat_gesture_plays_audio",
+      "ok": true,
+      "detail": "{\"soundOn\":true,\"musicOn\":true,\"userMuted\":false,\"paused\":false,\"currentTime\":0.431921,\"duration\":19.313469,\"readyState\":4,\"volume\":0.7,\"running\":true}"
+    },
+    {
+      "name": "r320x568_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":32,\"first\":38,\"avatarW\":24}"
+    },
+    {
+      "name": "r320x568_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":228,\"y\":249.90625,\"right\":308,\"bottom\":319.09375,\"w\":80,\"h\":69.1875},\"shelf\":{\"x\":12,\"y\":330.8125,\"right\":92,\"bottom\":400,\"w\":80,\"h\":69.1875}}"
+    },
+    {
+      "name": "r320x568_mobile_chat_safe_spacing",
+      "ok": true,
+      "detail": "{\"x\":12,\"y\":490,\"right\":308,\"bottom\":552,\"w\":296,\"h\":62}"
+    },
+    {
+      "name": "r320x568_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r360x640_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":42,\"first\":63,\"avatarW\":30}"
+    },
+    {
+      "name": "r360x640_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":268,\"y\":281.59375,\"right\":348,\"bottom\":350.78125,\"w\":80,\"h\":69.1875},\"shelf\":{\"x\":12,\"y\":402.8125,\"right\":92,\"bottom\":472,\"w\":80,\"h\":69.1875}}"
+    },
+    {
+      "name": "r360x640_mobile_chat_safe_spacing",
+      "ok": true,
+      "detail": "{\"x\":12,\"y\":562,\"right\":348,\"bottom\":624,\"w\":336,\"h\":62}"
+    },
+    {
+      "name": "r360x640_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r390x844_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":81.515625,\"first\":92,\"avatarW\":26}"
+    },
+    {
+      "name": "r390x844_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":298,\"y\":371.359375,\"right\":378,\"bottom\":440.546875,\"w\":80,\"h\":69.1875},\"shelf\":{\"x\":12,\"y\":606.8125,\"right\":92,\"bottom\":676,\"w\":80,\"h\":69.1875}}"
+    },
+    {
+      "name": "r390x844_mobile_chat_safe_spacing",
+      "ok": true,
+      "detail": "{\"x\":12,\"y\":766,\"right\":378,\"bottom\":828,\"w\":366,\"h\":62}"
+    },
+    {
+      "name": "r390x844_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r412x915_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":81.515625,\"first\":114,\"avatarW\":26}"
+    },
+    {
+      "name": "r412x915_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":320,\"y\":402.59375,\"right\":400,\"bottom\":471.78125,\"w\":80,\"h\":69.1875},\"shelf\":{\"x\":12,\"y\":677.8125,\"right\":92,\"bottom\":747,\"w\":80,\"h\":69.1875}}"
+    },
+    {
+      "name": "r412x915_mobile_chat_safe_spacing",
+      "ok": true,
+      "detail": "{\"x\":12,\"y\":837,\"right\":400,\"bottom\":899,\"w\":388,\"h\":62}"
+    },
+    {
+      "name": "r412x915_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r768x1024_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"first\":286,\"avatarW\":52}"
+    },
+    {
+      "name": "r768x1024_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":474,\"y\":153.59375,\"right\":744,\"bottom\":297.09375,\"w\":270,\"h\":143.5},\"shelf\":{\"x\":24,\"y\":708.5,\"right\":274,\"bottom\":852,\"w\":250,\"h\":143.5}}"
+    },
+    {
+      "name": "r768x1024_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r1024x768_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"first\":542,\"avatarW\":52}"
+    },
+    {
+      "name": "r1024x768_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":730,\"y\":115.1875,\"right\":1000,\"bottom\":258.6875,\"w\":270,\"h\":143.5},\"shelf\":{\"x\":24,\"y\":496.5,\"right\":274,\"bottom\":640,\"w\":250,\"h\":143.5}}"
+    },
+    {
+      "name": "r1024x768_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r1280x720_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"first\":798,\"avatarW\":52}"
+    },
+    {
+      "name": "r1280x720_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":986,\"y\":108,\"right\":1256,\"bottom\":251.5,\"w\":270,\"h\":143.5},\"shelf\":{\"x\":24,\"y\":448.5,\"right\":274,\"bottom\":592,\"w\":250,\"h\":143.5}}"
+    },
+    {
+      "name": "r1280x720_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "r1440x900_brand_head_buttons_layout",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"first\":958,\"avatarW\":52}"
+    },
+    {
+      "name": "r1440x900_cards_and_chat_layout",
+      "ok": true,
+      "detail": "{\"task\":{\"x\":1146,\"y\":135,\"right\":1416,\"bottom\":278.5,\"w\":270,\"h\":143.5},\"shelf\":{\"x\":24,\"y\":628.5,\"right\":274,\"bottom\":772,\"w\":250,\"h\":143.5}}"
+    },
+    {
+      "name": "r1440x900_console_http_ext_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "compare_images_generated",
+      "ok": true,
+      "detail": "stage16-compare-desktop.png: 2234x644\nstage16-compare-mobile.png: 809x644"
+    }
+  ],
+  "pass": true,
+  "failed": []
+}

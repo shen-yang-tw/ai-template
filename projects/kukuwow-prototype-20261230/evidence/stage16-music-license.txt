@@ -1,0 +1,10 @@
+=== 第十六階段背景音樂授權證據 ===
+曲目：Relaxing（Calm Loop）
+作者：wipics
+來源：OpenGameArt.org https://opengameart.org/content/calm-loop
+直接下載：https://opengameart.org/sites/default/files/Relaxing.mp3
+授權：CC0 1.0 Universal（Public Domain Dedication）— 頁面 License(s): CC0；Copyright/Attribution Notice: Public Domain
+下載日期：2026-12-31
+存放：ui-stage1/public/assets/audio/relaxing-calm-loop.mp3
+大小/格式/哈希：307K，MP3 128kbps 44.1kHz stereo，sha256 1d7e386c079d4add6b3b1592054846e4977035f26844466e409467c6dc7bdbde
+說明：免費療癒曲庫授權音樂，非程式合成；CC0 無需署名，仍於本證據與交付報告標註來源與授權。

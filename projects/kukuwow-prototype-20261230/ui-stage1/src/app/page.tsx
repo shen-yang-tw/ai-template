@@ -6,11 +6,14 @@ import { createBgmController } from '../lib/bgm';
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
 type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf';
+type Lang = 'zh' | 'en';
 
 type ChatMsg = {
   role: 'user' | 'assistant';
   text: string;
 };
+
+type TaskItem = { id: number; title: string; status: string };
 
 const SCENES = ['客廳', '臥室', '廚房', '浴室', '庭院'] as const;
 const SHOP_CATS = ['全部', '家具', '裝飾', '燈具', '寵物', '特效'] as const;
@@ -23,22 +26,236 @@ const SCENE_BG: Record<(typeof SCENES)[number], string> = {
   庭院: '/assets/scenes/courtyard.webp',
 };
 
-const SCENE_LABELS: Record<(typeof SCENES)[number], string> = {
-  客廳: '傍晚、準備晚餐、聊聊天',
-  臥室: '臥室、準備睡覺、聊聊天',
-  廚房: '廚房、準備晚餐、聊聊天',
-  浴室: '浴室、洗去疲憊、放鬆一下',
-  庭院: '庭院、傍晚散步、吹吹風',
+const SCENE_NAME: Record<Lang, Record<(typeof SCENES)[number], string>> = {
+  zh: { 客廳: '客廳', 臥室: '臥室', 廚房: '廚房', 浴室: '浴室', 庭院: '庭院' },
+  en: { 客廳: 'Living Room', 臥室: 'Bedroom', 廚房: 'Kitchen', 浴室: 'Bathroom', 庭院: 'Courtyard' },
 };
 
 const SHOP_ITEMS = [
-  { name: '暖黃吊燈', price: 300, img: 'lamp.webp', cat: '燈具' },
-  { name: '龜背芋盆栽', price: 200, img: 'plant.webp', cat: '裝飾' },
-  { name: '南瓜抱枕', price: 180, img: 'pillow.webp', cat: '裝飾' },
-  { name: '風景掛畫', price: 250, img: 'picture.webp', cat: '裝飾' },
-  { name: '貓咪窩墊', price: 350, img: 'catbed.webp', cat: '寵物' },
-  { name: '波斯地毯', price: 400, img: 'rug.webp', cat: '家具' },
+  { name: '暖黃吊燈', nameEn: 'Warm Pendant', price: 300, img: 'lamp.webp', cat: '燈具' },
+  { name: '龜背芋盆栽', nameEn: 'Monstera Pot', price: 200, img: 'plant.webp', cat: '裝飾' },
+  { name: '南瓜抱枕', nameEn: 'Pumpkin Pillow', price: 180, img: 'pillow.webp', cat: '裝飾' },
+  { name: '風景掛畫', nameEn: 'Landscape Art', price: 250, img: 'picture.webp', cat: '裝飾' },
+  { name: '貓咪窩墊', nameEn: 'Cat Bed', price: 350, img: 'catbed.webp', cat: '寵物' },
+  { name: '波斯地毯', nameEn: 'Persian Rug', price: 400, img: 'rug.webp', cat: '家具' },
 ] as const;
+
+type ShopItem = (typeof SHOP_ITEMS)[number];
+
+const T = {
+  zh: {
+    soundOn: '關閉聲音',
+    soundOff: '開啟聲音',
+    replay: '重看短劇',
+    help: '幫助',
+    shop: '商店',
+    engineer: '工程師',
+    settings: '設定',
+    taskTitle: '今日任務',
+    taskEmpty: '還沒有任務，說一句話交給我',
+    taskLink: '整理全部 ›',
+    taskPending: (n: number) => `${n} 個任務等待處理`,
+    shelfTitle: '成品架',
+    shelfBody: '完成的作品放在這裡',
+    shelfLink: '點選成品 ›',
+    placeholder: '說一句話，例如：幫我整理昨天的檔案',
+    send: '送出',
+    assistantPrefix: '收到，我會幫你整理：',
+    sceneTabs: '傍晚、準備晚餐、聊聊天',
+    dayCount: '在一起第1天',
+    shopTitle: '商店',
+    shopSub: '用星星幣把小窩佈置得更溫馨',
+    settingsTitle: '設定',
+    settingsSub: '調整遊玩體驗與帳號相關設定',
+    helpTitle: '我會什麼',
+    helpSub: '我是你的小幫手，試著這樣跟我說話吧～',
+    engineerTitle: '工程師模式',
+    engineerSub: '模型調度・指令除錯',
+    taskSub: '把想做的事交給我，我會幫你整理',
+    shelfSub: '完成的作品都會收在這裡',
+    close: '關閉',
+    buy: '購買',
+    owned: '已購買',
+    buyConfirmTitle: '購買確認',
+    deleteConfirmTitle: '刪除確認',
+    buyConfirmBody: (name: string, price: number) => `確定要購買「${name}」（${price} 星星幣）嗎？`,
+    deleteConfirmBody: '確定要刪除所有紀錄嗎？此操作無法復原。',
+    confirmCancel: '取消',
+    confirmOk: '確定',
+    shopInsufficient: '星星幣不足',
+    shopBought: (name: string) => `已購買「${name}」！已放入小窩`,
+    shopEmpty: '此分類暫無商品',
+    shopNote: '星星幣不足？去完成今日任務獲得吧！',
+    settingAccountLabel: 'AI 帳號連結',
+    settingAccountDesc: '連結帳號，同步你的對話與收藏紀錄',
+    settingAccountLinked: '已連結 ›',
+    settingAccountUnlinked: '未連結 ›',
+    settingLanguageLabel: '語言',
+    settingLanguageDesc: '介面顯示語言',
+    settingVolumeLabel: '音量',
+    settingVolumeDesc: '調整音樂與音效大小',
+    settingNotifyLabel: '通知',
+    settingNotifyDesc: '開啟以接收任務與晚餐提醒',
+    settingBackupLabel: '備份匯出',
+    settingBackupDesc: '將資料匯出為檔案備份',
+    settingDeleteLabel: '刪除資料',
+    settingDeleteDesc: '清除所有紀錄，無法復原',
+    version: '酷酷窩 v1.0.2',
+    feedbackLinked: 'AI 帳號已連結',
+    feedbackUnlinked: 'AI 帳號已取消連結',
+    feedbackLang: '介面語言已切換為 English',
+    feedbackVolume: (v: number) => `音量已調整為 ${v}%`,
+    feedbackNotifyOn: '通知已開啟',
+    feedbackNotifyOff: '通知已關閉',
+    feedbackBackup: '已匯出備份檔 kw-backup.json',
+    feedbackDeleted: '已清除所有紀錄，無法復原',
+    bgmOff: '背景音樂已關閉',
+    bgmOn: '背景音樂已開啟',
+    bgmStatusPlaying: '背景音樂播放中',
+    bgmStatusWaiting: '背景音樂已開啟（等待首次互動）',
+    bgmStatusOff: '背景音樂已關閉',
+    sceneSwitched: (s: string) => `已切換場景：${s}`,
+    bubbleMain: '換你說一句話，我在聽。',
+    bubbleSub: '正在聽你說',
+    introDone: '看完了，開始吧',
+    introReplayDone: '看完了',
+    introAria: '開場文字',
+    saySomething: '說一句話',
+    dispatchTitle: '派發狀態',
+    commandTitle: '指令',
+    commandPlaceholder: '輸入指令，例如：整理昨天的檔案',
+    commandAria: '工程師指令',
+    sendCommand: '送出指令',
+    allowTools: '允許工具調用',
+    autoRetry: '自動重試',
+    logTitle: '執行日誌',
+    logTime: '今天 14:32',
+    quotaLabel: '剩餘額度',
+    models: [
+      { name: 'GPT-4o', quota: 82, status: '可派發', color: 'blue' },
+      { name: 'Claude Sonnet', quota: 65, status: '閒置', color: 'orange' },
+      { name: 'Gemini 2.5 Pro', quota: 40, status: '調用中', color: 'purple' },
+      { name: '本地小模型', quota: 100, status: '備用', color: 'green' },
+    ],
+    dispatch: ['已連線・優先 GPT-4o', '延遲 320ms・佇列 0・自動切換 已開啟', '預估成本 NT$ 0.012 / 次', '本次已用 1,240 tokens'],
+    logs: ['[14:32:01] 系統就緒，等待指令', '[14:32:05] 收到指令：整理昨天的檔案', '[14:32:06] 已派發至 GPT-4o，開始處理中…', '[14:32:08] 完成・用時 1.8s・消耗 320 tokens'],
+    helpItems: [
+      { icon: '💬', color: 'c1', title: '聽你說話', desc: '說出你想做的事，我會認真聽著', example: '說一句話，例如：幫我整理昨天的檔案' },
+      { icon: '📁', color: 'c2', title: '整理內容', desc: '幫你整理檔案、筆記與想法', example: '幫我整理昨天的檔案' },
+      { icon: '⏰', color: 'c3', title: '提醒與任務', desc: '記住時間，幫你完成今日任務', example: '明天下午三點提醒我看書' },
+      { icon: '🔎', color: 'c4', title: '幫你找資料', desc: '查詢資訊、找找靈感與做法', example: '今晚吃什麼好？幫我想一下' },
+      { icon: '☕', color: 'c5', title: '陪你聊天', desc: '想聊聊、想放鬆，我都在這裡', example: '陪我聊聊天，說說今天的事' },
+      { icon: '🏠', color: 'c6', title: '照顧小窩', desc: '一起把「酷酷窩」變得更溫暖', example: '客廳可以換個新氛圍嗎？' },
+    ],
+    shopCats: { '全部': '全部', '家具': '家具', '裝飾': '裝飾', '燈具': '燈具', '寵物': '寵物', '特效': '特效' } as Record<string, string>,
+  },
+  en: {
+    soundOn: 'Sound Off',
+    soundOff: 'Sound On',
+    replay: 'Replay',
+    help: 'Help',
+    shop: 'Shop',
+    engineer: 'Engineer',
+    settings: 'Settings',
+    taskTitle: "Today's Tasks",
+    taskEmpty: 'No tasks yet — tell me what to do',
+    taskLink: 'View all ›',
+    taskPending: (n: number) => `${n} task(s) pending`,
+    shelfTitle: 'Shelf',
+    shelfBody: 'Finished works live here',
+    shelfLink: 'Open works ›',
+    placeholder: "Say something, e.g. organize yesterday's files",
+    send: 'Send',
+    assistantPrefix: "Got it, I'll organize: ",
+    sceneTabs: 'Evening · Dinner · Chat',
+    dayCount: 'Day 1 together',
+    shopTitle: 'Shop',
+    shopSub: 'Use star coins to warm up your home',
+    settingsTitle: 'Settings',
+    settingsSub: 'Adjust your experience and account',
+    helpTitle: 'What I Can Do',
+    helpSub: 'I am your helper — try talking to me like this',
+    engineerTitle: 'Engineer Mode',
+    engineerSub: 'Model dispatch · command debug',
+    taskSub: 'Tell me what to do and I will organize it',
+    shelfSub: 'Finished works are collected here',
+    close: 'Close',
+    buy: 'Buy',
+    owned: 'Owned',
+    buyConfirmTitle: 'Purchase Confirmation',
+    deleteConfirmTitle: 'Delete Confirmation',
+    buyConfirmBody: (name: string, price: number) => `Buy "${name}" for ${price} star coins?`,
+    deleteConfirmBody: 'Delete all records? This cannot be undone.',
+    confirmCancel: 'Cancel',
+    confirmOk: 'Confirm',
+    shopInsufficient: 'Not enough star coins',
+    shopBought: (name: string) => `Purchased "${name}"! Placed in your home`,
+    shopEmpty: 'No items in this category',
+    shopNote: 'Not enough coins? Finish tasks to earn more!',
+    settingAccountLabel: 'AI Account Link',
+    settingAccountDesc: 'Link your account to sync chats and favorites',
+    settingAccountLinked: 'Linked ›',
+    settingAccountUnlinked: 'Not linked ›',
+    settingLanguageLabel: 'Language',
+    settingLanguageDesc: 'Interface display language',
+    settingVolumeLabel: 'Volume',
+    settingVolumeDesc: 'Adjust music and sound effects',
+    settingNotifyLabel: 'Notifications',
+    settingNotifyDesc: 'Turn on task and dinner reminders',
+    settingBackupLabel: 'Export Backup',
+    settingBackupDesc: 'Export your data as a backup file',
+    settingDeleteLabel: 'Delete Data',
+    settingDeleteDesc: 'Clear all records. This cannot be undone.',
+    version: 'KukuWow v1.0.2',
+    feedbackLinked: 'AI account linked',
+    feedbackUnlinked: 'AI account unlinked',
+    feedbackLang: 'Language switched to 繁體中文',
+    feedbackVolume: (v: number) => `Volume set to ${v}%`,
+    feedbackNotifyOn: 'Notifications turned on',
+    feedbackNotifyOff: 'Notifications turned off',
+    feedbackBackup: 'Backup exported as kw-backup.json',
+    feedbackDeleted: 'All records cleared. This cannot be undone.',
+    bgmOff: 'Background music turned off',
+    bgmOn: 'Background music turned on',
+    bgmStatusPlaying: 'Background music playing',
+    bgmStatusWaiting: 'Background music on (waiting for first interaction)',
+    bgmStatusOff: 'Background music off',
+    sceneSwitched: (s: string) => `Switched scene: ${s}`,
+    bubbleMain: "Say something, I'm listening.",
+    bubbleSub: 'Listening to you',
+    introDone: "Done, let's start",
+    introReplayDone: 'Done',
+    introAria: 'Intro',
+    saySomething: 'Say something',
+    dispatchTitle: 'Dispatch Status',
+    commandTitle: 'Command',
+    commandPlaceholder: "Type a command, e.g. organize yesterday's files",
+    commandAria: 'Engineer command',
+    sendCommand: 'Send command',
+    allowTools: 'Allow tool calls',
+    autoRetry: 'Auto retry',
+    logTitle: 'Run Log',
+    logTime: 'Today 14:32',
+    quotaLabel: 'Quota remaining',
+    models: [
+      { name: 'GPT-4o', quota: 82, status: 'Ready', color: 'blue' },
+      { name: 'Claude Sonnet', quota: 65, status: 'Idle', color: 'orange' },
+      { name: 'Gemini 2.5 Pro', quota: 40, status: 'Running', color: 'purple' },
+      { name: 'Local Model', quota: 100, status: 'Standby', color: 'green' },
+    ],
+    dispatch: ['Connected · GPT-4o preferred', 'Latency 320ms · Queue 0 · Auto switch On', 'Estimated cost NT$ 0.012 / call', 'Tokens used 1,240'],
+    logs: ['[14:32:01] System ready, waiting for command', "[14:32:05] Received command: organize yesterday's files", '[14:32:06] Dispatched to GPT-4o, processing…', '[14:32:08] Done · 1.8s · 320 tokens used'],
+    helpItems: [
+      { icon: '💬', color: 'c1', title: 'Listen to you', desc: 'Tell me what you want to do and I will listen', example: "Say something, e.g. organize yesterday's files" },
+      { icon: '📁', color: 'c2', title: 'Organize things', desc: 'Help organize files, notes, and ideas', example: "Organize yesterday's files" },
+      { icon: '⏰', color: 'c3', title: 'Reminders & tasks', desc: "Remember time and help finish today's tasks", example: 'Remind me to read at 3pm tomorrow' },
+      { icon: '🔎', color: 'c4', title: 'Find info', desc: 'Look up info, ideas, and how-tos', example: 'What should I eat tonight? Give me ideas' },
+      { icon: '☕', color: 'c5', title: 'Chat with you', desc: 'Want to chat or relax? I am here', example: 'Chat with me about today' },
+      { icon: '🏠', color: 'c6', title: 'Care for home', desc: 'Make "KukuWow" warmer together', example: 'Can we refresh the living room vibe?' },
+    ],
+    shopCats: { '全部': 'All', '家具': 'Furniture', '裝飾': 'Decor', '燈具': 'Lighting', '寵物': 'Pets', '特效': 'FX' } as Record<string, string>,
+  },
+};
 
 function IconSpeaker({ muted }: { muted: boolean }) {
   return (
@@ -188,13 +405,17 @@ export default function Home() {
   const [shopFeedback, setShopFeedback] = useState('');
   const [hint, setHint] = useState('');
   const [linked, setLinked] = useState(false);
-  const [language, setLanguage] = useState('繁體中文');
+  const [lang, setLang] = useState<Lang>('zh');
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [introOpen, setIntroOpen] = useState(false);
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
+  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | null>(null);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const userMutedRef = useRef(false);
+  const t = T[lang];
 
   const showHint = (text: string) => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -211,11 +432,29 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kw_stage1_lang_v1');
+      if (saved === 'en') setLang('en');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kw_stage1_lang_v1', lang);
+    } catch {
+      // ignore
+    }
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  }, [lang]);
+
   const startMusic = () => {
     try {
-      if (!bgmRef.current) bgmRef.current = createBgmController();
-      bgmRef.current.setVolume(volume / 100);
-      bgmRef.current.start();
+      if (!bgmRef.current && audioRef.current) bgmRef.current = createBgmController(audioRef.current);
+      bgmRef.current?.setVolume(volume / 100);
+      bgmRef.current?.start();
       setMusicOn(true);
     } catch {
       // silent
@@ -232,13 +471,20 @@ export default function Home() {
   };
 
   const handleFirstGesture = (e: React.PointerEvent) => {
-    const t = e.target as HTMLElement | null;
-    if (t && t.closest && t.closest('[data-testid="sound-btn"]')) return;
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest && target.closest('[data-testid="sound-btn"]')) return;
     if (soundOn && !userMutedRef.current && !musicOn) {
       startMusic();
       setMusicOn(true);
     }
   };
+
+  useEffect(() => {
+    if (!bgmRef.current && audioRef.current) {
+      bgmRef.current = createBgmController(audioRef.current);
+      bgmRef.current.setVolume(volume / 100);
+    }
+  }, [volume]);
 
   useEffect(() => {
     return () => {
@@ -253,6 +499,7 @@ export default function Home() {
   useEffect(() => {
     try {
       bgmRef.current?.setVolume(volume / 100);
+      if (audioRef.current) audioRef.current.volume = volume / 100;
     } catch {
       // silent
     }
@@ -263,7 +510,7 @@ export default function Home() {
       soundOn,
       musicOn,
       userMuted: userMutedRef.current,
-      ...(bgmRef.current?.getState?.() ?? { ctxState: 'none', running: false, volume: 0, masterGain: 0, level: 0 }),
+      ...(bgmRef.current?.getState?.() ?? { paused: true, currentTime: 0, duration: 0, readyState: 0, volume: volume / 100, running: false }),
     });
   }, [soundOn, musicOn, volume]);
 
@@ -309,6 +556,17 @@ export default function Home() {
     } catch {
       // ignore bad data
     }
+    try {
+      const rawTasks = localStorage.getItem('kw_stage1_tasks_v1');
+      if (rawTasks) {
+        const parsedTasks = JSON.parse(rawTasks);
+        if (Array.isArray(parsedTasks)) {
+          setTasks(parsedTasks.filter((x) => x && typeof x.id === 'number' && typeof x.title === 'string' && typeof x.status === 'string'));
+        }
+      }
+    } catch {
+      // ignore bad data
+    }
     setHydrated(true);
   }, []);
 
@@ -322,6 +580,15 @@ export default function Home() {
   }, [messages, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('kw_stage1_tasks_v1', JSON.stringify(tasks));
+    } catch {
+      // ignore storage errors
+    }
+  }, [tasks, hydrated]);
+
+  useEffect(() => {
     if (!panel) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPanel(null);
@@ -329,6 +596,15 @@ export default function Home() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [panel]);
+
+  useEffect(() => {
+    if (!confirmState) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmState(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [confirmState]);
 
   const openPanel = (name: PanelName) => setPanel(name);
   const closePanel = () => setPanel(null);
@@ -339,7 +615,11 @@ export default function Home() {
     setMessages((prev) => [
       ...prev,
       { role: 'user', text },
-      { role: 'assistant', text: `收到，我會幫你整理：${text}` },
+      { role: 'assistant', text: `${T[lang].assistantPrefix}${text}` },
+    ]);
+    setTasks((prev) => [
+      ...prev,
+      { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' },
     ]);
     setChatInput('');
   };
@@ -352,15 +632,43 @@ export default function Home() {
 
   const filteredItems = shopCat === '全部' ? SHOP_ITEMS : SHOP_ITEMS.filter((i) => i.cat === shopCat);
 
-  const handleBuy = (item: (typeof SHOP_ITEMS)[number]) => {
+  const handleBuy = (item: ShopItem) => {
     if (purchased.includes(item.name)) return;
     if (balance < item.price) {
-      setShopFeedback('星星幣不足');
+      setShopFeedback(T[lang].shopInsufficient);
       return;
     }
-    setBalance((b) => b - item.price);
-    setPurchased((prev) => [...prev, item.name]);
-    setShopFeedback(`已購買「${item.name}」！已放入小窩`);
+    const displayName = lang === 'en' ? item.nameEn : item.name;
+    setConfirmState({ type: 'buy', name: item.name, displayName, price: item.price });
+  };
+
+  const confirmOk = () => {
+    if (!confirmState) return;
+    if (confirmState.type === 'buy') {
+      if (balance < confirmState.price) {
+        setShopFeedback(T[lang].shopInsufficient);
+      } else {
+        setBalance((b) => b - confirmState.price);
+        setPurchased((prev) => [...prev, confirmState.name]);
+        setShopFeedback(T[lang].shopBought(confirmState.displayName));
+      }
+    }
+    if (confirmState.type === 'delete') {
+      setMessages([]);
+      setTasks([]);
+      try {
+        localStorage.setItem('kw_stage1_chat_history_v1', '[]');
+        localStorage.setItem('kw_stage1_tasks_v1', '[]');
+      } catch {
+        // ignore
+      }
+      setSettingsFeedback(T[lang].feedbackDeleted);
+    }
+    setConfirmState(null);
+  };
+
+  const confirmCancel = () => {
+    setConfirmState(null);
   };
 
   const handleSettingsActivate = (key: string) => {
@@ -368,41 +676,33 @@ export default function Home() {
       case 'account': {
         const next = !linked;
         setLinked(next);
-        setSettingsFeedback(next ? 'AI 帳號已連結' : 'AI 帳號已取消連結');
+        setSettingsFeedback(next ? T[lang].feedbackLinked : T[lang].feedbackUnlinked);
         break;
       }
       case 'language': {
-        const order = ['繁體中文', 'English', '日本語'];
-        const idx = order.indexOf(language);
-        const next = order[(idx + 1) % order.length];
-        setLanguage(next);
-        setSettingsFeedback(`介面語言已切換為 ${next}`);
+        const next = lang === 'zh' ? 'en' : 'zh';
+        setLang(next);
+        setSettingsFeedback(lang === 'zh' ? '介面語言已切換為 English' : 'Language switched to 繁體中文');
         break;
       }
       case 'volume': {
-        const next = volume >= 100 ? 0 : volume + 10;
-        setVolume(next);
-        setSettingsFeedback(`音量已調整為 ${next}%`);
+        const nextVol = volume >= 100 ? 0 : volume + 10;
+        setVolume(nextVol);
+        setSettingsFeedback(T[lang].feedbackVolume(nextVol));
         break;
       }
       case 'notify': {
         const next = !notifyOn;
         setNotifyOn(next);
-        setSettingsFeedback(next ? '通知已開啟' : '通知已關閉');
+        setSettingsFeedback(next ? T[lang].feedbackNotifyOn : T[lang].feedbackNotifyOff);
         break;
       }
       case 'backup': {
-        setSettingsFeedback('已匯出備份檔 kw-backup.json');
+        setSettingsFeedback(T[lang].feedbackBackup);
         break;
       }
       case 'delete': {
-        setMessages([]);
-        try {
-          localStorage.setItem('kw_stage1_chat_history_v1', '[]');
-        } catch {
-          // ignore
-        }
-        setSettingsFeedback('已清除所有紀錄，無法復原');
+        setConfirmState({ type: 'delete' });
         break;
       }
       default:
@@ -419,15 +719,16 @@ export default function Home() {
 
   return (
     <main className="scene-root" data-music={soundOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
-      <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : (soundOn ? '背景音樂已開啟（等待首次互動）' : '背景音樂已關閉')}</span>
+      <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/relaxing-calm-loop.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
+      <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
-        <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label="開場文字">
+        <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria}>
           <div className="intro-stack">
-            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/sprite.webp`} alt="小精靈頭部" /></div>
+            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/elf-head-intro.webp`} alt="小精靈頭部" /></div>
             <div className="intro-card">
               <h2>酷酷窩</h2>
               <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
-              <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>{introMode === 'replay' ? '看完了' : '看完了，開始吧'}</button>
+              <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>{introMode === 'replay' ? t.introReplayDone : t.introDone}</button>
             </div>
           </div>
         </div>
@@ -449,8 +750,8 @@ export default function Home() {
 
       <div className="sprite-wrap">
         <div className="sprite-bubbles">
-          <div className="bubble bubble-main" data-testid="bubble-main">換你說一句話，我在聽。</div>
-          <div className="bubble bubble-sub" data-testid="bubble-sub">正在聽你說</div>
+          <div className="bubble bubble-main" data-testid="bubble-main">{t.bubbleMain}</div>
+          <div className="bubble bubble-sub" data-testid="bubble-sub">{t.bubbleSub}</div>
         </div>
         <img
           data-testid="sprite"
@@ -461,96 +762,96 @@ export default function Home() {
       </div>
 
       <div className="brand-pill" data-testid="brand-pill">
-        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/sprite.webp`} alt="小精靈頭像" /></div>
+        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/elf-head-brand.webp`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
       </div>
-      <div className="top-buttons" aria-label="頂部功能">
+      <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
         <button
           type="button"
           className="top-round"
           data-testid="sound-btn"
           aria-pressed={soundOn}
-          aria-label={soundOn ? '關閉聲音' : '開啟聲音'}
+          aria-label={soundOn ? t.soundOn : t.soundOff}
           onClick={() => {
             if (soundOn) {
               stopMusic();
               setSoundOn(false);
               setMusicOn(false);
               userMutedRef.current = true;
-              showHint('背景音樂已關閉');
+              showHint(t.bgmOff);
             } else {
               startMusic();
               setSoundOn(true);
               setMusicOn(true);
               userMutedRef.current = false;
-              showHint('背景音樂已開啟');
+              showHint(t.bgmOn);
             }
           }}
         >
           <span className="icon"><IconSpeaker muted={!soundOn} /></span>
-          <span className="label">{soundOn ? '關閉聲音' : '開啟聲音'}</span>
+          <span className="label">{soundOn ? t.soundOn : t.soundOff}</span>
         </button>
 
         <button
           type="button"
           className="top-round"
           data-testid="replay-btn"
-          aria-label="重看短劇"
+          aria-label={t.replay}
           onClick={() => {
             setIntroMode('replay');
             setIntroOpen(true);
           }}
         >
           <span className="icon"><IconReplay /></span>
-          <span className="label">重看短劇</span>
+          <span className="label">{t.replay}</span>
         </button>
 
         <button
           type="button"
           className="top-round"
           data-testid="help-btn"
-          aria-label="幫助"
+          aria-label={t.help}
           onClick={() => openPanel('help')}
         >
           <span className="icon"><IconHelp /></span>
-          <span className="label">幫助</span>
+          <span className="label">{t.help}</span>
         </button>
 
         <button
           type="button"
           className="top-round"
           data-testid="shop-btn"
-          aria-label="商店"
+          aria-label={t.shop}
           onClick={() => openPanel('shop')}
         >
           <span className="icon"><IconBag /></span>
-          <span className="label">商店</span>
+          <span className="label">{t.shop}</span>
         </button>
 
         <button
           type="button"
           className="top-round"
           data-testid="engineer-btn"
-          aria-label="工程師"
+          aria-label={t.engineer}
           onClick={() => openPanel('engineer')}
         >
           <span className="icon"><IconTerminal /></span>
           <span className="sr-only">&lt;/&gt;</span>
-          <span className="label">工程師</span>
+          <span className="label">{t.engineer}</span>
         </button>
 
         <button
           type="button"
           className="top-round"
           data-testid="settings-btn"
-          aria-label="設定"
+          aria-label={t.settings}
           onClick={() => openPanel('settings')}
         >
           <span className="icon"><IconGear /></span>
-          <span className="label">設定</span>
+          <span className="label">{t.settings}</span>
         </button>
       </div>
 
@@ -558,41 +859,41 @@ export default function Home() {
         type="button"
         className="task-card"
         data-testid="task-card"
-        aria-label="今日任務"
+        aria-label={t.taskTitle}
         onClick={() => openPanel('task')}
       >
         <div className="card-head">
           <div className="card-title-row">
             <span className="card-icon"><IconClipboard /></span>
-            <span className="card-title" data-testid="task-label">今日任務</span>
+            <span className="card-title" data-testid="task-label">{t.taskTitle}</span>
           </div>
-          <span className="badge" data-testid="task-badge">0</span>
+          <span className="badge" data-testid="task-badge">{tasks.length}</span>
         </div>
-        <p className="card-body">還沒有任務，說一句話交給我</p>
-        <span className="card-link">整理全部 ›</span>
+        <p className="card-body">{tasks.length > 0 ? t.taskPending(tasks.length) : t.taskEmpty}</p>
+        <span className="card-link">{t.taskLink}</span>
       </button>
 
       <button
         type="button"
         className="shelf-card"
         data-testid="shelf-card"
-        aria-label="成品架"
+        aria-label={t.shelfTitle}
         onClick={() => openPanel('shelf')}
       >
         <div className="card-head">
           <div className="card-title-row">
             <span className="card-icon"><IconGift /></span>
-            <span className="card-title" data-testid="shelf-label">成品架</span>
+            <span className="card-title" data-testid="shelf-label">{t.shelfTitle}</span>
           </div>
           <span className="badge" data-testid="shelf-badge">0</span>
         </div>
-        <p className="card-body">完成的作品放在這裡</p>
-        <span className="card-link">點選成品 ›</span>
+        <p className="card-body">{t.shelfBody}</p>
+        <span className="card-link">{t.shelfLink}</span>
       </button>
 
       <div className="scene-tabs-wrap">
         {sceneMenuOpen && (
-          <div className="scene-menu" aria-label="場景選單">
+          <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
             {SCENES.map((scene) => (
               <button
                 key={scene}
@@ -600,13 +901,14 @@ export default function Home() {
                 data-testid={`scene-tab-${scene}`}
                 className={`scene-menu-btn ${selectedScene === scene ? 'active' : ''}`}
                 aria-pressed={selectedScene === scene}
+                aria-label={SCENE_NAME[lang][scene]}
                 onClick={() => {
                   setSelectedScene(scene);
                   setSceneMenuOpen(false);
-                  showHint(`已切換場景：${scene}`);
+                  showHint(T[lang].sceneSwitched(SCENE_NAME[lang][scene]));
                 }}
               >
-                {scene}
+                {SCENE_NAME[lang][scene]}
               </button>
             ))}
           </div>
@@ -615,13 +917,13 @@ export default function Home() {
           type="button"
           className="scene-tabs"
           data-testid="scene-tabs"
-          aria-label={`${selectedScene}・${SCENE_LABELS[selectedScene]} 在一起第1天`}
+          aria-label={`${SCENE_NAME[lang][selectedScene]}・${t.sceneTabs} ${t.dayCount}`}
           aria-expanded={sceneMenuOpen}
           onClick={() => setSceneMenuOpen((v) => !v)}
         >
           <span className="tab-icon"><IconSunset /></span>
-          <span className="tab-main">{SCENE_LABELS[selectedScene]}</span>
-          <span className="tab-day">在一起第1天</span>
+          <span className="tab-main">{t.sceneTabs}</span>
+          <span className="tab-day">{t.dayCount}</span>
           <span className="tab-arrow" aria-hidden="true">›</span>
         </button>
       </div>
@@ -644,8 +946,8 @@ export default function Home() {
           data-testid="chat-input"
           className="chat-input"
           type="text"
-          placeholder="說一句話，例如：幫我整理昨天的檔案"
-          aria-label="說一句話"
+          placeholder={t.placeholder}
+          aria-label={t.saySomething}
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
           onKeyDown={(e) => {
@@ -659,7 +961,7 @@ export default function Home() {
           type="button"
           className="send-btn"
           data-testid="send-btn"
-          aria-label="送出"
+          aria-label={t.send}
           onClick={sendChat}
         >
           <IconSend />
@@ -677,7 +979,7 @@ export default function Home() {
             className="panel-sheet"
             role="dialog"
             aria-modal="true"
-            aria-label={panelTitle(panel)}
+            aria-label={panelTitle(panel, lang)}
             data-testid={`panel-${panel}`}
           >
             <div className="panel-header">
@@ -703,11 +1005,11 @@ export default function Home() {
                   <div className="panel-title-icon" aria-hidden="true"><IconGift /></div>
                 )}
                 <div>
-                  <h2 className="panel-title">{panelTitle(panel)}</h2>
-                  <p className="panel-sub">{panelSub(panel)}</p>
+                  <h2 className="panel-title">{panelTitle(panel, lang)}</h2>
+                  <p className="panel-sub">{panelSub(panel, lang)}</p>
                 </div>
               </div>
-              <button type="button" className="panel-close" aria-label="關閉" onClick={closePanel}>
+              <button type="button" className="panel-close" aria-label={t.close} onClick={closePanel}>
                 <IconClose />
               </button>
             </div>
@@ -715,7 +1017,7 @@ export default function Home() {
             <div className="panel-body">
               {panel === 'shop' && (
                 <>
-                  <div className="shop-cats" aria-label="商品分類">
+                  <div className="shop-cats" aria-label={lang === 'zh' ? '商品分類' : 'Categories'}>
                     {SHOP_CATS.map((cat) => (
                       <button
                         key={cat}
@@ -727,7 +1029,7 @@ export default function Home() {
                           setShopFeedback('');
                         }}
                       >
-                        {cat}
+                        {t.shopCats[cat]}
                       </button>
                     ))}
                   </div>
@@ -735,12 +1037,13 @@ export default function Home() {
                   <div className="shop-grid">
                     {filteredItems.map((item) => {
                       const bought = purchased.includes(item.name);
+                      const displayName = lang === 'en' ? item.nameEn : item.name;
                       return (
                         <article className="shop-card" key={item.name} data-testid={`shop-item-${item.name}`} data-cat={item.cat}>
                           <div className="shop-thumb">
-                            <img src={`${BASE}/assets/shop/${item.img}`} alt={item.name} />
+                            <img src={`${BASE}/assets/shop/${item.img}`} alt={displayName} />
                           </div>
-                          <div className="shop-name">{item.name}</div>
+                          <div className="shop-name">{displayName}</div>
                           <div className="shop-price">
                             <span className="coin-icon" aria-hidden="true">◎</span>
                             <span>{item.price}</span>
@@ -752,14 +1055,14 @@ export default function Home() {
                             disabled={bought}
                             onClick={() => handleBuy(item)}
                           >
-                            {bought ? '已購買' : '購買'}
+                            {bought ? t.owned : t.buy}
                           </button>
                         </article>
                       );
                     })}
                   </div>
                   {filteredItems.length === 0 && (
-                    <div data-testid="shop-empty">此分類暫無商品</div>
+                    <div data-testid="shop-empty">{t.shopEmpty}</div>
                   )}
                   <div data-testid="shop-feedback" aria-live="polite">{shopFeedback}</div>
                 </>
@@ -776,10 +1079,10 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'account')}
                   >
                     <div>
-                      <p className="setting-label">AI 帳號連結</p>
-                      <p className="setting-desc">連結帳號，同步你的對話與收藏紀錄</p>
+                      <p className="setting-label">{t.settingAccountLabel}</p>
+                      <p className="setting-desc">{t.settingAccountDesc}</p>
                     </div>
-                    <div className="setting-link">{linked ? '已連結 ›' : '未連結 ›'}</div>
+                    <div className="setting-link">{linked ? t.settingAccountLinked : t.settingAccountUnlinked}</div>
                   </div>
 
                   <div
@@ -791,10 +1094,10 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'language')}
                   >
                     <div>
-                      <p className="setting-label">語言</p>
-                      <p className="setting-desc">介面顯示語言</p>
+                      <p className="setting-label">{t.settingLanguageLabel}</p>
+                      <p className="setting-desc">{t.settingLanguageDesc}</p>
                     </div>
-                    <div className="setting-value">{language}</div>
+                    <div className="setting-value">{lang === 'zh' ? '繁體中文' : 'English'}</div>
                   </div>
 
                   <div
@@ -806,8 +1109,8 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'volume')}
                   >
                     <div>
-                      <p className="setting-label">音量</p>
-                      <p className="setting-desc">調整音樂與音效大小</p>
+                      <p className="setting-label">{t.settingVolumeLabel}</p>
+                      <p className="setting-desc">{t.settingVolumeDesc}</p>
                     </div>
                     <div className="setting-volume">
                       <input
@@ -815,12 +1118,12 @@ export default function Home() {
                         min={0}
                         max={100}
                         value={volume}
-                        aria-label="音量"
+                        aria-label={t.settingVolumeLabel}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => {
                           const next = Number(e.target.value);
                           setVolume(next);
-                          setSettingsFeedback(`音量已調整為 ${next}%`);
+                          setSettingsFeedback(T[lang].feedbackVolume(next));
                         }}
                       />
                       <span className="setting-value" style={{ minWidth: 48, textAlign: 'right' }}>{volume}%</span>
@@ -836,19 +1139,19 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'notify')}
                   >
                     <div>
-                      <p className="setting-label">通知</p>
-                      <p className="setting-desc">開啟以接收任務與晚餐提醒</p>
+                      <p className="setting-label">{t.settingNotifyLabel}</p>
+                      <p className="setting-desc">{t.settingNotifyDesc}</p>
                     </div>
                     <button
                       type="button"
                       className={`toggle ${notifyOn ? 'on' : ''}`}
-                      aria-label="通知"
+                      aria-label={t.settingNotifyLabel}
                       aria-pressed={notifyOn}
                       onClick={(e) => {
                         e.stopPropagation();
                         const next = !notifyOn;
                         setNotifyOn(next);
-                        setSettingsFeedback(next ? '通知已開啟' : '通知已關閉');
+                        setSettingsFeedback(next ? T[lang].feedbackNotifyOn : T[lang].feedbackNotifyOff);
                       }}
                     >
                       <span className="toggle-knob" />
@@ -864,8 +1167,8 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'backup')}
                   >
                     <div>
-                      <p className="setting-label">備份匯出</p>
-                      <p className="setting-desc">將資料匯出為檔案備份</p>
+                      <p className="setting-label">{t.settingBackupLabel}</p>
+                      <p className="setting-desc">{t.settingBackupDesc}</p>
                     </div>
                     <div className="setting-value">›</div>
                   </div>
@@ -879,8 +1182,8 @@ export default function Home() {
                     onKeyDown={(e) => onCardKeyDown(e, 'delete')}
                   >
                     <div>
-                      <p className="setting-label">刪除資料</p>
-                      <p className="setting-desc">清除所有紀錄，無法復原</p>
+                      <p className="setting-label">{t.settingDeleteLabel}</p>
+                      <p className="setting-desc">{t.settingDeleteDesc}</p>
                     </div>
                     <div className="setting-value">›</div>
                   </div>
@@ -888,15 +1191,15 @@ export default function Home() {
                   <div className="settings-feedback" data-testid="settings-feedback" aria-live="polite">{settingsFeedback}</div>
 
                   <div className="panel-actions">
-                    <button type="button" className="btn-secondary" onClick={closePanel}>關閉</button>
+                    <button type="button" className="btn-secondary" onClick={closePanel}>{t.close}</button>
                   </div>
-                  <div className="panel-footnote">酷酷窩 v1.0.2</div>
+                  <div className="panel-footnote">{t.version}</div>
                 </div>
               )}
 
               {panel === 'help' && (
                 <div className="help-list">
-                  {HELP_ITEMS.map((item) => (
+                  {t.helpItems.map((item) => (
                     <div className="help-item" key={item.title}>
                       <div className={`help-icon ${item.color}`} aria-hidden="true">{item.icon}</div>
                       <div className="help-main">
@@ -912,13 +1215,13 @@ export default function Home() {
               {panel === 'engineer' && (
                 <>
                   <div className="engineer-grid">
-                    {MODELS.map((m) => (
+                    {t.models.map((m) => (
                       <div className="model-card" key={m.name}>
                         <div className="model-top">
                           <p className="model-name">{m.name}</p>
                           <span className={`model-status ${m.color}`}>{m.status}</span>
                         </div>
-                        <div className="model-meta">剩餘額度 {m.quota}%</div>
+                        <div className="model-meta">{t.quotaLabel} {m.quota}%</div>
                         <div className="model-bar">
                           <div className={`model-bar-fill ${m.color}`} style={{ width: `${m.quota}%` }} />
                         </div>
@@ -927,23 +1230,23 @@ export default function Home() {
                   </div>
 
                   <div className="engineer-section">
-                    <p className="engineer-section-title">派發狀態</p>
+                    <p className="engineer-section-title">{t.dispatchTitle}</p>
                     <div className="dispatch-grid">
-                      <div className="dispatch-item"><strong>已連線・優先 GPT-4o</strong></div>
-                      <div className="dispatch-item">延遲 320ms・佇列 0・自動切換 已開啟</div>
-                      <div className="dispatch-item">預估成本 NT$ 0.012 / 次</div>
-                      <div className="dispatch-item">本次已用 1,240 tokens</div>
+                      <div className="dispatch-item"><strong>{t.dispatch[0]}</strong></div>
+                      <div className="dispatch-item">{t.dispatch[1]}</div>
+                      <div className="dispatch-item">{t.dispatch[2]}</div>
+                      <div className="dispatch-item">{t.dispatch[3]}</div>
                     </div>
                   </div>
 
                   <div className="engineer-section">
-                    <p className="engineer-section-title">指令</p>
+                    <p className="engineer-section-title">{t.commandTitle}</p>
                     <div className="engineer-input-row">
                       <input
                         className="engineer-input"
                         type="text"
-                        placeholder="輸入指令，例如：整理昨天的檔案"
-                        aria-label="工程師指令"
+                        placeholder={t.commandPlaceholder}
+                        aria-label={t.commandAria}
                         value={engineerInput}
                         onChange={(e) => setEngineerInput(e.target.value)}
                         onKeyDown={(e) => {
@@ -953,7 +1256,7 @@ export default function Home() {
                           }
                         }}
                       />
-                      <button type="button" className="engineer-send" aria-label="送出指令" onClick={sendEngineer}>
+                      <button type="button" className="engineer-send" aria-label={t.sendCommand} onClick={sendEngineer}>
                         <IconSend />
                       </button>
                     </div>
@@ -962,50 +1265,60 @@ export default function Home() {
                         <button
                           type="button"
                           className={`toggle ${allowTools ? 'on' : ''}`}
-                          aria-label="允許工具調用"
+                          aria-label={t.allowTools}
                           aria-pressed={allowTools}
                           onClick={() => setAllowTools((v) => !v)}
                         >
                           <span className="toggle-knob" />
                         </button>
-                        <span>允許工具調用</span>
+                        <span>{t.allowTools}</span>
                       </label>
                       <label className="engineer-toggle-row">
                         <button
                           type="button"
                           className={`toggle ${autoRetry ? 'on' : ''}`}
-                          aria-label="自動重試"
+                          aria-label={t.autoRetry}
                           aria-pressed={autoRetry}
                           onClick={() => setAutoRetry((v) => !v)}
                         >
                           <span className="toggle-knob" />
                         </button>
-                        <span>自動重試</span>
+                        <span>{t.autoRetry}</span>
                       </label>
                     </div>
                   </div>
 
                   <div className="engineer-section">
                     <div className="log-head">
-                      <p className="engineer-section-title" style={{ margin: 0 }}>執行日誌</p>
-                      <span className="log-time">今天 14:32</span>
+                      <p className="engineer-section-title" style={{ margin: 0 }}>{t.logTitle}</p>
+                      <span className="log-time">{t.logTime}</span>
                     </div>
                     <div className="log-list">
-                      <div className="log-line">[14:32:01] 系統就緒，等待指令</div>
-                      <div className="log-line">[14:32:05] 收到指令：整理昨天的檔案</div>
-                      <div className="log-line">[14:32:06] 已派發至 GPT-4o，開始處理中…</div>
-                      <div className="log-line">[14:32:08] 完成・用時 1.8s・消耗 320 tokens</div>
+                      {t.logs.map((line) => (
+                        <div className="log-line" key={line}>{line}</div>
+                      ))}
                     </div>
                   </div>
                 </>
               )}
 
               {panel === 'task' && (
-                <div className="simple-panel-text">還沒有任務，說一句話交給我</div>
+                tasks.length === 0 ? (
+                  <div className="simple-panel-text">{t.taskEmpty}</div>
+                ) : (
+                  <ul data-testid="task-list" className="task-list">
+                    {tasks.map((task) => (
+                      <li key={task.id} data-testid="task-item" className="task-item">
+                        <span className="task-item-title">{task.title}</span>
+                        <span className="task-item-status">{task.status}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )
               )}
 
               {panel === 'shelf' && (
-                <div className="simple-panel-text">完成的作品放在這裡</div>
+                <div className="simple-panel-text">{t.shelfBody}</div>
               )}
             </div>
 
@@ -1017,99 +1330,68 @@ export default function Home() {
                     <span data-testid="shop-balance-value">{balance.toLocaleString('zh-TW')}</span>
                     <span className="balance-plus" aria-hidden="true">＋</span>
                   </div>
-                  <div className="shop-note">星星幣不足？去完成今日任務獲得吧！</div>
+                  <div className="shop-note">{t.shopNote}</div>
                 </div>
               </div>
             )}
           </section>
         </div>
       )}
+      {confirmState && (
+        <div
+          className="confirm-overlay"
+          data-testid="confirm-dialog"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmState(null);
+          }}
+        >
+          <div className="confirm-card">
+            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : t.deleteConfirmTitle}</h3>
+            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : t.deleteConfirmBody}</p>
+            <div className="confirm-actions">
+              <button type="button" className="confirm-cancel" data-testid="confirm-cancel" onClick={() => setConfirmState(null)}>{t.confirmCancel}</button>
+              <button type="button" className="confirm-ok" data-testid="confirm-ok" onClick={confirmOk}>{t.confirmOk}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
-
-function panelTitle(panel: PanelName): string {
+function panelTitle(panel: PanelName, lang: Lang): string {
+  const t = T[lang];
   switch (panel) {
     case 'shop':
-      return '商店';
+      return t.shopTitle;
     case 'settings':
-      return '設定';
+      return t.settingsTitle;
     case 'help':
-      return '我會什麼';
+      return t.helpTitle;
     case 'engineer':
-      return '工程師模式';
+      return t.engineerTitle;
     case 'task':
-      return '今日任務';
+      return t.taskTitle;
     case 'shelf':
-      return '成品架';
+      return t.shelfTitle;
   }
 }
 
-function panelSub(panel: PanelName): string {
+function panelSub(panel: PanelName, lang: Lang): string {
+  const t = T[lang];
   switch (panel) {
     case 'shop':
-      return '用星星幣把小窩佈置得更溫馨';
+      return t.shopSub;
     case 'settings':
-      return '調整遊玩體驗與帳號相關設定';
+      return t.settingsSub;
     case 'help':
-      return '我是你的小幫手，試著這樣跟我說話吧～';
+      return t.helpSub;
     case 'engineer':
-      return '模型調度・指令除錯';
+      return t.engineerSub;
     case 'task':
-      return '把想做的事交給我，我會幫你整理';
+      return t.taskSub;
     case 'shelf':
-      return '完成的作品都會收在這裡';
+      return t.shelfSub;
   }
 }
-
-const HELP_ITEMS = [
-  {
-    icon: '💬',
-    color: 'c1',
-    title: '聽你說話',
-    desc: '說出你想做的事，我會認真聽著',
-    example: '說一句話，例如：幫我整理昨天的檔案',
-  },
-  {
-    icon: '📁',
-    color: 'c2',
-    title: '整理內容',
-    desc: '幫你整理檔案、筆記與想法',
-    example: '幫我整理昨天的檔案',
-  },
-  {
-    icon: '⏰',
-    color: 'c3',
-    title: '提醒與任務',
-    desc: '記住時間，幫你完成今日任務',
-    example: '明天下午三點提醒我看書',
-  },
-  {
-    icon: '🔎',
-    color: 'c4',
-    title: '幫你找資料',
-    desc: '查詢資訊、找找靈感與做法',
-    example: '今晚吃什麼好？幫我想一下',
-  },
-  {
-    icon: '☕',
-    color: 'c5',
-    title: '陪你聊天',
-    desc: '想聊聊、想放鬆，我都在這裡',
-    example: '陪我聊聊天，說說今天的事',
-  },
-  {
-    icon: '🏠',
-    color: 'c6',
-    title: '照顧小窩',
-    desc: '一起把「酷酷窩」變得更溫暖',
-    example: '客廳可以換個新氛圍嗎？',
-  },
-] as const;
-
-const MODELS = [
-  { name: 'GPT-4o', quota: 82, status: '可派發', color: 'blue' },
-  { name: 'Claude Sonnet', quota: 65, status: '閒置', color: 'orange' },
-  { name: 'Gemini 2.5 Pro', quota: 40, status: '調用中', color: 'purple' },
-  { name: '本地小模型', quota: 100, status: '備用', color: 'green' },
-] as const;

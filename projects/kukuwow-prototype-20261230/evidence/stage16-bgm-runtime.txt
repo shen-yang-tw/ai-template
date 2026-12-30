@@ -1,0 +1,9 @@
+=== 第十六階段背景音樂執行期實測 evidence/stage16-bgm-runtime.txt ===
+time=2026-12-30T21:56:01.776Z
+#1 {"phase":"desktop_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.458934,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#2 {"phase":"desktop_time_advances","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.9059,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#3 {"phase":"desktop_sound_on_again","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":2.018558,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#4 {"phase":"desktop_reload_chat_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.44353,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#5 {"phase":"mobile_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.386923,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#6 {"phase":"mobile_time_advances","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.827194,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
+#7 {"phase":"mobile_reload_chat_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.431921,"duration":19.313469,"readyState":4,"volume":0.7,"running":true}
