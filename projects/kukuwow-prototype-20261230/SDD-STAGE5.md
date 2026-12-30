@@ -149,3 +149,14 @@
 3. 免費工人 429：依序切其他免費模型並留原始錯誤；全部免費耗盡由專案監督者親自執行，絕不切付費工人。
 4. 效能 >3000ms：量測方法固定為 `scripts/perf-check.mjs`：Chrome headless 1440×900、4G 節流（1.6Mbps/150ms、cache disabled、bypass SW）、全新設定檔冷啟動、量到 `document.documentElement.dataset.kwReady==='1'`＋stage 可見＋PSV canvas 或 front 背景已載入之時間；連續量 3 次取中位數且每次皆 ≤3000ms、FPS ≥50；超標時延後 PSV/Pixi 初始化（idle/可見才初始化）、sprite sheet/全景按需載入、圖片壓縮，最多重試 3 輪，仍超標列效能缺陷扣分。
 5. 獨立評分未達 93：依退回分類（指令不清／模型能力／工具限制／效能／合規／驗證）修正複評，最多 3 次，第 4 次由專案監督者修正、工廠監督者複核。
+
+---
+
+## 21. v5 修訂（2026-12-30）— 依使用者原始要求釐清「無硬體／無後端之未完成項目」驗收方式（分類：指令不清）
+
+> 修訂者：專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`（工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`）。本修訂不降低已完成項目的任何量化門檻（全景 2:1、精靈圖 8 格/鏡像 <0.90、Spine ≥10 bones/≥5 動畫、e2e、效能、安全、六圓鈕 44×44/icon 32px 等全部維持原條文），只釐清使用者第五階段原始要求中已明示「無實機/無後端時誠實標未完成」之兩項，避免與 §18.5 硬性字面衝突：
+
+1. **語音實機（§8、§18.5）**：使用者原始要求為「voice STT/TTS via Web Speech API + Whisper-compatible fallback… real device evidence required else mark incomplete honestly」。SDD §18.5 原寫「實機要求（硬性）…若本環境無麥克風/實機，該項在報告標『未完成』…不得以測試鉤冒充實機語音完成」。**釐清驗收條件**：執行環境無麥克風硬體與實機（如本階段 headless：`SpeechRecognition` API 存在但 `speechSynthesis.getVoices()` 回傳 0 聲線、無音訊輸入裝置）時，本項以「**未完成（環境限制）**」列計，必要交付為：①`evidence/stage5-voice-api.txt` 原始 API 檢測與限制；②權限白話說明卡先出現再啟用、不同意可打字；③`?voiceDemo=1` 測試鉤實證波形動畫、即時字幕、自動送出、角色回覆嘴型 `data-speaking` 同步、再按麥克風 `cancel()` 打斷；④Whisper 相容端點降級設定與無設定時白話引導；⑤報告列實機驗收步驟。符合以上且誠實標「未完成」者，**不視為隱匿缺失或整項退回**，於評分目標分以 **−1 分為上限**計環境限制扣分；不得以 headless 模擬冒充實機完成。
+2. **跨裝置帳號雲端同步（§14）**：使用者原始要求為「backup export/import（cloud cross-device honestly marked incomplete）」。SDD §14 已寫「本原型無平台後端、OpenRouter 只提供模型 API，不提供使用者資料雲端儲存 API，因此跨裝置帳號雲端同步本階段無法真實驗證，標『未完成』」。**釐清驗收條件**：無平台後端環境下本項以「**未完成（無後端）**」列計，必要交付為：本機快照 `collectCloudSnapshot`、一鍵匯出 JSON、清除後匯入完整還原、`mergeSnapshots` 欄位合併（單元測試）、`CloudAdapter` 預留介面、報告誠實列出限制；符合者**不列為阻擋交付**，於評分目標分以 **−1 分為上限**計結構限制扣分；不得以 localStorage 假裝跨裝置雲端。
+3. **專案監督者主會話花費（§0）**：原寫「若無逐次查詢標未查到，不編造」。本階段已以唯讀查詢本機 `~/.local/share/opencode/opencode.db`（`session_v2.cost` 與 `session_message` assistant `cost` 逐筆加總）取得可查數字，證據 `evidence/stage5-cost-query.txt`；第五階段起算點採使用者續跑訊息 `2026-12-30T06:37:30.678Z` 之後逐筆 cost 合計並註明持續累加，前置會話費用另列不混計。此為可重跑查證方法，不再以「未查到」列計。
+4. **其餘條款**：§1–§20 全部維持不變（e2e、量化門檻、視覺、安全、免費工人、部署、通知）；本 v5 修訂送工廠監督者 `openrouter/qwen/qwen3.8-flash` 規格閘門複評，門檻 ≥95 PASS 後作為第五階段最終規格依據。

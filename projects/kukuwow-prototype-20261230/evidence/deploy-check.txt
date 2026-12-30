@@ -1,12 +1,13 @@
-=== 部署站檢查 2026-12-30T13:07:01+08:00 ===
-200 22551 
-200 98502 assets/stage4/living/front.webp
-200 42518 assets/stage4/kitchen/right.webp
-200 69108 assets/stage4/bathroom/front.webp
-200 144298 assets/stage4/courtyard/back.webp
-200 23114 assets/stage4/characters/male-tee-front.webp
-200 3100 assets/stage4/objects/guitar-right.webp
-200 6568 assets/stage4/plants/seed-top.webp
-200 14780 assets/stage4/sprites/sprite-front.webp
-200 638 manifest.webmanifest
-200 3322 sw.js
+=== 第五階段部署檢查 evidence/deploy-check.txt ===
+時間：2026-12-30
+commit：ed7cb71e30e814bdffdec6be440a0a41fc59edde
+workflow run：52705974767（Deploy 酷酷窩原型 to GitHub Pages）conclusion=success
+部署 URL：https://shen-yang-tw.github.io/ai-template/ → HTTP 200
+資產抽檢：
+- assets/stage5/panoramas/living.webp → 200
+- assets/stage5/sprites/pot-seed-8.webp → 200
+- assets/stage5/spine/male.json → 200
+- assets/stage5/turnaround/cat.webp → 200
+- assets/stage5/angles/cat-0.webp → 200
+部署站 e2e-stage5：45/45 PASS（evidence/flow-test-stage5.json base=deploy URL）
+部署站真連線寵物＋人物聊天：PASS（evidence/stage5-live-chat.txt/.json）
