@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf';
 
@@ -11,6 +11,22 @@ type ChatMsg = {
 
 const SCENES = ['客廳', '臥室', '廚房', '浴室', '庭院'] as const;
 const SHOP_CATS = ['全部', '家具', '裝飾', '燈具', '寵物', '特效'] as const;
+
+const SCENE_BG: Record<(typeof SCENES)[number], string> = {
+  客廳: '/assets/room.webp',
+  臥室: '/assets/scenes/bedroom.webp',
+  廚房: '/assets/scenes/kitchen.webp',
+  浴室: '/assets/scenes/bathroom.webp',
+  庭院: '/assets/scenes/courtyard.webp',
+};
+
+const SCENE_LABELS: Record<(typeof SCENES)[number], string> = {
+  客廳: '傍晚、準備晚餐、聊聊天',
+  臥室: '臥室、準備睡覺、聊聊天',
+  廚房: '廚房、準備晚餐、聊聊天',
+  浴室: '浴室、洗去疲憊、放鬆一下',
+  庭院: '庭院、傍晚散步、吹吹風',
+};
 
 const SHOP_ITEMS = [
   { name: '暖黃吊燈', price: 300, img: 'lamp.webp', cat: '燈具' },
@@ -149,8 +165,56 @@ export default function Home() {
   const [autoRetry, setAutoRetry] = useState(true);
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [hydrated, setHydrated] = useState(false);
   const [shopCat, setShopCat] = useState<(typeof SHOP_CATS)[number]>('全部');
   const [engineerInput, setEngineerInput] = useState('');
+  const [balance, setBalance] = useState(1280);
+  const [purchased, setPurchased] = useState<string[]>([]);
+  const [shopFeedback, setShopFeedback] = useState('');
+  const [hint, setHint] = useState('');
+  const [linked, setLinked] = useState(false);
+  const [language, setLanguage] = useState('繁體中文');
+  const [settingsFeedback, setSettingsFeedback] = useState('');
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showHint = (text: string) => {
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    setHint(text);
+    hintTimer.current = setTimeout(() => {
+      setHint('');
+      hintTimer.current = null;
+    }, 3200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (hintTimer.current) clearTimeout(hintTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('kw_stage1_chat_history_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setMessages(parsed.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string'));
+        }
+      }
+    } catch {
+      // ignore bad data
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('kw_stage1_chat_history_v1', JSON.stringify(messages));
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages, hydrated]);
 
   useEffect(() => {
     if (!panel) return;
@@ -167,7 +231,8 @@ export default function Home() {
   const sendChat = () => {
     const text = chatInput.trim();
     if (!text) return;
-    setMessages([
+    setMessages((prev) => [
+      ...prev,
       { role: 'user', text },
       { role: 'assistant', text: `收到，我會幫你整理：${text}` },
     ]);
@@ -180,15 +245,89 @@ export default function Home() {
     setEngineerInput('');
   };
 
+  const filteredItems = shopCat === '全部' ? SHOP_ITEMS : SHOP_ITEMS.filter((i) => i.cat === shopCat);
+
+  const handleBuy = (item: (typeof SHOP_ITEMS)[number]) => {
+    if (purchased.includes(item.name)) return;
+    if (balance < item.price) {
+      setShopFeedback('星星幣不足');
+      return;
+    }
+    setBalance((b) => b - item.price);
+    setPurchased((prev) => [...prev, item.name]);
+    setShopFeedback(`已購買「${item.name}」！已放入小窩`);
+  };
+
+  const handleSettingsActivate = (key: string) => {
+    switch (key) {
+      case 'account': {
+        const next = !linked;
+        setLinked(next);
+        setSettingsFeedback(next ? 'AI 帳號已連結' : 'AI 帳號已取消連結');
+        break;
+      }
+      case 'language': {
+        const order = ['繁體中文', 'English', '日本語'];
+        const idx = order.indexOf(language);
+        const next = order[(idx + 1) % order.length];
+        setLanguage(next);
+        setSettingsFeedback(`介面語言已切換為 ${next}`);
+        break;
+      }
+      case 'volume': {
+        const next = volume >= 100 ? 0 : volume + 10;
+        setVolume(next);
+        setSettingsFeedback(`音量已調整為 ${next}%`);
+        break;
+      }
+      case 'notify': {
+        const next = !notifyOn;
+        setNotifyOn(next);
+        setSettingsFeedback(next ? '通知已開啟' : '通知已關閉');
+        break;
+      }
+      case 'backup': {
+        setSettingsFeedback('已匯出備份檔 kw-backup.json');
+        break;
+      }
+      case 'delete': {
+        setMessages([]);
+        try {
+          localStorage.setItem('kw_stage1_chat_history_v1', '[]');
+        } catch {
+          // ignore
+        }
+        setSettingsFeedback('已清除所有紀錄，無法復原');
+        break;
+      }
+      default:
+        break;
+    }
+  };
+
+  const onCardKeyDown = (e: React.KeyboardEvent, key: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleSettingsActivate(key);
+    }
+  };
+
   return (
     <main className="scene-root">
       <div
         data-testid="scene-bg"
         className="scene-bg"
-        style={{ backgroundImage: `url(${BASE}/assets/room.webp)` }}
+        data-scene={selectedScene}
+        style={{ backgroundImage: `url(${BASE}${SCENE_BG[selectedScene]})` }}
         aria-hidden="true"
       />
       <div className="scene-overlay" aria-hidden="true" />
+
+      {hint && (
+        <div className="hint-bar" data-testid="hint-bar" role="status" aria-live="polite">
+          {hint}
+        </div>
+      )}
 
       <div className="sprite-wrap">
         <div className="sprite-bubbles">
@@ -210,7 +349,6 @@ export default function Home() {
           <span className="brand-sub">動畫小樣原型</span>
         </div>
       </div>
-
       <div className="top-buttons" aria-label="頂部功能">
         <button
           type="button"
@@ -230,7 +368,7 @@ export default function Home() {
           data-testid="replay-btn"
           aria-label="重看短劇"
           onClick={() => {
-            setMessages([{ role: 'assistant', text: '正在重看短劇…' }]);
+            showHint('正在重看短劇…');
           }}
         >
           <span className="icon"><IconReplay /></span>
@@ -331,6 +469,7 @@ export default function Home() {
                 onClick={() => {
                   setSelectedScene(scene);
                   setSceneMenuOpen(false);
+                  showHint(`已切換場景：${scene}`);
                 }}
               >
                 {scene}
@@ -342,12 +481,12 @@ export default function Home() {
           type="button"
           className="scene-tabs"
           data-testid="scene-tabs"
-          aria-label="傍晚、準備晚餐、聊聊天 在一起第1天"
+          aria-label={`${selectedScene}・${SCENE_LABELS[selectedScene]} 在一起第1天`}
           aria-expanded={sceneMenuOpen}
           onClick={() => setSceneMenuOpen((v) => !v)}
         >
           <span className="tab-icon"><IconSunset /></span>
-          <span className="tab-main">傍晚、準備晚餐、聊聊天</span>
+          <span className="tab-main">{SCENE_LABELS[selectedScene]}</span>
           <span className="tab-day">在一起第1天</span>
           <span className="tab-arrow" aria-hidden="true">›</span>
         </button>
@@ -392,7 +531,6 @@ export default function Home() {
           <IconSend />
         </button>
       </div>
-
       {panel && (
         <div
           className="panel-overlay"
@@ -450,7 +588,10 @@ export default function Home() {
                         type="button"
                         className={`shop-cat-btn ${shopCat === cat ? 'active' : ''}`}
                         aria-pressed={shopCat === cat}
-                        onClick={() => setShopCat(cat)}
+                        onClick={() => {
+                          setShopCat(cat);
+                          setShopFeedback('');
+                        }}
                       >
                         {cat}
                       </button>
@@ -458,42 +599,78 @@ export default function Home() {
                   </div>
 
                   <div className="shop-grid">
-                    {SHOP_ITEMS.map((item) => (
-                      <article className="shop-card" key={item.name}>
-                        <div className="shop-thumb">
-                          <img src={`${BASE}/assets/shop/${item.img}`} alt={item.name} />
-                        </div>
-                        <div className="shop-name">{item.name}</div>
-                        <div className="shop-price">
-                          <span className="coin-icon" aria-hidden="true">◎</span>
-                          <span>{item.price}</span>
-                        </div>
-                        <button type="button" className="buy-btn">購買</button>
-                      </article>
-                    ))}
+                    {filteredItems.map((item) => {
+                      const bought = purchased.includes(item.name);
+                      return (
+                        <article className="shop-card" key={item.name} data-testid={`shop-item-${item.name}`} data-cat={item.cat}>
+                          <div className="shop-thumb">
+                            <img src={`${BASE}/assets/shop/${item.img}`} alt={item.name} />
+                          </div>
+                          <div className="shop-name">{item.name}</div>
+                          <div className="shop-price">
+                            <span className="coin-icon" aria-hidden="true">◎</span>
+                            <span>{item.price}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="buy-btn"
+                            data-testid={`buy-${item.name}`}
+                            disabled={bought}
+                            onClick={() => handleBuy(item)}
+                          >
+                            {bought ? '已購買' : '購買'}
+                          </button>
+                        </article>
+                      );
+                    })}
                   </div>
+                  {filteredItems.length === 0 && (
+                    <div data-testid="shop-empty">此分類暫無商品</div>
+                  )}
+                  <div data-testid="shop-feedback" aria-live="polite">{shopFeedback}</div>
                 </>
               )}
 
               {panel === 'settings' && (
                 <div className="settings-list">
-                  <div className="setting-card setting-account">
+                  <div
+                    className="setting-card setting-account"
+                    data-testid="setting-account"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('account')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'account')}
+                  >
                     <div>
                       <p className="setting-label">AI 帳號連結</p>
                       <p className="setting-desc">連結帳號，同步你的對話與收藏紀錄</p>
                     </div>
-                    <div className="setting-link">未連結 ›</div>
+                    <div className="setting-link">{linked ? '已連結 ›' : '未連結 ›'}</div>
                   </div>
 
-                  <div className="setting-card setting-row">
+                  <div
+                    className="setting-card setting-row"
+                    data-testid="setting-language"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('language')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'language')}
+                  >
                     <div>
                       <p className="setting-label">語言</p>
                       <p className="setting-desc">介面顯示語言</p>
                     </div>
-                    <div className="setting-value">繁體中文</div>
+                    <div className="setting-value">{language}</div>
                   </div>
 
-                  <div className="setting-card setting-row">
+                  <div
+                    className="setting-card setting-row"
+                    data-testid="setting-volume"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('volume')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'volume')}
+                  >
                     <div>
                       <p className="setting-label">音量</p>
                       <p className="setting-desc">調整音樂與音效大小</p>
@@ -505,13 +682,25 @@ export default function Home() {
                         max={100}
                         value={volume}
                         aria-label="音量"
-                        onChange={(e) => setVolume(Number(e.target.value))}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => {
+                          const next = Number(e.target.value);
+                          setVolume(next);
+                          setSettingsFeedback(`音量已調整為 ${next}%`);
+                        }}
                       />
                       <span className="setting-value" style={{ minWidth: 48, textAlign: 'right' }}>{volume}%</span>
                     </div>
                   </div>
 
-                  <div className="setting-card setting-row">
+                  <div
+                    className="setting-card setting-row"
+                    data-testid="setting-notify"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('notify')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'notify')}
+                  >
                     <div>
                       <p className="setting-label">通知</p>
                       <p className="setting-desc">開啟以接收任務與晚餐提醒</p>
@@ -521,13 +710,25 @@ export default function Home() {
                       className={`toggle ${notifyOn ? 'on' : ''}`}
                       aria-label="通知"
                       aria-pressed={notifyOn}
-                      onClick={() => setNotifyOn((v) => !v)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const next = !notifyOn;
+                        setNotifyOn(next);
+                        setSettingsFeedback(next ? '通知已開啟' : '通知已關閉');
+                      }}
                     >
                       <span className="toggle-knob" />
                     </button>
                   </div>
 
-                  <div className="setting-card setting-row">
+                  <div
+                    className="setting-card setting-row"
+                    data-testid="setting-backup"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('backup')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'backup')}
+                  >
                     <div>
                       <p className="setting-label">備份匯出</p>
                       <p className="setting-desc">將資料匯出為檔案備份</p>
@@ -535,13 +736,22 @@ export default function Home() {
                     <div className="setting-value">›</div>
                   </div>
 
-                  <div className="setting-card setting-row setting-danger">
+                  <div
+                    className="setting-card setting-row setting-danger"
+                    data-testid="setting-delete"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSettingsActivate('delete')}
+                    onKeyDown={(e) => onCardKeyDown(e, 'delete')}
+                  >
                     <div>
                       <p className="setting-label">刪除資料</p>
                       <p className="setting-desc">清除所有紀錄，無法復原</p>
                     </div>
                     <div className="setting-value">›</div>
                   </div>
+
+                  <div className="settings-feedback" data-testid="settings-feedback" aria-live="polite">{settingsFeedback}</div>
 
                   <div className="panel-actions">
                     <button type="button" className="btn-secondary" onClick={closePanel}>關閉</button>
@@ -670,7 +880,7 @@ export default function Home() {
                 <div className="shop-bottom">
                   <div className="shop-balance">
                     <span className="coin-icon" aria-hidden="true" style={{ width: 28, height: 28, fontSize: 14 }}>◎</span>
-                    <span>1,280</span>
+                    <span data-testid="shop-balance-value">{balance.toLocaleString('zh-TW')}</span>
                     <span className="balance-plus" aria-hidden="true">＋</span>
                   </div>
                   <div className="shop-note">星星幣不足？去完成今日任務獲得吧！</div>

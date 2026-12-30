@@ -531,6 +531,32 @@ img {
   height: 22px;
 }
 
+/* Hint bar */
+.hint-bar {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 38px;
+  width: min(420px, calc(100vw - 700px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  background: rgba(255, 250, 241, 0.96);
+  border: 1px solid rgba(232, 207, 168, 0.85);
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+  color: var(--brown);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 30;
+  pointer-events: none;
+}
+
 /* Chat reply toast */
 .chat-reply {
   position: absolute;
@@ -538,6 +564,8 @@ img {
   bottom: 160px;
   transform: translateX(-50%);
   width: min(720px, calc(100vw - 48px));
+  max-height: 190px;
+  overflow-y: auto;
   z-index: 19;
   display: flex;
   flex-direction: column;
@@ -941,6 +969,22 @@ img {
   color: #b05a4a;
 }
 
+.setting-card[role="button"] {
+  cursor: pointer;
+}
+
+.setting-card[role="button"]:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.settings-feedback {
+  min-height: 20px;
+  font-size: 13px;
+  color: #7a5a3a;
+  text-align: center;
+}
+
 .panel-actions {
   margin-top: 20px;
   display: flex;
@@ -1225,18 +1269,18 @@ img {
 /* Responsive */
 @media (max-width: 767px) {
   .brand-pill {
-    top: 12px;
-    left: 8px;
-    padding: 7px 9px 7px 8px;
-    gap: 5px;
+    top: 10px;
+    left: 6px;
+    padding: 5px 8px 5px 6px;
+    gap: 4px;
   }
   .brand-star {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     font-size: 13px;
   }
   .brand-name {
-    font-size: 15px;
+    font-size: 14px;
   }
   .brand-sub {
     display: none;
@@ -1245,7 +1289,7 @@ img {
   .top-buttons {
     top: 10px;
     right: 6px;
-    gap: 3px;
+    gap: 5px;
   }
   .top-round {
     width: 44px;
@@ -1278,13 +1322,40 @@ img {
   }
   .sprite-wrap {
     left: 60%;
-    top: 17%;
+    top: 18%;
     width: clamp(120px, 34vw, 170px);
   }
   .sprite-bubbles {
     width: min(260px, 72vw);
     gap: 6px;
     margin-bottom: 8px;
+  }
+
+  .shop-cats {
+    gap: 8px;
+  }
+
+  .hint-bar {
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    height: auto;
+    min-height: 34px;
+    max-height: 44px;
+    transform: none;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .chat-reply {
+    left: 96px;
+    right: 12px;
+    width: auto;
+    transform: none;
+    bottom: 150px;
+    max-height: 190px;
+    overflow-y: auto;
   }
   .bubble-main {
     font-size: 15px;
@@ -1442,8 +1513,13 @@ img {
     font-size: 14px;
   }
   .chat-reply {
-    width: calc(100vw - 24px);
+    left: 96px;
+    right: 12px;
+    width: auto;
+    transform: none;
     bottom: 150px;
+    max-height: 190px;
+    overflow-y: auto;
   }
 
   .panel-overlay {
@@ -1470,7 +1546,7 @@ img {
   }
 
   .shop-cats {
-    gap: 6px;
+    gap: 8px;
     flex-wrap: nowrap;
     overflow-x: auto;
   }
@@ -1553,7 +1629,7 @@ img {
     letter-spacing: -0.2px;
   }
   .top-buttons {
-    gap: 3px;
+    gap: 5px;
     right: 6px;
   }
   .shop-grid {

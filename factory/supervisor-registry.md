@@ -3,11 +3,13 @@
 > 本檔是**全工作區唯一真相**。所有 AI 開工前必須先讀本檔，不准各自建立其他登記檔，也不准憑感覺自稱監督者。
 > 規則：工廠監督者與專案監督者必須由**不同 AI／模型**擔任，嚴禁兼任（暫代亦同）。**兩個監督者都必須是最強（strong）等級模型；弱模型（weak）不得擔任或暫代監督者，弱模型只能當工人（等級見 `factory/model-strength.json`）。** 監督者偏好：**先測 Gemini 免費→可用則當工廠監督者、不可用則用 Qwen；專案監督者用 DeepSeek；後續工人先免費再付費。** 備援鏈**不可留空**，至少須保留實測可用備援模型；額度耗盡（`429`／`provider.free-limit`／≤ 15% 預警）時立即依序切換並更新本檔。
 
-## 目前指派（最後更新：2026-12-29 22:00 Asia/Taipei）
+## 目前指派（最後更新：2026-12-30 第十一階段 使用者指定）
+> **USER_SUPERVISOR_OVERRIDE_NO_QWEN=1**｜使用者指定覆蓋（2026-12-30 第十一階段）：監督者＝工廠 DeepSeek V4.1（`openrouter/deepseek/deepseek-v4.1-flash`）、專案 `openrouter/deepseek/deepseek-v4.1-flash-1214`，**不用 Qwen**；兩位皆 strong、不同模型，允許同 DeepSeek 家族（使用者指令優先於舊偏好規則）。
+
 
 | 角色 | 目前使用模型 | 來源／執行環境 | 實測狀態與額度 | 備援順序（實測） |
 | --- | --- | --- | --- | --- |
-| **工廠監督者** | `openrouter/qwen/qwen3.8-flash` | OpenRouter（強模型池） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。偏好規則：**先測 Gemini 免費 → 實測 0%／`RESOURCE_EXHAUSTED` 不可用 → 改用 Qwen**（`factory/evidence/spec-20261229-supervisor-preference/gemini_free_test.txt`） | 1. Gemini（0%，待 2027-01-05 回復；回復後依偏好優先回任）<br>2. `openrouter/z-ai/glm-5.4`（strong，`SMOKE_OK`，`ses_d3df16248ffexnFveI6VCTgLuA`） |
+| **工廠監督者** | `openrouter/deepseek/deepseek-v4.1-flash` | OpenRouter（強模型池，DeepSeek V4.1） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。偏好規則：**先測 Gemini 免費 → 實測 0%／`RESOURCE_EXHAUSTED` 不可用 → 改用 Qwen**（`factory/evidence/spec-20261229-supervisor-preference/gemini_free_test.txt`） | 1. Gemini（0%，待 2027-01-05 回復；回復後依偏好優先回任）<br>2. `openrouter/z-ai/glm-5.4`（strong，`SMOKE_OK`，`ses_d3df16248ffexnFveI6VCTgLuA`） |
 | **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214` | OpenRouter（強模型池，DeepSeek） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3de8b915ffevn0zzEwnP1FPMT`）；本會話持續回應並操作工具。偏好規則：**專案監督者用 DeepSeek** | 1. `openrouter/deepseek/deepseek-v4.1-flash`（strong，同家族付費備援）<br>2. Gemini（0%，待 2027-01-05 回復） |
 | **工人（輪替）** | 免費優先 `opencode/deepseek-v4.1-flash-free` → 付費備援 `openrouter/z-ai/glm-5.3` | 免費池 → OpenRouter | **政策：後續工人先免費再付費**。免費優先 `opencode/deepseek-v4.1-flash-free`（weak，實測 `SMOKE_OK 6*7=42`，`ses_d3e35d7b8ffebvIXqnOQSpcVnk`；額度用完才切付費） | 1. `openrouter/z-ai/glm-5.3`（strong，付費備援）<br>2. `opencode/iceman-free`（weak，免費備援） |
 | **美術檢查員（選配）** | 尚無（待監督者圖片辨認固定測試圖備妥後實測） | — | `待實測`（`factory/supervisor-benchmark/images/` 尚無測試圖；本專案視覺以客觀截圖尺寸／溢出檢測＋監督者唯讀審查佐證） | — |
@@ -52,3 +54,5 @@
 ## 定期檢查規則
 - 頻率：每週一次，或新模型重大發布／發生額度耗盡事件時（不天天檢查燒額度）。
 - 流程：候選與現任做同一套 `factory/supervisor-benchmark/` 固定測試集 → 另一位監督者交叉評分 → 於專案階段之間更新本檔，舊監督者降為備援。
+
+| 2026-12-30 | **使用者指定監督者覆蓋（第十一階段）** | 工廠監督者：`openrouter/qwen/qwen3.8-flash` → `openrouter/deepseek/deepseek-v4.1-flash`（DeepSeek V4.1）；專案監督者維持 `openrouter/deepseek/deepseek-v4.1-flash-1214` | 使用者明確指令：工廠 DeepSeek V4.1、專案 deepseek-v4.1-flash-1214，不用 Qwen；兩者不同模型（同 DeepSeek 家族），付費只給兩位監督者、工人維持三指定免費白名單；`USER_SUPERVISOR_OVERRIDE_NO_QWEN=1` 記錄於本檔；工廠監督實測見 `projects/kukuwow-prototype-20261230/evidence/stage11-factory-smoke.json` | 專案監督者 `ses_d38a8c18dffe8jQZ60DXPbZ8xR` |

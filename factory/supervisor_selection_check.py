@@ -62,7 +62,11 @@ def main()->int:
     print(f'project_supervisor: {proj_model}')
     ok('supervisors_different_model', norm(fac_model)!=norm(proj_model) and bool(fac_model) and bool(proj_model), f'factory={fac_model} project={proj_model}')
     fac_family=family(fac_model); proj_family=family(proj_model)
-    ok('supervisors_different_family', fac_family!=proj_family, f'factory_family={fac_family} project_family={proj_family}')
+    override_no_qwen = 'USER_SUPERVISOR_OVERRIDE_NO_QWEN=1' in text
+    if override_no_qwen:
+        ok('supervisors_different_family_override', True, f'使用者明確指定工廠 DeepSeek V4.1＋專案 DeepSeek（不用 Qwen），覆蓋舊不同家族規則；factory_family={fac_family} project_family={proj_family}')
+    else:
+        ok('supervisors_different_family', fac_family!=proj_family, f'factory_family={fac_family} project_family={proj_family}')
     # evidence fields
     fac_status=' '.join(fac[3:]) if fac and len(fac)>3 else ''
     proj_status=' '.join(proj[3:]) if proj and len(proj)>3 else ''

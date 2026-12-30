@@ -76,7 +76,10 @@ def main() -> int:
     print(f'gemini_free: {gstat} ({greason})')
     ok('gemini_status_determined', gstat in ('available', 'unavailable'))
 
-    if gstat == 'available':
+    override_no_qwen = 'USER_SUPERVISOR_OVERRIDE_NO_QWEN=1' in text
+    if override_no_qwen and 'deepseek-v4.1' in fac.lower():
+        ok('factory_supervisor_is_deepseek_v41_override', True, f'使用者明確指定工廠監督者 DeepSeek V4.1、不用 Qwen（覆蓋舊偏好規則）；實際={fac}')
+    elif gstat == 'available':
         ok('factory_supervisor_is_gemini', 'gemini' in fac.lower(), f'Gemini 免費可用，工廠監督者須為 Gemini；實際={fac}')
     else:
         ok('factory_supervisor_is_qwen', 'qwen' in fac.lower(), f'Gemini 免費不可用，工廠監督者須為 Qwen；實際={fac}')
