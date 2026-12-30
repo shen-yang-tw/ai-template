@@ -1,0 +1,6 @@
+=== 第十四階段工人模型與整合紀錄 ===
+UI 實作工人：opencode/iceman-free（providerID=opencode, modelID=iceman-free），會話 ses_d37891df1ffevuPjPTPHXgUHZK，cost 0；原始事件輸出 evidence/stage14-worker-ui.json。
+工人修改 ui-stage1/src/app/page.tsx、globals.css、src/lib/bgm.ts；tsc exit0、build exit0。
+專案監督者整合微調（不另動模型、不生圖）：修正 bgm stop() 不改用 async suspend（避免關→開 30ms 內 AudioContext 仍 suspended 的競態），改為 master gain 歸零、start 恢復 gain 並 resume，確保第一次互動/重開音樂即時出聲。
+工人 smoke 全數通過：opencode/iceman-free PASS cost0（ses_d378871cffeS441AzJM4S52pA）、opencode/hy4-flash-free PASS cost0（ses_d378b7209ffexcXAa5IzogjgC4）、openrouter/z-ai/glm-5.3:free PASS cost0（ses_d378b5badffeD063w6IzXYqwDg）。
+無付費工人、無名單外模型；付費只給兩位監督者（工廠 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），未使用 Qwen。

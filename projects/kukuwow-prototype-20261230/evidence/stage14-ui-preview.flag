@@ -1,0 +1,10 @@
+STAGE14_UI_FIXES_DELIVERED
+時間：2026-12-31 (Asia/Taipei)
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/
+正式站（未覆蓋）：https://shen-yang-tw.github.io/ai-template/
+三項修正：品牌改小精靈頭像（sprite.webp sha256 不變）＋酷酷窩／6按鈕卡片與底部膠囊對話框同時完整顯示零重疊（桌機+390+360+320 實測）／背景音樂首次任何手勢即自動播放（30ms running、masterGain 0.245、level 0.118、OfflineAudioContext offlineRms 0.0915、手機與重整後聊天框手勢皆有波形）
+截圖：stage14-deploy-brand-avatar-{desktop,mobile}.png、stage14-deploy-panel-{help,shop,engineer,settings}-{desktop,mobile}.png、stage14-deploy-replay-{desktop,mobile}.png、stage14-deploy-mobile-{390x844,360x640,320x568}.png
+監督者：工廠 DeepSeek V4.1 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214（不用 Qwen）
+工人：僅三指定免費模型；實作 opencode/iceman-free cost0；smoke iceman/hy4/glm-5.3:free 皆 PASS cost0；無付費工人
+評分：規格92 FAIL→90 FAIL→96 PASS／驗收92 PASS／交付 95 PASS（stage14-delivery-score-deepseek.json）
+閘門：preflight PASS、full_factory_gate PASS、run_all_gates 11/11 PASS、公開站稽核261/261 PASS、通知已送 id=LcwMQCm5jm0V

@@ -228,3 +228,14 @@
 - 公開部署：GitHub Actions run `52806937803` success，commit `efd0419`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage13-official-unchanged.txt`）。
 - 評分：規格 FAIL→95 PASS；驗收 92 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 95 PASS（`evidence/stage13-delivery-score-deepseek.json`）。
 - 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage13-run-all-gates.txt`、`evidence/stage13-notify.txt`）。
+
+---
+
+## 第十四階段（品牌頭像＋酷酷窩、6 按鈕卡片與底部膠囊同時完整顯示、背景音樂首次互動即出聲）測試與驗收紀錄（2026-12-31）
+- 範圍：`ui-stage1/src/app/page.tsx`、`globals.css`、`src/lib/bgm.ts`；正式站 app 原始碼不變、未新增素材。
+- 型別／建置：root 與 ui-stage1 `npx tsc --noEmit` exit 0（`evidence/stage14-typecheck.txt`）；`NEXT_PUBLIC_BASE_PATH=/ai-template/ui-stage1 npm run build` exit 0（`evidence/stage14-build-local.txt`）。
+- 稽核：`scripts/stage14-ui-audit.mjs` 本機 261/261 PASS（`evidence/stage14-ui-audit.json`）、公開站 261/261 PASS（`evidence/stage14-deploy-audit.json`）；涵蓋品牌頭像（sprite.webp sha256 不變、無可見 ✦）、六按鈕卡片＋對話框同時完整顯示（桌機/手機/320×568/360×640）、bgm 首次手勢自動播放（30ms running、masterGain/level 門檻、OfflineAudioContext offlineRms>0.01、音量 40/70/80、重整後點聊天框）、第十三階段全部回歸。
+- 背景音樂實測：`evidence/stage14-bgm-runtime.txt`（intro-done level 0.118、offlineRms 0.0915、手機 0.052、重整後聊天框 0.034；全部 ctxState=running、masterGain=0.245）。
+- 公開部署：GitHub Actions run `52827054747` success，commit `fe8c7a6`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage14-official-unchanged.txt`）。
+- 評分：規格 92 FAIL→90 FAIL→96 PASS；驗收 92 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 95 PASS（`evidence/stage14-delivery-score-deepseek.json`）。
+- 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage14-run-all-gates.txt`、`evidence/stage14-notify.txt`）。

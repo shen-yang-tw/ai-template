@@ -1,0 +1,9 @@
+=== 第十四階段公開預覽部署檢查 evidence/stage14-deploy-check.txt ===
+時間：2026-12-31 (Asia/Taipei)
+GitHub Actions run：52827054747 conclusion=success commit=fe8c7a6fd60d74875b3379aeb5b4d13174f0a177
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp、assets/sprite.webp、assets/scenes/*.webp 皆 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage14-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage14-deploy UI_AUDIT_NAME=stage14-deploy-audit.json node scripts/stage14-ui-audit.mjs → STAGE14 UI AUDIT PASS (261/261)，evidence/stage14-deploy-audit.json pass=true
+公開站背景音樂實測：evidence/stage14-bgm-runtime.txt（intro-done 首次互動即 ctxState=running、masterGain=0.245、level≈0.118；offlineRms 0.0915；桌面/手機/音量 40→70 皆有波形）
+公開站截圖：screenshots/stage14-deploy-brand-avatar-{desktop,mobile}.png、stage14-deploy-panel-{help,shop,engineer,settings}-{desktop,mobile}.png、stage14-deploy-replay-{desktop,mobile}.png、stage14-deploy-{desktop,mobile,intro-desktop,intro-mobile,intro-360x640,mobile-390x844,mobile-360x640,mobile-320x568,compare-desktop,compare-mobile}.png 與操作後截圖。

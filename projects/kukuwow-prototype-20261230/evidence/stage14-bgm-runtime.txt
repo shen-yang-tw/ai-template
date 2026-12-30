@@ -1,11 +1,11 @@
 === 第十四階段背景音樂執行期實測 evidence/stage14-bgm-runtime.txt ===
-time=2026-12-30T19:48:28.883Z
-#1 {"phase":"desktop_intro_done_autostart","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.11113797683954896}
-#2 {"phase":"desktop_sound_on","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.05914172355671819}
-#3 {"phase":"offline_audio_context","rms":0.09149312429925953,"len":48000}
-#4 {"phase":"desktop_volume80","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.8,"masterGain":0.2800000011920929,"level":0.03770444831674386}
-#5 {"phase":"desktop_volume40","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.4,"masterGain":0.14000000059604645,"level":0.002466181766913877}
-#6 {"phase":"desktop_volume70","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.0019687964465473556}
-#7 {"phase":"mobile_intro_done_autostart","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.05240387236239953}
-#8 {"phase":"mobile_sound_on","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.027833310762533384}
-#9 {"phase":"mobile_reload_chat_gesture","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.03399562343030242}
+time=2026-12-30T19:51:29.970Z
+#1 {"phase":"desktop_intro_done_autostart","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.11840309676717051}
+#2 {"phase":"desktop_sound_on","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.06002438421832859}
+#3 {"phase":"offline_audio_context","rms":0.09149312430941725,"len":48000}
+#4 {"phase":"desktop_volume80","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.8,"masterGain":0.2800000011920929,"level":0.04167220102705932}
+#5 {"phase":"desktop_volume40","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.4,"masterGain":0.14000000059604645,"level":0.0007116233701709028}
+#6 {"phase":"desktop_volume70","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.0013951668833525235}
+#7 {"phase":"mobile_intro_done_autostart","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.05202774576187775}
+#8 {"phase":"mobile_sound_on","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.027826447136405225}
+#9 {"phase":"mobile_reload_chat_gesture","soundOn":true,"musicOn":true,"userMuted":false,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.24500000476837158,"level":0.039081244619867075}
