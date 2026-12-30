@@ -1,0 +1,238 @@
+{
+  "time": "2026-12-30T07:46:13.556Z",
+  "base": "http://127.0.0.1:8931/",
+  "passed": 45,
+  "failed": 0,
+  "total": 45,
+  "consoleErrors": [
+    "Uncaught (in promise)"
+  ],
+  "httpErrors": [],
+  "results": [
+    {
+      "name": "Photo Sphere Viewer 載入 equirectangular 全景（5 場景檔案存在）",
+      "ok": true,
+      "detail": "{\"engine\":\"photo-sphere-viewer\",\"ready\":\"true\",\"canvas\":true,\"yawApi\":true,\"yaw0\":0}"
+    },
+    {
+      "name": "五張 2:1 全景圖皆 HTTP 200",
+      "ok": true,
+      "detail": "[[\"living\",200],[\"bedroom\",200],[\"kitchen\",200],[\"bathroom\",200],[\"courtyard\",200]]"
+    },
+    {
+      "name": "拖曳全景 240px → PSV yaw 改變 ≥30°（0.5rad）",
+      "ok": true,
+      "detail": "delta=5.98rad angle=342"
+    },
+    {
+      "name": "視差分層：家具/人物動物/前景 transform 不同且都隨 yaw 改變",
+      "ok": true,
+      "detail": "[\"translateX(119.7px)\",\"translateX(273.6px)\",\"translateX(444.6px)\"]"
+    },
+    {
+      "name": "8 個角色 Spine JSON/atlas 完整（≥10 bones、≥8 slots、≥5 animations、11 圖層）",
+      "ok": true,
+      "detail": "{\"male\":\"11/8/6/11\",\"female\":\"11/8/6/11\",\"cat\":\"11/8/6/11\",\"dog\":\"11/8/6/11\",\"rabbit\":\"11/8/6/11\",\"bird\":\"11/8/6/11\",\"hamster\":\"11/8/6/11\",\"sprite\":\"11/8/6/11\"}"
+    },
+    {
+      "name": "PixiJS + Spine 渲染人物/寵物/小精靈 canvas（骨骼動畫）",
+      "ok": true,
+      "detail": "[{\"actor\":\"male\",\"renderer\":\"pixi\",\"spine\":\"true\",\"ready\":\"true\",\"canvas\":true,\"anim\":\"sit\"},{\"actor\":\"female\",\"renderer\":\"pixi\",\"spine\":\"true\",\"ready\":\"true\",\"canvas\":true,\"anim\":\"sit\"},{\"actor\":\"cat\",\"renderer\":\"pixi\",\"spine\":\"true\",\"ready\":\"true\",\"canvas\":true,\"anim\":\"sit\"},{\"actor\":\"dog\",\"renderer\":\"pixi\",\"spine\":\"true\",\"ready\":\"true\",\"canvas\":true,\"anim\":\"sit\"},{\"actor\":\"sprite\",\"renderer\":\"pixi\",\"spine\":\"true\",\"ready\":\"true\",\"canvas\":true,\"anim\":\"idle\"}]"
+    },
+    {
+      "name": "待機動畫：Pixi/Spine 會呼吸換重心且自動眨眼（data-blink）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "點擊人物：Spine 轉 respond＋嘴巴 data-speaking=true＋文字回應",
+      "ok": true,
+      "detail": "{\"state\":\"responding\",\"anim\":\"respond\",\"speaking\":\"true\",\"bubble\":\"午後的房間暖洋洋的，很適合看書。\"}"
+    },
+    {
+      "name": "回應結束回到待機姿勢",
+      "ok": true,
+      "detail": "{\"anim\":\"sit\",\"state\":\"idle\"}"
+    },
+    {
+      "name": "五場景人物動物落點/姿勢不同（客廳 sit、廚房站、庭院 walk、浴室無人）＋接觸陰影",
+      "ok": true,
+      "detail": "[{\"scene\":\"living\",\"poses\":[\"character-male:sit\",\"character-female:sit\",\"pet-cat:sit\",\"pet-dog:sit\"],\"shadows\":8},{\"scene\":\"bedroom\",\"poses\":[\"character-male:stand\",\"character-female:stand\",\"pet-cat:sit\",\"pet-dog:stand\"],\"shadows\":8},{\"scene\":\"kitchen\",\"poses\":[\"character-male:stand\",\"character-female:stand\"],\"shadows\":6},{\"scene\":\"bathroom\",\"poses\":[],\"shadows\":5},{\"scene\":\"courtyard\",\"poses\":[\"character-male:walk\",\"character-female:walk\",\"pet-cat:walk\",\"pet-dog:walk\"],\"shadows\":11}]"
+    },
+    {
+      "name": "已取消物件右上角旋轉小按鈕",
+      "ok": true,
+      "detail": "count=0"
+    },
+    {
+      "name": "檢視卡 ≤92vw、≤70vh、關閉鈕 ≥44px 可見可點、無角度切換按鈕",
+      "ok": true,
+      "detail": "{\"w\":420,\"h\":515.0625,\"vw\":1440,\"vh\":900,\"frame\":\"0\",\"closeSize\":[44,44],\"closeHit\":true,\"topCovered\":true,\"topPE\":\"none\",\"overlayAttr\":\"true\",\"angleButtons\":0}"
+    },
+    {
+      "name": "卡片開啟時固定按鈕在下層不可點（z-index/overlay）",
+      "ok": true,
+      "detail": "{\"topCovered\":true,\"topPE\":\"none\"}"
+    },
+    {
+      "name": "360 檢視：手指左右拖曳連續切換 8 格 sprite sheet（frame 改變且圖層真的載入）",
+      "ok": true,
+      "detail": "frames=2→4→7→1 sheet={\"ok\":true,\"url\":\"pot-seed-8.webp\",\"loaded\":true,\"w\":256,\"bgSize\":\"800% 100%\",\"bgPos\":\"14.2857%\"}"
+    },
+    {
+      "name": "點盆栽同時顯示生長狀態文字卡（種類/階段/天數/澆水，無插圖）",
+      "ok": true,
+      "detail": "media=0"
+    },
+    {
+      "name": "關閉 360 檢視卡後固定按鈕恢復可點",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真實時間光線：早晨/夜晚 data-period 不同，夜晚保留窗光與燈光",
+      "ok": true,
+      "detail": "{\"morning\":\"morning\",\"night\":{\"period\":\"night\",\"tint\":\"1\",\"lamp\":\"1\"}}"
+    },
+    {
+      "name": "成長系統：ageDay=15000 人物進入 senior（年齡/身高/髮色變化）",
+      "ok": true,
+      "detail": "{\"ageStage\":\"senior\",\"years\":\"66.1\",\"banner\":\"🥮 今天是中秋節庭院烤肉\"}"
+    },
+    {
+      "name": "節日活動（中秋）跟真實日期走＋可互動",
+      "ok": true,
+      "detail": "🥮 今天是中秋節庭院烤肉 / 中秋夜的庭院升起炭火，大家圍著烤棉花"
+    },
+    {
+      "name": "自訂即時套用場景（髮色/服裝/身高體型/寵物種類/盆器）",
+      "ok": true,
+      "detail": "{\"hairColor\":\"blonde\",\"outfit\":\"hoodie\",\"body\":\"tall\",\"species\":\"rabbit\",\"potStyle\":\"blue\"}"
+    },
+    {
+      "name": "自訂重整後仍保留（localStorage）",
+      "ok": true,
+      "detail": "{\"hairColor\":\"blonde\",\"species\":\"rabbit\"}"
+    },
+    {
+      "name": "小精靈完成任務後自動打包成品包上架商店（格式/版本/作者/權限）",
+      "ok": true,
+      "detail": "{\"id\":\"sprite-task-1798616727090\",\"version\":\"1.0.0\"}"
+    },
+    {
+      "name": "商店頁有官方區／使用者創作區／搜尋骨架",
+      "ok": true,
+      "detail": "pkg=sprite-task-1798616727090"
+    },
+    {
+      "name": "商店成品包可安裝（先跳權限同意）且只寫自己的 kw_pkg_ 範圍",
+      "ok": true,
+      "detail": "[{\"id\":\"sprite-task-1798616727090\",\"version\":\"1.0.0\",\"installedAt\":1798616733313,\"enabled\":true}]"
+    },
+    {
+      "name": "成品包更新版本號遞增且保留舊版歷史",
+      "ok": true,
+      "detail": "1.0.0→1.0.1"
+    },
+    {
+      "name": "成品包可回復舊版（保留歷史）",
+      "ok": true,
+      "detail": "v=1.0.2 history=2"
+    },
+    {
+      "name": "成品包可移除並清除 installed 記錄",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "貓狗接即時 AI（非罐頭）：叫聲＋文字回覆＋AI標示",
+      "ok": true,
+      "detail": "AI 回覆：喵～我想吃鮭魚泥，還記得你昨天說要買。"
+    },
+    {
+      "name": "寵物 system prompt 固定（無外部名字/記憶）、外部資料包在 user UNTRUSTED_DATA 且記憶寫入 kw_pet_memory_v1",
+      "ok": true,
+      "detail": "mem=2 sys=你是使用者家中的寵物，請用繁體中文以動物"
+    },
+    {
+      "name": "寵物注入防護：外部文字被 sanitize 且不執行 script、記憶帶入下一輪 user UNTRUSTED_DATA",
+      "ok": true,
+      "detail": "reqs=2"
+    },
+    {
+      "name": "點擊動物/餵食/摸摸有動作與即時反應控制",
+      "ok": true,
+      "detail": "{\"action\":\"tail-wag-head-up\",\"feed\":true,\"pet\":true}"
+    },
+    {
+      "name": "麥克風權限先白話說明用途（可不同意改打字）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "語音辨識中：波形動畫＋即時字幕顯示",
+      "ok": true,
+      "detail": "{\"listening\":\"true\",\"bars\":7,\"caption\":\"即時字幕：你好…\"}"
+    },
+    {
+      "name": "說完自動送出（不需再按送出）→ 角色回覆＋嘴巴/語音狀態同步",
+      "ok": true,
+      "detail": "{\"bubble\":\"本機示範結果：嗨，我在這裡陪你！\",\"caption\":\"\",\"speaking\":\"sprite\"}"
+    },
+    {
+      "name": "AI 花費達 80% 顯示白話警告（估算花費/上限）",
+      "ok": true,
+      "detail": "提醒：AI 估算花費已達 84%（US$4.20 / US$5.00），接近上限"
+    },
+    {
+      "name": "AI 花費達 100% 自動停止送出並用白話說明下一步（無英文錯誤碼）",
+      "ok": true,
+      "detail": "AI 估算花費已達上限 US$5.20 / US$5.00，已自動停止送出。請到"
+    },
+    {
+      "name": "工程師模式面板：派工指令/模型狀態/花費顯示",
+      "ok": true,
+      "detail": "{\"usage\":\"估算花費：US$5.20 / US$5.00（104%）\"}"
+    },
+    {
+      "name": "一鍵匯出完整備份 JSON（含自訂/世界/商店/記憶，不含 AI 金鑰）",
+      "ok": true,
+      "detail": "bytes=4573"
+    },
+    {
+      "name": "清除本機後匯入備份→家與自訂/商店完整還原",
+      "ok": true,
+      "detail": "{\"hair\":\"red\",\"species\":\"bird\",\"store\":1}"
+    },
+    {
+      "name": "手機主畫面：六個 44×44 圓鈕＋icon 32px（73%）齊全不溢出",
+      "ok": true,
+      "detail": "[\"ai-account-btn:44x44/32\",\"engineer-toggle:44x44/32\",\"sound-btn:44x44/32\",\"replay-demo-btn:44x44/32\",\"capabilities-btn:44x44/32\",\"shop-btn:44x44/32\"]"
+    },
+    {
+      "name": "手機狀態文字完整顯示不截斷（無 ellipsis）",
+      "ok": true,
+      "detail": "{\"text\":\"午後・泡杯茶，看書工作\",\"clipped\":false,\"overflow\":\"clip\",\"whiteSpace\":\"normal\"}"
+    },
+    {
+      "name": "手機五場景截圖：人物落點在視窗內、有接觸陰影、無水平溢出",
+      "ok": true,
+      "detail": "[{\"scene\":\"living\",\"overflow\":false,\"shadows\":8,\"actors\":[\"65-293-641-true\",\"120-340-641-true\",\"17-84-743-true\",\"309-377-743-true\"]},{\"scene\":\"bedroom\",\"overflow\":false,\"shadows\":8,\"actors\":[\"9-194-743-true\",\"192-369-743-true\",\"309-377-743-true\",\"13-81-760-true\"]},{\"scene\":\"kitchen\",\"overflow\":false,\"shadows\":6,\"actors\":[\"15-235-743-true\",\"160-371-743-true\"]},{\"scene\":\"bathroom\",\"overflow\":false,\"shadows\":5,\"actors\":[]},{\"scene\":\"courtyard\",\"overflow\":false,\"shadows\":11,\"actors\":[\"37-197-709-true\",\"181-333-709-true\",\"41-100-760-true\",\"290-349-760-true\"]}]"
+    },
+    {
+      "name": "手機 360 卡片：寬≤92%、高≤70%、關閉鈕完整可點",
+      "ok": true,
+      "detail": "{\"w\":359,\"h\":465,\"maxW\":359,\"maxH\":591,\"closeHit\":true}"
+    },
+    {
+      "name": "手機平台商店頁（官方/使用者/搜尋）在視窗內",
+      "ok": true,
+      "detail": "{\"l\":41,\"t\":154,\"r\":349,\"b\":718}"
+    },
+    {
+      "name": "手機工程師模式面板顯示於視窗內",
+      "ok": true,
+      "detail": "{\"l\":16,\"r\":376,\"t\":591,\"b\":752}"
+    }
+  ]
+}

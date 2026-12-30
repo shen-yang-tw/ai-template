@@ -15,6 +15,12 @@ export const KEYS = {
   scene: 'kw_scene_v1',
   garden: 'kw_garden_v1',
   world: 'kw_world_v1',
+  customize: 'kw_customize_v1',
+  petMemory: 'kw_pet_memory_v1',
+  usage: 'kw_usage_v1',
+  store: 'kw_store_v1',
+  installed: 'kw_installed_v1',
+  settings: 'kw_settings_v1',
 } as const;
 
 export function readString(key: string): string | null {

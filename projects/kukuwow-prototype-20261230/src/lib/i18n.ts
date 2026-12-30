@@ -1070,6 +1070,8 @@ const en: Dict = {
   engResultPrefix: "⌨️ Engineer: ",
 }; 
 
+Object.assign(zh, {"shopBtn": "平台商店", "customizeTitle": "角色／動物／植物自訂", "backupImport": "匯入備份還原", "backupImportDone": "備份已還原，正在重新載入家。", "backupImportFail": "匯入失敗：備份檔格式不正確", "petFeedReply": "謝謝你！好好吃～（搖尾巴）", "petPetReply": "呼嚕呼嚕～再摸摸我嘛（蹭蹭）", "usageWarning80": "提醒：AI 估算花費已達 {pct}%（{spent} / {limit}），接近上限。", "usageBlockedMsg": "AI 估算花費已達上限，已自動停止送出；請到「我的 AI 帳號」提高額度或改用免費模型。"});
+Object.assign(en, {"shopBtn": "Store", "customizeTitle": "Character / Pet / Plant Customize", "backupImport": "Import backup", "backupImportDone": "Backup restored — reloading your home.", "backupImportFail": "Import failed: invalid backup format", "petFeedReply": "Thank you! Yummy~ (wags tail)", "petPetReply": "Purr~ pet me more (nuzzles)", "usageWarning80": "Notice: estimated AI spend is at {pct}% ({spent} / {limit}), near the limit.", "usageBlockedMsg": "Estimated AI spend reached the limit; sending is paused. Raise the limit or switch to a free model in My AI account."});
 export const DICTS: Record<Lang, Dict> = { zh, en };
 
 export function detectLang(): Lang {

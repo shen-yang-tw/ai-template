@@ -1,0 +1,13 @@
+=== 第五階段真連線聊天實測（非 mock，真實 OpenRouter API）===
+時間：2026-12-30T07:25:03.365Z
+網址：http://127.0.0.1:8931/
+模型：nvidia/nemotron-3-ultra-550b-a55b:free（免費模型；金鑰由執行期 opencode auth export 注入測試瀏覽器，不列印）
+寵物（貓）問題：請用一句話回我，開頭要有貓叫聲，並包含代號 PET-P57MK。
+  氣泡：AI 回覆：喵～主人叫小橘代號 PET-P57MK 嗎？小橘聽到了喔，快來摸摸肚肚～ 🧡
+  AI標示：true / 叫聲：true / HTTP：200 / 動作：(無) / 通過：true
+人物（男）問題：請用一句話回我，並包含代號 HUM-AQ8CA。
+  氣泡：AI 回覆：下午茶香氣正濃，書頁翻動間想起你——HUM-AQ8CA，要不要來杯茶陪我？
+  AI標示：true / HTTP：200 / 通過：true
+金鑰外洩：false
+截圖：screenshots/stage5-live-chat.png
+RESULT: PASS — 寵物與人物皆真實 HTTP 200 回覆含 nonce 且無金鑰外洩

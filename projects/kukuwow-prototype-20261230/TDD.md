@@ -151,3 +151,13 @@
 
 ### 9.3 測試鉤（僅供測試與截圖，不影響一般資料）
 `?clock=HH`、`?day=N`、`?gardenDay=N`、`?date=YYYY-MM-DD`、`?ambient=秒`、`?spriteHide=毫秒`、`?angle=度`、`?scene=sceneId`、`?demoMs=毫秒`、`?oauthDemoMs=毫秒`。
+
+
+## 10. 第五階段（分層可動物件＋真360°＋手機版按鈕優化）測試與實作
+- **模組**：`src/components/{PanoramaScene,PixiSpineActor,ObjectSpinner,Stage5UI}.tsx`；`src/lib/{security,objectSpinner,customize,packages,usage,growth,sync,voice}.ts`；`GameWorld.tsx` 整合 PSV 全景＋Pixi/Spine 角色（8 actor×11 圖層）＋三層視差＋接觸陰影/場景 anchor/姿勢＋ObjectSpinner 卡片；`KukuwowHome.tsx` 整合六圓鈕/商店/自訂/語音/額度/寵物 AI/備份/成長/節日。
+- **素材腳本**：`scripts/make_panoramas.py`（5 張 2048×1024 2:1 全景，8% 重疊＋左右循環混合）；`scripts/build_spine_assets.py`（8 actor×11 圖層＋Spine JSON/atlas）；`scripts/make_sprite_sheets.py`（27 張 2048×256 8 格；角色由設定圖人工框選，家具/盆栽程式 3D 透視轉向）。
+- **單元測試**：`scripts/unit/stage5-core.test.ts`＋`stage5-security.test.ts` **63/63 PASS**（objectSpinner frame 計算/循環/background-position 正向百分比；customize 選項/持久化；packages pack/install/uninstall/update/rollback/權限隔離；usage 80%/100%；growth 年齡階段；sync 匯出/匯入/合併/舊版；security sanitize/wrap/validatePackage 惡意包/chatErrorHumanKey）。
+- **e2e**：`scripts/e2e-stage5.mjs` **45 組（100+ 斷言）PASS**：PSV 載入/yaw 拖曳/五全景 200/三層視差；8 Spine JSON；Pixi canvas/idle/respond/speak/blink；五場景姿勢/陰影/anchor/手機無溢出；ObjectSpinner 尺寸/關閉鈕 44px/固定按鈕下層/拖曳 frames 2→4→7→1＋sprite 圖層載入；時間/節日/成長；自訂即時套用＋重載保留；成品包自動上架/安裝/移除/更新/rollback；寵物 mock 注入防護＋記憶；語音權限/波形/字幕/自動送出/嘴型/打斷；額度 80/100；工程師面板；備份匯出/匯入；手機六鈕 44×44/icon 32px/狀態不截斷/商店/360 卡片。
+- **媒體稽核**：`scripts/stage5-media-audit.py`（全景 2:1/接縫/邊緣亮度；27 精靈圖 8 格 α/相鄰內容差/鏡像相似度；8×8 角度切圖非空白/色調/非鏡像；動畫與旋轉連拍像素差；GIF 輸出）。
+- **真連線**：`scripts/stage5-live-chat.mjs`（寵物貓＋人物真實 OpenRouter 免費模型 HTTP 200、nonce、AI 標示、金鑰不外洩）。
+- **已知限制**：語音實機（無麥克風/聲線）與跨裝置雲端同步未完成；其餘見 README-DELIVERY 第 6 節。

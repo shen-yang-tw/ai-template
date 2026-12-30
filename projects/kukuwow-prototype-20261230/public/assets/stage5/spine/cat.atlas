@@ -1,0 +1,82 @@
+cat.png
+size: 512, 185
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+head
+  rotate: false
+  xy: 0, 0
+  size: 161, 119
+  orig: 161, 119
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 161, 0
+  size: 170, 115
+  orig: 170, 115
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 331, 0
+  size: 52, 85
+  orig: 52, 85
+  offset: 0, 0
+  index: -1
+leg-r
+  rotate: false
+  xy: 383, 0
+  size: 89, 69
+  orig: 89, 69
+  offset: 0, 0
+  index: -1
+leg-l
+  rotate: false
+  xy: 0, 119
+  size: 85, 66
+  orig: 85, 66
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 85, 119
+  size: 33, 63
+  orig: 33, 63
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 118, 119
+  size: 21, 39
+  orig: 21, 39
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 139, 119
+  size: 87, 35
+  orig: 87, 35
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 226, 119
+  size: 60, 32
+  orig: 60, 32
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 286, 119
+  size: 17, 25
+  orig: 17, 25
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 303, 119
+  size: 15, 2
+  orig: 15, 2
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,16 @@
+=== 第五階段 Equirectangular 全景素材 evidence/stage5-panoramas.txt ===
+來源：既有 5 場景 4 方向 AI 生成圖（front/right/back/left 各 90°）拼接成 2:1 equirectangular（2048×1024），方向交界交叉淡化、左右 wrap 接縫循環混合、上下邊緣模糊延伸避免黑邊。
+限制：非單張 360 相機實拍；四方向 AI 圖非同一幀投影，接縫以淡化處理（詳見報告限制）。
+
+living | 2048x1024 | 58150 bytes | quality=56 | sha256=22595e4e3e94734a82fc2d310e3609fba0c3e099445f716ef7d3b165a5b8b3c5 | edges_luma=[143.8, 143.6, 166.8, 145.4] | wrap_seam_similarity=0.8509 | seam_edge_diff=1.5/255 (接縫連續性越低越好)
+bedroom | 2048x1024 | 51942 bytes | quality=56 | sha256=060098eeba67ba41a0d86aae3532a028cd966ef795ea8722c849ef6bcd2e4363 | edges_luma=[157.0, 157.0, 178.6, 164.2] | wrap_seam_similarity=0.8872 | seam_edge_diff=1.66/255 (接縫連續性越低越好)
+kitchen | 2048x1024 | 50374 bytes | quality=56 | sha256=2572eaa84b2b0c4980984e384f8288fefcc55d2acb48a2ae3d6d71ea9ece11e2 | edges_luma=[170.7, 171.2, 203.2, 191.6] | wrap_seam_similarity=0.8913 | seam_edge_diff=1.78/255 (接縫連續性越低越好)
+bathroom | 2048x1024 | 58140 bytes | quality=56 | sha256=45334b861e621b8d6d440cf0df9d425a55d79efa86e3961dbdd8ac46ad09888b | edges_luma=[145.4, 145.3, 170.0, 178.3] | wrap_seam_similarity=0.854 | seam_edge_diff=1.79/255 (接縫連續性越低越好)
+courtyard | 2048x1024 | 83900 bytes | quality=56 | sha256=2df86c392171a29886a5af55e2c110e0fb378367ecdc8f1b7d6721ea95831306 | edges_luma=[137.4, 137.5, 137.0, 158.1] | wrap_seam_similarity=0.8345 | seam_edge_diff=2.45/255 (接縫連續性越低越好)
+
+[補充] 接縫連續性與邊緣亮度（SDD §18.5 量化）
+living: min_edge_luma=142.9(>=25) seam_continuity(1-edge_diff/255)=0.9941(>=0.92) left_right_8pct_content_similarity=0.850 (四方向 AI 圖拼接，非同一幀)
+bedroom: min_edge_luma=156.7(>=25) seam_continuity(1-edge_diff/255)=0.9935(>=0.92) left_right_8pct_content_similarity=0.886 (四方向 AI 圖拼接，非同一幀)
+kitchen: min_edge_luma=170.0(>=25) seam_continuity(1-edge_diff/255)=0.9930(>=0.92) left_right_8pct_content_similarity=0.883 (四方向 AI 圖拼接，非同一幀)
+bathroom: min_edge_luma=145.4(>=25) seam_continuity(1-edge_diff/255)=0.9930(>=0.92) left_right_8pct_content_similarity=0.849 (四方向 AI 圖拼接，非同一幀)
+courtyard: min_edge_luma=137.0(>=25) seam_continuity(1-edge_diff/255)=0.9904(>=0.92) left_right_8pct_content_similarity=0.834 (四方向 AI 圖拼接，非同一幀)

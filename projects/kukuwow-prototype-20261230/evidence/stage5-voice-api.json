@@ -1,0 +1,7 @@
+{
+  "time": "2026-12-30T07:45:41.942Z",
+  "speechRecognition": true,
+  "speechSynthesis": true,
+  "voices": [],
+  "micPermissionApi": true
+}

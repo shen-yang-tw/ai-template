@@ -1,0 +1,82 @@
+female.png
+size: 512, 113
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+leg-l
+  rotate: false
+  xy: 0, 0
+  size: 28, 113
+  orig: 28, 113
+  offset: 0, 0
+  index: -1
+leg-r
+  rotate: false
+  xy: 28, 0
+  size: 28, 113
+  orig: 28, 113
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 56, 0
+  size: 59, 89
+  orig: 59, 89
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 115, 0
+  size: 17, 86
+  orig: 17, 86
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 132, 0
+  size: 21, 86
+  orig: 21, 86
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 153, 0
+  size: 53, 46
+  orig: 53, 46
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 206, 0
+  size: 9, 27
+  orig: 9, 27
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 215, 0
+  size: 7, 19
+  orig: 7, 19
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 222, 0
+  size: 24, 13
+  orig: 24, 13
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 246, 0
+  size: 19, 10
+  orig: 19, 10
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 265, 0
+  size: 7, 2
+  orig: 7, 2
+  offset: 0, 0
+  index: -1

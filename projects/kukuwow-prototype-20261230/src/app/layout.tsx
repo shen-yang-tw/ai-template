@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import '@photo-sphere-viewer/core/index.css';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 const CSP =
-  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://openrouter.ai; worker-src 'self'; manifest-src 'self'; base-uri 'self'";
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob: https://openrouter.ai; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'";
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -43,12 +44,8 @@ export default function RootLayout({
     <html lang="zh-Hant">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
-        <link rel="preload" as="image" href={`${basePath}/assets/stage3/living.webp`} />
-        <link rel="preload" as="image" href={`${basePath}/assets/stage3/char-male.webp`} />
-        <link rel="preload" as="image" href={`${basePath}/assets/stage3/char-female.webp`} />
-        <link rel="preload" as="image" href={`${basePath}/assets/stage3/pet-cat.webp`} />
-        <link rel="preload" as="image" href={`${basePath}/assets/stage3/pet-dog.webp`} />
-        <link rel="preload" as="image" href={`${basePath}/assets/sprite.webp`} />
+        {/* 效能：預先載入首屏全景圖，與 JS 下載重疊，縮短 4G 冷啟動可互動時間 */}
+        <link rel="preload" as="image" href={`${basePath}/assets/stage5/panoramas/living.webp`} type="image/webp" />
       </head>
       <body>{children}</body>
     </html>

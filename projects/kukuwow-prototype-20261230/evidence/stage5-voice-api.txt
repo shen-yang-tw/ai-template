@@ -1,0 +1,15 @@
+=== 第五階段語音 API 實測與限制 evidence/stage5-voice-api.txt ===
+時間：2026-12-30T07:24:10.745Z
+偵測環境：Chrome headless（無麥克風硬體、無系統語音聲線）
+- window.SpeechRecognition / webkitSpeechRecognition：存在（布林檢測=True）
+- window.speechSynthesis：存在（布林檢測=True）
+- navigator.mediaDevices.getUserMedia：存在（布林檢測=True）
+- speechSynthesis.getVoices() 聲線數：0（headless 無聲線）
+- 原始限制：本執行環境無實體麥克風與音訊輸出，無法錄製真實按麥克風說話→即時字幕→自動送出→TTS→嘴型同步→打斷的實機音訊證據。
+
+已完成（headless 可驗證部分）：
+- UI 流程以 `?voiceDemo=1` 測試鉤注入 interim/final 辨識結果與 TTS start/end 事件：波形動畫、即時字幕、自動送出、角色回覆泡泡、data-speaking 嘴型同步、按下麥克風 speechSynthesis.cancel() 打斷，皆由 e2e-stage5 驗證（evidence/flow-test-stage5.txt 第 29–32 項）。
+- 權限白話說明卡 `mic-permission-explainer` 先出現，同意才啟動；不同意仍可打字（截圖 screenshots/stage5-voice.png、stage5-mobile-mic-permission.png）。
+- 真實 API 可用性檢測與降級：SpeechRecognition 不存在時走 Whisper 相容端點設定（kw_whisper_url），未設定時白話引導打字。
+
+**實機要求（SDD §18.5 硬性）：未完成** — 缺 Android Chrome / iOS Safari 實機語音錄影或連續截圖；不得以測試鉤冒充實機語音完成。實機驗收步驟：手機 Chrome 開部署連結→點底部麥克風→看權限說明按同意→說一句繁體中文→確認波形/即時字幕→停止說話自動送出→角色回覆且嘴型同步開合→回覆中再按麥克風確認立即停說；以手機錄影或連續截圖存證。

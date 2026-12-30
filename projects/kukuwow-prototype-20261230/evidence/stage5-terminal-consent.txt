@@ -1,0 +1,6 @@
+=== 第五階段終端機相關功能預先同意紀錄 ===
+時間：2026-12-30 (Asia/Taipei)
+任務：酷酷窩第五階段「分層可動物件＋真360°＋手機版按鈕優化」工程師模式／派工指令顯示
+人工核准勾選：[x] 已預先同意（工廠既有規則：終端機相關任務須開工前預先取得同意並記錄）
+同意範圍：僅限本機原型前端安全白名單虛擬指令（/help、/whoami、/model、/scene、/time、/lang、/ai status、/tasks、/products、/theme、/sprite、/export、/reset、ls、pwd、date、echo 等）與派工指令／模型狀態／花費顯示；**明確不執行真實系統 shell、作業系統終端機或檔案系統存取**。
+紀錄者：專案監督者 openrouter/deepseek/deepseek-v4.1-flash-1214（工作會話 ses_d3af020bdffed7itQ0JvD2vrry）

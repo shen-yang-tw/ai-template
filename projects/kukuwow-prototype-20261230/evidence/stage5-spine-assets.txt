@@ -1,0 +1,10 @@
+=== 第五階段 Spine 分層與骨骼素材 evidence/stage5-spine-assets.txt ===
+male | layers=11 | page=31294 bytes | head:0.419 eyes-open:0.762 eyes-closed:0.763 mouth-closed:1.000(WARN) mouth-half:0.789 mouth-open:0.798 torso:0.909 arm-l:0.668 arm-r:0.734 leg-l:0.571 leg-r:0.543
+female | layers=11 | page=30531 bytes | head:0.595 eyes-open:0.737 eyes-closed:0.795 mouth-closed:1.000(WARN) mouth-half:0.759(WARN) mouth-open:0.786 torso:0.817 arm-l:0.571 arm-r:0.560 leg-l:0.725 leg-r:0.774
+cat | layers=11 | page=101955 bytes | head:0.615 eyes-open:0.469 eyes-closed:0.573 mouth-closed:1.000(WARN) mouth-half:0.774 mouth-open:0.775 torso:0.911 arm-l:0.780 arm-r:0.591 leg-l:0.821 leg-r:0.874
+dog | layers=11 | page=81006 bytes | head:0.690 eyes-open:0.438 eyes-closed:0.569 mouth-closed:1.000(WARN) mouth-half:0.774 mouth-open:0.775 torso:0.839 arm-l:0.781 arm-r:0.365 leg-l:0.794 leg-r:0.854
+rabbit | layers=11 | page=19346 bytes | head:0.626 eyes-open:0.667 eyes-closed:0.654 mouth-closed:1.000(WARN) mouth-half:0.765(WARN) mouth-open:0.804 torso:0.937 arm-l:0.674 arm-r:0.641 leg-l:0.718 leg-r:0.735
+bird | layers=11 | page=21788 bytes | head:0.606 eyes-open:0.667 eyes-closed:0.646 mouth-closed:1.000(WARN) mouth-half:0.765(WARN) mouth-open:0.807 torso:0.931 arm-l:0.827 arm-r:0.799 leg-l:0.701 leg-r:0.694
+hamster | layers=11 | page=20077 bytes | head:0.586 eyes-open:0.630 eyes-closed:0.625 mouth-closed:1.000(WARN) mouth-half:0.791 mouth-open:0.779 torso:0.937 arm-l:0.775 arm-r:0.807 leg-l:0.701 leg-r:0.725
+sprite | layers=11 | page=66652 bytes | head:0.641 eyes-open:0.792 eyes-closed:0.697 mouth-closed:1.000(WARN) mouth-half:0.791 mouth-open:0.783 torso:0.630 arm-l:0.683 arm-r:0.484 leg-l:0.608 leg-r:0.752
+missing=[]

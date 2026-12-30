@@ -1,0 +1,82 @@
+male.png
+size: 512, 114
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+leg-r
+  rotate: false
+  xy: 0, 0
+  size: 31, 114
+  orig: 31, 114
+  offset: 0, 0
+  index: -1
+leg-l
+  rotate: false
+  xy: 31, 0
+  size: 31, 111
+  orig: 31, 111
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 62, 0
+  size: 65, 89
+  orig: 65, 89
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 127, 0
+  size: 22, 87
+  orig: 22, 87
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 149, 0
+  size: 23, 87
+  orig: 23, 87
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 172, 0
+  size: 50, 47
+  orig: 50, 47
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 222, 0
+  size: 11, 27
+  orig: 11, 27
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 233, 0
+  size: 9, 19
+  orig: 9, 19
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 242, 0
+  size: 26, 13
+  orig: 26, 13
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 268, 0
+  size: 21, 10
+  orig: 21, 10
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 289, 0
+  size: 7, 2
+  orig: 7, 2
+  offset: 0, 0
+  index: -1

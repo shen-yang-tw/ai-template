@@ -1,0 +1,17 @@
+=== 第五階段圖像生成紀錄 evidence/stage5-image-gen-log.txt ===
+時間：2026-12-30
+政策：僅使用免費圖像模型/免費端點；付費圖像模型未使用（付費只保留給兩位監督者文字評分）。
+
+1) OpenRouter 免費圖像模型（bytedance-seed/seedream-5-5 等）：第四階段已耗盡 key 額度，原始錯誤 `Key limit exceeded (total limit) ... $5.06 of $5.00 used; does not reset`；本階段未再呼叫。
+2) Pollinations 免費端點 image.pollinations.ai：`402 FREE_LIMIT：Free limit reached: 1 image every 45 seconds per network`（重試多數仍 402，未用於本階段 8 角度設定圖）。
+3) Hugging Face 免費 Space `black-forest-labs/FLUX.1-schnell`（ZeroGPU）：`You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota`，本階段不可用。
+4) Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art`（成功，約 122–153 秒/張，1024×576）：
+   - 模型頁：https://huggingface.co/spaces/adi123423jjjz/fast-anime-art
+   - 呼叫腳本：`/tmp/opencode/gen_s5_turn.py`（gradio_client `api_name="/infer"`, width=1024, height=576, guidance_scale=0.0, num_inference_steps=4, negative_prompt="text, watermark, labels, multiple characters with different outfits, deformed, photo, realistic"）
+   - 提示詞（每個角色同一模板，僅替換角色描述）：
+     `Character turnaround reference sheet, 4 columns by 2 rows grid showing 8 full-body views of the same <角色描述> in anime watercolor illustration style, warm cream background. Top row: front view, left 45 degree, left side, left back 45. Bottom row: back view, right back 45, right side, right 45 degree. Same outfit, same hairstyle, same proportions, same colors, consistent character design, full body visible in every cell, clear thin grid lines, no text, no labels, no watermark.`
+   - 角色描述：male=young East Asian man with short dark hair, cream knit cardigan over white t-shirt, grey trousers, brown shoes；female=young East Asian woman with long wavy brown hair, cream blouse, dusty pink long skirt, brown flats；cat=small orange tabby cat with white chest and white paws, fluffy tail；dog=small cream white fluffy dog with pointed ears and curled tail；sprite=cute round light-blue fairy sprite mascot with blue beret, small translucent wings, brown leather belt with pouch；rabbit=small white lop-eared rabbit with grey ears；bird=small round blue and yellow budgie bird；hamster=small golden hamster with white belly。
+   - 原始日誌 `/tmp/opencode/s5-turn.log`：8/8 OK（male 153.0s/96878B、female 130.9s/87166B、cat 126.3s/114760B、dog 123.8s/105102B、sprite 122.2s/111800B、rabbit 127.4s/94112B、bird 126.9s/131888B、hamster 129.4s/91016B）。
+   - 每次皆以「單張圖一次生成 8 角度」；免費模型不支援 image-to-image reference（無 image 參數），改以文字描述鎖定造型並對照既有角色設定，誠實列為限制。
+   - 產出：`public/assets/stage5/turnaround/{male,female,cat,dog,sprite,rabbit,bird,hamster}.webp`（1024×576）；因模型未照嚴格 4×2 格線（拼貼式排列且部分角色重複姿勢），以人工檢視框選 8 個代表視角切出 `public/assets/stage5/angles/{id}-{0..7}.webp`（各 256×256），逐格以 `scripts/stage5-media-audit.py` 檢查非空白、alpha 覆蓋、色調一致、非鏡像（結果見 evidence/stage5-media-audit.txt）。
+5) 全景圖：由第四階段 5 場景既有 4 方向 AI 生成圖以 `scripts/make_panoramas.py` 拼接成 2048×1024 2:1 equirectangular（非新生成，詳見 evidence/stage5-panoramas.txt）。

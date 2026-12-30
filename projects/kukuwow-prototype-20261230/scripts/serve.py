@@ -95,19 +95,26 @@ class Handler(BaseHTTPRequestHandler):
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": (
-                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                "script-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai; "
-                "media-src 'self'; worker-src 'self'; manifest-src 'self'; "
+                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; "
+                "script-src 'self' 'unsafe-inline'; connect-src 'self' data: blob: https://openrouter.ai; "
+                " worker-src 'self' blob:; manifest-src 'self'; "
                 "frame-ancestors 'none'; base-uri 'self'"
             ),
         }
         raw = file.read_bytes()
-        accepts_gzip = "gzip" in (self.headers.get("Accept-Encoding") or "")
+        accepts = self.headers.get("Accept-Encoding") or ""
+        br_file = Path(str(file) + ".br")
+        if ext in COMPRESSIBLE and "br" in accepts and br_file.is_file():
+            headers["Content-Encoding"] = "br"
+            headers["Vary"] = "Accept-Encoding"
+            self._send(200, headers, br_file.read_bytes(), head_only)
+            return
+        accepts_gzip = "gzip" in accepts
         if ext in COMPRESSIBLE and accepts_gzip and raw:
             key = (str(file), stat.st_mtime, stat.st_size)
             body = _GZIP_CACHE.get(key)
             if body is None:
-                body = gzip.compress(raw, compresslevel=6)
+                body = gzip.compress(raw, compresslevel=9)
                 _GZIP_CACHE.clear()
                 _GZIP_CACHE[key] = body
             headers["Content-Encoding"] = "gzip"

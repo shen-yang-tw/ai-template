@@ -1,0 +1,15 @@
+=== 第五階段花費證據 evidence/cost-evidence-stage5.txt ===
+政策（使用者硬規則）：工人只能用免費最強模型（opencode/deepseek-v4.1-flash-free 等免費池；禁止付費工人；免費全用完由專案監督者親自執行）；付費只保留給兩位監督者（工廠監督者 openrouter/qwen/qwen3.8-flash、專案監督者 openrouter/deepseek/deepseek-v4.1-flash-1214）。
+第四階段累計可查花費：US$0.395939（見 cost-evidence-stage4.txt；含規格/驗收/交付 Qwen 評分）。
+第五階段以下逐項新增（時間：2026-12-30）：
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| SDD 規格評分 v1 | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d3a5312f6ffehwgwbBSKqouFkq | 0.00630464 | 89 FAIL evidence/stage5-spec-score-qwen.json |
+| SDD 規格複評 v2 | 同 Qwen（付費） | ses_d3a51ee67ffen65enW1QxxtNPo | 0.00725271 | 91 FAIL evidence/stage5-spec-score-qwen-v2.json |
+| SDD 規格複評 v3 | 同 Qwen（付費） | ses_d3a500156ffe8VsCNkUxEquoiY | 0.004613994 | 92 FAIL evidence/stage5-spec-score-qwen-v3.json |
+| SDD 規格複評 v4 | 同 Qwen（付費） | ses_d3a4f0214ffeKEgvc7w3avoAuT | 0.004408044 | 96 PASS evidence/stage5-spec-score-qwen-v4.json |
+（後續免費工人派遣、Qwen 驗收/交付評分、圖像免費模型紀錄將續記於本檔）
+| 免費工人（核心模組＋單元測試） | opencode/deepseek-v4.1-flash-free（免費工人，weak） | ses_d3a4d7e24ffe0Hc0jaKg9dMC9R | 0 | 7 模組＋63 tests PASS evidence/worker-stage5-core.json |
+| 免費工人 smoke | opencode/deepseek-v4.1-flash-free | ses_d3a4d9181ffehsaN5CP4J0TwE4 | 0 | SMOKE_OK 6*7=42 evidence/worker-stage5-smoke.json |
+| 圖像生成（8 張單張 8 角度設定圖） | HF 免費 CPU Space adi123423jjjz/fast-anime-art | gradio client（無會話計費） | 0（免費） | 8/8 OK evidence/stage5-image-gen-log.txt |
+第五階段目前可查付費小計：Qwen 規格 v1–v4 US$0.022579（+ 免費工人 0）；累計含 Stage4 約 US$0.418518（驗收/交付評分後補）。

@@ -312,3 +312,43 @@
 - **模組化**：新增 world/engineer/MouthLayer 模組，KukuwowHome 仍為主要控制器（3651 行，部分模組化）。
 - **圖像花費**：OpenRouter 圖像 API 無逐張帳單，僅有 key limit $5 上限與錯誤原始證據；不編造金額。
 - **公開連結**：https://shen-yang-tw.github.io/ai-template/ 知道連結的人都能看，請勿輸入機密或個資。
+
+
+---
+
+# 第五階段（分層可動物件＋真360°＋手機版按鈕優化）— 總帳更新（2026-12-30）
+
+> 依使用者第五階段 16 節硬性驗收標準執行；規格見 **`SDD-STAGE5.md`**（v1 89 FAIL→v2 91 FAIL→v3 92 FAIL→**v4 96 PASS**）。本階段狀態：**實作、本機實測、獨立評分與部署更新中**（完成後本節與 `README-DELIVERY.md` 第五階段章節為最終交付依據）。
+
+## 十九、第五階段角色與派工證據
+- 開工前硬閘門四項 PASS（沿用 Stage4 登記，證據見 `evidence/stage4-preflight.txt`）；終端機相關功能預先同意 `evidence/stage5-terminal-consent.txt`（僅安全前端虛擬白名單指令，不執行真實 shell）。
+- **工廠監督者**：`openrouter/qwen/qwen3.8-flash`（strong，付費）；規格評分 v1–v4 會話 `ses_d3a5312f6ffehwgwbBSKqouFkq`、`ses_d3a51ee67ffen65enW1QxxtNPo`、`ses_d3a500156ffe8VsCNkUxEquoiY`、`ses_d3a4f0214ffeKEgvc7w3avoAuT`（v4 **96 PASS**，`evidence/stage5-spec-score-qwen-v4.json`）。
+- **專案監督者**：`openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費），工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`；撰寫 `SDD-STAGE5.md` 並整合實作；主會話花費未查到（不編造）。
+- **工人免費唯一**：`opencode/deepseek-v4.1-flash-free`（weak，只能當工人），會話 `ses_d3a4d7e24ffe0Hc0jaKg9dMC9R`，cost **0**，建立 `security.ts`、`objectSpinner.ts`、`customize.ts`、`packages.ts`、`usage.ts`、`growth.ts`、`sync.ts` 與 63 個單元測試 PASS（`evidence/worker-stage5-core.json`）；smoke 會話 `ses_d3a4d9181ffehsaN5CP4J0TwE4` cost 0（`SMOKE_OK 6*7=42`，`evidence/worker-stage5-smoke.json`）。**無任何付費工人**。
+- **圖像全免費**：HF CPU Space `adi123423jjjz/fast-anime-art` 單張一次生成 8 角度設定圖 8/8 成功（`evidence/stage5-image-gen-log.txt`、`assets-src/stage5/turnaround-raw/`）；OpenRouter 圖像額度耗盡、Pollinations 402、HF ZeroGPU 限額原始錯誤已記錄；無 image-to-image reference。
+- **花費證據**：`evidence/cost-evidence-stage5.txt`（Stage4 累計 US$0.395939；Stage5 Qwen 規格 v1–v4 合計 US$0.022579；免費工人 0；驗收/交付評分後補）。
+
+## 二十、第五階段驗證與三閘門評分
+### 20.1 派工閘門：通過（規格 96 PASS；免費工人 smoke/會話/cost 0；監督者≠工人）
+### 20.2 驗收閘門（本機）
+- e2e-stage5：**45/45 PASS**（聚合 100+ 斷言；`evidence/flow-test-stage5.txt/.json`；桌機 1440×900＋手機 390×844；console error 0、非 mock HTTP error 0、無第三方請求）。
+- 單元測試：`stage5-core`＋`stage5-security` **63/63 PASS**（`evidence/worker-stage5-core.json`）。
+- 媒體稽核：`scripts/stage5-media-audit.py` **PASS**（5 全景 2:1/接縫連續性 0.993–0.995/邊緣亮度≥137；27 精靈圖 8 格 α≥1.1%/相鄰內容差≥29.3/鏡像相似度≤0.890；8×8 角度切圖；idle/motion/spin 連拍與 GIF；`evidence/stage5-media-audit.txt`）。
+- 全景：`evidence/stage5-panoramas.txt`（2:1 2048×1024、接縫連續性≥0.993、左右 8% 內容相似度 0.83–0.89 誠實列限制）。
+- Spine：`evidence/stage5-spine-assets.txt`（8 actor×11 圖層、≥10 bones/≥8 slots/≥5 動畫）。
+- 真連線聊天：`stage5-live-chat.mjs` **PASS**（寵物貓＋人物真 OpenRouter 免費模型 HTTP 200、nonce 命中、AI 標示、金鑰不外洩；`evidence/stage5-live-chat.txt/.json`、`screenshots/stage5-live-chat.png`）。
+- 語音：`evidence/stage5-voice-api.txt` — headless 無麥克風/0 聲線，**實機語音未完成**；UI 測試鉤 `?voiceDemo=1` 已驗證波形/字幕/自動送出/嘴型/打斷。
+- 安全性：靜態掃描與 `npm audit` 由 `full_factory_gate.py` 執行；提示詞注入/惡意包 63 測試全通過。
+- 建置/型別：`npx tsc --noEmit` PASS、`npm run build` PASS。
+### 20.3 交付閘門
+- 部署：GitHub Pages（commit/run 見最終更新）；部署站 e2e-stage5 與真連線聊天重跑；本機 `http://192.168.72.119:8931/` nohup 常駐。
+- 工廠監督者 Qwen 獨立評分：驗收（待補）／交付（待補），證據 `evidence/stage5-acceptance-score-qwen*.json`、`evidence/stage5-delivery-score-qwen.json`。
+- 最終總閘門 `run_all_gates.py`（待補）＋手機通知（待補）。
+
+## 二十一、第五階段已知限制（誠實列表）
+- **語音實機未完成**：無麥克風硬體與聲線（`getVoices()` 0），僅 API 檢測＋`?voiceDemo=1` UI 測試鉤；需 Android Chrome/iOS Safari 實機錄影驗收，不冒充完成。
+- **跨裝置雲端同步未完成**：無平台後端、OpenRouter 不提供資料儲存 API；僅本機備份匯出/匯入、清除後還原、`mergeSnapshots`、`CloudAdapter` 預留介面。
+- **OAuth 真人按 Authorize 環境限制**（沿用 Stage4 證據與 mock callback 回歸）。
+- **全景為 4 方向 AI 圖拼接**（非單張 360 相機實拍）；**8 角度設定圖為拼貼式排版人工框選**、無 image-to-image；**家具/盆栽 8 格為程式 3D 透視轉向**；**Spine 為程式拆層**。
+- **無實機手機**：Chrome headless 390×844 模擬；未測 Safari/PWA/實體觸控。
+- 公開連結提醒：知道部署連結的人都能看，請勿輸入機密或個資。

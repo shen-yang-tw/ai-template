@@ -1,0 +1,67 @@
+=== 第五階段媒體素材與動畫證據 evidence/stage5-media-audit.txt ===
+
+[1] 全景圖 2:1 equirectangular
+living: 2048x1024 ratio=2.00 bytes=58150 sha256=22595e4e3e94734a82fc2d310e3609fba0c3e099445f716ef7d3b165a5b8b3c5 wrap_seam_edge_diff=1.34/255 <=20 -> PASS
+bedroom: 2048x1024 ratio=2.00 bytes=51942 sha256=060098eeba67ba41a0d86aae3532a028cd966ef795ea8722c849ef6bcd2e4363 wrap_seam_edge_diff=1.50/255 <=20 -> PASS
+kitchen: 2048x1024 ratio=2.00 bytes=50374 sha256=2572eaa84b2b0c4980984e384f8288fefcc55d2acb48a2ae3d6d71ea9ece11e2 wrap_seam_edge_diff=1.68/255 <=20 -> PASS
+bathroom: 2048x1024 ratio=2.00 bytes=58140 sha256=45334b861e621b8d6d440cf0df9d425a55d79efa86e3961dbdd8ac46ad09888b wrap_seam_edge_diff=1.56/255 <=20 -> PASS
+courtyard: 2048x1024 ratio=2.00 bytes=83900 sha256=2df86c392171a29886a5af55e2c110e0fb378367ecdc8f1b7d6721ea95831306 wrap_seam_edge_diff=2.10/255 <=20 -> PASS
+
+[2] 8 格 sprite sheet（2048x256，每格 256）
+bathtub-8.webp: 2048x256 bytes=40606 alpha_cov=[4.8%..13.1%] min_adj_content_diff=34.7 max_mirror_sim=0.861(0~7) -> PASS
+bed-8.webp: 2048x256 bytes=33554 alpha_cov=[5.9%..20.4%] min_adj_content_diff=46.0 max_mirror_sim=0.847(1~7) -> PASS
+bird-8.webp: 2048x256 bytes=63226 alpha_cov=[18.5%..44.2%] min_adj_content_diff=49.2 max_mirror_sim=0.828(1~5) -> PASS
+bookshelf-8.webp: 2048x256 bytes=31838 alpha_cov=[4.0%..19.9%] min_adj_content_diff=61.9 max_mirror_sim=0.863(3~7) -> PASS
+cat-8.webp: 2048x256 bytes=66610 alpha_cov=[23.1%..46.9%] min_adj_content_diff=39.3 max_mirror_sim=0.852(4~7) -> PASS
+diningtable-8.webp: 2048x256 bytes=34510 alpha_cov=[3.7%..10.8%] min_adj_content_diff=50.0 max_mirror_sim=0.886(3~7) -> PASS
+dog-8.webp: 2048x256 bytes=85666 alpha_cov=[27.4%..62.6%] min_adj_content_diff=43.4 max_mirror_sim=0.862(0~4) -> PASS
+female-8.webp: 2048x256 bytes=50250 alpha_cov=[14.5%..26.1%] min_adj_content_diff=30.0 max_mirror_sim=0.890(6~7) -> PASS
+floorlamp-8.webp: 2048x256 bytes=27962 alpha_cov=[1.9%..6.8%] min_adj_content_diff=37.7 max_mirror_sim=0.875(3~5) -> PASS
+fridge-8.webp: 2048x256 bytes=29922 alpha_cov=[4.7%..17.1%] min_adj_content_diff=43.8 max_mirror_sim=0.867(3~5) -> PASS
+guitar-8.webp: 2048x256 bytes=24606 alpha_cov=[1.8%..6.0%] min_adj_content_diff=41.8 max_mirror_sim=0.843(3~5) -> PASS
+hamster-8.webp: 2048x256 bytes=51588 alpha_cov=[19.5%..47.5%] min_adj_content_diff=38.6 max_mirror_sim=0.869(4~5) -> PASS
+male-8.webp: 2048x256 bytes=47468 alpha_cov=[15.9%..22.6%] min_adj_content_diff=37.3 max_mirror_sim=0.874(2~3) -> PASS
+nightstand-8.webp: 2048x256 bytes=29966 alpha_cov=[4.2%..13.7%] min_adj_content_diff=44.7 max_mirror_sim=0.839(3~5) -> PASS
+pavilion-8.webp: 2048x256 bytes=53662 alpha_cov=[5.2%..16.4%] min_adj_content_diff=43.3 max_mirror_sim=0.827(3~7) -> PASS
+pendantlamp-8.webp: 2048x256 bytes=19698 alpha_cov=[1.5%..4.5%] min_adj_content_diff=41.5 max_mirror_sim=0.826(3~7) -> PASS
+pondrock-8.webp: 2048x256 bytes=23894 alpha_cov=[4.0%..9.3%] min_adj_content_diff=33.8 max_mirror_sim=0.829(3~7) -> PASS
+pot-8.webp: 2048x256 bytes=24822 alpha_cov=[3.8%..8.9%] min_adj_content_diff=42.4 max_mirror_sim=0.829(3~5) -> PASS
+pot-bloom-8.webp: 2048x256 bytes=34334 alpha_cov=[3.5%..8.6%] min_adj_content_diff=42.3 max_mirror_sim=0.803(3~7) -> PASS
+pot-bud-8.webp: 2048x256 bytes=30838 alpha_cov=[3.1%..7.5%] min_adj_content_diff=43.2 max_mirror_sim=0.804(3~7) -> PASS
+pot-seed-8.webp: 2048x256 bytes=15494 alpha_cov=[2.1%..4.5%] min_adj_content_diff=42.0 max_mirror_sim=0.830(3~5) -> PASS
+pot-sprout-8.webp: 2048x256 bytes=22412 alpha_cov=[2.5%..5.7%] min_adj_content_diff=43.9 max_mirror_sim=0.811(3~5) -> PASS
+rabbit-8.webp: 2048x256 bytes=54826 alpha_cov=[17.7%..30.8%] min_adj_content_diff=29.3 max_mirror_sim=0.872(0~7) -> PASS
+shelf-8.webp: 2048x256 bytes=21118 alpha_cov=[1.1%..7.1%] min_adj_content_diff=54.9 max_mirror_sim=0.873(3~7) -> PASS
+sink-8.webp: 2048x256 bytes=33806 alpha_cov=[3.7%..15.9%] min_adj_content_diff=53.0 max_mirror_sim=0.852(3~5) -> PASS
+sofa-8.webp: 2048x256 bytes=34412 alpha_cov=[5.8%..19.1%] min_adj_content_diff=48.5 max_mirror_sim=0.839(1~7) -> PASS
+sprite-8.webp: 2048x256 bytes=75794 alpha_cov=[16.7%..22.9%] min_adj_content_diff=44.6 max_mirror_sim=0.834(2~7) -> PASS
+摘要：27 張；最差 alpha 覆蓋=1.1% (>1%)；最小相鄰內容像素差=29.3 (>8)；最大鏡像內容相似度=0.890 (<0.90)
+
+[3] 8 角色 × 8 角度切圖（非空白、色調一致、非鏡像）
+male: cells=8 size=(256, 256) alpha_cov=[18.7%..26.1%] luma_range=32.3 max_mirror_sim=0.871 -> PASS
+female: cells=8 size=(256, 256) alpha_cov=[16.2%..30.1%] luma_range=24.1 max_mirror_sim=0.886 -> PASS
+cat: cells=8 size=(256, 256) alpha_cov=[26.9%..55.2%] luma_range=22.8 max_mirror_sim=0.848 -> PASS
+dog: cells=8 size=(256, 256) alpha_cov=[31.4%..73.4%] luma_range=26.9 max_mirror_sim=0.856 -> PASS
+rabbit: cells=8 size=(256, 256) alpha_cov=[19.6%..35.4%] luma_range=27.3 max_mirror_sim=0.867 -> PASS
+bird: cells=8 size=(256, 256) alpha_cov=[21.5%..52.1%] luma_range=40.6 max_mirror_sim=0.824 -> PASS
+hamster: cells=8 size=(256, 256) alpha_cov=[22.9%..55.8%] luma_range=21.0 max_mirror_sim=0.866 -> PASS
+sprite: cells=8 size=(256, 256) alpha_cov=[19.3%..26.0%] luma_range=29.2 max_mirror_sim=0.830 -> PASS
+turnaround 單張 8 角度設定圖：public/assets/stage5/turnaround/*.webp（8 檔）
+turnaround/male.webp: 1024x576 bytes=96280 sha256=e1f649b7045cc9d7
+turnaround/female.webp: 1024x576 bytes=86244 sha256=8d4c8c033468fe65
+turnaround/cat.webp: 1024x576 bytes=115614 sha256=debb9b01b9c6c6fc
+turnaround/dog.webp: 1024x576 bytes=104786 sha256=840e269da0cad82d
+turnaround/rabbit.webp: 1024x576 bytes=92378 sha256=2fddf069c4bdfc2c
+turnaround/bird.webp: 1024x576 bytes=132424 sha256=7064b295f1ba1738
+turnaround/hamster.webp: 1024x576 bytes=90082 sha256=5d601b3516e90c8d
+turnaround/sprite.webp: 1024x576 bytes=112024 sha256=68400a2b556e0d43
+
+[4] Pixi/Spine 動畫與 360 拖曳連續截圖像素差
+idle 動畫 6 張(200ms): frames=6 diffs=[6.671, 0.537, 0.003, 0.0, 0.003] max=6.671 (>0.05) -> PASS
+respond/speak 動畫 6 張(200ms): frames=6 diffs=[0.146, 0.14, 0.003, 0.0, 0.003] max=0.146 (>0.05) -> PASS
+360 拖曳旋轉 4 張: frames=4 diffs=[2.061, 1.813, 2.148] max=2.148 (>0.05) -> PASS
+GIF 產出：stage5-anim-idle.gif (456706 bytes, 6 frames)
+GIF 產出：stage5-anim-speak.gif (436630 bytes, 6 frames)
+GIF 產出：stage5-spin-pot.gif (245099 bytes, 4 frames)
+
+RESULT: PASS — 全景/精靈圖/角度切圖/動畫像素差全部通過

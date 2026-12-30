@@ -1,7 +1,7 @@
 === 語言自動偵測實測（Chrome 全新設定檔、--lang 指定）===
-url: https://shen-yang-tw.github.io/ai-template/
-zh: {"lang":"zh-TW","langs":["zh-TW"],"htmlLang":"zh-Hant","placeholder":"說一句話，例如：幫我整理昨天的檔案","call":"🧚呼叫小精靈","scenes":["客廳","臥室","廚房","浴室","庭院"],"aiAccount":"🔑我的 AI 帳號","engineer":"⌨️工程師模式：關","aiGuide":"🔑 要不要串接你自己的 AI 帳號？✕為什麼要串：小精靈和","shot":"lang-zh-390x844.png"}
-en: {"lang":"en-US","langs":["en-US"],"htmlLang":"en","placeholder":"Say something, e.g. tidy up yesterday’s files","call":"🧚Call sprite","scenes":["Living room","Bedroom","Kitchen","Bathroom","Courtyard"],"aiAccount":"🔑My AI account","engineer":"⌨️Engineer mode: OFF","aiGuide":"🔑 Link your own AI account?✕W","shot":"lang-en-390x844.png"}
+url: http://127.0.0.1:8931/
+zh: {"lang":"zh-TW","langs":["zh-TW"],"htmlLang":"zh-Hant","placeholder":"說一句話，例如：幫我整理昨天的檔案","call":"🧚呼叫小精靈","scenes":["客廳","臥室","廚房","浴室","庭院"],"aiAccount":"我的 AI 帳號","engineer":"工程師模式","aiGuide":"🔑 要不要串接你自己的 AI 帳號？✕為什麼要串：小精靈和","shot":"lang-zh-390x844.png"}
+en: {"lang":"en-US","langs":["en-US"],"htmlLang":"en","placeholder":"Say something, e.g. tidy up yesterday’s files","call":"🧚Call sprite","scenes":["Living room","Bedroom","Kitchen","Bathroom","Courtyard"],"aiAccount":"My AI account","engineer":"Engineer mode","aiGuide":"🔑 Link your own AI account?✕W","shot":"lang-en-390x844.png"}
 
 [PASS] zh navigator.language 為 zh-TW 開頭 — zh-TW
 [PASS] en navigator.language 為 en-US 開頭 — en-US
@@ -14,10 +14,10 @@ en: {"lang":"en-US","langs":["en-US"],"htmlLang":"en","placeholder":"Say somethi
 [PASS] zh 場景按鈕中文 — 客廳,臥室,廚房,浴室,庭院
 [PASS] en 場景按鈕英文 — Living room,Bedroom,Kitchen,Bathroom,Courtyard
 [PASS] 首次偵測不寫死 localStorage kw_lang — null/null
-[PASS] zh 我的 AI 帳號入口中文 — 🔑我的 AI 帳號
-[PASS] en 我的 AI 帳號入口英文 — 🔑My AI account
-[PASS] zh 工程師模式按鈕中文 — ⌨️工程師模式：關
-[PASS] en 工程師模式按鈕英文 — ⌨️Engineer mode: OFF
+[PASS] zh 我的 AI 帳號入口中文 — 我的 AI 帳號
+[PASS] en 我的 AI 帳號入口英文 — My AI account
+[PASS] zh 工程師模式按鈕中文 — 工程師模式
+[PASS] en 工程師模式按鈕英文 — Engineer mode
 [PASS] zh demo 後 AI 引導中文 — 🔑 要不要串接你自己的 AI 帳號？✕為什麼要串：小精靈和人物即時對話都會用你
 [PASS] en demo 後 AI 引導英文 — 🔑 Link your own AI account?✕Why link: r
 [PASS] en 介面無殘留中文（品牌除外） — 
