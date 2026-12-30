@@ -1,18 +1,17 @@
 {
-  "interactive4gMs": 2186,
+  "time": "2026-12-30T02:05:21.054Z",
+  "base": "http://127.0.0.1:8931/",
+  "interactive4gMs": 2865,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 588,
-    "load": 2176,
-    "transfer": 4183
+    "dcl": 768,
+    "load": 0
   },
-  "respondMs": 1021,
-  "respondBudgetMs": 4000,
-  "avgFps": 60.3,
+  "avgFps": 60,
   "fpsTarget": 50,
-  "consoleErrors": [],
   "networkHosts": [
-    "127.0.0.1:8931",
-    "openrouter.ai"
-  ]
+    "127.0.0.1:8931"
+  ],
+  "consoleErrors": [],
+  "pass": true
 }

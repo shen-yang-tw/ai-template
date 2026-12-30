@@ -104,7 +104,7 @@ def prepare_sprite() -> None:
     side = max(out.size)
     canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     canvas.paste(out, ((side - out.width) // 2, (side - out.height) // 2))
-    canvas = canvas.resize((480, 480), Image.LANCZOS)
+    canvas = canvas.resize((400, 400), Image.LANCZOS)
     out_path = PUB / "sprite.webp"
     canvas.save(out_path, "WEBP", quality=88, method=6)
     print(f"sprite.webp -> {out_path.stat().st_size} bytes, {canvas.size}")
@@ -208,7 +208,7 @@ def chroma_green(im_in: Image.Image, out_size: tuple[int, int], out_path: Path, 
         out = out.crop((x0, y0, x1, y1))
     out.thumbnail(out_size, Image.LANCZOS)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out.save(out_path, "WEBP", quality=86, method=6)
+    out.save(out_path, "WEBP", quality=78, method=6)
     print(f"{out_path.name} -> {out_path.stat().st_size} bytes, {out.size}")
 
 
@@ -223,12 +223,12 @@ def prepare_stage3() -> None:
         f = src3 / f"{name}.webp"
         if not f.exists():
             continue
-        im = Image.open(f).convert("RGB").resize((1600, 900), Image.LANCZOS)
+        im = Image.open(f).convert("RGB").resize((1440, 810), Image.LANCZOS)
         out = pub3 / f"{name}.webp"
-        im.save(out, "WEBP", quality=76, method=6)
+        im.save(out, "WEBP", quality=64, method=6)
         print(f"stage3 {name}.webp -> {out.stat().st_size} bytes")
     # 角色與寵物去背
-    for name, size in (("char-male", (720, 1080)), ("char-female", (720, 1080)), ("pet-cat", (420, 420)), ("pet-dog", (420, 420))):
+    for name, size in (("char-male", (400, 600)), ("char-female", (400, 600)), ("pet-cat", (280, 280)), ("pet-dog", (280, 280))):
         f = src3 / f"{name}.webp"
         if f.exists():
             chroma_green(Image.open(f), size, pub3 / f"{name}.webp")

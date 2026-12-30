@@ -1,5 +1,5 @@
 === 酷酷窩第三階段 e2e 實跑結果 ===
-時間：2026-12-30T01:57:15.109Z
+時間：2026-12-30T02:06:59.487Z
 網址：http://127.0.0.1:8931/
 [PASS] 首次開啟短劇播放、小精靈現身
 [PASS] Demo 結束小精靈自動隱藏、回到待機 — {"vis":"false","phase":"idle","call":true,"inputCount":1,"chatInput":false,"spriteCount":1,"mainPlaceholder":"說一句話，例如：幫我整理昨天的檔案"}
@@ -47,7 +47,7 @@
 [PASS] 花圃初始植物在 ?gardenDay=0 為種子階段 — seed
 [PASS] 庭院可播種（向日葵）並顯示生長卡、資料存 localStorage — {"kind":"向日葵","stage":"種子"}
 [PASS] 植物依真實時間天數成長：種下 6 天後重載自動變成開花 — stage=bloom
-[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：上午09:56
+[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：上午10:06
 [PASS] 室內植物卡也可從庭院植物熱點開啟
 [PASS] 投入小石子到池塘：魚群受驚快速游開、烏龜縮頭、水波紋與文字 — koi=2
 [PASS] 餵魚時魚群聚集（feeding 狀態與文字）
@@ -60,20 +60,20 @@
 [PASS] 鏡像接續無黑邊、359° 與 0° 相似度 ≥95%（seam-check.py） — RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）
 [PASS] PWA manifest 與 Service Worker 註冊成功 — [{"active":true,"scope":"http://127.0.0.1:8931/"},"酷酷窩 kukuwow"]
 [PASS] 離線提示條出現與消失 — 📴 目前離線：可看快取房間，AI 任務與同步需連線
-[PASS] 匯出本機資料含花圃/設定且不含 AI 金鑰 — bytes=1594
+[PASS] 匯出本機資料含花圃/設定且不含 AI 金鑰 — bytes=1597
 [PASS] 刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話 — 4->0 {"ai":"demo","target":"sprite","scene":"living"}
 [PASS] 手機首次開啟短劇可跳過
 [PASS] 手機主畫面：唯一輸入框、小精靈隱藏、所有主要元件在視窗內且無溢出
 [PASS] 手機庭院：人物／寵物／花圃／池塘／涼亭全在視窗內、按鈕 ≥44px
 [PASS] 手機觸控左右滑動可 360° 旋轉場景（角度 >0） — angle=29
-[PASS] 手機拖曳旋轉 FPS ≥45 — 60.1 fps
+[PASS] 手機拖曳旋轉 FPS ≥45 — 60.5 fps
 [PASS] 手機呼叫小精靈後用底部輸入框聊天有回應 — 嗨，我在這裡陪你！
 [PASS] 手機意圖澄清選項卡在視窗內且可按
 [PASS] 手機點貓也有喵叫聲事件與文字回應
 [PASS] 手機點人物起身回應，卡片沒有第二個輸入框且按鈕 ≥44px — {"state":"responding","inputs":0,"minBtn":44,"bubble":"早安，今天的光線好舒服。"}
 [PASS] 手機種子選擇卡 5 種種子皆在視窗內且可按
 [PASS] 手機植物生長卡在視窗內且顯示種類／階段
-[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":152,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
+[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":157,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
 [PASS] 無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）
 [PASS] Console 無致命錯誤
 

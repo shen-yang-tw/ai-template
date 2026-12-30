@@ -1,8 +1,8 @@
 === 360° 鏡像接續檢查 ===
-angle   0: left_edge_luma=98.3 right_edge_luma=137.5
-angle  90: left_edge_luma=134.1 right_edge_luma=133.8
-angle 180: left_edge_luma=137.9 right_edge_luma=98.1
-angle 270: left_edge_luma=148.8 right_edge_luma=148.4
-angle 359: left_edge_luma=95.4 right_edge_luma=141.3
-359° vs 0° downscaled(96x54) mean_abs_diff=8.99 similarity=0.9648 (門檻 >=0.95)
+angle   0: left_edge_luma=97.9 right_edge_luma=137.2
+angle  90: left_edge_luma=133.7 right_edge_luma=133.5
+angle 180: left_edge_luma=137.6 right_edge_luma=97.7
+angle 270: left_edge_luma=148.0 right_edge_luma=147.7
+angle 359: left_edge_luma=95.1 right_edge_luma=140.8
+359° vs 0° downscaled(96x54) mean_abs_diff=8.46 similarity=0.9668 (門檻 >=0.95)
 RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）

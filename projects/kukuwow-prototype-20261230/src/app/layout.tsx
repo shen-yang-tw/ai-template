@@ -43,6 +43,12 @@ export default function RootLayout({
     <html lang="zh-Hant">
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        <link rel="preload" as="image" href={`${basePath}/assets/stage3/living.webp`} />
+        <link rel="preload" as="image" href={`${basePath}/assets/stage3/char-male.webp`} />
+        <link rel="preload" as="image" href={`${basePath}/assets/stage3/char-female.webp`} />
+        <link rel="preload" as="image" href={`${basePath}/assets/stage3/pet-cat.webp`} />
+        <link rel="preload" as="image" href={`${basePath}/assets/stage3/pet-dog.webp`} />
+        <link rel="preload" as="image" href={`${basePath}/assets/sprite.webp`} />
       </head>
       <body>{children}</body>
     </html>
