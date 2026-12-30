@@ -193,6 +193,13 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    ['bedroom', 'kitchen', 'bathroom', 'courtyard'].forEach((name) => {
+      const img = new Image();
+      img.src = `${BASE}/assets/scenes/${name}.webp`;
+    });
+  }, [BASE]);
+
+  useEffect(() => {
     try {
       const raw = localStorage.getItem('kw_stage1_chat_history_v1');
       if (raw) {

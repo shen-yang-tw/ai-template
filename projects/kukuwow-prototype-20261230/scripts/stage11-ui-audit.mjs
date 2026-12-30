@@ -136,6 +136,9 @@ try {
     await ev(`document.querySelector('[data-testid="scene-tab-${name}"]')?.click()`);
     await sleep(320);
   }
+  async function waitSceneImage() {
+    return ev(`(async () => { const bg=document.querySelector('[data-testid="scene-bg"]'); const m=getComputedStyle(bg).backgroundImage.match(/url\\(["']?([^"')]+)["']?\\)/); const url=m?m[1]:''; if(!url) return false; return await new Promise((res)=>{ const i=new Image(); i.onload=()=>res(true); i.onerror=()=>res(false); if(i.complete && i.naturalWidth>0) return res(true); i.src=url; setTimeout(()=>res(i.complete && i.naturalWidth>0), 5000); }); })()`, true);
+  }
   async function sceneInfo() {
     return ev(`(() => { const bg=document.querySelector('[data-testid="scene-bg"]'); const tabs=document.querySelector('[data-testid="scene-tabs"]'); const cs=getComputedStyle(bg); const hint=document.querySelector('[data-testid="hint-bar"]'); return {dataScene:bg.getAttribute('data-scene'), bg:cs.backgroundImage, aria:tabs.getAttribute('aria-label')||'', text:(tabs.textContent||'').replace(/\s+/g,' ').trim(), hint:(hint?.textContent||'').trim()}; })()`);
   }
@@ -322,16 +325,19 @@ try {
   const sceneMenu = await ev(`Boolean(document.querySelector('[data-testid="scene-tab-臥室"]'))`);
   await ev(`document.querySelector('[data-testid="scene-tab-臥室"]')?.click()`);
   await sleep(320);
+  const dBedLoaded = await waitSceneImage();
   record('interaction_scene_tabs', sceneMenu && await ev(`document.querySelector('[data-testid="scene-tabs"]').getAttribute('aria-expanded')==='false'`), 'open/select/close');
   const dSceneBed = await sceneInfo();
-  record('desktop_scene_switch_bedroom', dSceneBed.dataScene === '臥室' && dSceneBed.bg.includes('scenes/bedroom.webp') && dSceneBed.aria.includes('臥室') && dSceneBed.text.includes('臥室'), JSON.stringify(dSceneBed));
+  record('desktop_scene_switch_bedroom', dBedLoaded && dSceneBed.dataScene === '臥室' && dSceneBed.bg.includes('scenes/bedroom.webp') && dSceneBed.aria.includes('臥室') && dSceneBed.text.includes('臥室'), JSON.stringify(dSceneBed));
+  await sleep(200);
   await shot(`${PREFIX}-scene-bedroom-desktop.png`);
   const dSceneHint = await measureHint('desktop_scene_hint');
   record('desktop_hint_scene_text', Boolean(dSceneHint) && dSceneHint.text.includes('已切換場景：臥室'), dSceneHint?.text || '');
   for (const [scene, file] of [['廚房','kitchen.webp'],['浴室','bathroom.webp'],['庭院','courtyard.webp'],['客廳','room.webp']]) {
     await selectScene(scene);
+    const loaded = await waitSceneImage();
     const info = await sceneInfo();
-    record(`desktop_scene_switch_${scene}`, info.dataScene === scene && info.bg.includes(file) && info.aria.includes(scene), JSON.stringify(info));
+    record(`desktop_scene_switch_${scene}`, loaded && info.dataScene === scene && info.bg.includes(file) && info.aria.includes(scene), JSON.stringify(info));
   }
   await sendChatText('整理昨天的檔案');
   record('interaction_chat_send', await ev(`document.body.innerText.includes('收到，我會幫你整理：整理昨天的檔案') && document.querySelector('[data-testid="chat-input"]').value===''`), 'local demo reply');
@@ -426,8 +432,10 @@ try {
   const mScene0 = await sceneInfo();
   record('mobile_scene_default_room', mScene0.dataScene === '客廳' && mScene0.bg.includes('room.webp'), JSON.stringify(mScene0));
   await selectScene('臥室');
+  const mBedLoaded = await waitSceneImage();
   const mSceneBed = await sceneInfo();
-  record('mobile_scene_switch_bedroom', mSceneBed.dataScene === '臥室' && mSceneBed.bg.includes('scenes/bedroom.webp') && mSceneBed.aria.includes('臥室') && mSceneBed.text.includes('臥室'), JSON.stringify(mSceneBed));
+  record('mobile_scene_switch_bedroom', mBedLoaded && mSceneBed.dataScene === '臥室' && mSceneBed.bg.includes('scenes/bedroom.webp') && mSceneBed.aria.includes('臥室') && mSceneBed.text.includes('臥室'), JSON.stringify(mSceneBed));
+  await sleep(200);
   await shot(`${PREFIX}-scene-bedroom-mobile.png`);
   await selectScene('客廳');
   await sendChatText('手機第一句');

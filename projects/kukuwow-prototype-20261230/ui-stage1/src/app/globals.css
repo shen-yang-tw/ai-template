@@ -1356,6 +1356,12 @@ img {
     bottom: 150px;
     max-height: 190px;
     overflow-y: auto;
+    gap: 6px;
+  }
+  .chat-msg {
+    padding: 7px 12px;
+    font-size: 13px;
+    line-height: 1.45;
   }
   .bubble-main {
     font-size: 15px;
