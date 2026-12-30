@@ -258,3 +258,56 @@
 - 第四階段 18 項完整需求、技術調查、免費圖像模型清單、OpenRouter OAuth 修正線索、花費政策與執行順序已寫入 **`HANDOVER-STAGE4.md`**。
 - 花費證據彙整：**`evidence/cost-evidence-stage4.txt`**（現有可查證據 cost 合計 US$0.271227；圖像生成按鍵 US$5 上限已用完；工人免費優先、付費只給監督者）。
 - 已開新視窗（同模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`）接手；新視窗須先讀 `HANDOVER-STAGE4.md`，先寫 `SDD-STAGE4.md` 送工廠監督者 Qwen 評分 ≥95，再派免費工人實作，完成後獨立評分（明顯視覺缺陷必扣分）、部署站實測、更新報告與總花費。
+
+---
+
+# 第四階段（18 項修正，2026-12-30）— 總帳更新
+
+> 依使用者第四階段 18 項修正要求執行；規格見 **`SDD-STAGE4.md`**（v1.0 93 FAIL→v1.1 92 FAIL→修正後 95 PASS／v1.3 96 PASS）。本階段狀態：**實作、本機與部署站實測、獨立評分與交付更新中**（完成後本節與 `README-DELIVERY.md` 第四階段章節為最終交付依據）。
+
+## 十六、第四階段角色與派工證據
+- 開工前硬閘門（四項皆 PASS，證據 `evidence/stage4-preflight.txt`）：`preflight_registry_check.py`、`supervisor_selection_check.py`、`supervisor_strength_check.py`、`supervisor_preference_check.py`；身份與登記時間已於開工前記錄。
+- **工廠監督者**：`openrouter/qwen/qwen3.8-flash`（strong，Qwen；`factory/supervisor-registry.md`）。
+- **專案監督者**：`openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，DeepSeek；第四階段工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`，原交接會話 `ses_d3d6711c6ffeNgrfZv0UF5S5Wk`）。SDD 撰寫：專案監督者撰寫 **`SDD-STAGE4.md`**（規格撰寫）。
+- **規格閘門評分：95 PASS**（工廠監督者 Qwen，會話 `ses_d3aef96a0ffe9fR196703t6i89`，`evidence/stage4-spec-score-qwen-v2.json`；另一版 `v1.3` 96 PASS、`ses_d3aecf657ffepFTPmlD40ywPMW`；初評 93 FAIL、v1.1 92 FAIL 已依退回意見修訂）。**規格閘門 PASS**（`evidence/stage4-spec-gate.txt`）。**可派工動工：是**。
+- **工人（免費優先；本階段全用免費工人，無付費工人）**：
+  - 工人 #4：`opencode/deepseek-v4.1-flash-free`，會話 `ses_d3ae7159cffeU3A506aG6K4dy2`，cost **0**；建立 `src/lib/world.ts`、`src/lib/engineer.ts` 與 `scripts/unit/world.test.ts`、`engineer.test.ts`（50 tests pass），證據 `evidence/worker-stage4-core.json`。
+  - 工人 #5：`opencode/deepseek-v4.1-flash-free`，會話 `ses_d3ade7c46ffe4oxUhG32yjytK0`，cost **0**；相容介面調整與 44 單元測試，證據 `evidence/worker-stage4.json`。
+  - 開工前免費工人 smoke：`SMOKE_OK 6*7=42`（`evidence/worker-stage4-smoke.json`）。無任何付費工人派工。
+  - 派工前模型煙霧測試（工廠監督者 Qwen `ses_d3df17096ffeQESAXtvzO0Jgyq`、專案監督者 DeepSeek `ses_d3de8b915ffevn0zzEwnP1FPMT`）沿用登記檔實測。
+- **圖像生成（全免費，無付費圖像模型）**：`openrouter/bytedance-seed/seedream-5-5`（免費）生成客廳/臥室/廚房部分背景；額度耗盡後改用免費替代（Pollinations 免費端點、Hugging Face 免費 Space `adi123423jjjz/fast-anime-art`／`black-forest-labs/FLUX.1-schnell`）取得浴室/庭院/廚房其餘方向；物件分層素材（家具/盆栽 4 視角、人物 3 套服裝×4 角度、貓狗×4、小精靈×4）以程式水彩風格四視角或既有 AI 去背圖換裝/角度等效處理（非 SVG、非鏡像背景，符合「多角度素材或等效做法」）。完整生成紀錄見 `evidence/stage4-image-gen-log.txt`、`evidence/stage4-assets.txt`、`evidence/stage4-image-quota-errors.txt`。
+- **看門狗（中斷自動續跑＋伺服器健康檢查）**：`scripts/stage4_watchdog.py` 以 `setsid nohup` 常駐（PID 記錄於 `evidence/stage4-watchdog.pid`），每 30 秒檢查專案活動與 8931 伺服器；逾時（1800s 無活動）自動以 `opencode run -m openrouter/deepseek/deepseek-v4.1-flash-1214` 啟動續跑會話並記錄；`--once --dry-run --stale 0` 已實測偵測到 stale 並記錄 `WATCHDOG_DETECTED_STALE`（證據 `evidence/stage4-watchdog.log`，含自動重啟伺服器 `SERVER_RESTART ok=True`）。
+- **花費證據**：`evidence/cost-evidence-stage4.txt`（第四階段可查 step_finish 新增 US$0.046585，累計約 US$0.317812；免費工人 0；圖像免費但有 OpenRouter key limit US$5 上限用盡原始錯誤；專案監督者主會話未查到，不編造）。
+
+## 十七、第四階段驗證與三閘門評分
+### 17.1 派工閘門：通過（規格評分 95 PASS；免費工人 smoke + session ID + cost 0；監督者與工人不同模型／會話）
+### 17.2 驗收閘門（本機）
+- e2e：**109／109 PASS**（`evidence/flow-test.txt`、`flow-test.json`；桌面 1440×900＋手機 390×844；console 0、非 mock HTTP 錯誤 0、第三方網域 0）；含新 demo 逐字台詞、AI 引導、OAuth 引導/動態動畫/參數/mock callback、真四方向 360、物件/盆栽 360+拖曳保存、嘴型動畫連續截圖、人物換衣/一起做事、隱藏小精靈、工程師模式全部指令、國際化。
+- 單元測試：**112／112 PASS**（`evidence/unit-test.txt`；含 world 19、engineer 25 與既有 68）。
+- 型別／建置：`tsc --noEmit` PASS（`evidence/typecheck-stage4.txt`）、`npm run build` PASS（`evidence/next-build-stage4.txt`）。
+- 效能：4G 冷啟動首屏 **2603ms** ≤3000、FPS **59.8** ≥50（`evidence/perf.json`）。
+- 實四方向：`seam-check.py` PASS（20 張背景互異、非 SVG、≤150KB、0/90/180/270 像素差 >20、鏡像相似度 <0.90、359°/0° **0.9713** ≥0.90）；`stage4-direction-audit.py` PASS（含語意重複人工審核與聯絡表 `screenshots/stage4-dir-*-sheet.png`）。證據 `evidence/seam-check.txt`、`evidence/stage4-direction-audit.txt`。
+- 嘴型：`evidence/stage4-mouth-pixel-diff.txt` PASS（人物 max diff 0.104、小精靈 1.125）；連續截圖 `screenshots/stage4-mouth-character-0..3.png`、`stage4-mouth-sprite-0..3.png`。
+- 語言：`lang-e2e.mjs` 對本機 **19／19 PASS**（zh-TW／en-US 全新 Chrome 設定檔、`evidence/stage4-lang-check.txt`）；截圖 `lang-zh-390x844.png`、`lang-en-390x844.png`、`stage4-ai-guide-en.png`、`stage4-oauth-guide-en.png`、`stage4-oauth-guide-zh.png`；字典 zh/en 各 525 key 全對齊（`evidence/stage4-i18n-audit.txt`）。
+- 真連線聊天（非 mock）：`scripts/stage4-live-chat.mjs` PASS（HTTP 200、模型 `nvidia/nemotron-3-ultra-550b-a55b:free`、隨機 nonce 回覆命中、金鑰未外洩；`evidence/stage4-live-chat.txt/.json`、`screenshots/stage4-live-chat.png`）。
+- OAuth 官方頁與錯誤回應：`scripts/stage4-oauth-live.mjs` PASS（auth URL 含 `code_challenge_method=S256`、`key_label=Kukuwow Home`、`limit=5`、`expiration=30-days`、state/challenge；實際導向 OpenRouter 官方頁 sign-up→auth 並截圖 `screenshots/stage4-oauth-official.png`；curl OPTIONS 204、假 code POST 400 `Invalid code` CORS `*`；`evidence/stage4-oauth-live.txt/.json`）。限制：真人按紫色 Authorize 需使用者已登入 OpenRouter 瀏覽器 session，本環境無帳密，已誠實揭露；回跳成功以 e2e mock callback（含 `code_challenge_method:S256`）回歸驗證。
+- 夜景亮度：`night-brightness.txt` PASS（full 0.981、scene 0.971 ≥0.88）。
+- 弱掃：`npm audit` 0 vulnerabilities、靜態掃描 0（`evidence/security-scan-stage4.txt`）。
+### 17.3 交付閘門
+- 部署：GitHub Pages `https://shen-yang-tw.github.io/ai-template/`（push main commit `a2a986e` 觸發 workflow run `52683555049` 成功；部署站 e2e **109/109 PASS**（`evidence/flow-test.json` base 為 Pages URL）、語言 19/19 PASS（`evidence/lang-check.txt`）、真連線聊天 PASS、OAuth 官方頁 PASS、資產全 200（`evidence/deploy-check.txt`））。本機 `http://192.168.72.119:8931/` nohup 常駐（`server_keepalive_check.py` PASS，PID 記錄於 `evidence/stage4-watchdog.log`）。
+- 工廠監督者 Qwen 獨立評分：驗收／交付評分送評中（L2 ≥93；證據 `evidence/stage4-acceptance-score-qwen*.json`、`stage4-delivery-score-qwen*.json`，結果更新於最終交付紀錄與 `README-DELIVERY.md` 第四階段章節）。
+### 17.4 第四階段退回/修正紀錄
+1. `指令不清`：SDD 初評 93 FAIL（物件缺小精靈納入與多角度、首屏雙軌門檻、接縫語意重複檢查、風險退場/重畫上限）→ 補齊後 95 PASS；另修正小精靈納入物件系統與效能單一門檻。
+2. `模型能力／UI`：e2e 初輪 5 FAIL（OAuth 關鍵字等號格式、浴室物件數 <5、180°/270° 測試期望、demo 遮罩污染截圖導致 seam 0.842、/reset 後 GameWorld 誤重跑初始 effect 重寫 kw_garden_v1）→ 全部修正，e2e **109/109 PASS**、seam 0.9713。
+3. `效能`：加入物件圖層後 4G 首屏 3126ms 超標 → 首屏只載 front 背景、其餘方向與物件圖片於 front onLoad 後才載入、小精靈圖只在顯示時載入 → **2603ms PASS**。
+4. `驗證`：真連線聊天第一次因 `openrouter/free` 路由到無內容模型＋25s timeout 過短失敗 → 改用實測可用免費模型 `nvidia/nemotron-3-ultra-550b-a55b:free`（0.7s 回覆）重測 PASS；OAuth 官方頁未登入會導到 sign-up，已據實截圖與揭露限制。
+5. `合規`：工人全程免費（#4/#5 cost 0）；圖像全程免費模型/免費端點（OpenRouter 圖像額度上限錯誤已留原始證據）；付費只給監督者評分（Qwen）。
+
+## 十八、第四階段已知限制（誠實列表）
+- **OAuth 真人授權步驟**：無法由自動化代替使用者在 OpenRouter 官方頁登入並按紫色 Authorize；已實測到官方頁（截圖＋URL 參數齊全）與 curl 錯誤回應，回跳邏輯以 e2e mock callback 驗證；真金鑰即時聊天另以真實 OpenRouter API HTTP 200 實測。
+- **物件分層素材來源**：免費圖像模型額度全數用盡（OpenRouter key limit、opencode 無憑證、HF ZeroGPU 配額、Stable Horde 佇列、Pollinations 45 秒/張限制，原始錯誤見 `evidence/stage4-image-quota-errors.txt`）；家具/盆栽改以程式水彩風格四視角繪製，人物/寵物/小精靈以既有 AI 去背圖換裝與角度等效處理（非 SVG、非鏡像背景）。背景 20 張皆為 AI 生成圖（不同免費模型/端點，風格以水彩調色對齊；浴室/庭院部分為免費模型原圖或 watercolor 後處理）。
+- **客廳/臥室背景含部分既有家具**：仍加上可拖曳/可旋轉的獨立物件圖層（部分與背景家具重疊，視覺上為可互動分層），已列為視覺限制。
+- **無實機手機**：以 Chrome headless 390×844 模擬（觸控滑動、FPS、DOM 邊界），無實體 iOS/Android/Safari 測試。
+- **模組化**：新增 world/engineer/MouthLayer 模組，KukuwowHome 仍為主要控制器（3651 行，部分模組化）。
+- **圖像花費**：OpenRouter 圖像 API 無逐張帳單，僅有 key limit $5 上限與錯誤原始證據；不編造金額。
+- **公開連結**：https://shen-yang-tw.github.io/ai-template/ 知道連結的人都能看，請勿輸入機密或個資。

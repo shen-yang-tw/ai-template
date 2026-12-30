@@ -1,0 +1,24 @@
+
+> kukuwow-prototype@0.1.0 build
+> next build && node scripts/postbuild.mjs
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.mjs took 19ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 202ms
+  Running TypeScript ...
+  Finished TypeScript in 1748ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/3) ...
+✓ Generating static pages using 3 workers (3/3) in 179ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+└ ○ /_not-found
+
+
+○  (Static)  prerendered as static content
+
+已把 out/index.html 複製到專案根目錄：/home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/index.html

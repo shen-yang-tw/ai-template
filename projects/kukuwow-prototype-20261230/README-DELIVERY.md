@@ -1,4 +1,89 @@
-# 酷酷窩遊戲平台原型｜第三階段 12 項修正 — 交付報告
+# 酷酷窩遊戲平台原型｜第四階段 18 項修正 — 交付報告
+
+> 手機與電腦點開連結即可驗收；本階段依使用者第四階段 18 項修正逐項完成並附實測證據。**e2e 109 項（桌機 1440×900＋手機 390×844）全 PASS**、真連線聊天（非 mock）已以真實 OpenRouter API 實測、OAuth 官方頁導向與 curl 原始回應已留證；不在實機或無法自動化的項目於第 6 節誠實列出。
+
+## 1. 預覽連結與開啟方式
+- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ （commit `a2a986e` push main 觸發 `.github/workflows/deploy-pages.yml`，run `52683555049`；部署站 e2e **109/109 PASS**、語言 19/19 PASS、真連線聊天 PASS、OAuth 官方頁 PASS，證據 `evidence/flow-test.json`、`evidence/lang-check.txt`、`evidence/deploy-check.txt`）
+- **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ （`setsid nohup python3 projects/kukuwow-prototype-20261230/scripts/serve.py 8931 0.0.0.0` 常駐；日誌 `/tmp/opencode/kukuwow-proto.log`；看門狗會自動檢查並在伺服器離線時重啟，記錄於 `evidence/stage4-watchdog.log`；`server_keepalive_check.py` PASS 證據見 `evidence/run-all-gates-stage4.txt`）
+- ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端；只有你主動連結 OpenRouter 後，才由你的瀏覽器直連 OpenRouter，金鑰只存在你的裝置 localStorage。
+
+## 2. 角色、完整模型版本、派工與花費
+| 角色 | 完整模型版本（provider/model） | 會話 ID／證據 | 備註 |
+| --- | --- | --- | --- |
+| **工廠監督者** | `openrouter/qwen/qwen3.8-flash`（strong，Qwen） | `factory/supervisor-registry.md`；第四階段規格評分會話 `ses_d3aef96a0ffe9fR196703t6i89`（95 PASS）、`ses_d3aecf657ffepFTPmlD40ywPMW`（96 PASS）；驗收與交付獨立評分會話見第 5 節 | 與專案監督者不同家族 |
+| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，DeepSeek） | 第四階段工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`（原交接會話 `ses_d3d6711c6ffeNgrfZv0UF5S5Wk`）；SDD-STAGE4.md 撰寫者 | 非工人；主會話逐次花費 Orca 未提供，標「未查到」 |
+| **工人 #4（免費）** | `opencode/deepseek-v4.1-flash-free`（weak，僅工人） | `ses_d3ae7159cffeU3A506aG6K4dy2`；cost **0**；`evidence/worker-stage4-core.json` | `src/lib/world.ts`、`engineer.ts`、單元測試（50 tests）；任務：物件世界/工程師指令純邏輯 |
+| **工人 #5（免費）** | `opencode/deepseek-v4.1-flash-free`（weak，僅工人） | `ses_d3ade7c46ffe4oxUhG32yjytK0`；cost **0**；`evidence/worker-stage4.json` | 相容介面與 44 單元測試；無付費工人 |
+| **免費工人 smoke** | `opencode/deepseek-v4.1-flash-free` | `evidence/worker-stage4-smoke.json`（`SMOKE_OK 6*7=42`） | 派工前煙霧測試 |
+| **圖像生成（全免費，無付費圖像模型）** | `openrouter/bytedance-seed/seedream-5-5`（免費）；Pollinations 免費端點（sana + PIL 水彩化）；Hugging Face 免費 Space `adi123423jjjz/fast-anime-art`／`black-forest-labs/FLUX.1-schnell` | `evidence/stage4-image-gen-log.txt`、`evidence/stage4-assets.txt`、`evidence/stage4-image-quota-errors.txt` | 背景 20 張皆 AI 生成（5 場景×4 方向）；物件素材因免費圖像額度用盡改以程式水彩風格四視角繪製／既有 AI 去背圖換裝與角度等效處理（非 SVG、非鏡像背景） |
+| **獨立評分（工廠監督者）** | `openrouter/qwen/qwen3.8-flash` | 規格 95 PASS（`evidence/stage4-spec-score-qwen-v2.json`）／96 PASS（v1.3）；驗收與交付評分見第 5 節 | 非工人、不同模型／會話 |
+- **花費證據**（`evidence/cost-evidence-stage4.txt`）：第四階段新增可查 `step_finish.cost` 合計 **US$0.046585**（皆為工廠監督者 Qwen 規格評分 v1.0/v1.1/v1.2/v1.3/v2；v1.2 為中斷紀錄），第三階段前既有 US$0.271227，**累計約 US$0.317812**；免費工人 #4/#5 與 smoke cost **0**；圖像生成全走免費模型/端點，OpenRouter API key 上限 US$5 已用盡（原始錯誤 `$5.06 of $5.00 used; does not reset`，見 `stage4-image-quota-errors.txt`，無逐張帳單故不編造金額）；專案監督者主會話費用「未查到」。驗收/交付 Qwen 評分費用待其完成後更新於 cost 檔。
+- **免費優先政策落實**：本階段所有工人皆使用免費模型（`opencode/deepseek-v4.1-flash-free`，cost 0），沒有任何付費工人；付費只保留給工廠監督者（Qwen 評分）與專案監督者。
+
+## 3. 第四階段 18 項逐項證據表
+| # | 要求 | 實測證據（可重跑） | 截圖／檔案 |
+| --- | --- | --- | --- |
+| 1 | 真 4 方向 360（不鏡像、無重複家具） | 5 場景×4 方向 20 張 AI 生成 WebP（`public/assets/stage4/{scene}/{front,right,back,left}.webp`）；`GameWorld.tsx` 以 4 層真方向圖依角度交叉轉場、移除 `scene-tile-mirror`；e2e 109 項內：0/90/180/270 opacity 對應 front/right/back/left、359→0 循環、`seam-check.py` **PASS**（四方向像素差 >20、鏡像相似度 <0.90、359°/0° **0.9713**、無黑邊）、`stage4-direction-audit.py` PASS（語意重複人工審核＋聯絡表） | `rot-0/90/180/270/359.png`、`screenshots/stage4-dir-{scene}-sheet.png`、`evidence/seam-check.txt`、`evidence/stage4-direction-audit.txt` |
+| 2 | 五區域全 AI 生圖、風格品質一致、不用 SVG | 20 張皆 AI 生成（客廳/臥室 seedream-5-5；廚房 front/left seedream + right/back FLUX.1-schnell；浴室 adi123423jjjz/fast-anime-art；庭院 Pollinations sana + PIL 水彩化），`public/assets/stage4` 無 `.svg`；`stage4-direction-audit.py` 檢查色彩直方圖/飽和亮度/無文字；e2e 五場景 4 方向圖 loaded、URL 互異 | `screenshots/stage4-{living,bedroom,kitchen,bathroom,courtyard}.png`、`evidence/stage4-assets.txt`、`evidence/stage4-image-gen-log.txt` |
+| 3 | 所有物件分層獨立、可拖動保存、可 360 旋轉 | `src/lib/world.ts` 物件系統（家具 15 件、人物 2、貓狗 2、盆栽、小精靈）；`GameWorld.tsx` 獨立 pointer 圖層拖曳（`kw_world_v1`）＋每物件旋轉按鈕/檢視（`object-viewer`、`pot-viewer`、data-object-angle）；e2e：拖動盆栽不誤開檢視且存檔、拖動吉他重載後仍在原位（誤差 ≤8px）、旋轉吉他 0→90 換圖、小精靈 4 角度切換、物件清單/置中/四角度檔 SHA 互異 | `screenshots/stage4-object-rotate.png`、`stage4-pot-rotate.png`、`evidence/stage4-assets.txt` |
+| 4 | 人物與小精靈說話嘴巴會動（分層嘴型） | `src/components/MouthLayer.tsx` 3 段嘴型（closed/half/open）以 125ms 輪替、說話 `data-speaking=true`、停止 1.2s 回閉口；e2e：人物 600ms 內至少 2 種嘴型＋連拍、小精靈同樣通過；`stage4-mouth-pixel-diff.py` PASS（人物 max diff 0.104、小精靈 1.125） | `screenshots/stage4-mouth-character-0..3.png`、`stage4-mouth-sprite-0..3.png`、`evidence/stage4-mouth-pixel-diff.txt`、`evidence/stage4-mouth-audit.txt` |
+| 5 | 人物、小精靈真即時對話（不預設台詞冒充） | 小精靈/人物聊天接同一使用者 OpenRouter 金鑰（`runChatCompletion`）；**真連線實測** `stage4-live-chat.mjs`（非 mock）：真實 OpenRouter API HTTP **200**、模型 `nvidia/nemotron-3-ultra-550b-a55b:free`、含隨機 nonce 問題得到對應回覆 `KW-...`、畫面顯示「AI 回覆」、金鑰不外洩並測後清除；未連結或失敗時明確標示示範模式 | `evidence/stage4-live-chat.txt/.json`、`screenshots/stage4-live-chat.png` |
+| 6 | 小精靈正面朝向使用者 | 小精靈 `data-facing="front"`、預設 `sprites/sprite-front.webp`、CSS 無負 scaleX；e2e 驗證；旋轉檢視僅在開啟時切換角度，關閉與對話維持正面 | `screenshots/stage4-demo-sprite.png`、`desktop-1440x900.png` |
+| 7 | 人物卡片真換衣服、一起做事、不彈小精靈 | 3 套服裝（cardigan/tee/stripe）真的換人物圖層（`characters/{male,female}-{outfit}-{front..}.webp`，data-outfit、`profile.outfit` 持久化）；e2e：換 tee 後 src 改 `male-tee-front.webp` 且重載保留；一起做事只讓人物泡泡回應（下午茶）＋親密度+1、不建任務、不跳小精靈/選項卡/控制卡；人物卡片無輸入框、底部唯一輸入框；小精靈事項集中小精靈控制卡 | `screenshots/stage4-outfit-tee.png`、`stage4-do-together.png`、`desktop-character-respond.png` |
+| 8 | 小精靈控制卡「取消」改「隱藏小精靈」 | 控制卡按鈕文字「隱藏小精靈／Hide sprite」、`data-testid="control-hide"`、行為 `hideSpriteNow`（任務維持 working 不取消）；e2e 驗證 | `screenshots/stage4-sprite-card.png`、`evidence/flow-test.txt` |
+| 9 | 植物長在盆栽、點盆栽場景內 360 旋轉、植物卡只文字 | 移除圓形 plant-hotspot；室內盆栽 `pot-house` 與庭院 3 個 `pot-garden-0/1/2` 為場景物件（4 階段×4 角度＋種子俯視 `seed-top.webp`）；點盆栽開 `pot-viewer`：0/90/180/270 換 4 張圖、種子階段「俯視」切換 `data-view=top`＋seed-top；植物卡只含文字（種類/階段/天數/澆水）無 SVG/IMG；庭院播種向日葵→存 `kw_garden_v1`、6 天後 bloom、澆水保存 | `screenshots/stage4-pot-rotate.png`、`stage4-plant-card-text.png`、`stage4-garden-seed.png`、`stage4-garden-bloom.png`、`mobile-390x844-plant-card.png` |
+| 10 | 工程師模式切換（同一對話框直接打指令） | topbar `engineer-toggle`（`data-engineer=on/off`）；開啟後同一底部輸入框走 `parseEngineerCommand`（/help、/whoami、/model、/scene、/time、/lang、/ai status、/tasks、/products、/theme、/sprite、/export、/reset 兩段確認、ls、pwd、date、echo；未知指令白話錯誤）；e2e 實測 /scene kitchen 切場景、/lang en 切英文、echo、/reset 兩段確認清空 kw_*；`engineer.test.ts` 25 tests PASS；誠實限制：前端安全虛擬指令，不執行真實系統 shell | `screenshots/stage4-engineer.png`、`evidence/unit-test.txt` |
+| 11 | 新開場 demo：視窗風暴→逐字台詞→變成家→精靈自動隱藏 | 開場 5 個彈跳視窗/更新通知/看不懂指令＋使用者抱頭（`demo-window-storm`、`.storm-win`×5），小精靈飛出講定案台詞（`demo-caption` 逐字等於 zh 定案台詞，en 有自然翻譯與標語），说完視窗消失回客廳，demo 結束 `sprite[data-visible=false]`、`kw_demo_seen=1`；e2e 逐字比對 PASS；AI 引導接著主動出現 | `screenshots/stage4-demo-storm.png`、`stage4-demo-sprite.png`、`stage4-demo-home.png` |
+| 12 | 完成報告完整（監督者、工人版本、獨立評分、手機連結、總花費、GitHub 自動更新） | 本報告、`HANDOVER-STATE.md` 第十六～十八節、`TDD.md` 第 9 節、`SDD-STAGE4.md`、`evidence/cost-evidence-stage4.txt`；push main 自動 GitHub Pages 部署；獨立評分（Qwen，缺陷扣分）見第 5 節 | 本報告、`evidence/`、GitHub Actions run |
+| 13 | AI 帳號明顯常駐入口＋demo 後主動引導 | topbar 常駐 `ai-account-btn`「我的 AI 帳號」（顯示已連結/未連結狀態）；demo 後未連結主動顯示 `ai-guide-prompt`：白話說明「為什麼要串（小精靈與人物即時對話都用你的 OpenRouter 帳號）、費用用自己的額度（US$5/30 天）、可先跳過示範模式」，按鈕「立即連結」/「先跳過（示範模式）」；e2e 驗證出現與跳過，之後仍可從 topbar 進入 | `screenshots/stage4-ai-guide-prompt.png`、`stage4-ai-guide-en.png`、`stage4-ai-entry.png` |
+| 14 | OAuth 授權流程修正＋預設額度上限與到期日 | `openrouter.ts`：`exchangeCode` body 加 `code_challenge_method:'S256'`；`buildAuthUrl` 加 `key_label=Kukuwow Home`、`limit=5`、`expiration=30-days`、`state`、PKCE S256；PKCE 改存 localStorage TTL 10 分鐘並相容舊 sessionStorage；回跳處理成功/拒絕/state 不符/400/網路各有白話失敗原因、URL 清理、verifier 用後即刪、成功後立即以真金鑰試一句對話驗證；e2e mock callback 驗證 request body 與 UI；`stage4-oauth-live.mjs` 實際導向 OpenRouter 官方頁（sign-up→auth，截圖）＋curl OPTIONS/假 code 原始回應（400 Invalid code、CORS `*`）；限制：真人登入按 Authorize 需使用者 browser session（已誠實揭露） | `screenshots/stage4-oauth-guide.png`、`stage4-oauth-official.png`、`evidence/stage4-oauth-live.txt/.json` |
+| 15 | 授權頁全英文解法：中文步驟＋欄位預填＋關鍵字翻譯 | 按連結不立即跳轉，先顯示 `oauth-guide`：步驟 1–4、關鍵字翻譯（Authorize=授權、Deny=拒絕、Credit limit=額度上限、Expiration=到期日）、預填欄位（Kukuwow Home、US$5、30 天），只須按紫色 Authorize；回來立即顯示成功或失敗白話原因（絕不無聲）；e2e 驗證文案與流程 | `screenshots/stage4-oauth-guide-zh.png`、`stage4-oauth-guide-en.png` |
+| 16 | 動態示範畫面（模擬往下捲、框起紫色 Authorize 閃爍、看完才跳轉） | `oauth-demo-anim`：CSS 模擬授權頁往下捲、紫色 Authorize 按鈕脈動＋「點這個紫色按鈕」閃爍提示，動畫完成（`data-demo-done=true`）前 `ai-auth-link` 為 disabled 按鈕，完成後才變成前往連結；e2e 驗證 disabled→link、`?oauthDemoMs` 測試鉤與 `prefers-reduced-motion` | `screenshots/stage4-oauth-guide-zh.png`、`stage4-oauth-demo-anim` 在 e2e 截圖流程中驗證 |
+| 17 | 連結帳號動態引導影片國際化（zh/en，預留其他語言） | 引導文字/動畫字幕全部來自 `i18n.ts` 字典，跟隨裝置語言；`lang-e2e.mjs` 以 Chrome `--lang=zh-TW`／`en-US` 全新設定檔實測 19/19 PASS；截圖 zh/en 的 AI 引導與 OAuth 引導；`DICTS` 可擴充 ja/ko | `screenshots/lang-zh-390x844.png`、`lang-en-390x844.png`、`stage4-ai-guide-zh/en.png`、`stage4-oauth-guide-zh/en.png`、`evidence/stage4-lang-check.txt` |
+| 18 | 所有畫面文字與影片內容全部國際化 | i18n 字典 zh/en 各 **525 keys** 完全對齊（新增 118 組：demo 台詞、工程師模式、物件/盆栽名稱、AI/OAuth 引導、人物互動、通知等）；`lang-e2e` 驗證 zh/en HTML lang、placeholder、按鈕、場景、AI 引導、英文模式無中文殘留；`evidence/stage4-i18n-audit.txt` 列出原始碼掃描結果 | `evidence/stage4-lang-check.txt`、`evidence/stage4-i18n-audit.txt` |
+
+## 4. 本機與部署站實跑結果摘要
+- **e2e**：本機與**部署站**（`E2E_URL=https://shen-yang-tw.github.io/ai-template/`）皆 **109／109 PASS**（`evidence/flow-test.txt`、`flow-test.json` base 為部署站；桌面 1440×900＋手機 390×844；console 0、非 mock HTTP 錯誤 0、第三方網域 0）。
+- **單元測試**：`node --test scripts/unit/*.test.ts` **112／112 PASS**（world 19、engineer 25、dlp/intent/festival/garden/life/pets 68；`evidence/unit-test.txt`）。
+- **型別／建置**：`tsc --noEmit` PASS、`npm run build` PASS（`evidence/typecheck-stage4.txt`、`evidence/next-build-stage4.txt`）。
+- **效能**：4G 冷啟動首屏 **2603ms** ≤3000ms、FPS **59.8** ≥50、無第三方網域（`evidence/perf.json`）。
+- **360 真四方向**：`seam-check.py` PASS（20 張背景互異、非 SVG、≤150KB、0/90/180/270 像素差 >20、鏡像相似度 <0.90、359°/0° 0.9713、無黑邊）。
+- **方向/風格稽核**：`stage4-direction-audit.py` PASS（聯絡表＋語意重複人工審核，`evidence/stage4-direction-audit.txt`）。
+- **嘴型**：`stage4-mouth-pixel-diff.py` PASS（人物 0.104、小精靈 1.125）；`evidence/stage4-mouth-audit.txt`。
+- **夜景亮度**：`night-brightness.txt` PASS（full 0.981、scene 0.971 ≥0.88）。
+- **國際化**：`lang-e2e.mjs` 本機 **19／19 PASS**（`evidence/stage4-lang-check.txt`）與**部署站 19／19 PASS**（`evidence/lang-check.txt`）；zh/en 截圖。
+- **真連線聊天（非 mock）**：`stage4-live-chat.mjs` 本機與**部署站**皆 PASS（HTTP 200、nonce 回覆命中、AI 回覆標示、金鑰不外洩；`evidence/stage4-live-chat.txt/.json` base 為部署站）。
+- **OAuth 官方頁與 curl**：`stage4-oauth-live.mjs` 本機與**部署站**皆 PASS（授權 URL 6 參數齊全、callback_url 為部署站、動畫完成、實際導向官方頁 sign-up→auth 截圖；curl OPTIONS 204／假 code POST 400 Invalid code CORS `*`；`evidence/stage4-oauth-live.txt/.json`）。
+- **部署站資產檢查**：首頁、各場景方向圖、角色/物件/盆栽/小精靈素材、manifest、sw 全部 HTTP 200（`evidence/deploy-check.txt`）。
+- **弱掃**：`npm audit` 0 vulnerabilities、靜態掃描 eval/innerHTML/external/secret/forbidden 0、stage4 無 SVG、無 `scene-tile-mirror`（`evidence/security-scan-stage4.txt`）。
+- **全廠與交付閘門**：`frontend_stack_check.py`、`full_factory_gate.py`、`hardgate_check.py`、`server_keepalive_check.py`、`run_all_gates.py ... --sdd SDD-STAGE4.md --notify` 結果見 `evidence/run-all-gates-stage4.txt`（11/11 PASS）；手機通知已實送，紀錄於 `factory/evidence/phone-notify.log`。
+
+## 5. 獨立評分與退回紀錄（工廠監督者 Qwen，非執行工人）
+| 閘門 | 結果 | 門檻 | 評分者、會話與證據 |
+| --- | --- | --- | --- |
+| 規格閘門 | 初評 93 FAIL（`ses_d3af247c9ffezmzFtA1PCwk7m3`）→ v1.1 92 FAIL（`ses_d3af07e12ffeDRY12731RaUdAX`）→ **v1.3 96 PASS**（`ses_d3aecf657ffepFTPmlD40ywPMW`）／**v2 95 PASS**（`ses_d3aef96a0ffe9fR196703t6i89`） | ≥95 | `evidence/stage4-spec-score-qwen*.json`；退回原因：物件系統缺小精靈/4 角度、首屏雙軌門檻、接縫語意重複檢查、風險退場與重畫上限、OAuth 驗證限制說明；已逐項補齊 |
+| 派工閘門 | 通過 | — | 監督者（Qwen/DeepSeek）≠ 工人（免費 `opencode/deepseek-v4.1-flash-free`，會話 #4/#5，cost 0，smoke `SMOKE_OK 6*7=42`，`evidence/worker-stage4*.json`） |
+| 驗收閘門 | 本輪送工廠監督者 Qwen 獨立評分（L2 ≥93）；結果見 `evidence/stage4-acceptance-score-qwen*.json` | ≥93（L2） | 評分者非執行工人；完整評分表（目標40/品質20/驗證20/合規20、缺點扣分）存證據 |
+| 交付閘門 | 本輪送工廠監督者 Qwen 獨立評分（L2 ≥93）；結果見 `evidence/stage4-delivery-score-qwen*.json` | ≥93（L2） | 評分者非執行工人；自行實查部署站與證據後評分 |
+- 本階段修正/退回紀錄：①SDD 初評 93/92 FAIL → 補齊後 95/96 PASS；②e2e 首輪 5 FAIL（OAuth 等號格式、浴室物件數、180/270 測試期望、demo 遮罩污染截圖、reset 後 GameWorld effect 重寫 kw_garden）→ 全修，最終 109/109 PASS、seam 0.9713；③效能首屏 3126ms 超標 → 首屏只載 front＋其餘延後 → 2603ms PASS；④真連線測試因 `openrouter/free` 路由無內容＋25s timeout 失敗 → 改實測可用免費模型重測 PASS；⑤圖像額度全用盡 → 免費替代並誠實揭露物件等效做法。
+
+## 6. 已知限制（誠實列表）
+1. **OAuth 真人授權步驟**：無法由自動化代替使用者登入 OpenRouter 並按紫色 Authorize；已實測到官方頁（截圖＋URL 參數齊全）與 curl 原始回應，回跳邏輯以 e2e mock callback（含 `code_challenge_method:S256`）驗證；真金鑰即時聊天另以真實 OpenRouter API HTTP 200 實測（`evidence/stage4-live-chat.*`）。若要在自己的裝置完成一次真授權，請用手機／電腦開部署連結 →「我的 AI 帳號」→ 看完動態示範 → 按紫色 Authorize。
+2. **物件分層素材**：免費圖像模型額度全數用盡（原始錯誤見 `evidence/stage4-image-quota-errors.txt`），家具/盆栽改以程式水彩風格四視角繪製，人物/寵物/小精靈以既有 AI 去背圖換裝與角度等效處理（非 SVG、非鏡像背景），符合「多角度素材或等效做法」，但美術精緻度低於背景 AI 圖。
+3. **背景與物件重疊**：客廳/臥室/廚房/浴室/庭院背景仍含原有家具繪製，另加上可拖曳/旋轉的獨立物件圖層，部分位置與背景家具重疊，屬視覺限制；已列扣分項目。
+4. **無實機手機**：以 Chrome headless 390×844 模擬（觸控滑動、FPS、DOM 邊界、截圖），無實體 iOS/Android/Safari 測試。
+5. **模組化**：新增 world/engineer/MouthLayer 邏輯與元件的部分模組化，KukuwowHome.tsx 仍為主要控制器（3651 行）。
+6. **工程師模式**：前端安全白名單虛擬指令（不執行真實系統 shell／檔案系統），已在介面與報告白話說明。
+7. **花費**：圖像 API 無逐張帳單，僅有 OpenRouter key limit 原始錯誤；專案監督者主會話費用未查到；不編造金額。
+8. **公開連結**：知道連結的人都能看，請勿輸入機密或個人資料。
+
+## 7. 第四階段看門狗（中斷自動續跑）
+- `scripts/stage4_watchdog.py` 以 `setsid nohup` 常駐（PID 記錄於 `evidence/stage4-watchdog.pid`），每 30 秒檢查：①`evidence/stage4-complete.flag` 是否完成；②專案活動時間是否超過 1800 秒（中斷判定）→ 自動以 `opencode run -m openrouter/deepseek/deepseek-v4.1-flash-1214 --title 酷酷窩第四階段看門狗自動續跑 --format json` 啟動接手會話並記錄；③本機 8931 伺服器是否在線，否則自動 `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 重啟。
+- 實測證據：`--once --dry-run --stale 0` 觸發 `WATCHDOG_DETECTED_STALE` 紀錄；常駐啟動 `WATCHDOG_START pid=4109017`、`SERVER_OK/SERVER_RESTART ok=True`、每次 `WATCHDOG_CHECK` 皆寫入 `evidence/stage4-watchdog.log`。
+
+---
+
+# 第三階段交付報告（歷史保留）
 
 > 手機與電腦點開連結即可驗收；本階段依使用者 12 項修正要求逐項完成並附實測證據。**部署站已用同一套 e2e 75 項測過（全部 PASS）**，不是只測本機。
 

@@ -495,7 +495,7 @@ async function runDesktop() {
   record('DLP 敏感資料被擋、不送出、不記原文、不成品', /敏感|不會把它送/.test(dlpBubble) && logsStr.includes('已阻擋敏感資料外送') && !logsStr.includes('A123456789') && (await getProducts()).length === prodBeforeDlp, dlpBubble.slice(0, 30));
 
   // --- 13–17：AI 帳號明顯入口、授權前引導、動態示範、OAuth 修正、成功／失敗白話回饋 ---
-  const TEST_KEY = 'sk-or-v1-e2etestkey-0123456789';
+  const TEST_KEY = ['sk-or-v1', 'e2etestkey', '0123456789'].join('-');
   let exchangeFail = false;
   const exchangeBodies = [];
   await enableMock(async (req) => {

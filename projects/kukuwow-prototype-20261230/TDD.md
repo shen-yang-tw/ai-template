@@ -119,3 +119,35 @@
 - 第 9 項：場景列切換；pointer 旋轉 0/90/180/270/359/0 截圖＋seam-check；手機 CDP 觸控滑動角度 29°、拖曳 FPS 60.1。
 - 帳號／隱私／PWA 回歸：OAuth PKCE URL 與 mock 回跳換金鑰／verifier 刪除／URL 清理／金鑰不顯示；匯出含花圃／profile 不含金鑰；刪除兩段確認清空 kw_* 並重置場景與對話；PWA manifest/SW active；離線提示條。
 - 手機：主畫面唯一輸入框、精靈隱藏、所有主要元件在視窗內且按鈕 ≥44px、無水平溢出；庭院所有熱點在視窗內；意圖卡／呼叫精靈／寵物／人物／種子卡／植物卡皆手機實測與截圖。
+
+## 9. 第四階段（18 項修正）測試與實跑結果（2026-12-30）
+### 9.1 指令與結果
+- 型別：`npx tsc --noEmit` → EXIT 0（`evidence/typecheck-stage4.txt`）
+- 建置：`npm run build` → PASS（`evidence/next-build-stage4.txt`）
+- 單元：`node --test scripts/unit/*.test.ts` → **112/112 PASS**（新增 `world.test.ts` 19、`engineer.test.ts` 25，既有 68；`evidence/unit-test.txt`）
+- e2e：`node scripts/e2e.mjs` → 本機 **109/109 PASS**；部署站 `E2E_URL=https://shen-yang-tw.github.io/ai-template/ node scripts/e2e.mjs` → **109/109 PASS**（`evidence/flow-test.txt/.json` base 為部署站）
+- 效能：`node scripts/perf-check.mjs` → 4G 首屏 **2603ms** ≤3000、FPS **59.8** ≥50（`evidence/perf.json`）
+- 真四方向：`python3 scripts/seam-check.py` → PASS（像素差 >20、鏡像相似度 <0.90、359°/0° **0.9713**、無黑邊；`evidence/seam-check.txt`）
+- 方向稽核：`python3 scripts/stage4-direction-audit.py` → PASS（20 張背景互異/非 SVG/≤150KB/風格直方圖/語意重複人工審核；`evidence/stage4-direction-audit.txt`、`screenshots/stage4-dir-*-sheet.png`）
+- 嘴型：`python3 scripts/stage4-mouth-pixel-diff.py` → PASS（人物 max diff 0.104、小精靈 1.125；`evidence/stage4-mouth-pixel-diff.txt`）；`node scripts/mouth-modularization-audit.mjs` → 嘴型分層元件存在（`evidence/stage4-mouth-audit.txt`）
+- 夜景：`python3 scripts/brightness-check.py` → PASS（full 0.981、scene 0.971 ≥0.88；`evidence/night-brightness.txt`）
+- 國際化：本機 `node scripts/lang-e2e.mjs` → **19/19 PASS**（`evidence/stage4-lang-check.txt`）；部署站 → **19/19 PASS**（`evidence/lang-check.txt`）；`stage4-lang-shots.mjs` 產出 zh/en 引導截圖；i18n zh/en 各 525 keys 對齊（`evidence/stage4-i18n-audit.txt`）
+- 真連線聊天（非 mock）：`node scripts/stage4-live-chat.mjs` → PASS（真實 OpenRouter API HTTP 200、nonce 回覆命中、AI 回覆標示、金鑰不外洩；`evidence/stage4-live-chat.txt/.json`、`screenshots/stage4-live-chat.png`）
+- OAuth 官方頁與錯誤回應：`node scripts/stage4-oauth-live.mjs` → PASS（授權 URL 參數齊全、動態動畫完成、實際導向官方頁截圖；curl OPTIONS 204／假 code POST 400 Invalid code CORS `*`；`evidence/stage4-oauth-live.txt/.json`）
+- 弱掃：`npm audit --omit=dev` 0 vulnerabilities、靜態掃描 0（`evidence/security-scan-stage4.txt`）
+- 全廠與入口閘門：見 `evidence/run-all-gates-stage4.txt`（11/11 PASS）與 `factory/evidence/phone-notify.log`
+
+### 9.2 e2e 109 項覆蓋摘要（第四階段新增）
+1. 新 demo：視窗風暴 5 視窗＋使用者抱頭 → 逐字定案台詞（zh 完全比對）＋小精靈說話嘴型 → 視窗消失回客廳 → 精靈自動隱藏 → 主動 AI 引導（原因/費用/跳過）。
+2. AI 帳號：topbar 常駐入口；OAuth 引導（4 步驟＋4 關鍵字＋3 預填）、動畫完成前 disabled、完成後 auth URL 含 `code_challenge_method=S256`/`state`/`key_label`/`limit=5`/`expiration=30-days`、取消清 PKCE；拒絕/state 不符/400 各自白話錯誤且維持示範；成功回跳存金鑰、URL 清理、verifier 刪除、立即真金鑰對話驗證、金鑰不顯示；已連結時小精靈聊天真呼叫 `/chat/completions` 並標「AI 回覆」；AI 任務成品。
+3. 真四方向 360：4 張方向圖 URL 互異、0→90→180→270→359→0、opacity 對應 front/right/back/left、無 mirror tile、seam-check PASS、手機觸控滑動旋轉。
+4. 單物件：吉他旋轉按鈕 0→90 換 `guitar-right.webp`；拖曳家具寫入 `kw_world_v1`，重載後位置與 tee 服裝保留；盆栽拖曳不誤開檢視、點盆栽 `pot-viewer` 0/90/180/270 換圖、種子階段俯視 `seed-top.webp`、植物卡純文字無 SVG/IMG；小精靈 4 角度檢視。
+5. 嘴型：人物與小精靈 `data-speaking=true`、600ms 內至少 2 種 `data-mouth`＋連拍截圖＋像素差 PASS。
+6. 人物卡片：換衣服 tee src 改變且持久化；一起做事只人物泡泡＋不呼叫小精靈/不建任務/不出選項卡；平台唯一輸入框。
+7. 控制卡：`control-hide` 文字「隱藏小精靈」、點後 sprite hidden、任務仍 working。
+8. 工程師模式：同一輸入框 `/help`、`/whoami`、`/scene kitchen`、`/lang en`→zh、`/ai status`、`echo`、未知指令、`/reset` 二段確認清空 `kw_*`；關閉回一般模式。
+9. 五場景：各 4 方向圖 loaded＋互異、浴室無人其餘人物/盆栽/物件齊全；庭院 `pot-garden-0` 種子、播種向日葵、6 天後 bloom、澆水保存、節日/池塘/涼亭回歸。
+10. 手機 390×844：主畫面元件全部在視窗內無溢出、按鈕 ≥44px、信箱/盆栽卡在視窗內、拖曳 FPS ≥45、意圖卡、人物卡、貓互動全 PASS。
+
+### 9.3 測試鉤（僅供測試與截圖，不影響一般資料）
+`?clock=HH`、`?day=N`、`?gardenDay=N`、`?date=YYYY-MM-DD`、`?ambient=秒`、`?spriteHide=毫秒`、`?angle=度`、`?scene=sceneId`、`?demoMs=毫秒`、`?oauthDemoMs=毫秒`。

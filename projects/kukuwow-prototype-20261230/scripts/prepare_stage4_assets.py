@@ -134,6 +134,9 @@ def resolve_bg(scene: str, d: str) -> Path | None:
     p = BG_SOURCES[scene][d]
     if p.exists():
         return p
+    alt_suffix = p.with_suffix('.webp')
+    if alt_suffix.exists():
+        return alt_suffix
     for alt in BG_FALLBACKS.get((scene, d), []):
         if alt.exists():
             return alt

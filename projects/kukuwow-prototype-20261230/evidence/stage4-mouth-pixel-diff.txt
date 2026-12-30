@@ -1,4 +1,4 @@
 === 嘴型連續截圖像素差檢查 ===
-character: frame diffs [0.104, 0.05, 0.045] max=0.104 (門檻 >0.05)
-sprite: frame diffs [1.093, 0.42, 0.5] max=1.093 (門檻 >0.05)
+character: frame diffs [0.109, 0.046, 0.041] max=0.109 (門檻 >0.05)
+sprite: frame diffs [1.061, 0.421, 0.514] max=1.061 (門檻 >0.05)
 RESULT: PASS — 連續截圖有可量測像素差（嘴型動畫）
