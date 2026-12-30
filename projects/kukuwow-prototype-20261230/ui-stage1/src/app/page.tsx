@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createBgmController } from '../lib/bgm';
 
+const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
+
 type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf';
 
 type ChatMsg = {
@@ -168,7 +170,7 @@ function IconClose() {
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
-  const [muted, setMuted] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState<(typeof SCENES)[number]>('客廳');
@@ -245,6 +247,14 @@ export default function Home() {
       // silent
     }
   }, [volume]);
+
+  useEffect(() => {
+    (window as unknown as { __kwBgmDebug?: () => unknown }).__kwBgmDebug = () => ({
+      soundOn,
+      musicOn,
+      ...(bgmRef.current?.getState?.() ?? { ctxState: 'none', running: false, volume: 0, masterGain: 0, level: 0 }),
+    });
+  }, [soundOn, musicOn, volume]);
 
   useEffect(() => {
     try {
@@ -397,16 +407,14 @@ export default function Home() {
   };
 
   return (
-    <main className="scene-root" data-music={musicOn ? 'on' : 'off'} onPointerDownCapture={() => { if (!muted) startMusic(); }}>
+    <main className="scene-root" data-music={musicOn ? 'on' : 'off'}>
       <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : '背景音樂已關閉'}</span>
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label="開場文字">
           <div className="intro-card">
             <h2>酷酷窩</h2>
             {introMode === 'replay' && <p>正在重看短劇…</p>}
-            <p>我是住在這裡的小精靈，會陪你聊天、整理任務，也會幫你把小窩變得更溫暖。</p>
-            <p>想說什麼就對我說一句話；不知道從哪裡開始，就先看看房間，再慢慢探索。</p>
-            <p>看完了再開始，不用著急。</p>
+            <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
             <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>
               {introMode === 'replay' ? '看完了' : '看完了，開始吧'}
             </button>
@@ -453,20 +461,20 @@ export default function Home() {
           type="button"
           className="top-round"
           data-testid="sound-btn"
-          aria-pressed={muted}
-          aria-label={muted ? '已靜音' : '開啟聲音'}
+          aria-pressed={soundOn}
+          aria-label={soundOn ? '關閉聲音' : '開啟聲音'}
           onClick={() => {
-            if (!muted) {
-              stopMusic();
-              setMuted(true);
-            } else {
+            if (!soundOn) {
               startMusic();
-              setMuted(false);
+              setSoundOn(true);
+            } else {
+              stopMusic();
+              setSoundOn(false);
             }
           }}
         >
-          <span className="icon"><IconSpeaker muted={muted} /></span>
-          <span className="label">{muted ? '已靜音' : '開啟聲音'}</span>
+          <span className="icon"><IconSpeaker muted={!soundOn} /></span>
+          <span className="label">{soundOn ? '關閉聲音' : '開啟聲音'}</span>
         </button>
 
         <button
