@@ -250,3 +250,11 @@
 - GitHub Pages：https://shen-yang-tw.github.io/ai-template/ （push main 自動部署；`evidence/flow-test.json` base 為 Pages 網址且 75/75 PASS；`evidence/lang-check.txt` 為 Pages 實測）；`screenshots/` 60+ 張（含必附 `desktop-1440x900.png`、`mobile-390x844.png` 與 12 項證據截圖）。
 - 本機伺服器：`http://192.168.72.119:8931/`（`setsid nohup python3 scripts/serve.py 8931 0.0.0.0`，PID `3378863`，日誌 `/tmp/opencode/kukuwow-proto.log`，keepalive PASS）。
 - 還原方式：`git revert` 上一 commit 或 GitHub Actions 重部署上一版＋重啟 `scripts/serve.py`；本機資料清除用「我會什麼」→「刪除我的全部資料」兩段確認。
+
+---
+
+# 第四階段交接（2026-12-30）
+
+- 第四階段 18 項完整需求、技術調查、免費圖像模型清單、OpenRouter OAuth 修正線索、花費政策與執行順序已寫入 **`HANDOVER-STAGE4.md`**。
+- 花費證據彙整：**`evidence/cost-evidence-stage4.txt`**（現有可查證據 cost 合計 US$0.271227；圖像生成按鍵 US$5 上限已用完；工人免費優先、付費只給監督者）。
+- 已開新視窗（同模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`）接手；新視窗須先讀 `HANDOVER-STAGE4.md`，先寫 `SDD-STAGE4.md` 送工廠監督者 Qwen 評分 ≥95，再派免費工人實作，完成後獨立評分（明顯視覺缺陷必扣分）、部署站實測、更新報告與總花費。

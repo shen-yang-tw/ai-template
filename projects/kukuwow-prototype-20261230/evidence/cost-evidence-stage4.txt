@@ -1,0 +1,34 @@
+=== 酷酷窩原型 花費證據彙整（供第四階段交接）===
+產生時間：2026-12-30T11:42:18
+說明：金額取自各 opencode run --format json 證據檔的 step_finish.cost（美元）；免費工人模型仍以 OpenCode 回報實際計費為準；專案監督者本會話（Orca 主會話）未提供逐次計費介面，標記未查到。
+
+| 證據檔 | 模型/角色 | 會話 | 該檔 step_finish 全部 cost | 該檔最後一筆 cost | 結果摘要 |
+|---|---|---|---|---|---|
+| `evidence/acceptance-score-qwen-v2.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d5415f3ffe3Hy06z3LYjRcd3 | 0.016553370 | 0.001842382 | SCORE: 92 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/acceptance-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d577284ffec46S6bUttn4lZV | 0.018058336 | 0.003133940 | SCORE: 91 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/delivery-score-qwen-final.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | （見檔內） | 0.000000000 | 0.000000000 |  |
+| `evidence/delivery-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d523997ffeQMWWDeon19OnLu | 0.009334284 | 0.000834642 | SCORE: 94 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/spec-score-qwen-v1.1.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d65490effeM9T6uMl2CYezNb | 0.001485196 | 0.001485196 | SCORE: 95 PASS\n\n優點：目標與需求逐項對應、模組化驗收表完 |
+| `evidence/spec-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d65ef05ffe5WBrnsMgsk80Gr | 0.001731766 | 0.001731766 | SCORE: 90 FAIL\n\n扣分原因：\n1. **雙前端來源**： |
+| `evidence/stage2-acceptance-score-qwen-v2.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d27d0b7ffeaw8gZrz3dx5gd5 | 0.025301538 | 0.001802990 | SCORE: 78 FAIL\nBREAKDOWN: 目標32/40 品質1 |
+| `evidence/stage2-acceptance-score-qwen-v3.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d231fe4ffem7msW2jmWksfE4 | 0.007897834 | 0.001125682 | SCORE: 93 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage2-acceptance-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d2c5943ffeyO1x2w80JaodDL | 0.020362682 | 0.001449222 | SCORE: 93 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage2-delivery-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d207259ffeYhyXsTnt3l4qaW | 0.014601856 | 0.001503156 | SCORE: 93 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage2-spec-rescore-qwen-v1.1.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | （見檔內） | 0.000000000 | 0.000000000 |  |
+| `evidence/stage2-spec-score-qwen-v1.1.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d419f67ffeFecuU2d280lrkd | 0.011654946 | 0.001578970 | SCORE: 95 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage2-spec-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3d4312d4ffeAeJ6zRuFf1Jt1F | 0.008725272 | 0.003315218 | SCORE: 90 FAIL\nBREAKDOWN: 目標37/40 品質1 |
+| `evidence/stage3-acceptance-score-qwen-v2.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3b3bc9d4ffer9E6yXEvU6TOPc | 0.003699224 | 0.000626184 | SCORE: 94 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage3-acceptance-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3b488ec1ffeNNjloIxf8WP3VB | 0.058335502 | 0.003569128 | SCORE: 89 FAIL\nBREAKDOWN: 目標37/40 品質1 |
+| `evidence/stage3-delivery-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3b3b3f75ffe6fSUPgtIY30PzK | 0.016697512 | 0.001841796 | SCORE: 94 PASS\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/stage3-spec-score-qwen-v1.1.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3b6b7ea3ffe9ybqzqdPUFxaWh | 0.005950700 | 0.001968208 | SCORE: 96 PASS\nBREAKDOWN: 目標39/40 品質1 |
+| `evidence/stage3-spec-score-qwen.json` | 工廠監督者(Qwen) 獨立評分/審查 / `openrouter/qwen/qwen3.8-flash` | ses_d3b6d0a78ffeOmpmkWVRA7Lfxp | 0.013349106 | 0.002695026 | SCORE: 91 FAIL\nBREAKDOWN: 目標38/40 品質1 |
+| `evidence/worker-scaffold.json` | 工人 / `opencode/deepseek-v4.1-flash-free` | ses_d3d64fe09ffe9xwVecMfYpGwtK | 0.006834576 | 0.000676410 | DONE\n\n建立檔案清單（皆位於 `projects/kukuwow-p |
+| `evidence/worker-stage2.json` | 工人 / `opencode/deepseek-v4.1-flash-free` | ses_d3d407185ffe1k2wHqkkgxwkJn | 0.030653614 | 0.001262734 | DONE\n\n**測試輸出摘要**（專案目錄執行 `node --test |
+| `evidence/worker-stage3.json` | 工人 / `opencode/deepseek-v4.1-flash-free` | ses_d3b6a05beffeqTkdoLxtRxH6y2 | 0.000000000 | 0.000000000 | DONE\n\n**測試摘要**\n- 指令：`node --test sc |
+
+**上述證據檔可查 cost 合計：US$0.271227**
+
+其他已花費／額度證據：
+- 圖像生成工具（`openrouter/sourceful/riverflow-v2.7-pro`）於第三階段顯示「Key limit exceeded ... $5.31 of $5.00 used」→ 圖像生成按鍵額度上限 US$5，已用完（原始錯誤曾回傳於 session，未另存 log；新階段須改用免費圖像模型）。
+- 專案監督者主會話（`openrouter/deepseek/deepseek-v4.1-flash-1214`，Orca 主會話 `ses_d3d6711c6ffeNgrfZv0UF5S5Wk`）：本環境未提供逐次費用查詢，標記「未查到」；不得編造數字。
+- 第四階段政策（使用者要求）：**工人免費優先**（`opencode/deepseek-v4.1-flash-free` 等免費模型；只有全部免費實測 429／額度耗盡並留原始錯誤證據後才可切付費工人）；**付費只給監督者**（工廠監督者 `openrouter/qwen/qwen3.8-flash`、專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`）。每次派工／評分後把新的 session ID、cost 證據檔寫入本表更新版。
