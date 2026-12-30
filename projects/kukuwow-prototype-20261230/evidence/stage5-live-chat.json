@@ -1,12 +1,12 @@
 {
-  "time": "2026-12-30T08:08:07.975Z",
+  "time": "2026-12-30T11:18:38.418Z",
   "base": "https://shen-yang-tw.github.io/ai-template/",
   "pet": {
-    "question": "請用一句話回我，開頭要有貓叫聲，並包含代號 PET-PP6ZW。",
-    "nonce": "PET-PP6ZW",
-    "bubble": "AI 回覆：喵～主人好，小橘聽到代號 PET-PP6ZW 就知道是要給摸摸或點心了喔～🧡",
+    "question": "請用一句話回我，開頭要有貓叫聲，並包含代號 PET-NXVCA。",
+    "nonce": "PET-NXVCA",
+    "bubble": "AI 回覆：喵～主人，小橘這裡準備好陪你玩了，代號 PET-NXVCA 喔！",
     "httpStatus": 200,
-    "replyText": "喵～主人好，小橘聽到代號 PET-PP6ZW 就知道是要給摸摸或點心了喔～🧡",
+    "replyText": "喵～主人，小橘這裡準備好陪你玩了，代號 PET-NXVCA 喔！",
     "aiBadge": true,
     "sound": true,
     "pass": true,
@@ -14,11 +14,11 @@
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free"
   },
   "character": {
-    "question": "請用一句話回我，並包含代號 HUM-BJVPA。",
-    "nonce": "HUM-BJVPA",
-    "bubble": "AI 回覆：下午茶香氣正濃，我在書頁間偷閒給你遞杯溫潤的烏龍——代號 HUM-BJVPA 已收到，放心去忙吧。",
+    "question": "請用一句話回我，並包含代號 HUM-0PTNV。",
+    "nonce": "HUM-0PTNV",
+    "bubble": "AI 回覆：茶香漫開時想起妳，HUM-0PTNV，要不要來杯溫熱的烏龍？",
     "httpStatus": 200,
-    "replyText": "下午茶香氣正濃，我在書頁間偷閒給你遞杯溫潤的烏龍——代號 HUM-BJVPA 已收到，放心去忙吧。",
+    "replyText": "茶香漫開時想起妳，HUM-0PTNV，要不要來杯溫熱的烏龍？",
     "aiBadge": true,
     "pass": true,
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free"

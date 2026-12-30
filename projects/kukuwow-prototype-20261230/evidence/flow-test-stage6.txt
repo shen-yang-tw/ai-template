@@ -1,6 +1,6 @@
 [PASS] 1a 五場景全景 2:1 新檔皆 200 且由 Photo Sphere Viewer 載入 — [["living",200,162448],["bedroom",200,123488],["kitchen",200,112654],["bathroom",200,116928],["courtyard",200,172724]]
 [PASS] 1b 移除半透明矩形（.window-tint 不存在或 display:none）＋全場景光影層存在 — tint=absent lighting=true
-[PASS] 1c 拖曳全景 200px → yaw 改變 > 0.5rad — before=5.57 after=4.97
+[PASS] 1c 拖曳全景 200px → yaw 改變 > 0.5rad — before=5.57 after=4.92
 [PASS] 1d 五場景全景 SHA 互異（每場景獨立辨識） — [["living","058af602f5ac60b9"],["bedroom","d24a9c74dc6f6801"],["kitchen","d9c202d204d8029b"],["bathroom","3e54e6a6ac8cd83b"],["courtyard","069f57fb71a00ec9"]]
 [PASS] 2a 客廳人物腳底落在地板線（anchor y 86–94%）＋有 contact-shadow — [{"id":"male","bottomPct":88,"shadow":true},{"id":"female","bottomPct":88,"shadow":true},{"id":"cat","bottomPct":93,"shadow":true},{"id":"dog","bottomPct":93,"shadow":true}]
 [PASS] 2b 人物與家具/盆栽物件 rect 不重疊（不踩家具圖示） — no overlap
@@ -18,7 +18,7 @@
 [PASS] 5a 盆栽為真綠葉素材（stage6/plants、layered=true） — {"exists":true,"src":"/ai-template/assets/stage6/plants/scene/rose-sprout-terracotta.webp","kind":"rose","stage":"sprout","layered":"true"}
 [PASS] 5b 植物 360 卡片置中（sheet 中心與 stage 誤差 ≤2px）且載入新植物 sprite — {"dx":0,"dy":0,"loaded":true,"sheet":"plant-rose-sprout"}
 [PASS] 5d 植物 360 拖曳可改變 frame（連續 4 張截圖） — frames=2→4→7→1
-[PASS] 5c 植物卡有澆水按鈕，點擊後狀態/時間持久化 — {"before":{"card":true,"btn":true,"watered":"false"},"after":{"watered":"true","stored":"1798629179622"}}
+[PASS] 5c 植物卡有澆水按鈕，點擊後狀態/時間持久化 — {"before":{"card":true,"btn":true,"watered":"false"},"after":{"watered":"true","stored":"1798629432186"}}
 [PASS] 6a 自訂預覽有真實角色/寵物/植物圖並隨選項更新 — {"outfit":"hoodie","imgMale":"/ai-template/assets/stage6/outfits/male-hoodie-front.webp","imgPet":"/ai-template/assets/stage5/angles/cat-0.webp","imgPlant":"/ai-template/assets/stage6/plants/scene/rose-bud-blue.webp"}
 [PASS] 6b 服裝/髮色/膚色套用場景真的變（actor 切到 male-hoodie、資料屬性更新） — {"outfit":"hoodie","key":"male-hoodie","hair":"blonde","skin":"tan","catName":"咪咪","dogName":"小黑","potColorSrc":"/ai-template/assets/stage6/plants/scene/rose-sprout-blue.webp"}
 [PASS] 6c 貓狗名字獨立套用場景（咪咪 / 小黑）＋植物盆器樣式換素材 — {"cat":"咪咪","dog":"小黑","pot":"/ai-template/assets/stage6/plants/scene/rose-sprout-blue.webp"}
@@ -34,7 +34,7 @@
 [PASS] 9b 夜間無半透明矩形（.window-tint 不存在）且全屏漸層光影啟用 — {"tint":"absent","bg":"radial-gradient(circle at 86% 36%, rgba(255, 212, 138, 0.34)"}
 [PASS] 10a 桌面狀態膠囊不溢出/不截斷且在視窗內 — {"left":580.8828125,"right":859.1171875,"top":102,"bottom":134,"vw":1440,"vh":900,"scrollW":276,"clientW":276,"textOverflow":"clip"}
 [PASS] 10b 圖層統一：modal z-index ≥120 > HUD ≤60，開啟時固定按鈕不可點 — {"modal":120,"topbar":40,"overlay":"true","topPE":"none"}
-[FAIL] 11a 商店官方商品皆有縮圖（naturalWidth>0）與價格標籤 — {"cards":3,"imgs":[0,0,0],"prices":[{"id":"shop-price-official-home-pack","price":"120","text":"💰 120 貝殼幣"},{"id":"shop-price-official-voice-pack","price":"80","text":"💰 80 貝殼幣"},{"id":"shop-price-official-garden-pack","price":"100","text":"💰 100 貝殼幣"}]}
+[PASS] 11a 商店官方商品皆有縮圖（naturalWidth>0）與價格標籤 — {"cards":3,"imgs":[360,360,360],"prices":[{"id":"shop-price-official-home-pack","price":"120","text":"💰 120 貝殼幣"},{"id":"shop-price-official-voice-pack","price":"80","text":"💰 80 貝殼幣"},{"id":"shop-price-official-garden-pack","price":"100","text":"💰 100 貝殼幣"}]}
 [PASS] 11b 商店面向使用者文字無工程術語（read:own/scope/skeleton/成品包…） — clean
 [PASS] 11c 商店使用者區無工程術語（白話安全說明） — clean
 [PASS] 12 首頁/場景 英文模式無殘留中文 — clean
@@ -51,4 +51,4 @@
 [PASS] 10e 手機寵物卡在視窗內且不遮角色 — {"ok":true,"id":"dog","right":222,"bottom":345,"ov":0,"vw":390,"vh":844}
 [PASS] 無 console/頁面例外與非 mock HTTP 錯誤 — {"consoleErrors":[],"httpErrors":[]}
 
-OVERALL: FAIL (51/52)
+OVERALL: PASS (52/52)

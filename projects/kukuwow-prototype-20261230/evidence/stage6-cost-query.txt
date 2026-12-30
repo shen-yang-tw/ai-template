@@ -1,0 +1,7 @@
+=== 第六階段專案監督者主會話花費查證 evidence/stage6-cost-query.txt ===
+查證時間（UTC）：2026-12-30T11:19:31.102036+00:00
+來源：本機 OpenCode SQLite 資料庫 ~/.local/share/opencode/opencode.db（唯讀查詢）
+- 工作會話 ses_d3af020bdffed7itQ0JvD2vrry 整會話 cost=1.46728845 USD（包含 Stage4–6）
+- 第六階段起算點：使用者第六階段指令訊息時間 2026-12-30T10:09:13.686000+00:00（UTC），其後 assistant 訊息 204 筆
+- 第六階段逐筆 cost 合計 = 0.46646151 USD（金額隨本會話持續累加，以本檔查證時間為準）
+方法：SELECT cost FROM session_v2；SELECT data FROM session_message (assistant) 解析 cost 加總。無編造。

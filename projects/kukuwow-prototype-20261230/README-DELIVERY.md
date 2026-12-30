@@ -3,7 +3,7 @@
 > 手機與電腦點開連結即可驗收。本階段依使用者第六階段 12 項硬性修正逐項完成，**視覺由專案監督者依使用者直接指派親自重做**；**e2e-stage6 52/52 PASS**（桌機 1440×900＋手機 390×844）、媒體稽核 PASS、英文模式無殘留中文（字典 553/553 鍵對齊）、單元測試 182/182 PASS。每項附截圖與 GIF／連續截圖證據於第 3 節。
 
 ## 1. 預覽連結與開啟方式
-- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 部署 commit 與 run 編號於部署完成後更新（見 `evidence/deploy-check.txt`、`evidence/flow-test-stage6.json` base）。
+- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 最終 commit `5b1fdda` push main 觸發 `.github/workflows/deploy-pages.yml` run `52738394761` success；部署站 e2e-stage6 **52/52 PASS**、媒體稽核 PASS、國際化稽核 PASS、真連線寵物＋人物聊天 PASS、語言回歸 PASS（`evidence/flow-test-stage6.json` base 為 Pages URL、`evidence/deploy-check.txt`）。
 - **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ —— `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 常駐，日誌 `/tmp/opencode/kukuwow-proto.log`；`server_keepalive_check.py` PASS。
 - ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端、無追蹤；OpenRouter 金鑰只存你的裝置 localStorage；照片自訂 T2-Local 只留本機。
 
@@ -16,7 +16,7 @@
 | **免費圖像** | Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art`（5 張單張 2:1 測試生成成功，raw 存 `assets-src/stage6/pano-raw/`） | `evidence/stage6-image-gen-log.txt`、`/tmp/opencode/s6-pano.log` | 最終全景採 4 方向 AI 圖投影（見限制），未使用付費圖像 |
 | **獨立評分** | `openrouter/qwen/qwen3.8-flash` | 規格 **96 PASS**；驗收與交付見第 5 節 | 非工人、不同會話 |
 
-- **花費證據**（`evidence/cost-evidence-stage6.txt`）：工廠監督者 Qwen 規格 v1 US$0.00485728＋v1.1 US$0.00622012；驗收／交付評分費用後補；專案監督者主會話第五階段（含第六階段）續跑段以唯讀 SQLite 查證（`evidence/stage5-cost-query.txt`）；工人 cost 0；無付費工人；不編造。
+- **花費證據**（`evidence/cost-evidence-stage6.txt`）：工廠監督者 Qwen 規格 v1 US$0.00485728＋v1.1 US$0.00622012＋驗收 US$0.00487549＝US$0.01595289；專案監督者主會話第六階段段 US$0.466462（`evidence/stage6-cost-query.txt`，自 10:09:13Z 指令起算持續累加；整會話 1.467288 含 Stage4–6）；交付評分費用後補；工人 cost 0；無付費工人；不編造。
 
 ## 3. 第六階段 12 項逐項證據表
 | # | 要求 | 實測證據（e2e-stage6 52/52 PASS＋媒體稽核 PASS） | 截圖／錄影（GIF）證據 |
@@ -35,13 +35,13 @@
 | 12 | 完整國際化無殘留中文 | `i18n.ts` zh/en 各 **553 keys** 完全對齊；`scripts/stage6-i18n.mjs`：英文模式首頁、五場景、浴室提示、寵物卡、我會什麼、自訂面板、商店官方/使用者、人物互動卡逐一 CJK 掃描 8/8 clean；`lang-e2e` 部署站亦 PASS；截圖 en 全頁 | `screenshots/stage6-en-bathroom.png`、`stage6-en-pet-card.png`、`stage6-en-customize.png`、`stage6-en-shop.png`、`stage6-en-interaction.png`、`evidence/stage6-i18n-audit.txt` |
 
 ## 4. 測試與實跑結果摘要
-- **e2e-stage6**：本機 **52/52 PASS**（桌機 1440×900＋手機 390×844；console errors 0、http errors 0；`evidence/flow-test-stage6.txt/.json`）；部署站實跑結果於部署後更新。
+- **e2e-stage6**：本機 **52/52 PASS**、**部署站 52/52 PASS**（桌機 1440×900＋手機 390×844；console errors 0、http errors 0；`evidence/flow-test-stage6.txt/.json` base 為 Pages URL）。
 - **媒體稽核**：`python3 scripts/stage6-media-audit.py` → **PASS**（5 場景全景證據、臉部無黑條/黑洞 0.00%、眨眼/嘴型/寵物/共同動作/植物旋轉連續像素差、自訂前後差 8.9≥8、盆栽綠葉 ≥8%、夜景亮度一致、8 個 GIF；`evidence/stage6-media-audit.txt`）。
 - **單元測試**：`node --test scripts/unit/*.test.ts` → **182/182 PASS**（新增 stage6 7 測試：5 服裝、貓狗獨立名/en 本地化、舊資料相容、人設回覆 4 變化、i18n 553 鍵對齊）。
 - **國際化稽核**：`node scripts/stage6-i18n.mjs` → **PASS**（zh/en 553 keys 對齊、英文模式 8 面板 CJK clean；`evidence/stage6-i18n-audit.txt`）。
 - **效能**：`node scripts/perf-check.mjs` → 4G 冷啟動 **2934ms** ≤3000、FPS **60.1** ≥50（`evidence/perf.json`）。
 - **舊回歸**：`node scripts/lang-e2e.mjs` → PASS（`evidence/lang-check.txt`）；Stage5/Stage4 單元測試全部保留於 182/182。
-- **全廠與交付閘門**：`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`run_all_gates.py ... --sdd SDD-STAGE6.md --notify` 最終結果見 `evidence/run-all-gates-stage6.txt`；手機通知見 `factory/evidence/phone-notify.log`。
+- **全廠與交付閘門**：`frontend_stack_check.py`、`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`notify_phone_check.py` 與 `run_all_gates.py ... --sdd SDD-STAGE6.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage6.txt`）；手機通知已實送：入口總閘門驗證（`factory/evidence/phone-notify.log` 2026-12-30T19:20 前後）＋第六階段完工通知（2026-12-30T19:21:15 status=200 id=`fPNPp21dD1ay`，含公開連結提醒）。
 - **部署**：push main 觸發 GitHub Actions Pages 自動部署；部署站 e2e-stage6／i18n／媒體稽核重跑結果見 `evidence/deploy-check.txt`。
 
 ## 5. 評分與退回紀錄
@@ -49,8 +49,8 @@
 | --- | --- | --- | --- |
 | 規格閘門（SDD-STAGE6） | 初評 **91 FAIL**（合規/量化門檻/矛盾）→ v1.1 **96 PASS**（補量化門檻、使用者直接指派與工廠監督者獨立評分紀錄） | ≥95 | 工廠監督者 Qwen：`evidence/stage6-spec-score-qwen.json`（91 FAIL，US$0.00485728）、`-v2.json`（96 PASS，US$0.00622012） |
 | 派工閘門 | **通過** | — | 無付費工人；視覺由專案監督者依使用者直接指派執行（SDD §15.1 經 96 PASS 認可）；工廠監督者 Qwen 獨立評分；免費工人政策維持 |
-| 驗收閘門 | **待評分**（Qwen 獨立驗收後補） | ≥93（L2） | 證據 `evidence/stage6-acceptance-score-qwen*.json` |
-| 交付閘門 | **待評分**（Qwen 獨立交付後補） | ≥93（L2） | 證據 `evidence/stage6-delivery-score-qwen.json` |
+| 驗收閘門 | **94 PASS**（目標 38/40、品質 18/20、驗證 19/20、合規 19/20；是否可交付＝是；附條件：維持已知限制誠實列表、後續優先補實機與單張全景素材） | ≥93（L2） | 工廠監督者 Qwen 獨立會話 `ses_d395282beffeLUcyxA5Qq5gFVh`（US$0.00487549）；`evidence/stage6-acceptance-score-qwen.json` |
+| 交付閘門 | **待評分**（Qwen 獨立交付評分後補） | ≥93（L2） | 證據 `evidence/stage6-delivery-score-qwen.json` |
 
 **本階段修正紀錄（分類：指令不清）**：SDD 初評 91 FAIL → v1.1 補齊：①引用使用者原話「視覺由專案監督者親自重做」為直接指派、工廠監督者仍獨立規格/驗收/交付評分；②12 項可自動化數值門檻（全景空帶 std/Laplacian/接縫、臉部膚色/黑塊比、自訂 ROI 差≥8、寵物間距≥8px、植物綠葉≥8%/360 誤差≤2px、膠囊寬度/卡片交集/z-index、商店縮圖/價格/禁用術語、en 模式 CJK=0 等）→ 96 PASS。
 

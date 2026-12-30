@@ -1,8 +1,8 @@
 {
-  "time": "2026-12-30T11:14:07.119Z",
+  "time": "2026-12-30T11:18:20.073Z",
   "base": "https://shen-yang-tw.github.io/ai-template/",
-  "passed": 51,
-  "failed": 1,
+  "passed": 52,
+  "failed": 0,
   "total": 52,
   "consoleErrors": [],
   "httpErrors": [],
@@ -20,7 +20,7 @@
     {
       "name": "1c 拖曳全景 200px → yaw 改變 > 0.5rad",
       "ok": true,
-      "detail": "before=5.57 after=4.97"
+      "detail": "before=5.57 after=4.92"
     },
     {
       "name": "1d 五場景全景 SHA 互異（每場景獨立辨識）",
@@ -110,7 +110,7 @@
     {
       "name": "5c 植物卡有澆水按鈕，點擊後狀態/時間持久化",
       "ok": true,
-      "detail": "{\"before\":{\"card\":true,\"btn\":true,\"watered\":\"false\"},\"after\":{\"watered\":\"true\",\"stored\":\"1798629179622\"}}"
+      "detail": "{\"before\":{\"card\":true,\"btn\":true,\"watered\":\"false\"},\"after\":{\"watered\":\"true\",\"stored\":\"1798629432186\"}}"
     },
     {
       "name": "6a 自訂預覽有真實角色/寵物/植物圖並隨選項更新",
@@ -189,8 +189,8 @@
     },
     {
       "name": "11a 商店官方商品皆有縮圖（naturalWidth>0）與價格標籤",
-      "ok": false,
-      "detail": "{\"cards\":3,\"imgs\":[0,0,0],\"prices\":[{\"id\":\"shop-price-official-home-pack\",\"price\":\"120\",\"text\":\"💰 120 貝殼幣\"},{\"id\":\"shop-price-official-voice-pack\",\"price\":\"80\",\"text\":\"💰 80 貝殼幣\"},{\"id\":\"shop-price-official-garden-pack\",\"price\":\"100\",\"text\":\"💰 100 貝殼幣\"}]}"
+      "ok": true,
+      "detail": "{\"cards\":3,\"imgs\":[360,360,360],\"prices\":[{\"id\":\"shop-price-official-home-pack\",\"price\":\"120\",\"text\":\"💰 120 貝殼幣\"},{\"id\":\"shop-price-official-voice-pack\",\"price\":\"80\",\"text\":\"💰 80 貝殼幣\"},{\"id\":\"shop-price-official-garden-pack\",\"price\":\"100\",\"text\":\"💰 100 貝殼幣\"}]}"
     },
     {
       "name": "11b 商店面向使用者文字無工程術語（read:own/scope/skeleton/成品包…）",

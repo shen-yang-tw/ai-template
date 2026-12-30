@@ -385,7 +385,10 @@
 - e2e-stage6：本機 **52/52 PASS**（`evidence/flow-test-stage6.txt/.json`；桌機 1440×900＋手機 390×844；console/http 0）。
 - 媒體稽核：`python3 scripts/stage6-media-audit.py` PASS（`evidence/stage6-media-audit.txt`；8 個 GIF 於 `screenshots/stage6-*.gif`）。
 - 單元：`node --test scripts/unit/*.test.ts` **182/182 PASS**（含 stage6 7 測試）；i18n 稽核 PASS；效能 2934ms/60.1fps PASS；lang-e2e PASS。
-- 部署與評分：待 push 部署後更新（commit/run、部署站 e2e-stage6、媒體/i18n 重跑、Qwen 驗收/交付、11/11 總閘門與手機通知）。
+- 部署：最終 commit `5b1fdda` push main → GitHub Pages run `52738394761` success；部署站 e2e-stage6 **52/52 PASS**（`flow-test-stage6.json` base=Pages URL）、媒體稽核 PASS、i18n 稽核 PASS、lang-e2e PASS、真連線寵物+人物聊天 PASS（`evidence/deploy-check.txt`）。
+- Qwen 獨立評分：規格 v1 91 FAIL → v1.1 **96 PASS**；驗收 **94 PASS**（`evidence/stage6-acceptance-score-qwen.json`，會話 `ses_d395282beffeLUcyxA5Qq5gFVh`，US$0.00487549；目標38/品質18/驗證19/合規19；是否可交付＝是）；交付評分待補。
+- 花費：`evidence/cost-evidence-stage6.txt`（Qwen 規格 v1+v1.1+驗收 US$0.01595289；專案監督者主會話第六階段段 US$0.466462 持續累加；工人 0；無付費工人）。
+- 入口總閘門：`run_all_gates.py ... --sdd SDD-STAGE6.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage6.txt`）；手機通知已實送（入口驗證＋第六階段完工通知 2026-12-30T19:21:15 status=200 id=`fPNPp21dD1ay`，含公開連結提醒）。
 
 ## 二十五、第六階段已知限制
 - 全景採 4 方向投影非單張 360 實拍；HF 免費生成 5 張平面 2:1 全景無法作 360 環視已列 `evidence/stage6-image-gen-log.txt`。
