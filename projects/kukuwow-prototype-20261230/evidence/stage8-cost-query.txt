@@ -1,0 +1,7 @@
+=== 第八階段專案監督者主會話花費查證 evidence/stage8-cost-query.txt ===
+查證時間（UTC）：2026-12-30T12:53:18.943351+00:00
+來源：本機 OpenCode SQLite ~/.local/share/opencode/opencode.db（唯讀）
+- 工作會話 ses_d3af020bdffed7itQ0JvD2vrry 整會話 cost=1.68371086 USD（含 Stage4–8）
+- 第八階段起算點：使用者第八階段還原指令訊息時間 2026-12-30T12:39:49.724000+00:00（UTC），其後 assistant 訊息 19 筆
+- 第八階段逐筆 cost 合計 = 0.05313594 USD（金額隨本會話持續累加，以查證時間為準）
+方法：SELECT cost FROM session_v2；SELECT data FROM session_message (assistant) 解析 cost 加總。無編造。

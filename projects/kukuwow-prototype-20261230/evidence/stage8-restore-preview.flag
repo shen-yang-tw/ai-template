@@ -1,0 +1,10 @@
+STAGE8_RESTORE_PREVIEW_READY_WAITING_CONFIRM
+時間：2026-12-30 (Asia/Taipei)
+目標版本：第二階段完成 commit 587b083（Stage2 最後 commit；下一筆 9eeac4a 才是第三階段）
+預覽：http://192.168.72.119:8936/ （PID 487805，setsid nohup，server_keepalive PASS，日誌 /tmp/opencode/kukuwow-stage2.log）
+還原前對照：http://192.168.72.119:8931/ 與 https://shen-yang-tw.github.io/ai-template/ （正式站 app commit 5b1fdda 未更動、未覆蓋）
+截圖：screenshots/stage8-{before,after}-{desktop,mobile}.png、stage8-compare-{desktop,mobile}.png
+稽核：evidence/stage8-restore-verify.json pass=true（像素差 57.18/52.04；特徵清單吻合；console/http 0）
+版本紀錄：evidence/stage8-version-record.txt（git archive 587b083；out index sha256 ff9582ef...）
+工人：opencode/iceman-free 執行還原/build（ses_d3904045bffesMsvXuFJ37maBH cost0）；smoke iceman/hy4 PASS、glm 逾時；無付費/名單外工人。
+規格 Qwen v1.4 97 PASS；獨立驗證 Qwen 96 PASS；待使用者確認後才依 SDD §4.7 覆蓋正式站，目前未合併。

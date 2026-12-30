@@ -174,3 +174,9 @@
 - 稽核 `scripts/stage7-preview-audit.mjs`：對 URL 以 CDP 量 DOM 比例、anchor y、contact-shadow、PSV drag 240px 後三層 transform 位移、z-index、人物×家具重疊、elementFromPoint、pano variant/seamBlend/yawDelta，輸出 `evidence/stage7-audit-{label}.json` 與 desktop/mobile/rotated 截圖。
 - 三工人預覽：`/tmp/opencode/s7-workers/worker-{a,b,c}`；A iceman-free、C hy4-flash-free、B 指定 glm 429 後白名單內 hy4 備援；三者僅改 `livingScene.ts`、unit 5/5 PASS、audit PASS；baseline FAIL。
 - 比較圖/GIF：`screenshots/stage7-compare-{a,b,c}.png`、`stage7-compare.gif`、`stage7-*-rotation.gif`；獨立評分 Qwen A 94/B 93/C 92；正式站未合併。
+
+## 13. 第八階段（還原至第二階段完成版本預覽）流程與驗證
+- 目標 commit `587b083`（Stage2 最後）；隔離 repo `/tmp/opencode/s8-restore-repo`（`git archive 587b083:projects/kukuwow-prototype-20261230` + 同版 node_modules + `npm run build`）。
+- `scripts/stage8-restore-audit.mjs`：Chrome headless 對 before（現行 Stage6 app 8931）與 after（Stage2 預覽 8936）各桌面 1440×900/手機 390×844 截圖並量 DOM 特徵；`evidence/stage8-restore-verify.json` 計算像素差（57.18/52.04 >15）、before/after 特徵計數（before shop-btn=1/panorama=1/character-male=1/pixi=5/top-btn=6；after input=1/dock=1/top-btn=3、shop/panorama/character/pet-card/pixi=0）、console/http errors 0、pass=true。
+- 伺服器：`setsid nohup python3 scripts/serve.py 8936 0.0.0.0`（PID 487805），`server_keepalive_check.py` PASS；隔離副本 `full_factory_gate.py` PASS；正式 repo app 無變更（`git diff 5b1fdda..HEAD -- src public package.json` 空）。
+- 工人 smoke 存 `evidence/stage8-smoke-*.json`；工人還原/build 會話 `ses_d3904045bffesMsvXuFJ37maBH`（opencode/iceman-free，cost0）；規格 Qwen v1.4 97 PASS；獨立驗證 Qwen 96 PASS；版本紀錄 `evidence/stage8-version-record.txt`；等待確認旗標 `stage8-restore-preview.flag`。

@@ -1,0 +1,16 @@
+=== 第八階段花費證據 evidence/cost-evidence-stage8.txt ===
+政策：工人只能使用三個指定免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者；花費逐項附證據。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| 規格閘門 v1（92 FAIL） | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d39086c6cffeLyG0Ei5V4o68fv | 0.00533237 | evidence/stage8-spec-score-qwen.json |
+| 規格閘門 v1.1（92 FAIL） | 同上 | ses_d39070d26ffeBoDpDL0YBwJQiB | 0.004353314 | evidence/stage8-spec-score-qwen-v2.json |
+| 規格閘門 v1.2（92 FAIL） | 同上 | ses_d3901ba45ffebCOpM9W8szDYR4 | 0.00394483 | evidence/stage8-spec-score-qwen-v3.json |
+| 規格閘門 v1.3（92 FAIL） | 同上 | ses_d3900e9b2ffe0eHb2A54pbibSP | 0.005168894 | evidence/stage8-spec-score-qwen-v4.json |
+| 規格閘門 v1.4（97 PASS） | 同上 | ses_d38ff3e80ffeR3N92gqOvpLwOm | 0.003742364 | evidence/stage8-spec-score-qwen-v5.json |
+| 獨立驗證評分（96 PASS） | 同上 | ses_d38fdc4c2ffe8Wa7lDdmG5jpUd | 0.001720404 | evidence/stage8-verify-score-qwen.json |
+| 工人 smoke：iceman-free | opencode/iceman-free（免費） | ses_d3904de43ffezwN3X149CPqZKY | 0 | SMOKE_OK；evidence/stage8-smoke-opencode_iceman-free.json |
+| 工人 smoke：hy4-flash-free | opencode/hy4-flash-free（免費） | ses_d390443bdffeptl1Ud2j03YgK1 | 0 | SMOKE_OK；evidence/stage8-smoke-opencode_hy4-flash-free.json |
+| 工人 smoke：glm-5.3:free | openrouter/z-ai/glm-5.3:free（免費） | ses_d3904ccd9ffei6YbvyB72DKjex | 0 | 35s timeout（原始 err /tmp/opencode/s8-smoke-openrouter_z-ai_glm-5.3_free.err） |
+| 工人還原與 build | opencode/iceman-free（免費） | ses_d3904045bffesMsvXuFJ37maBH | 0 | git archive 587b083 + copy node_modules + npm run build exit 0；evidence/stage8-worker-restore.json |
+| 專案監督者主會話（第八階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d3af020bdffed7itQ0JvD2vrry | 0.053136（12:04Z 起算，持續累加） | 唯讀 SQLite evidence/stage8-cost-query.txt；整會話 1.683711 含 Stage4–8 |
+第八階段可查小計：Qwen 規格 0.022541772 ＋ 獨立驗證 0.001720404 ＋ 專案監督者主會話第八階段段 0.053136 ≈ 0.077398 USD；工人全部 cost 0；無付費工人、無名單外模型；無編造。

@@ -1,0 +1,7 @@
+=== 伺服器 nohup 背景保持檢查 ===
+url: http://192.168.72.119:8936/
+http_status: 200
+reachable: PASS
+listeners_on_port_8936: [487805]
+  pid=487805 name=python3 ppid=137586 sighup_ignored=True tty="?"
+[PASS] 伺服器以 nohup 背景常駐、可連線，關閉終端機後仍可服務手機。

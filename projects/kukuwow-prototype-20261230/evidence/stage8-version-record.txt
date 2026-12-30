@@ -1,0 +1,35 @@
+=== 第八階段還原版本紀錄 evidence/stage8-version-record.txt ===
+產生時間（UTC）：2026-12-30T12:52:21Z
+目標版本（第二階段完成時）：587b083
+--- git show 587b083 ---
+587b083 chore(kukuwow): 更新第二階段最終入口總閘門證據（11/11 PASS）與完工通知
+ projects/kukuwow-prototype-20261230/evidence/run-all-gates-stage2.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+--- 階段邊界 git log --oneline 587b083..9eeac4a ---
+9eeac4a feat(kukuwow): 第三階段 12 項修正（真聊天/意圖分流、小精靈隱藏與呼叫、五場景庭院節日種植、人物寵物植物池塘互動、360 環視、夜景不壓暗、音效暫停、語言實測）
+--- 還原前正式站/工作樹版本 ---
+HEAD: 030bcbe
+正式站 app commit: 5b1fdda (Stage6 fix), docs: 6e28caa, Stage7 docs HEAD 030bcbe
+--- 還原來源 tree（587b083）檔案統計 ---
+src files: 11
+public files: 7
+scripts files: 6
+has out in git tree: 0
+has node_modules in git tree: 0
+--- 還原前後 app 差異摘要 (Stage6 app 5b1fdda vs Stage2 587b083) ---
+ .../kukuwow-prototype-20261230/src/lib/security.ts |  327 +++
+ .../kukuwow-prototype-20261230/src/lib/storage.ts  |   12 +
+ .../kukuwow-prototype-20261230/src/lib/sync.ts     |  214 ++
+ .../kukuwow-prototype-20261230/src/lib/usage.ts    |  114 +
+ .../kukuwow-prototype-20261230/src/lib/voice.ts    |  147 ++
+ .../kukuwow-prototype-20261230/src/lib/world.ts    |  490 ++++
+ .../src/types/pixi-unsafe-eval.d.ts                |    1 +
+ 777 files changed, 21200 insertions(+), 1212 deletions(-)
+--- 正式 repo 無 app 變更檢查 (5b1fdda..HEAD src/public/package) ---
+(空=無 app 變更)
+--- 還原副本 ----
+isolated path: /tmp/opencode/s8-restore-repo/projects/kukuwow-prototype-20261230
+build out/index.html: 12949 bytes, sha256=ff9582ef2a88fc9b64f07493f7ba50df47550d2e43707b99520e87ad4cfd1572
+preview URL: http://192.168.72.119:8936/  PID=487805
+worker restore session: ses_d3904045bffesMsvXuFJ37maBH (opencode/iceman-free, cost 0)
+official site unchanged: https://shen-yang-tw.github.io/ai-template/ (app commit 5b1fdda)

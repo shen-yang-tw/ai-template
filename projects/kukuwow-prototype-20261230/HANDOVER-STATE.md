@@ -407,3 +407,16 @@
 - 獨立評分（Qwen，會話 `ses_d39177369ffeqZ7MrtipAmNqrQ`，US$0.00462464）：**A 94（第1）／B 93（第2）／C 92（第3）**，皆 PASS；建議首選 A，等使用者點選後才合併（`evidence/stage7-independent-score-qwen.json`）。
 - 花費 `evidence/cost-evidence-stage7.txt`：Qwen 規格+獨立評分 US$0.00980011＋專案監督者主會話第七階段段 US$0.121737（`evidence/stage7-cost-query.txt`）＝約 US$0.131537；工人全部 0；無付費工人。
 - 狀態旗標 `evidence/stage7-preview.flag`：**STAGE7_PREVIEW_READY_WAITING_USER_CHOICE**，等待使用者選擇最佳一份後再合併正式站。
+
+---
+
+# 第八階段（還原至第二階段完成版本預覽，未覆蓋正式站）— 總帳更新（2026-12-30）
+
+- 規格 `SDD-RESTORE-STAGE2.md`：Qwen v1 92 FAIL→v1.1 92 FAIL→v1.2 92 FAIL→v1.3 92 FAIL→**v1.4 97 PASS**（會話 `ses_d38ff3e80ffeR3N92gqOvpLwOm`，US$0.003742364；`evidence/stage8-spec-score-qwen-v5.json`）；四項 preflight PASS（`evidence/stage8-preflight.txt`）。
+- 還原目標：第二階段最後 commit **`587b083`**（下一筆 `9eeac4a` 才第三階段）；來源 `git ls-tree` 有 src 11/public 7/scripts 6/package，無 out/node_modules；以 `git archive 587b083` 解到隔離 `/tmp/opencode/s8-restore-repo/projects/kukuwow-prototype-20261230`。
+- 工人政策：三指定免費模型煙霧（iceman-free PASS `ses_d3904de43ffezwN3X149CPqZKY` cost0、hy4-flash-free PASS `ses_d390443bdffeptl1Ud2j03YgK1` cost0、glm-5.3:free 35s 逾時 `ses_d3904ccd9ffei6YbvyB72DKjex` cost0）；還原與 build 由免費工人 `opencode/iceman-free` 執行（會話 `ses_d3904045bffesMsvXuFJ37maBH`，cost0；`evidence/stage8-worker-restore.json`）；無付費工人、無名單外模型。
+- 預覽：**http://192.168.72.119:8936/**（PID 487805，日誌 `/tmp/opencode/kukuwow-stage2.log`；`server_keepalive_check.py` PASS，`evidence/stage8-server-pid.txt`、`stage8-server-keepalive.txt`）；正式站 app 仍 `5b1fdda` 未動、未覆蓋；Stage7 預覽 8932–8935 未動。
+- 截圖/稽核：`screenshots/stage8-before-{desktop,mobile}.png`（Stage6 app 5b1fdda）、`stage8-after-{desktop,mobile}.png`（Stage2 587b083）、`stage8-compare-{desktop,mobile}.png`；`evidence/stage8-restore-verify.json` pass=true（像素差 desktop 57.18/mobile 52.04 >15；before/after 特徵清單吻合；console/http 0）；版本紀錄 `evidence/stage8-version-record.txt`（out index sha256 ff9582...）。
+- 驗證：隔離 Stage2 副本 `full_factory_gate.py` PASS（`evidence/stage8-full-gate-stage2copy.txt`）；Qwen 獨立驗證 **96 PASS**（會話 `ses_d38fdc4c2ffe8Wa7lDdmG5jpUd`，US$0.001720404；`evidence/stage8-verify-score-qwen.json`，確認忠實還原且未覆蓋正式站＝是）。
+- 花費 `evidence/cost-evidence-stage8.txt`：Qwen 規格 v1–v1.4+獨立驗證 US$0.024262176；專案監督者主會話第八階段段 US$0.053136（`evidence/stage8-cost-query.txt`）＝約 US$0.077398；工人 0；無付費工人。
+- 完成旗標 `evidence/stage8-restore-preview.flag`：**STAGE8_RESTORE_PREVIEW_READY_WAITING_CONFIRM**；等使用者確認後才依 SDD §4.7 覆蓋正式站及部署；目前正式站未更動。

@@ -1,0 +1,59 @@
+{
+  "time": "2026-12-30T12:46:55.302Z",
+  "target_commit": "587b083",
+  "before_app_commit": "5b1fdda",
+  "before_url": "http://127.0.0.1:8931/?clock=14",
+  "after_url": "http://127.0.0.1:8936/",
+  "pixelDiff": {
+    "desktop": 57.18,
+    "mobile": 52.04
+  },
+  "featureCounts": {
+    "before": {
+      "input": 1,
+      "dock": 1,
+      "chatInput": 0,
+      "capabilities": 1,
+      "replay": 1,
+      "sound": 1,
+      "shopBtn": 1,
+      "panorama": 1,
+      "characterMale": 1,
+      "petCard": 0,
+      "pixi": 5,
+      "topBtn": 6
+    },
+    "after": {
+      "input": 1,
+      "dock": 1,
+      "chatInput": 0,
+      "capabilities": 1,
+      "replay": 1,
+      "sound": 1,
+      "shopBtn": 0,
+      "panorama": 0,
+      "characterMale": 0,
+      "petCard": 0,
+      "pixi": 0,
+      "topBtn": 3
+    }
+  },
+  "checks": {
+    "after_build_commit_587b083_ui": true,
+    "after_has_no_stage5_6_features": true,
+    "before_is_stage6_current": true,
+    "before_after_desktop_pixel_diff_gt_15": true,
+    "before_after_mobile_pixel_diff_gt_15": true,
+    "console_errors_zero": true,
+    "http_errors_zero": true
+  },
+  "pass": true,
+  "screenshots": [
+    "screenshots/stage8-before-desktop.png",
+    "screenshots/stage8-before-mobile.png",
+    "screenshots/stage8-after-desktop.png",
+    "screenshots/stage8-after-mobile.png",
+    "screenshots/stage8-compare-desktop.png",
+    "screenshots/stage8-compare-mobile.png"
+  ]
+}
