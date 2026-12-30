@@ -4259,3 +4259,43 @@ input:focus-visible {
 }
 .demo-window-storm.is-line .storm-skip { display: none; }
 .sprite-layer { z-index: 32; }
+
+
+/* Stage 4 visual polish: subtle rotate buttons, smaller clutter */
+.object-rotate-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 14px;
+  right: -6px;
+  top: -6px;
+  border-width: 1px;
+  background: rgba(255, 248, 235, 0.82);
+  opacity: 0.0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.world-object:hover .object-rotate-btn,
+.world-object:focus-within .object-rotate-btn,
+.sprite-anchor:hover .sprite-rotate-btn,
+.sprite-anchor:focus-within .sprite-rotate-btn {
+  opacity: 0.95;
+}
+.sprite-rotate-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  opacity: 0.0;
+  transition: opacity 0.15s ease;
+}
+@media (max-width: 760px) {
+  .object-rotate-btn,
+  .sprite-rotate-btn {
+    opacity: 0.72;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 14px;
+  }
+}

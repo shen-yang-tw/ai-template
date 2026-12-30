@@ -177,20 +177,48 @@ def prepare_backgrounds(records: list[str]) -> None:
 # 2. 水彩風格程序繪圖工具（家具 / 盆栽）
 # ---------------------------------------------------------------------------
 def watercolor_finish(im: Image.Image, seed: int = 0) -> Image.Image:
-    """加上柔和紙紋與輕微色彩抖動，讓色塊有手繪感。"""
+    """加上柔和紙紋、水彩暈染斑塊與縱向明暗，讓色塊有手繪感、降低向量感。"""
     rnd = random.Random(seed)
     w, h = im.size
+    base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    base = Image.alpha_composite(base, im)
+    alpha = base.split()[3]
+    # 1) 水彩暈染斑塊（只落在物件不透明區域）
+    wash = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(wash)
+    palette = [(255, 244, 224), (206, 226, 200), (236, 214, 190), (190, 214, 230), (250, 228, 200)]
+    for _ in range(36):
+        bx, by = rnd.randint(0, w), rnd.randint(0, h)
+        rx, ry = rnd.randint(10, max(14, w // 3)), rnd.randint(8, max(12, h // 4))
+        col = rnd.choice(palette)
+        wd.ellipse((bx - rx, by - ry, bx + rx, by + ry), fill=col + (rnd.randint(10, 26),))
+    wash = wash.filter(ImageFilter.GaussianBlur(5))
+    wa = wash.split()[3]
+    wash.putalpha(ImageChops.multiply(wa, alpha))
+    base = Image.alpha_composite(base, wash)
+    # 2) 縱向明暗漸層（頂部略亮、底部略暗）
+    grad = Image.new("L", (w, h))
+    gp = grad.load()
+    for y in range(h):
+        gp_row = int(255 - (y / max(1, h - 1)) * 34)
+        for x in range(w):
+            gp[x, y] = gp_row
+    grad_rgb = Image.merge("RGB", (grad, grad, grad))
+    rgb = ImageChops.multiply(base.convert("RGB"), grad_rgb).convert("RGBA")
+    rgb.putalpha(alpha)
+    out = rgb
+    # 3) 紙紋噪點（保留 alpha）
     noise = Image.new("L", (w, h))
     px = noise.load()
     for y in range(h):
         for x in range(w):
-            px[x, y] = 128 + rnd.randint(-14, 14)
-    grain = Image.merge("RGBA", (noise, noise, noise, Image.new("L", (w, h), 26)))
-    out = Image.alpha_composite(Image.new("RGBA", (w, h), (0, 0, 0, 0)), im)
+            px[x, y] = 128 + rnd.randint(-22, 22)
+    grain = Image.merge("RGBA", (noise, noise, noise, Image.new("L", (w, h), 34)))
     out = Image.alpha_composite(out, grain)
-    # 保留原 alpha（紙紋只落在不透明區域）
-    out.putalpha(im.split()[3])
-    return out.filter(ImageFilter.GaussianBlur(0.35))
+    out.putalpha(alpha)
+    out = ImageEnhance.Contrast(out).enhance(0.94)
+    out = ImageEnhance.Color(out).enhance(0.92)
+    return out.filter(ImageFilter.GaussianBlur(0.55))
 
 
 def canvas(size: int = 320) -> Image.Image:

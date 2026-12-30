@@ -302,6 +302,7 @@
 3. `效能`：加入物件圖層後 4G 首屏 3126ms 超標 → 首屏只載 front 背景、其餘方向與物件圖片於 front onLoad 後才載入、小精靈圖只在顯示時載入 → **2603ms PASS**。
 4. `驗證`：真連線聊天第一次因 `openrouter/free` 路由到無內容模型＋25s timeout 過短失敗 → 改用實測可用免費模型 `nvidia/nemotron-3-ultra-550b-a55b:free`（0.7s 回覆）重測 PASS；OAuth 官方頁未登入會導到 sign-up，已據實截圖與揭露限制。
 5. `合規`：工人全程免費（#4/#5 cost 0）；圖像全程免費模型/免費端點（OpenRouter 圖像額度上限錯誤已留原始證據）；付費只給監督者評分（Qwen）。
+6. `模型能力／UI（視覺）`：工廠監督者 Qwen 獨立驗收初評 **90 FAIL**（`ses_d3aa26614ffeDA2CgKkxKGgf95`，`evidence/stage4-acceptance-score-qwen-v2.json`；扣分：物件與背景家具重疊/遮擋、物件圖層風格與 AI 背景落差、OAuth 未真人端到端、無實機、主會話花費未查到）→ **已修正**：所有家具/盆栽物件縮小 10–15% 並移至前景地板列、預設座標避免壓住背景家具；旋轉按鈕桌面改 hover 才出現、手機改小半透明；`prepare_stage4_assets.py` 為物件加上水彩暈染斑塊、縱向明暗與紙紋噪點；重拍截圖、e2e 109/109 PASS → 送 Qwen 複評（`evidence/stage4-acceptance-score-qwen-v3.json`）。
 
 ## 十八、第四階段已知限制（誠實列表）
 - **OAuth 真人授權步驟**：無法由自動化代替使用者在 OpenRouter 官方頁登入並按紫色 Authorize；已實測到官方頁（截圖＋URL 參數齊全）與 curl 錯誤回應，回跳邏輯以 e2e mock callback 驗證；真金鑰即時聊天另以真實 OpenRouter API HTTP 200 實測。

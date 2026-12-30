@@ -10,11 +10,11 @@ angle  90: left_edge_luma=150.4 right_edge_luma=107.3
 angle 180: left_edge_luma=155.1 right_edge_luma=160.3
 angle 270: left_edge_luma=135.1 right_edge_luma=114.5
 angle 359: left_edge_luma=140.9 right_edge_luma=103.9
-diff 0 vs 90: mean_abs_diff=49.4 (需 >20), similarity=0.808
-diff 0 vs 180: mean_abs_diff=38.9 (需 >20), similarity=0.849
-diff 0 vs 270: mean_abs_diff=44.2 (需 >20), similarity=0.829
-diff 90 vs 180: mean_abs_diff=44.6 (需 >20), similarity=0.825
-diff 90 vs 270: mean_abs_diff=37.4 (需 >20), similarity=0.854
-diff 180 vs 270: mean_abs_diff=40.3 (需 >20), similarity=0.843
-359° vs 0° similarity=0.9713 (門檻 >=0.90)
+diff 0 vs 90: mean_abs_diff=50.3 (需 >20), similarity=0.805
+diff 0 vs 180: mean_abs_diff=39.9 (需 >20), similarity=0.846
+diff 0 vs 270: mean_abs_diff=45.2 (需 >20), similarity=0.825
+diff 90 vs 180: mean_abs_diff=45.9 (需 >20), similarity=0.820
+diff 90 vs 270: mean_abs_diff=38.2 (需 >20), similarity=0.851
+diff 180 vs 270: mean_abs_diff=41.5 (需 >20), similarity=0.838
+359° vs 0° similarity=0.9704 (門檻 >=0.90)
 RESULT: PASS — 真四方向互異、非鏡像、無黑邊、循環接續

@@ -63,14 +63,14 @@
 | --- | --- | --- | --- |
 | 規格閘門 | 初評 93 FAIL（`ses_d3af247c9ffezmzFtA1PCwk7m3`）→ v1.1 92 FAIL（`ses_d3af07e12ffeDRY12731RaUdAX`）→ **v1.3 96 PASS**（`ses_d3aecf657ffepFTPmlD40ywPMW`）／**v2 95 PASS**（`ses_d3aef96a0ffe9fR196703t6i89`） | ≥95 | `evidence/stage4-spec-score-qwen*.json`；退回原因：物件系統缺小精靈/4 角度、首屏雙軌門檻、接縫語意重複檢查、風險退場與重畫上限、OAuth 驗證限制說明；已逐項補齊 |
 | 派工閘門 | 通過 | — | 監督者（Qwen/DeepSeek）≠ 工人（免費 `opencode/deepseek-v4.1-flash-free`，會話 #4/#5，cost 0，smoke `SMOKE_OK 6*7=42`，`evidence/worker-stage4*.json`） |
-| 驗收閘門 | 本輪送工廠監督者 Qwen 獨立評分（L2 ≥93）；結果見 `evidence/stage4-acceptance-score-qwen*.json` | ≥93（L2） | 評分者非執行工人；完整評分表（目標40/品質20/驗證20/合規20、缺點扣分）存證據 |
+| 驗收閘門 | 初評 **90 FAIL**（會話 `ses_d3aa26614ffeDA2CgKkxKGgf95`；`evidence/stage4-acceptance-score-qwen-v2.json`）：扣視覺物件與背景重疊/物件風格落差、OAuth 真人端到端限制、無實機、主會話花費未查到；**已修正**：獨立家具/盆栽縮小移至前景地板列、降低遮擋、旋轉按鈕改為桌面 hover 才顯示（手機半透明小按鈕）、物件加入水彩暈染漸層紙紋後重拍截圖、重跑 e2e 109/109 PASS → 送複評 | ≥93（L2） | 評分者非執行工人；複評證據 `evidence/stage4-acceptance-score-qwen-v3.json` |
 | 交付閘門 | 本輪送工廠監督者 Qwen 獨立評分（L2 ≥93）；結果見 `evidence/stage4-delivery-score-qwen*.json` | ≥93（L2） | 評分者非執行工人；自行實查部署站與證據後評分 |
 - 本階段修正/退回紀錄：①SDD 初評 93/92 FAIL → 補齊後 95/96 PASS；②e2e 首輪 5 FAIL（OAuth 等號格式、浴室物件數、180/270 測試期望、demo 遮罩污染截圖、reset 後 GameWorld effect 重寫 kw_garden）→ 全修，最終 109/109 PASS、seam 0.9713；③效能首屏 3126ms 超標 → 首屏只載 front＋其餘延後 → 2603ms PASS；④真連線測試因 `openrouter/free` 路由無內容＋25s timeout 失敗 → 改實測可用免費模型重測 PASS；⑤圖像額度全用盡 → 免費替代並誠實揭露物件等效做法。
 
 ## 6. 已知限制（誠實列表）
 1. **OAuth 真人授權步驟**：無法由自動化代替使用者登入 OpenRouter 並按紫色 Authorize；已實測到官方頁（截圖＋URL 參數齊全）與 curl 原始回應，回跳邏輯以 e2e mock callback（含 `code_challenge_method:S256`）驗證；真金鑰即時聊天另以真實 OpenRouter API HTTP 200 實測（`evidence/stage4-live-chat.*`）。若要在自己的裝置完成一次真授權，請用手機／電腦開部署連結 →「我的 AI 帳號」→ 看完動態示範 → 按紫色 Authorize。
 2. **物件分層素材**：免費圖像模型額度全數用盡（原始錯誤見 `evidence/stage4-image-quota-errors.txt`），家具/盆栽改以程式水彩風格四視角繪製，人物/寵物/小精靈以既有 AI 去背圖換裝與角度等效處理（非 SVG、非鏡像背景），符合「多角度素材或等效做法」，但美術精緻度低於背景 AI 圖。
-3. **背景與物件重疊**：客廳/臥室/廚房/浴室/庭院背景仍含原有家具繪製，另加上可拖曳/旋轉的獨立物件圖層，部分位置與背景家具重疊，屬視覺限制；已列扣分項目。
+3. **背景與物件重疊**：背景仍含原有家具繪製，另加上可拖曳/旋轉的獨立物件圖層；已將獨立家具/盆栽縮小並移到前景地板列、旋轉按鈕改為桌面 hover／手機小按鈕以減少遮擋，但部分方向仍可能與背景家具重疊，屬視覺限制；已列扣分項目。
 4. **無實機手機**：以 Chrome headless 390×844 模擬（觸控滑動、FPS、DOM 邊界、截圖），無實體 iOS/Android/Safari 測試。
 5. **模組化**：新增 world/engineer/MouthLayer 邏輯與元件的部分模組化，KukuwowHome.tsx 仍為主要控制器（3651 行）。
 6. **工程師模式**：前端安全白名單虛擬指令（不執行真實系統 shell／檔案系統），已在介面與報告白話說明。

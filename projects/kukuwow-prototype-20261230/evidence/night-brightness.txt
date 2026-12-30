@@ -1,5 +1,5 @@
 === 夜景亮度檢查 ===
-day.png   full_luma=184.98 scene_luma=196.51
-night.png full_luma=181.40 scene_luma=190.84
+day.png   full_luma=184.28 scene_luma=195.90
+night.png full_luma=180.70 scene_luma=190.22
 ratio full=0.981 scene=0.971 (規則：night >= day * 0.88，即不得壓暗超過 12%)
 RESULT: PASS — 夜景僅局部窗戶/燈光細節，主場景仍清楚可互動

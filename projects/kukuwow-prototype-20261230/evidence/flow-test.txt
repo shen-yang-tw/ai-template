@@ -1,6 +1,6 @@
 === 酷酷窩第三階段 e2e 實跑結果 ===
-時間：2026-12-30T05:06:00.940Z
-網址：https://shen-yang-tw.github.io/ai-template/
+時間：2026-12-30T05:18:30.645Z
+網址：http://127.0.0.1:8931/
 [PASS] 新 demo 開場：一堆視窗／更新通知／看不懂指令＋使用者抱頭 — {"wins":5,"sprite":"false"}
 [PASS] 新 demo 小精靈飛出說定案台詞（逐字比對 zh） — 哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，
 [PASS] 台詞說完視窗消失、場景變成家（客廳）
@@ -37,7 +37,7 @@
 [PASS] 可切回小精靈對話對象（只有一個輸入框）
 [PASS] 場景中已無圓形植物熱點按鈕（plant-hotspot 不存在）
 [PASS] 室內盆栽是場景中獨立物件圖層（pot-house 可見）
-[PASS] 拖曳盆栽會移動並存 kw_world_v1，且不會誤開盆栽檢視 — {"x":22.083333333333332,"y":72.66666666666667,"angle":0}
+[PASS] 拖曳盆栽會移動並存 kw_world_v1，且不會誤開盆栽檢視 — {"x":22.083333333333332,"y":84.66666666666667,"angle":0}
 [PASS] 點盆栽在場景內開啟 360° 旋轉檢視（0/90/180/270 角度與素材皆不同） — srcs=4
 [PASS] 種子階段可轉到正上方看泥土上的種子（seed-top.webp） — sets/stage4/plants/seed-top.webp
 [PASS] 植物卡只呈現文字紀錄（種類／階段／天數／澆水，無插圖 SVG/IMG） — media=0 stage=種子
@@ -45,7 +45,7 @@
 [PASS] 授權前顯示中文步驟＋關鍵字翻譯（Authorize/Deny/Credit limit/Expiration）＋預填欄位 — 連結 OpenRouter 前，看清楚這幾步1. 按下方按鈕前往 Ope
 [PASS] 動態示範畫面播放中，前往按鈕尚未啟用（看完才跳轉） — disabled=true
 [PASS] 動態示範看完後才出現前往連結
-[PASS] 授權網址含 PKCE S256＋state＋key_label＋limit=5＋expiration=30-days — https://openrouter.ai/auth?callback_url=https%3A%2F%2Fshen-yang-tw.github.io%2Fai-template
+[PASS] 授權網址含 PKCE S256＋state＋key_label＋limit=5＋expiration=30-days — https://openrouter.ai/auth?callback_url=http%3A%2F%2F127.0.0.1%3A8931%2F&code_challenge=Ua
 [PASS] 取消連結會清除 PKCE
 [PASS] 授權拒絕（error=access_denied）顯示白話失敗原因、未連結、URL 清理 — 你剛剛在 OpenRouter 頁面按了拒絕（Deny），所
 [PASS] OAuth state 不符顯示白話失敗原因、未連結、清除 PKCE — 授權比對不符或已超過 10 分鐘，請重新連結一次。
@@ -65,7 +65,7 @@
 [PASS] 花圃初始植物在 ?gardenDay=0 為種子階段（盆栽物件） — seed
 [PASS] 庭院可播種（向日葵）並顯示文字生長卡、資料存 localStorage — {"kind":"向日葵","stage":"種子"}
 [PASS] 植物依真實時間天數成長：種下 6 天後重載自動變成開花 — stage=bloom
-[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：下午01:05
+[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：下午01:17
 [PASS] 室內盆栽紀錄卡可從盆栽檢視開啟（只文字）
 [PASS] 投入小石子到池塘：魚群受驚快速游開、烏龜縮頭、水波紋與文字 — koi=2
 [PASS] 餵魚時魚群聚集（feeding 狀態與文字）
@@ -79,8 +79,8 @@
 [PASS] 角度可連續循環回到 0°（359° → 0°） — 359->0
 [PASS] 真四方向無鏡像／0-90-180-270 互異／無黑邊／359≈0（seam-check.py） — RESULT: PASS — 真四方向互異、非鏡像、無黑邊、循環接續
 [PASS] 點家具旋轉按鈕可 360° 檢視（吉他 0→90 角度與素材改變） — guitar-front.webp -> guitar-right.webp
-[PASS] 拖動家具會移動位置並存入 kw_world_v1 — {"bx":936,"by":594,"ax":846,"ay":564,"saved":{"x":63.75,"y":70.66666666666667,"angle":90}}
-[PASS] 重新載入後拖動位置仍在原位、換衣服（tee）也保留 — {"left":846,"saved":{"x":63.75,"y":70.66666666666667,"angle":90},"outfit":"tee"}
+[PASS] 拖動家具會移動位置並存入 kw_world_v1 — {"bx":815,"by":734,"ax":725,"ay":704,"saved":{"x":53.75,"y":83.66666666666667,"angle":90}}
+[PASS] 重新載入後拖動位置仍在原位、換衣服（tee）也保留 — {"left":725,"saved":{"x":53.75,"y":83.66666666666667,"angle":90},"outfit":"tee"}
 [PASS] 小精靈說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖） — half,closed
 [PASS] 小精靈也可單獨 360° 檢視（4 角度素材切換） — sprite-front.webp -> sprite-right.webp
 [PASS] 工程師模式切換開啟、同一對話框（仍只有 1 個輸入框） — {"mode":"on","toggle":"on","inputs":1,"console":true}
@@ -90,7 +90,7 @@
 [PASS] 工程師指令 /whoami、/ai status、echo、未知指令皆有白話回應
 [PASS] 工程師 /reset 需二段確認（第一段只警告、第二段才清空） — 8->8->0
 [PASS] 關閉工程師模式回到一般模式
-[PASS] PWA manifest 與 Service Worker 註冊成功 — [{"active":true,"scope":"https://shen-yang-tw.github.io/ai-template/"},"酷酷窩 kukuwow"]
+[PASS] PWA manifest 與 Service Worker 註冊成功 — [{"active":true,"scope":"http://127.0.0.1:8931/"},"酷酷窩 kukuwow"]
 [PASS] 離線提示條出現與消失 — 📴 目前離線：可看快取房間，AI 任務與同步需連線
 [PASS] 匯出本機資料含花圃/設定且不含 AI 金鑰 — bytes=551
 [PASS] 刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話 — 2->0 {"ai":"demo","target":"sprite","scene":"living"}
@@ -99,7 +99,7 @@
 [PASS] 手機主畫面：唯一輸入框、小精靈隱藏、所有主要元件在視窗內且無溢出
 [PASS] 手機庭院：人物／寵物／花圃／池塘／涼亭全在視窗內、按鈕 ≥44px
 [PASS] 手機觸控左右滑動可 360° 旋轉場景（角度 >0） — angle=29
-[PASS] 手機拖曳旋轉 FPS ≥45 — 60.4 fps
+[PASS] 手機拖曳旋轉 FPS ≥45 — 60.2 fps
 [PASS] 手機呼叫小精靈後用底部輸入框聊天有回應 — 本機示範結果：嗨，我在這裡陪你！
 [PASS] 手機意圖澄清選項卡在視窗內且可按
 [PASS] 手機點貓也有喵叫聲事件與文字回應
@@ -107,7 +107,7 @@
 [PASS] 手機點盆栽可在場景內開啟 360° 檢視且在視窗內
 [PASS] 手機種子選擇卡 5 種種子皆在視窗內且可按
 [PASS] 手機植物生長卡（只文字）在視窗內且顯示種類／階段
-[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":157,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
+[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":155,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
 [PASS] 無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）
 [PASS] Console 無致命錯誤
 
