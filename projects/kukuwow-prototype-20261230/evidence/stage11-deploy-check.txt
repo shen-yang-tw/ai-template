@@ -1,0 +1,10 @@
+=== 第十一階段公開預覽部署檢查 evidence/stage11-deploy-check.txt ===
+時間：2026-12-30 (Asia/Taipei)
+GitHub Actions run：52780335759 conclusion=success commit=b4230bfd53b94a9a66510efd03487b9fb6b0d6bd
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp 200、assets/sprite.webp 200、assets/scenes/bedroom.webp 200、assets/scenes/kitchen.webp 200、assets/scenes/bathroom.webp 200、assets/scenes/courtyard.webp 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage11-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage11-deploy UI_AUDIT_NAME=stage11-deploy-audit.json node scripts/stage11-ui-audit.mjs → STAGE11 UI AUDIT PASS (130/130)，evidence/stage11-deploy-audit.json pass=true
+公開站截圖：screenshots/stage11-deploy-{desktop,mobile,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-desktop,help-mobile,engineer-desktop,engineer-mobile}.png、stage11-deploy-{shop-filter,shop-bought,scene-bedroom,chat-history,settings-clicked}-*.png、stage11-deploy-compare-{desktop,mobile}.png
+
+最終更新：GitHub Actions run 52782053125 success（commit 4ee92f1f58fceb6ad5c58869a6cb407b9ea2292f），公開站重跑 stage11-ui-audit 130/130 PASS（evidence/stage11-deploy-audit.json），重拍 stage11-deploy-* 截圖（場景臥室已載入完成、手機聊天 4 則完整顯示）。

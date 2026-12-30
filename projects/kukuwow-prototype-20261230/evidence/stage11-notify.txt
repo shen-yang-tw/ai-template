@@ -1,0 +1,6 @@
+=== 第十一階段完工手機通知 ===
+時間：2026-12-30T23:29:19 (Asia/Taipei)
+指令：python3 factory/notify_phone.py --message "..."
+結果：http_status=200 message_id=MSfStwPq4mGg
+log：factory/evidence/phone-notify.log（status=200 id=MSfStwPq4mGg）
+訊息含公開預覽連結 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 與公開提醒「知道的人都能看，請勿輸入機密或個資」，並說明七項修正、正式站未覆蓋、監督者 DeepSeek V4.1／1214 不用 Qwen。

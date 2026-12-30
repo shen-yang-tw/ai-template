@@ -1,0 +1,7 @@
+=== 第十一階段專案監督者主會話花費查證 evidence/stage11-cost-query.txt ===
+查證時間（UTC）：2026-12-30T15:39:18.648416+00:00
+來源：本機 OpenCode SQLite ~/.local/share/opencode/opencode.db（唯讀）
+- 工作會話 ses_d38a8c18dffe8jQZ60DXPbZ8xR 整會話 cost=0.1356365567 USD（含先前階段與第十一階段）
+- 第十一階段起算點：使用者第十一階段指令訊息時間 2026-12-30T15:12:44.550000+00:00（UTC），其後 assistant 訊息 42 筆
+- 第十一階段逐筆 cost 合計 = 0.074896995 USD（金額隨本會話持續累加，以查證時間為準）
+方法：SELECT data FROM session_message (assistant) 解析 cost 加總。無編造。

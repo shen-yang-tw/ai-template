@@ -471,3 +471,27 @@
 
 ## 三十、第十階段備份與回滾
 - 開工前備份：`/tmp/opencode/backup-stage10/src`（ui-stage1 原始碼）；基準 commit `222b6fd`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。
+
+---
+
+# 第十一階段（ui-stage1 七項互動修正：商店過濾/購買回饋、場景真換、聊天歷史、膠囊間距、Logo不重疊、提示條不蓋卡、設定列可點；監督者改 DeepSeek V4.1／1214 不用 Qwen；公開獨立路徑預覽不覆蓋正式站）— 總帳更新（2026-12-30）
+
+## 三十一、第十一階段開工前硬閘門與角色（依使用者指定，不用 Qwen）
+- [x] 開工前四項硬閘門實跑 PASS：`preflight_registry_check.py`／`supervisor_selection_check.py`／`supervisor_strength_check.py`／`supervisor_preference_check.py`（`evidence/stage11-preflight.txt`；已讀 `factory/supervisor-registry.md`；本會話 `ses_d38a8c18dffe8jQZ60DXPbZ8xR`，模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`，strong，專案監督者）。
+- **監督者（使用者指定，不用 Qwen；已更新 `factory/supervisor-registry.md` 並記錄 `USER_SUPERVISOR_OVERRIDE_NO_QWEN=1`）**：工廠監督者 `openrouter/deepseek/deepseek-v4.1-flash`（DeepSeek V4.1，strong，付費，smoke `SMOKE_OK 6*7=42` 會話 `ses_d387c0d95ffelg5yggnVFrhAXR`、cost US$0.001027012）；專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費，本會話）。
+- **工人白名單（使用者指定）**：僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；付費只給兩位監督者；花費逐項附證據。
+- 隱私等級：**T1 一般／公開**（無個資、無帳號、無後端、無外部追蹤、無外部下載）。素材：由專案監督者複製既有專案 `public/assets/stage3/{bedroom,kitchen,bathroom,courtyard}.webp` 至 `ui-stage1/public/assets/scenes/`（4 張，未生成新圖）。
+- **SDD 撰寫**：專案監督者撰寫 `SDD-STAGE11-UI.md`；**規格閘門評分：97 PASS**（工廠監督者 DeepSeek V4.1 `ses_d387a98c1ffeSDTFCrG286Tlb6`，US$0.007271856；初評 89 FAIL 已補齊後複評；`evidence/stage11-spec-score-deepseek-v2.json`）；**可派工：是**。
+- 派工：工人 `opencode/iceman-free` 會話 `ses_d3878f07dffeZ9HWPc8VZ64BcD` cost 0，僅改 `ui-stage1/src/app/page.tsx` 與 `globals.css`（監督者補正重複 CSS 覆蓋與複製 4 張場景素材），tsc exit 0、build exit 0（`evidence/stage11-worker-ui.json`）；smoke iceman PASS cost0 `ses_d387a14ebffezOQdfOp82w3NK1`、hy4 PASS cost0 `ses_d387a01daffebjM9Qw8VlspTAk`、glm-5.3:free 40s timeout/429重試 cost0 `ses_d3879ea88ffepxf9afF556Y24c`。無付費工人。
+
+## 三十二、第十一階段執行結果
+- **公開預覽（不同路徑，不覆蓋正式站）**：**https://shen-yang-tw.github.io/ai-template/ui-stage1/**（GitHub Actions run `52780335759` success，commit `b4230bf`，HTTP 200；資源 room/sprite/四張 scenes 皆 200）；正式站 https://shen-yang-tw.github.io/ai-template/ 未覆蓋（root HTML 長度 24953、特徵 shop-btn=1/panorama=7/top-btn=11/酷酷窩=7 前後一致、差分僅 build id／chunk 識別字串、不含 ui-stage1；`evidence/stage11-official-unchanged.txt`）。交付不提供本機網址。
+- **七項修正**：①商店分類真過濾＋購買回饋（買南瓜抱枕 180→1,100 千分位、已購買 disabled、不足訊息、特效空狀態）；②場景切換真換背景（臥室/廚房/浴室/庭院對應既有素材 webp、data-scene/aria/文案同步、切回客廳 room.webp）；③聊天累加保留歷史＋localStorage 重整持久化＋重看短劇不清空；④膠囊間距（桌機六按鈕 ≥10px、手機 ≥5px、商店分類 10/8px）；⑤Logo 與小精靈/氣泡零交集；⑥hint-bar 不蓋任何卡片/按鈕/氣泡、3.2s 自動清除，聊天區限高可捲動不遮擋；⑦設定六列可點（滑鼠＋鍵盤 Enter/Space）皆有回饋與狀態變更。
+- **截圖比對**：`screenshots/stage11-deploy-compare-{desktop,mobile}.png`、`stage11-deploy-{desktop,mobile,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-*,engineer-*}.png`、操作後 `stage11-deploy-{shop-filter,shop-bought,scene-bedroom,chat-history,settings-clicked}-*.png`。
+- **稽核**：`scripts/stage11-ui-audit.mjs` 本機 **130/130 PASS**（`evidence/stage11-ui-audit.json`）、公開站 **130/130 PASS**（`evidence/stage11-deploy-audit.json`）；typecheck root 與 ui-stage1 exit 0（`evidence/stage11-typecheck.txt`）、build exit 0（`evidence/stage11-build-local.txt`）。
+- **評分**：規格第 1 次 89 FAIL（`ses_d387ba06fffe78G0qqBoMjSTum`，US$0.01365498）→ 第 2 次 **97 PASS**（`ses_d387a98c1ffeSDTFCrG286Tlb6`，US$0.007271856）；驗收 **93 PASS**（`ses_d386f8a0dffeppKPYG5JUCry3r`，US$0.018072748；`evidence/stage11-acceptance-score-deepseek.json`，是否可交付＝是）；交付 **92 PASS**（`ses_d386cc209ffecgj6FsJX0Fycwp`，US$0.0155356848；`evidence/stage11-delivery-score-deepseek.json`，是否可交付＝是；扣分項已於最終 commit `4ee92f1` 修正：場景預載＋稽核等待載入、手機聊天訊息緊湊、registry 工人白名單同步、全部入庫）。全程未使用 Qwen。
+- **閘門與通知**：`full_factory_gate.py` PASS（`evidence/stage11-full-gate.txt`）、入口總閘門 11/11 PASS（`evidence/stage11-run-all-gates.txt`）、手機通知已實送（`evidence/stage11-notify.txt`）、完成旗標 `evidence/stage11-ui-preview.flag`、免費先用完再付費 PASS（`evidence/stage11-free-before-paid.txt`）。
+- **花費**：`evidence/stage11-cost-evidence.txt`（逐項列 DeepSeek V4.1 工廠監督各次評分 step_finish cost、專案監督者本階段段唯讀 SQLite 查詢、工人 smoke/實作全部 cost 0；無編造）。
+
+## 三十三、第十一階段備份與回滾
+- 開工前備份：`/tmp/opencode/backup-stage11/src`；基準 commit `e5acd22`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。

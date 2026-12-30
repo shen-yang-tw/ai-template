@@ -1,0 +1,15 @@
+=== 第十一階段花費證據 evidence/stage11-cost-evidence.txt ===
+政策：工人只能使用三個指定免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者（工廠 DeepSeek V4.1 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），不用 Qwen；花費逐項附證據。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| 工廠監督者 smoke（SMOKE_OK） | openrouter/deepseek/deepseek-v4.1-flash（付費監督者） | ses_d387c0d95ffelg5yggnVFrhAXR | 0.001027012 | evidence/stage11-factory-smoke.json |
+| 規格閘門第1次（89 FAIL） | 同上 | ses_d387ba06fffe78G0qqBoMjSTum | 0.01365498 | evidence/stage11-spec-score-deepseek.json |
+| 規格閘門第2次（97 PASS） | 同上 | ses_d387a98c1ffeSDTFCrG286Tlb6 | 0.007271856 | evidence/stage11-spec-score-deepseek-v2.json |
+| 驗收評分（93 PASS） | 同上 | ses_d386f8a0dffeppKPYG5JUCry3r | 0.018072748 | evidence/stage11-acceptance-score-deepseek.json |
+| 交付評分（92 PASS） | 同上 | ses_d386cc209ffecgj6FsJX0Fycwp | 0.0155356848 | evidence/stage11-delivery-score-deepseek.json |
+| 工人 smoke：iceman-free | opencode/iceman-free（免費） | ses_d387a14ebffezOQdfOp82w3NK1 | 0 | SMOKE_OK；evidence/stage11-smoke-opencode_iceman-free.json |
+| 工人 smoke：hy4-flash-free | opencode/hy4-flash-free（免費） | ses_d387a01daffebjM9Qw8VlspTAk | 0 | SMOKE_OK；evidence/stage11-smoke-opencode_hy4-flash-free.json |
+| 工人 smoke：glm-5.3:free | openrouter/z-ai/glm-5.3:free（免費） | ses_d3879ea88ffepxf9afF556Y24c | 0 | 40s timeout exit124（原始JSON連續429重試）；evidence/stage11-smoke-openrouter_z-ai_glm-5.3_free.json |
+| 工人 UI 實作 | opencode/iceman-free（免費） | ses_d3878f07dffeZ9HWPc8VZ64BcD | 0 | 僅改 ui-stage1 page.tsx/globals.css（監督者補正重複CSS/複製4張場景素材），tsc exit0、build exit0；evidence/stage11-worker-ui.json |
+| 專案監督者主會話（第十一階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d38a8c18dffe8jQZ60DXPbZ8xR | 0.074896995（截至 2026-12-30T15:39:18.648416+00:00，持續累加） | 唯讀 SQLite evidence/stage11-cost-query.txt |
+DeepSeek V4.1 工廠監督者 5 次合計 = 0.055562281 USD（smoke 0.001027012＋規格第1次 0.01365498＋規格第2次 0.007271856＋驗收 0.018072748＋交付 0.0155356848）；專案監督者第十一階段段 0.074896995 USD；第十一階段可查小計約 0.130459276 USD（持續累加）；工人全部 cost 0；無付費工人、無名單外模型；全程未使用 Qwen；無編造。
