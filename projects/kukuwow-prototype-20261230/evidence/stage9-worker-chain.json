@@ -1,0 +1,8 @@
+{
+  "note": "第九階段使用者指定工人白名單（僅免費模型，無付費工人）",
+  "fallbackModels": [
+    {"providerID": "opencode", "modelID": "iceman-free"},
+    {"providerID": "opencode", "modelID": "hy4-flash-free"},
+    {"providerID": "openrouter", "modelID": "z-ai/glm-5.3:free"}
+  ]
+}

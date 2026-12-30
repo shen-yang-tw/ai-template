@@ -1,0 +1,8 @@
+=== 第九階段公開預覽部署檢查 evidence/stage9-deploy-check.txt ===
+時間：2026-12-30 (Asia/Taipei)
+GitHub Actions run：52765671022 conclusion=success commit=83363aec70c25c959368ea658113e77b9c1ccbd6
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp 200、assets/sprite.webp 200、assets/shop/lamp.webp 200、favicon.svg 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage9-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ node scripts/stage9-ui-audit.mjs → STAGE9 UI AUDIT PASS (72/72)，evidence/stage9-deploy-audit.json pass=true
+公開站截圖：screenshots/stage9-deploy-{desktop,mobile,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-desktop,help-mobile,engineer-desktop,engineer-mobile}.png、stage9-deploy-compare-{desktop,mobile}.png

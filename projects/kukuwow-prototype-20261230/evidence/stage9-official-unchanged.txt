@@ -1,0 +1,18 @@
+=== 第九階段 正式站未覆蓋驗證 evidence/stage9-official-unchanged.txt ===
+時間（UTC）：2026-12-30T14:05:08.731618Z
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/
+正式站：https://shen-yang-tw.github.io/ai-template/
+部署 workflow run：52765671022 conclusion=success commit=83363aec70c25c959368ea658113e77b9c1ccbd6
+--- 正式站 root HTML 部署前後 ---
+before bytes=25745 sha256=fac5795b758cf55ccae55914eabbf108e5721e9a22666ba6b3ad1a617c5fc9b8
+after  bytes=25745 sha256=7db20f6a177e773d28da933efac5d5cab5677ee4fe6165d4f34a298cacae8406
+判定式（明確）：bytes 長度相同 + 內容 diff 僅為 Next.js build id 字串（無其他差異） + 關鍵特徵計數相同。
+build_id before=['cw13KIEECluRbQL01t5rc'] after=['30mh3y20NE5ixKqoU2a5g']
+feature shop-btn: before=1 after=1 equal=True
+feature panorama: before=7 after=7 equal=True
+feature top-btn: before=11 after=11 equal=True
+feature 酷酷窩: before=7 after=7 equal=True
+feature demo-skip: before=0 after=0 equal=True
+正規化 build id 後完全相同：True
+diff 區塊數（非 equal）：4（皆為 build id 差異）
+結論：正式站 root 維持原 Stage6 app（未被 ui-stage1 覆蓋）；新 UI 僅在 /ai-template/ui-stage1/ 子路徑。

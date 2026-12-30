@@ -180,3 +180,10 @@
 - `scripts/stage8-restore-audit.mjs`：Chrome headless 對 before（現行 Stage6 app 8931）與 after（Stage2 預覽 8936）各桌面 1440×900/手機 390×844 截圖並量 DOM 特徵；`evidence/stage8-restore-verify.json` 計算像素差（57.18/52.04 >15）、before/after 特徵計數（before shop-btn=1/panorama=1/character-male=1/pixi=5/top-btn=6；after input=1/dock=1/top-btn=3、shop/panorama/character/pet-card/pixi=0）、console/http errors 0、pass=true。
 - 伺服器：`setsid nohup python3 scripts/serve.py 8936 0.0.0.0`（PID 487805），`server_keepalive_check.py` PASS；隔離副本 `full_factory_gate.py` PASS；正式 repo app 無變更（`git diff 5b1fdda..HEAD -- src public package.json` 空）。
 - 工人 smoke 存 `evidence/stage8-smoke-*.json`；工人還原/build 會話 `ses_d3904045bffesMsvXuFJ37maBH`（opencode/iceman-free，cost0）；規格 Qwen v1.4 97 PASS；獨立驗證 Qwen 96 PASS；版本紀錄 `evidence/stage8-version-record.txt`；等待確認旗標 `stage8-restore-preview.flag`。
+
+## 14. 第九階段（第一階段最上層 UI 公開獨立路徑預覽）流程與驗證
+- 新 UI 獨立子應用 `ui-stage1/`（Next.js 16.5.3 + React 19.3.1 + TypeScript 5.5.4 + Tailwind 3.4.1，`output: 'export'`）；既有正式站 app `src/public/package.json/next.config.mjs` 不變更。
+- 部署：`.github/workflows/deploy-pages.yml` 建置正式站 root（`NEXT_PUBLIC_BASE_PATH=/ai-template`）與 `ui-stage1`（`/ai-template/ui-stage1`），複製 `ui-stage1/out/.` 至 `out/ui-stage1/` 後上傳同一 Pages artifact；驗證 `! grep -q 'ui-stage1' out/index.html`；公開預覽 `https://shen-yang-tw.github.io/ai-template/ui-stage1/`，正式站 root 未被覆蓋（`evidence/stage9-official-unchanged.txt`：長度 25745、正規化 build id 後相同、特徵計數不變）。
+- `scripts/stage9-ui-audit.mjs`：Chrome headless CDP 1440×900／390×844，72 項檢查（六按鈕數量與順序、工程師 `</>`、設定 `[data-icon="gear"]`、品牌/任務/成品架/場景/對話框、角標 0、所有必要文案、四面板精確內容與開關、聲音/重看/場景/送出/Esc 互動、無水平溢出、觸控 ≥44px、手機卡片收合 ≤72px、桌機／手機相對位置、console/HTTP/外部請求 0）；本機與公開站各 72/72 PASS（`evidence/stage9-ui-audit.json`、`stage9-deploy-audit.json`）。
+- `scripts/stage9-make-compare.py`：版型圖內層 app 裁切與實拍並排輸出 `screenshots/stage9-compare-{desktop,mobile}.png`（公開站重拍 `stage9-deploy-compare-*`）。
+- 派工：白名單三免費模型 smoke（iceman PASS/hy4 PASS/glm 40s timeout 429重試，cost0）；UI 實作工人 `opencode/iceman-free`（`ses_d38c971d8ffeZSGM1FyJr1GmCy`，cost0）；無付費工人；Qwen 規格 95 PASS／驗收 91 PASS／交付 89 FAIL→補件複評 92 PASS；花費 `evidence/stage9-cost-evidence.txt`；`full_factory_gate.py` PASS；通知 `xeBSymd80Jfa`。

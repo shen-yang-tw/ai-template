@@ -1,0 +1,6 @@
+=== 第九階段完工手機通知 ===
+時間：2026-12-30T22:09:56 (Asia/Taipei)
+指令：python3 factory/notify_phone.py --message "..."
+結果：http_status=200 message_id=xeBSymd80Jfa
+log：factory/evidence/phone-notify.log（2026-12-30T22:09:56 status=200 id=xeBSymd80Jfa）
+訊息含公開預覽連結 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 與公開提醒「知道的人都能看，請勿輸入機密或個資」，並說明正式站未覆蓋、工人僅用指定免費模型。

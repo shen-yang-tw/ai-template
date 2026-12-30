@@ -14,7 +14,7 @@
 [PASS] [S3-CI-CD] handover_mentions_ci_cd
 [PASS] [S4-效能] index_exists
 [PASS] [S4-效能] index_size_budget bytes=25121 limit=500000
-[PASS] [S4-效能] image_size_budget images=1665
+[PASS] [S4-效能] image_size_budget images=1677
 [PASS] [S5-多語系在地化] locale_terms_exists
 [PASS] [S5-多語系在地化] html_lang_zh_hant
 [PASS] [S5-多語系在地化] no_forbidden_mainland_terms clean
