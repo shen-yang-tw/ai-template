@@ -170,7 +170,7 @@ function IconClose() {
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState<(typeof SCENES)[number]>('客廳');
@@ -234,9 +234,9 @@ export default function Home() {
   const handleFirstGesture = (e: React.PointerEvent) => {
     const t = e.target as HTMLElement | null;
     if (t && t.closest && t.closest('[data-testid="sound-btn"]')) return;
-    if (!soundOn && !userMutedRef.current) {
+    if (soundOn && !userMutedRef.current && !musicOn) {
       startMusic();
-      setSoundOn(true);
+      setMusicOn(true);
     }
   };
 
@@ -418,17 +418,17 @@ export default function Home() {
   };
 
   return (
-    <main className="scene-root" data-music={musicOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
-      <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : '背景音樂已關閉'}</span>
+    <main className="scene-root" data-music={soundOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
+      <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : (soundOn ? '背景音樂已開啟（等待首次互動）' : '背景音樂已關閉')}</span>
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label="開場文字">
-          <div className="intro-card">
-            <h2>酷酷窩</h2>
-            {introMode === 'replay' && <p>正在重看短劇…</p>}
-            <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
-            <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>
-              {introMode === 'replay' ? '看完了' : '看完了，開始吧'}
-            </button>
+          <div className="intro-stack">
+            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/sprite.webp`} alt="小精靈頭部" /></div>
+            <div className="intro-card">
+              <h2>酷酷窩</h2>
+              <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
+              <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>{introMode === 'replay' ? '看完了' : '看完了，開始吧'}</button>
+            </div>
           </div>
         </div>
       )}
@@ -475,16 +475,18 @@ export default function Home() {
           aria-pressed={soundOn}
           aria-label={soundOn ? '關閉聲音' : '開啟聲音'}
           onClick={() => {
-            if (!soundOn) {
-              startMusic();
-              setSoundOn(true);
-              userMutedRef.current = false;
-              showHint('背景音樂已開啟');
-            } else {
+            if (soundOn) {
               stopMusic();
               setSoundOn(false);
+              setMusicOn(false);
               userMutedRef.current = true;
               showHint('背景音樂已關閉');
+            } else {
+              startMusic();
+              setSoundOn(true);
+              setMusicOn(true);
+              userMutedRef.current = false;
+              showHint('背景音樂已開啟');
             }
           }}
         >

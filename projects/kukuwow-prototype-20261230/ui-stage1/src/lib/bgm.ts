@@ -1,24 +1,31 @@
 export function createBgmController() {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
+  let filter: BiquadFilterNode | null = null;
   let analyser: AnalyserNode | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
   let running = false;
   let volume = 0.7;
+  let step = 0;
 
   const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
   const ensure = () => {
-    if (ctx && master && analyser) return ctx;
+    if (ctx && master && filter && analyser) return ctx;
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) throw new Error('no audio');
     ctx = new Ctx();
     master = ctx.createGain();
+    master.gain.value = clamp(volume, 0, 1) * 0.35;
+    filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1600;
+    filter.Q.value = 0.7;
     analyser = ctx.createAnalyser();
     analyser.fftSize = 256;
-    master.connect(analyser);
+    master.connect(filter);
+    filter.connect(analyser);
     analyser.connect(ctx.destination);
-    master.gain.value = clamp(volume, 0, 1) * 0.35;
     return ctx;
   };
 
@@ -30,7 +37,7 @@ export function createBgmController() {
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startAt);
       g.gain.setValueAtTime(0.0001, startAt);
-      g.gain.linearRampToValueAtTime(Math.max(0.0001, peak), startAt + 0.1);
+      g.gain.linearRampToValueAtTime(Math.max(0.0001, peak), startAt + 0.28);
       g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
       osc.connect(g);
       g.connect(master);
@@ -41,21 +48,21 @@ export function createBgmController() {
     }
   };
 
-  const playChord = () => {
+  const playPhrase = () => {
     try {
-      if (!ctx || !master) return;
+      if (!ctx || !master || !running) return;
+      const melody = [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63];
       const t = ctx.currentTime;
-      const notes: Array<{ f: number; type: OscillatorType; peak: number; dur: number; delay: number }> = [
-        { f: 130.81, type: 'sine', peak: 0.75, dur: 1.8, delay: 0 },
-        { f: 164.81, type: 'sine', peak: 0.65, dur: 1.6, delay: 0.08 },
-        { f: 196, type: 'triangle', peak: 0.6, dur: 1.4, delay: 0.16 },
-        { f: 261.63, type: 'sine', peak: 0.9, dur: 1.2, delay: 0.24 },
-      ];
-      notes.forEach((n) => {
-        playNote(n.f, t + n.delay, n.dur, n.peak, n.type);
-      });
-      // soft low pad
-      playNote(65.4, t, 2.2, 0.6, 'triangle');
+      const first = melody[step % 8];
+      const second = melody[(step + 1) % 8];
+      playNote(first, t, 2.4, 0.42, 'sine');
+      playNote(second, t + 0.35, 2.1, 0.34, 'sine');
+      if (step % 4 === 0) {
+        playNote(130.81, t + 0.05, 3.2, 0.28, 'triangle');
+        playNote(196, t + 0.12, 3.0, 0.22, 'triangle');
+        playNote(261.63, t + 0.2, 2.8, 0.2, 'triangle');
+      }
+      step += 2;
     } catch {
       // silent
     }
@@ -64,7 +71,7 @@ export function createBgmController() {
   const tick = () => {
     try {
       if (!ctx || !master || !running) return;
-      playChord();
+      playPhrase();
     } catch {
       // silent
     }
@@ -79,9 +86,9 @@ export function createBgmController() {
           void c.resume().catch(() => {});
         }
         running = true;
-        playChord();
+        playPhrase();
         if (!timer) {
-          timer = setInterval(tick, 1400);
+          timer = setInterval(tick, 1800);
         }
       } catch {
         // silent
@@ -94,7 +101,7 @@ export function createBgmController() {
           timer = null;
         }
         running = false;
-        if (master && ctx) {
+        if (master) {
           master.gain.value = 0;
         }
       } catch {

@@ -180,9 +180,9 @@ img {
   z-index: 20;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: rgba(255, 250, 241, 0.94);
-  padding: 10px 20px 10px 14px;
+  padding: 6px 16px 6px 8px;
   border-radius: 999px;
   box-shadow: var(--shadow-soft);
   border: 1px solid rgba(232, 207, 168, 0.7);
@@ -203,23 +203,26 @@ img {
 }
 
 .brand-avatar {
-  width: 38px;
-  height: 38px;
+  position: relative;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
-  border-radius: 50%;
   overflow: hidden;
-  background: #f6ead8;
-  border: 2px solid #f2cfa5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
   box-sizing: border-box;
 }
 
 .brand-avatar img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
+  position: absolute;
+  width: 210.53%;
+  height: 210.53%;
+  max-width: none;
+  left: -52.63%;
+  top: -13.16%;
+  object-fit: fill;
   display: block;
 }
 
@@ -230,7 +233,7 @@ img {
 }
 
 .brand-name {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--brown);
   letter-spacing: 0.5px;
@@ -1320,19 +1323,54 @@ img {
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(104px + env(safe-area-inset-bottom, 0px));
 }
 
+.intro-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-height: calc(100dvh - 132px - env(safe-area-inset-bottom, 0px));
+}
+
+.intro-head {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.intro-head img {
+  position: absolute;
+  width: 210.53%;
+  height: 210.53%;
+  max-width: none;
+  left: -52.63%;
+  top: -13.16%;
+  object-fit: fill;
+  display: block;
+}
+
 .intro-card {
   width: min(440px, 100%);
-  max-height: calc(100dvh - 132px - env(safe-area-inset-bottom, 0px));
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
   background: #fff9f0;
   border: 1px solid rgba(232, 207, 168, .85);
   border-radius: 28px;
   padding: 28px 24px;
-  text-align: center;
+  text-align: left;
+  align-items: stretch;
   box-shadow: 0 12px 40px rgba(91, 52, 23, .25);
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
 }
 
@@ -1341,6 +1379,8 @@ img {
   font-size: 28px;
   font-weight: 800;
   color: var(--brown);
+  text-align: center;
+  align-self: center;
 }
 
 .intro-card p,
@@ -1352,6 +1392,7 @@ img {
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
+  text-align: left;
 }
 
 .intro-done {
@@ -1365,14 +1406,15 @@ img {
   border: none;
   margin-top: 6px;
   cursor: pointer;
+  align-self: center;
 }
 
 @media (max-width: 767px) {
   .brand-pill {
-    top: 10px;
     left: 6px;
-    padding: 4px 7px 4px 5px;
-    gap: 3px;
+    top: 10px;
+    padding: 2px 4px;
+    gap: 2px;
   }
   .brand-star {
     width: 20px;
@@ -1380,15 +1422,11 @@ img {
     font-size: 12px;
   }
   .brand-avatar {
-    width: 20px;
-    height: 20px;
-  }
-  .brand-avatar img {
-    width: 19px;
-    height: 19px;
+    width: 26px;
+    height: 26px;
   }
   .brand-name {
-    font-size: 13px;
+    font-size: 12px;
   }
   .brand-sub {
     display: none;
@@ -1398,6 +1436,10 @@ img {
     top: 10px;
     right: 6px;
     gap: 6px;
+  }
+  .intro-head {
+    width: 84px;
+    height: 84px;
   }
   .top-round {
     width: 44px;
@@ -1769,10 +1811,10 @@ img {
     border: 0;
   }
   .brand-pill {
-    padding: 5px;
-    gap: 0;
     left: 4px;
     top: 10px;
+    padding: 3px;
+    gap: 0;
   }
   .brand-star {
     width: 22px;
@@ -1780,23 +1822,23 @@ img {
     font-size: 12px;
   }
   .brand-avatar {
-    width: 22px;
-    height: 22px;
-  }
-  .brand-avatar img {
-    width: 21px;
-    height: 21px;
+    width: 30px;
+    height: 30px;
   }
   .top-buttons {
     gap: 6px;
-    right: 4px;
+    right: 3px;
+  }
+  .intro-head {
+    width: 72px;
+    height: 72px;
   }
 }
 
 @media (max-width: 340px) {
   .brand-pill {
-    padding: 4px;
-    left: 3px;
+    left: 2px;
+    padding: 2px;
   }
   .brand-star {
     width: 18px;
@@ -1804,16 +1846,16 @@ img {
     font-size: 10px;
   }
   .brand-avatar {
-    width: 18px;
-    height: 18px;
-  }
-  .brand-avatar img {
-    width: 17px;
-    height: 17px;
+    width: 24px;
+    height: 24px;
   }
   .top-buttons {
     gap: 3px;
     right: 3px;
+  }
+  .intro-head {
+    width: 60px;
+    height: 60px;
   }
 }
 
