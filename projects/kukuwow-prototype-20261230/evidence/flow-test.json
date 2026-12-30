@@ -1,11 +1,11 @@
 {
-  "time": "2026-12-30T05:18:30.645Z",
-  "base": "http://127.0.0.1:8931/",
+  "time": "2026-12-30T05:22:26.741Z",
+  "base": "https://shen-yang-tw.github.io/ai-template/",
   "desktop": {
     "prodAfterTask": 1
   },
   "mobile": {
-    "dragFps": 60.2
+    "dragFps": 60.5
   },
   "results": [
     {
@@ -231,7 +231,7 @@
     {
       "name": "授權網址含 PKCE S256＋state＋key_label＋limit=5＋expiration=30-days",
       "ok": true,
-      "detail": "https://openrouter.ai/auth?callback_url=http%3A%2F%2F127.0.0.1%3A8931%2F&code_challenge=Ua"
+      "detail": "https://openrouter.ai/auth?callback_url=https%3A%2F%2Fshen-yang-tw.github.io%2Fai-template"
     },
     {
       "name": "取消連結會清除 PKCE",
@@ -331,7 +331,7 @@
     {
       "name": "植物卡顯示階段與天數，按澆水會更新時間並保存",
       "ok": true,
-      "detail": "watered=最近澆水：下午01:17"
+      "detail": "watered=最近澆水：下午01:21"
     },
     {
       "name": "室內盆栽紀錄卡可從盆栽檢視開啟（只文字）",
@@ -411,7 +411,7 @@
     {
       "name": "小精靈說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖）",
       "ok": true,
-      "detail": "half,closed"
+      "detail": "half,closed,open"
     },
     {
       "name": "小精靈也可單獨 360° 檢視（4 角度素材切換）",
@@ -456,7 +456,7 @@
     {
       "name": "PWA manifest 與 Service Worker 註冊成功",
       "ok": true,
-      "detail": "[{\"active\":true,\"scope\":\"http://127.0.0.1:8931/\"},\"酷酷窩 kukuwow\"]"
+      "detail": "[{\"active\":true,\"scope\":\"https://shen-yang-tw.github.io/ai-template/\"},\"酷酷窩 kukuwow\"]"
     },
     {
       "name": "離線提示條出現與消失",
@@ -501,7 +501,7 @@
     {
       "name": "手機拖曳旋轉 FPS ≥45",
       "ok": true,
-      "detail": "60.2 fps"
+      "detail": "60.5 fps"
     },
     {
       "name": "手機呼叫小精靈後用底部輸入框聊天有回應",
@@ -541,7 +541,7 @@
     {
       "name": "小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏",
       "ok": true,
-      "detail": "{\"top\":155,\"vh\":900,\"bubble\":\"偷偷去看看他們在做什麼～\"}"
+      "detail": "{\"top\":157,\"vh\":900,\"bubble\":\"偷偷去看看他們在做什麼～\"}"
     },
     {
       "name": "無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）",

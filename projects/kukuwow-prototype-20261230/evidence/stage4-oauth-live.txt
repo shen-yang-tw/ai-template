@@ -1,10 +1,10 @@
 === 第四階段 OAuth 官方頁與 curl 實測 ===
-時間：2026-12-30T05:06:55.105Z
+時間：2026-12-30T05:23:52.377Z
 網址：https://shen-yang-tw.github.io/ai-template/
-授權 URL：https://openrouter.ai/auth?callback_url=https%3A%2F%2Fshen-yang-tw.github.io%2Fai-template%2F&code_challenge=m21FaqC58gdUy5nYV59xaIVyFHGzBRWLmU8-za2b72Y&code_challenge_method=S256&state=8A_jYwkUBdVzv8TvUlvA4KmAJ0n1bCAE&key_label=Kukuwow+Home&limit=5&expiration=30-days
-授權參數：{"callback_url":"https://shen-yang-tw.github.io/ai-template/","code_challenge":"m21FaqC58gdUy5nYV59xaIVyFHGzBRWLmU8-za2b72Y","code_challenge_method":"S256","state":"8A_jYwkUBdVzv8TvUlvA4KmAJ0n1bCAE","key_label":"Kukuwow Home","limit":"5","expiration":"30-days"}
+授權 URL：https://openrouter.ai/auth?callback_url=https%3A%2F%2Fshen-yang-tw.github.io%2Fai-template%2F&code_challenge=8_K7tHsMUfcxHn-0mZMNcEQGEwPc5x5aFCKxn9E7Zl0&code_challenge_method=S256&state=zwzsjMyBrHtf3_qI_eAS5c-MK5oQ0fPG&key_label=Kukuwow+Home&limit=5&expiration=30-days
+授權參數：{"callback_url":"https://shen-yang-tw.github.io/ai-template/","code_challenge":"8_K7tHsMUfcxHn-0mZMNcEQGEwPc5x5aFCKxn9E7Zl0","code_challenge_method":"S256","state":"zwzsjMyBrHtf3_qI_eAS5c-MK5oQ0fPG","key_label":"Kukuwow Home","limit":"5","expiration":"30-days"}
 動態示範完成 data-demo-done：true
-導向官方頁：https://openrouter.ai/sign-up?redirect_url=https%3A%2F%2Fopenrouter.ai%2Fauth%3Fcallback_url%3Dhttps%253A%252F%252Fshen-yang-tw.github.io%252Fai-template%252F%26code_challenge%3Dm21FaqC58gdUy5nYV59xaIVyFHGzBRWLmU8-za2b72Y%26code_challenge_method%3DS256%26state%3D8A_jYwkUBdVzv8TvUlvA4KmAJ0n1bCAE%26key_label%3DKukuwow%2BHome%26limit%3D5%26expiration%3D30-days
+導向官方頁：https://openrouter.ai/sign-up?redirect_url=https%3A%2F%2Fopenrouter.ai%2Fauth%3Fcallback_url%3Dhttps%253A%252F%252Fshen-yang-tw.github.io%252Fai-template%252F%26code_challenge%3D8_K7tHsMUfcxHn-0mZMNcEQGEwPc5x5aFCKxn9E7Zl0%26code_challenge_method%3DS256%26state%3DzwzsjMyBrHtf3_qI_eAS5c-MK5oQ0fPG%26key_label%3DKukuwow%2BHome%26limit%3D5%26expiration%3D30-days
 官方頁標題：Sign Up | OpenRouter
 官方頁內容摘要：Skip to content | Search | ⌘ | K | Models | Rankings | Ori | Docs | Chat | Universe 2026 | Pricing | Talk to sales | Sign in | Sign up | OpenRouter Universe 2026: your year in tokens. | Enter | Dismiss | Sign Up | or | First name | Optional | Last name | Optional | Email address | Password | I agree to the Terms of Service, Privacy Policy, and Model Terms. | Continue | Already have an account? | S
 官方頁截圖：screenshots/stage4-oauth-official.png
@@ -12,36 +12,36 @@
 --- curl 原始回應 ---
 ## OPTIONS /api/v1/auth/keys (Origin https://shen-yang-tw.github.io)
 HTTP/2 204 
-date: Wed, 30 Dec 2026 05:06:54 GMT
+date: Wed, 30 Dec 2026 05:23:52 GMT
 access-control-allow-origin: *
 vary: Access-Control-Request-Headers
 access-control-allow-headers: Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,If-Range,Range,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3
 access-control-allow-methods: GET,OPTIONS,PATCH,DELETE,POST,PUT
 access-control-expose-headers: WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range
-set-cookie: __cf_bm=Bntplaqn3u24Iepedm536qeDob9Ux8xTCUDFmszIpeg-1798607214.7912023-1.0.1.1-apfoOnKrICBWNJDOjqQ0HoNelSJRDuPZ1vm_IKeg7H7uh0r7.LJXh.Jxb9RECKqiVeUVQvkeeK1x356aBpvnvnm5m7sf4pKPgqGZkEz1s15VZpLKT_nsMzbfzCk.xVVn; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:36:54 GMT
+set-cookie: __cf_bm=nAxPrYnXfaUmSKB1Z3ylZ1nYpeaOCyaP7kpbzL.0D6k-1798608232.0359428-1.0.1.1-Mt28EH5_bPpSW6ejAyRUOSAIhc_gUWKrBQ3dKoEbJ5NL1yPXiQ5HxAoxSN3UwPOoJn5NpLx9.qDooRhPNdgU9XaaUtwd1aA.v1IoeP5U8.o3ONrsA0U8sPES2Mz4AUBr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:53:52 GMT
 permissions-policy: payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com" "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
 referrer-policy: no-referrer, strict-origin-when-cross-origin
 x-content-type-options: nosniff
 strict-transport-security: max-age=63072000; includeSubDomains
 server: cloudflare
-cf-ray: a71e84946a6b90d7-TPE
+cf-ray: a71e9d6a3c6f80a4-TPE
 alt-svc: h3=":443"; ma=86400
 
 
 ## POST /api/v1/auth/keys (fake code → expect 400 Invalid code, CORS *)
 HTTP/2 400 
-date: Wed, 30 Dec 2026 05:06:54 GMT
+date: Wed, 30 Dec 2026 05:23:52 GMT
 content-type: application/json
 access-control-allow-origin: *
 access-control-expose-headers: WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range
 x-openrouter-error-origin: client
-set-cookie: __cf_bm=oBl_91nri2kw3x96fnmF9muFn650OfReNW.cGYNUjnQ-1798607214.8357944-1.0.1.1-b65TTDzCSS8tARCtDZYPYT2PpPzGCnPPUcAy3JV_d2IUhrVm7TrJEJQrsaeIpioZPvKDAm1l4vGl1XWj_ajdMJchlBi8wkQU_vCqEWZ8XPSe6pxehjsG1ORrxYNKKcOn; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:36:54 GMT
+set-cookie: __cf_bm=es2ARE5x1DVDFtLsGSxwAYN7DNWiQ6tPzAydj4fRsiI-1798608232.0859575-1.0.1.1-us_3rDjVoZjnKJ8TkxdfLmjhFRFz9KN5UdImNu0pm.Ry1SHJ8Usg6HGYmHRSb1P9WiT.QyFm8EnsgRy9EFCJQKKYJr3NrheNAawD3kOjcsGOO0__6tiimbzX84gwV85i; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:53:52 GMT
 permissions-policy: payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com" "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
 referrer-policy: no-referrer, strict-origin-when-cross-origin
 x-content-type-options: nosniff
 strict-transport-security: max-age=63072000; includeSubDomains
 server: cloudflare
-cf-ray: a71e8494bdc93cae-TPE
+cf-ray: a71e9d6a8dce1031-TPE
 alt-svc: h3=":443"; ma=86400
 
 {"error":{"message":"Invalid code","code":400}}

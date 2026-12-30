@@ -876,7 +876,7 @@ export default function KukuwowHome() {
                       : 'Please reply with only: Linked OK',
                 },
               ],
-              maxTokens: 20,
+              maxTokens: 64,
               timeoutMs: 20000,
             });
             if (res.ok && res.text) {
@@ -1151,7 +1151,7 @@ export default function KukuwowHome() {
           apiKey: keyNow,
           model: aiModelSlugRef.current || AUTO_MODEL,
           messages,
-          maxTokens: 220,
+          maxTokens: 512,
         });
         if (res.ok && res.text) {
           setTargetBubble(id, `${translate(langRef.current, 'chatAiLabel')}：${res.text}`);
@@ -1532,7 +1532,7 @@ export default function KukuwowHome() {
         ];
         const model = aiModelSlugRef.current || AUTO_MODEL;
         void (async () => {
-          const res = await runChatCompletion({ apiKey: keyNow, model, messages, maxTokens: 220 });
+          const res = await runChatCompletion({ apiKey: keyNow, model, messages, maxTokens: 512 });
           if (res.ok && res.text) {
             setBubble(`${translate(langRef.current, 'spriteChatAiBadge')}：${res.text}`);
             scheduleSpriteHide(replyHideMsRef.current);
@@ -1725,10 +1725,10 @@ export default function KukuwowHome() {
         { role: 'system', content: taskPrompt(langNow) },
         { role: 'user', content: text },
       ];
-      let res = await runChatCompletion({ apiKey: key, model: baseModel, messages, maxTokens: 400 });
+      let res = await runChatCompletion({ apiKey: key, model: baseModel, messages, maxTokens: 512 });
       let usedModel = baseModel;
       if (!res.ok && res.kind === 'rate_limit' && baseModel !== AUTO_MODEL) {
-        res = await runChatCompletion({ apiKey: key, model: AUTO_MODEL, messages, maxTokens: 400 });
+        res = await runChatCompletion({ apiKey: key, model: AUTO_MODEL, messages, maxTokens: 512 });
         usedModel = AUTO_MODEL;
         if (res.ok) showToast(translate(langRef.current, 'aiFallbackTried'));
       }
