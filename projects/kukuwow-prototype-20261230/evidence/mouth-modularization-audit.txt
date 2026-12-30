@@ -9,8 +9,8 @@
 
 ## 2. 目前是否模組化？
 - 邏輯模組（src/lib/）：12 個檔案 — audio.ts, characters.ts, dlp.ts, festival.ts, garden.ts, i18n.ts, intent.ts, life.ts, openrouter.ts, pets.ts, scenes.ts, storage.ts
-- UI 元件 src/components/KukuwowHome.tsx：2980 行
-- UI 元件 src/components/GameWorld.tsx：968 行
+- UI 元件 src/components/KukuwowHome.tsx：3010 行
+- UI 元件 src/components/GameWorld.tsx：970 行
 - UI 元件 src/components/ServiceWorkerRegister.tsx：24 行
 - 結論：**部分模組化**。純邏輯（意圖分類、節日、種植、寵物、角色、場景資料、AI OAuth、DLP、音效、i18n、儲存）已拆成 src/lib 模組；五場景互動 UI 已拆為 GameWorld.tsx。但主要控制器 KukuwowHome.tsx 仍集中任務流程、控制卡、模型卡、個人化、AI 帳號、對話路由與隱私資料狀態，尚未完全拆成場景／角色／任務各自獨立元件（尚未達到完整模組化，列後續重構）。
 

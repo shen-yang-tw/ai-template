@@ -197,3 +197,56 @@
 - 換衣服以選項紀錄與狀態／台詞呈現，分層圖層換裝列後續；`?clock=HH`／`?day=N` 僅為測試與截圖輔助鉤。
 - Service Worker 同來源快取、跨來源 API 不攔截；CSP 雙軌（伺服器標頭＋meta，Next hydration 需 `'unsafe-inline'`）；DLP Fail-Closed；音效沿用 Web Audio 合成、預設關閉。
 - 目前狀態：第二階段完成；下一輪建議：①實機 iOS/Android 5 分鐘驗收（安裝 PWA、離線、語音、音效、OpenRouter 真金鑰授權）；②真實金鑰補測 OAuth 與模型回應；③下一階段做分層角色／個人化素材與換裝圖層、雲端帳號同步。
+
+---
+
+# 第三階段（12 項修正，2026-12-30）— 總帳更新
+
+> 依使用者第三階段 12 項修正要求執行；規格見 `SDD-STAGE3.md` v1.1（96 PASS）。目前狀態：**第三階段已完成（規格 96 PASS／驗收 94 PASS／交付 94 PASS），推送部署並對部署站完成 75/75 實測**。
+
+## 十二、第三階段角色與派工證據
+- 開工前重新執行 preflight_registry_check／supervisor_selection_check／supervisor_strength_check／supervisor_preference_check → 全 PASS（沿用登記：工廠監督者 `openrouter/qwen/qwen3.8-flash`、專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`、工人 `opencode/deepseek-v4.1-flash-free`）。
+- SDD 撰寫：**專案監督者**撰寫 `SDD-STAGE3.md`（v1.0→依退回意見修正 v1.1）。
+- 規格閘門評分：**96 PASS**（門檻 ≥95；工廠監督者 Qwen：初評 91 FAIL 會話 `ses_d3b6d0a78ffeOmpmkWVRA7Lfxp` → 複評 96 PASS 會話 `ses_d3b6b7ea3ffe9ybqzqdPUFxaWh`；`evidence/stage3-spec-score-qwen.json`、`stage3-spec-score-qwen-v1.1.json`）。
+- 可派工：是。
+- 派工閘門 Stage 3：**通過**。工人 #3 `opencode/deepseek-v4.1-flash-free` 子會話 `ses_d3b6a05beffeqTkdoLxtRxH6y2`（cost 0）建立 `src/lib/intent.ts`、`festival.ts`、`garden.ts`、`pets.ts` 與 `scripts/unit/{intent,festival,garden,pets}.test.ts`（`evidence/worker-stage3.json`）；單元測試總計 68/68 PASS。工人完整版本／會話：#1 `opencode/deepseek-v4.1-flash-free` `ses_d3d64fe09ffe9xwVecMfYpGwtK`（骨架，cost 0.000676）、#2 同模型 `ses_d3d407185ffe1k2wHqkkgxwkJn`（Stage2 life/dlp，cost 0.001263）、#3 同模型 `ses_d3b6a05beffeqTkdoLxtRxH6y2`（Stage3 四模組，cost 0）。美術：#1–5 客廳/廚房/男女角色/貓狗由 `openrouter/sourceful/riverflow-v2.7-pro` 生成；臥室/浴室/庭院在圖像額度用盡後由專案監督者以 `scripts/make_scenes.py` SVG 水彩向量風產生（已明列限制）。
+
+## 十三、第三階段驗證與三閘門評分
+### 13.1 派工閘門：通過（見上）
+### 13.2 驗收閘門
+- e2e：**75／75 PASS**，直接對部署站 `https://shen-yang-tw.github.io/ai-template/` 實跑（`evidence/flow-test.txt`、`flow-test.json`：console 0、非 mock HTTP 錯誤 0、第三方網域 0；桌面 1440×900＋手機 390×844）。
+- 單元測試：**68／68 PASS**（`evidence/unit-test.txt`：intent/festival/garden/pets/life/dlp）。
+- 型別／建置：`tsc --noEmit` EXIT 0（`evidence/typecheck-stage3.txt`）、`npm run build` PASS（`evidence/next-build-stage3.txt`）。
+- 效能：4G 冷啟動首屏 **2865ms** ≤3000ms、FPS **60.0** ≥50（`evidence/perf.json`）；手機拖曳旋轉 60.1 fps。
+- 夜景亮度：night/day=**0.990**（場景 0.985）≥0.88（`evidence/night-brightness.txt`）；360 接縫：五角度無黑邊、359°/0° 相似度 **0.9680** ≥0.95（`evidence/seam-check.txt`）。
+- 語言偵測：`scripts/lang-e2e.mjs` 對部署站以 `--lang=zh-TW`／`en-US` 全 PASS（`evidence/lang-check.txt`、截圖 `lang-zh/en-390x844.png`）。
+- 弱掃：npm audit 0、靜態掃描 0（`evidence/security-scan.txt`）。
+- 全廠與交付：`full_factory_gate.py` PASS、`frontend_stack_check.py` PASS、`hardgate_check.py` PASS、`server_keepalive_check.py` PASS、`run_all_gates.py` **11／11 PASS**（`evidence/run-all-gates-stage3.txt`）；手機通知實送（`factory/evidence/phone-notify.log` 本階段最新紀錄）。
+- 部署：GitHub Pages HTTP 200、所有新素材 200（`evidence/deploy-check.txt`）；最終部署 run 見報告。
+- 第 11 項誠實審計：`evidence/mouth-modularization-audit.txt`——嘴巴不會動（未實作）；部分模組化（12 lib + GameWorld.tsx，KukuwowHome.tsx 仍大）。
+- 工廠監督者獨立評分：初評 **89 FAIL**（會話 `ses_d3b488ec1ffeNNjloIxf8WP3VB`，原因：文件未更新、缺 stage3 閘門／通知留檔、手機泡泡裁切、demo 字幕遮庭院熱點、SVG 美術落差）；已修正文件、補閘門與通知、改固定泡泡並清除重疊、demo 隱藏庭院互動層後送複評：**94 PASS**（目標 38/40、品質 18/20、驗證 18/20、合規 20/20；會話 `ses_d3b3bc9d4ffer9E6yXEvU6TOPc`，`evidence/stage3-acceptance-score-qwen-v2.json`）。
+- 複評剩餘扣分僅為已揭露限制：無實機／音效聽感（-2）、SVG 三場景美術落差（-2）、perf 證據 base 為本機（-1）。
+
+### 13.3 交付閘門
+- 交付評分（工廠監督者 Qwen 獨立評分，非工人）：**94 PASS**（目標 38/40、品質 18/20、驗證 18/20、合規 20/20；L2 門檻 ≥93）。會話 `ses_d3b3b3f75ffe6fSUPgtIY30PzK`；證據 `evidence/stage3-delivery-score-qwen.json`。評分者自行實查：部署站 HTTP 200、flow-test base 為部署站且 75/75、語言雙語 PASS、單元 68/68、弱掃 0、run_all_gates 11/11、通知 2026-12-30T10:25:22 status=200、PID 3378863 常駐。扣分：嘴巴靜態＋KukuwowHome 3010 行未重構（-2）、文件數字微差（-2，已修正 seam=0.9680、行數=3010）、perf base 為本機且無實機（-2）。
+
+### 13.4 第三階段退回重做紀錄
+1. `指令不清`：SDD-STAGE3 初評 91 FAIL → v1.1 補齊量化規則／測試鉤／鏡像接縫量測 → 96 PASS。
+2. `模型能力／UI`：手機泡泡裁切（改固定上方中央、切換對象清除小精靈泡泡）、demo 字幕遮庭院熱點（demo 時隱藏庭院互動層）、互動卡關閉鈕 34px（統一 44px）、`help` 請求「一起準備下午茶」誤判聊天（改直接 startTaskRef）→ 修正後 75/75 PASS。
+3. `效能`：首輪 4G 3381ms 超標 → 壓縮素材＋預載關鍵圖＋縮 sprite → 2865–2884ms（3 次）PASS。
+4. `驗證`：語言測試發現 `html lang` 未同步 → 新增效果同步；部署站首次上線為舊版被複評退回（第二階段經驗）→ 本階段每次修正皆 commit/push 部署後才對部署站實跑 e2e／語言實測。
+5. `合規`：全廠密鑰掃描 fixture 誤報已修正；CSP／DLP／隱私鏈沿用並重測。
+
+## 十四、第三階段預設值、限制與後續
+- 誠實回報：人物與小精靈**嘴巴不會動**（無嘴型圖層／同步動畫，單張靜態圖）；以對話泡泡＋小精靈飛到中央放大點頭／彈跳、人物起身轉正面呈現。**部分模組化**：邏輯已拆 12 lib 模組、場景 UI 拆 GameWorld.tsx，但 KukuwowHome.tsx 仍集中主控（未完整拆成場景／角色／任務元件）。
+- 美術：臥室／浴室／庭院因圖像生成額度用盡改 SVG 水彩向量（細節較簡化）；已揭露為限制。
+- 360° 為鏡像接續寬景近似（非真 3D，180° 鏡像視角）；鏡像接縫像素檢查通過。
+- 節日以 Intl 農曆換算支援中秋／春節／元宵／端午／七夕＋聖誕／元旦；測試鉤 `?clock`、`?day`、`?gardenDay`、`?date`、`?ambient`、`?spriteHide` 僅供測試與截圖。
+- 無實機手機／Safari、OpenRouter 僅 CDP mock 無真金鑰、音效僅狀態驗證（headless）皆已於報告列明。
+- 下一輪建議：①實機 5 分鐘驗收（PWA 安裝、離線、語音、音效、OpenRouter 真金鑰授權）；②補嘴型／表情分層與更多造型、完整模組化重構；③自動化與企業串接。
+
+## 十五、第三階段備份與交付證據
+- Git commits：`9eeac4a`（第三階段初版）、`d06f509`（素材壓縮／預載效能）、`7397b33`（手機泡泡／demo 遮擋修正）、後續文件 commit；已推送 `origin/main`。
+- GitHub Pages：https://shen-yang-tw.github.io/ai-template/ （push main 自動部署；`evidence/flow-test.json` base 為 Pages 網址且 75/75 PASS；`evidence/lang-check.txt` 為 Pages 實測）；`screenshots/` 60+ 張（含必附 `desktop-1440x900.png`、`mobile-390x844.png` 與 12 項證據截圖）。
+- 本機伺服器：`http://192.168.72.119:8931/`（`setsid nohup python3 scripts/serve.py 8931 0.0.0.0`，PID `3378863`，日誌 `/tmp/opencode/kukuwow-proto.log`，keepalive PASS）。
+- 還原方式：`git revert` 上一 commit 或 GitHub Actions 重部署上一版＋重啟 `scripts/serve.py`；本機資料清除用「我會什麼」→「刪除我的全部資料」兩段確認。

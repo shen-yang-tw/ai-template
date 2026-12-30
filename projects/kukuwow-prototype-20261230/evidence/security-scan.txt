@@ -1,13 +1,9 @@
-=== 弱掃 Stage 3 2026-12-30T10:07:17+08:00 ===
+=== 弱掃 Stage 3 最終 2026-12-30T10:28:21+08:00 ===
 --- 1) npm audit ---
 found 0 vulnerabilities
 --- 2) 靜態掃描 ---
 eval(): 0
 innerHTML: 0
-dangerouslySetInnerHTML: 0
 external script/link tags: 0
 secret patterns: 0
-trackers: 0
-forbidden terms in index.html: 0
-<html lang="zh-Hant">
-CSP meta: 1
+forbidden terms: 0

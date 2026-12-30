@@ -92,3 +92,30 @@
 - Workflow `Deploy 酷酷窩原型 to GitHub Pages` 最終 run `52575624687` 成功（commit `e323e93`，Next 16 靜態輸出上傳部署；前次 run `52573582619` 為第二階段初版，已由最終版取代）。
 - `https://shen-yang-tw.github.io/ai-template/` HTTP 200；HTML／CSS／JS／room.webp／sprite.webp／icon-192.png／manifest.webmanifest／sw.js 皆 200（`evidence/deploy-check.txt`；`evidence/deploy-dom.txt`）。
 - 部署站 Chrome headless 390×844 檢查（`evidence/deploy-dom.txt`，`?clock=23`）：`data-period=night`、生活狀態牌顯示夜晚、點角色 bubble 為夜晚台詞「夜深了，我把燈調柔一點剛剛好。」、互動卡出現、換衣服 toast rect y=138..170 不與任務板 y=61..117 重疊、CSP meta 存在、manifest 可讀（酷酷窩、2 icons）、Service Worker 啟用且 scope 為 `https://shen-yang-tw.github.io/ai-template/`、無水平溢出、console 0 錯誤、HTTP 錯誤 0。
+
+---
+
+## 8. 第三階段（12 項修正）測試與實跑結果（2026-12-30）
+
+> 對應 `SDD-STAGE3.md` v1.1（規格 96 PASS）。舊第二階段 e2e 已由第三階段整合版 `scripts/e2e.mjs` 取代（覆蓋核心回歸＋新 12 項）。
+
+### 8.1 指令與結果
+- `node scripts/e2e.mjs`（本機）與 `E2E_URL=https://shen-yang-tw.github.io/ai-template/ node scripts/e2e.mjs`（部署站）：**75／75 PASS**（`evidence/flow-test.txt`、`flow-test.json`；console 0、非 mock HTTP 錯誤 0、第三方網域 0；桌面 1440×900＋手機 390×844）。
+- `node --test scripts/unit/*.test.ts`：**68／68 PASS**（`evidence/unit-test.txt`；life/dlp/intent/festival/garden/pets）。
+- `npx tsc --noEmit` EXIT_CODE=0（`evidence/typecheck-stage3.txt`）；`npm run build` PASS（`evidence/next-build-stage3.txt`）。
+- `node scripts/perf-check.mjs`：4G（1.6Mbps/150ms）冷啟動首屏 **2865ms** ≤3000、FPS **60.0** ≥50（`evidence/perf.json`）。
+- `python3 scripts/brightness-check.py`：night/day = **0.990**（場景 0.985）≥0.88（`evidence/night-brightness.txt`）。
+- `python3 scripts/seam-check.py`：五角度無黑邊、359° vs 0° 相似度 **0.9680** ≥0.95（`evidence/seam-check.txt`）。
+- `node scripts/lang-e2e.mjs <url>`：zh-TW 與 en-US 全新 Chrome 設定檔，navigator.language／html lang／placeholder／呼叫按鈕／5 場景按鈕／kw_lang=null 全部 PASS；截圖 `screenshots/lang-zh-390x844.png`、`lang-en-390x844.png`（`evidence/lang-check.txt`）。
+- `node scripts/mouth-modularization-audit.mjs`：如實輸出「嘴巴不會動、部分模組化」（`evidence/mouth-modularization-audit.txt`）。
+- 弱掃：npm audit 0、靜態掃描 0（`evidence/security-scan.txt`）；`full_factory_gate.py`、`frontend_stack_check.py`、`hardgate_check.py`、`run_all_gates.py` 全 PASS；手機通知實送（`factory/evidence/phone-notify.log`）。
+
+### 8.2 e2e 75 項覆蓋摘要
+- 基礎／第 2、3、7 項：demo 顯示→跳過後精靈隱藏、唯一輸入框 1 個、無 chat-input、呼叫按鈕→飛到中央放大說話、回覆後 `?spriteHide=600` 自動隱藏、一男一女在場、精靈正面朝前、`?ambient=2` 短暫飛過上方不擋中央並自動消失。
+- 第 1 項：你是誰→自我介紹不成品／不出選項卡；幫我→意圖澄清卡可選聊天或交辦；幫我整理昨天的檔案→完整任務（複述、選項卡、暫停/繼續、換模型、完成成品）；已連結＋mock OpenRouter：一般聊天真呼叫 chat/completions 回 AI 回覆且不成品、你是誰仍本地回答不呼叫、真實 AI 任務成品含 AI 內容。
+- 第 4 項：人物點擊 responding＋transform 改變＋bubble＋唯一輸入框切換對象；人物卡片無 input/textarea 且看狀態／換衣服／一起做事有效；貓 meow／狗 bark 音效事件＋log＋文字；底部對話寵物回覆喵／汪；植物卡顯示種類／階段／天數／澆水；池塘投石 startled（koi×2/turtle/ripple/msg/splash）＋餵魚 feeding；涼亭喝茶＋親密度+1。
+- 第 5、6 項：夜景樣式檢查＋亮度腳本 PASS；音效 playing/running ↔ hidden/pagehide paused/suspended ↔ visible/pageshow playing/running。
+- 第 8 項：五場景切換與背景載入、浴室無人其餘兩人、場景箭頭循環；中秋/聖誕節日活動與平日無旗幟；花圃播種→localStorage→改 plantedAt 6 天前重載不用 hook 自動開花→澆水；涼亭／池塘。
+- 第 9 項：場景列切換；pointer 旋轉 0/90/180/270/359/0 截圖＋seam-check；手機 CDP 觸控滑動角度 29°、拖曳 FPS 60.1。
+- 帳號／隱私／PWA 回歸：OAuth PKCE URL 與 mock 回跳換金鑰／verifier 刪除／URL 清理／金鑰不顯示；匯出含花圃／profile 不含金鑰；刪除兩段確認清空 kw_* 並重置場景與對話；PWA manifest/SW active；離線提示條。
+- 手機：主畫面唯一輸入框、精靈隱藏、所有主要元件在視窗內且按鈕 ≥44px、無水平溢出；庭院所有熱點在視窗內；意圖卡／呼叫精靈／寵物／人物／種子卡／植物卡皆手機實測與截圖。
