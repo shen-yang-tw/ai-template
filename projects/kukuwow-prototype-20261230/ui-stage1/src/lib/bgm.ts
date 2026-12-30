@@ -18,7 +18,7 @@ export function createBgmController() {
     analyser.fftSize = 256;
     master.connect(analyser);
     analyser.connect(ctx.destination);
-    master.gain.value = clamp(volume, 0, 1) * 0.22;
+    master.gain.value = clamp(volume, 0, 1) * 0.35;
     return ctx;
   };
 
@@ -46,16 +46,16 @@ export function createBgmController() {
       if (!ctx || !master) return;
       const t = ctx.currentTime;
       const notes: Array<{ f: number; type: OscillatorType; peak: number; dur: number; delay: number }> = [
-        { f: 130.81, type: 'sine', peak: 0.55, dur: 1.8, delay: 0 },
-        { f: 164.81, type: 'sine', peak: 0.5, dur: 1.6, delay: 0.08 },
-        { f: 196, type: 'triangle', peak: 0.45, dur: 1.4, delay: 0.16 },
-        { f: 261.63, type: 'sine', peak: 0.8, dur: 1.2, delay: 0.24 },
+        { f: 130.81, type: 'sine', peak: 0.75, dur: 1.8, delay: 0 },
+        { f: 164.81, type: 'sine', peak: 0.65, dur: 1.6, delay: 0.08 },
+        { f: 196, type: 'triangle', peak: 0.6, dur: 1.4, delay: 0.16 },
+        { f: 261.63, type: 'sine', peak: 0.9, dur: 1.2, delay: 0.24 },
       ];
       notes.forEach((n) => {
         playNote(n.f, t + n.delay, n.dur, n.peak, n.type);
       });
       // soft low pad
-      playNote(130.81 / 2, t, 1.8, 0.45, 'triangle');
+      playNote(65.4, t, 2.2, 0.6, 'triangle');
     } catch {
       // silent
     }
@@ -74,6 +74,7 @@ export function createBgmController() {
     start() {
       try {
         const c = ensure();
+        if (master) master.gain.value = clamp(volume, 0, 1) * 0.35;
         if (c.state === 'suspended') {
           void c.resume().catch(() => {});
         }
@@ -93,8 +94,8 @@ export function createBgmController() {
           timer = null;
         }
         running = false;
-        if (ctx) {
-          void ctx.suspend().catch(() => {});
+        if (master && ctx) {
+          master.gain.value = 0;
         }
       } catch {
         // silent
@@ -104,7 +105,7 @@ export function createBgmController() {
       try {
         volume = clamp(v, 0, 1);
         if (master) {
-          master.gain.value = clamp(volume, 0, 1) * 0.22;
+          master.gain.value = clamp(volume, 0, 1) * 0.35;
         }
       } catch {
         // silent

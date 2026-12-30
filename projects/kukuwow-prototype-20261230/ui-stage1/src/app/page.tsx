@@ -194,6 +194,7 @@ export default function Home() {
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
+  const userMutedRef = useRef(false);
 
   const showHint = (text: string) => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -230,6 +231,15 @@ export default function Home() {
     }
   };
 
+  const handleFirstGesture = (e: React.PointerEvent) => {
+    const t = e.target as HTMLElement | null;
+    if (t && t.closest && t.closest('[data-testid="sound-btn"]')) return;
+    if (!soundOn && !userMutedRef.current) {
+      startMusic();
+      setSoundOn(true);
+    }
+  };
+
   useEffect(() => {
     return () => {
       try {
@@ -252,6 +262,7 @@ export default function Home() {
     (window as unknown as { __kwBgmDebug?: () => unknown }).__kwBgmDebug = () => ({
       soundOn,
       musicOn,
+      userMuted: userMutedRef.current,
       ...(bgmRef.current?.getState?.() ?? { ctxState: 'none', running: false, volume: 0, masterGain: 0, level: 0 }),
     });
   }, [soundOn, musicOn, volume]);
@@ -407,7 +418,7 @@ export default function Home() {
   };
 
   return (
-    <main className="scene-root" data-music={musicOn ? 'on' : 'off'}>
+    <main className="scene-root" data-music={musicOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
       <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : '背景音樂已關閉'}</span>
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label="開場文字">
@@ -450,10 +461,10 @@ export default function Home() {
       </div>
 
       <div className="brand-pill" data-testid="brand-pill">
-        <div className="brand-star" aria-hidden="true">✦</div>
+        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/sprite.webp`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
-          <span className="brand-sub">動畫小樣原型</span>
+          <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
       </div>
       <div className="top-buttons" aria-label="頂部功能">
@@ -467,9 +478,13 @@ export default function Home() {
             if (!soundOn) {
               startMusic();
               setSoundOn(true);
+              userMutedRef.current = false;
+              showHint('背景音樂已開啟');
             } else {
               stopMusic();
               setSoundOn(false);
+              userMutedRef.current = true;
+              showHint('背景音樂已關閉');
             }
           }}
         >
