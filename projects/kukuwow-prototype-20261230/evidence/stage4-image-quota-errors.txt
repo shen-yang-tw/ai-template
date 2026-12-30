@@ -1,0 +1,13 @@
+=== 第四階段免費圖像生成額度與失敗原始錯誤紀錄 ===
+1) openrouter/bytedance-seed/seedream-5-5（免費圖像模型，成功產出客廳 4 向、臥室 4 向、廚房 front/left 後額度耗盡）
+   原始錯誤：Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/... $5.06 of $5.00 used; does not reset. Limit: Per-API key limit.
+   金鑰資訊：GET https://openrouter.ai/api/v1/key → limit=5, limit_remaining=0.336781686, usage=4.663218314（隨後圖像呼叫使 spend 達 $5.06，限额 US$5）
+2) opencode/muse-image-2.0 → Image request failed: Invalid credential
+3) opencode/seedream-5.5 → Image request failed: Invalid credential
+4) Stable Horde 匿名佇列（aihorde.net）→ queue ~990 / wait_time ~1450s，140s 逾時未完成（非失敗，時間不足）
+5) Pollinations 免費端點 image.pollinations.ai → 402 FREE_LIMIT：Free limit reached: 1 image every 45 seconds per network（重試後成功取得背景）
+6) Hugging Face 免費 Space：
+   - adi123423jjjz/fast-anime-art：成功（浴室/庭院部分方向，約 150–210s/張）
+   - black-forest-labs/FLUX.1-schnell：成功 4 張後 ZeroGPU 配額用盡；原始錯誤：You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota
+   - Hugging Face Hub 匿名 API 限流原始錯誤：429 Too Many Requests: you have reached your 'api' rate limit. Retry after 124 seconds (0/500 requests remaining in current 300s window).
+7) 結論：付費圖像模型未使用（付費只保留給監督者之文字評分）；全部圖像來源為免費模型/免費端點 + 程式水彩風格物件替代（已於交付報告限制節誠實揭露）。

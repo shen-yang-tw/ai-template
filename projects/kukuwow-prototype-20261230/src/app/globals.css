@@ -2319,10 +2319,6 @@ input:focus-visible {
   -webkit-user-drag: none;
 }
 
-.scene-tile-mirror {
-  transform: scaleX(-1);
-}
-
 /* 夜景：只在窗戶與燈具做局部細節，不用全螢幕深色遮罩 */
 .window-tint {
   position: absolute;
@@ -3591,3 +3587,675 @@ input:focus-visible {
     padding: 8px 11px;
   }
 }
+
+
+/* ============================================================
+   Stage 4：真 4 方向 360、獨立物件圖層、嘴型、物件/盆栽檢視、
+   demo 視窗風暴、OAuth 引導動畫、工程師模式、AI 引導
+   ============================================================ */
+.scene-dir {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+  transition: opacity 0.06s linear;
+}
+.scene-dir img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.scene-world .scene-dir[data-dir='front'] img,
+.scene-world .scene-dir[data-dir='right'] img,
+.scene-world .scene-dir[data-dir='back'] img,
+.scene-world .scene-dir[data-dir='left'] img {
+  filter: saturate(0.98);
+}
+
+/* ---------- 世界物件圖層 ---------- */
+.world-object {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.furniture-object,
+.pot-object {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.furniture-object {
+  z-index: 9;
+}
+.pot-object {
+  z-index: 11;
+}
+.furniture-object .object-img-wrap,
+.pot-object .object-img-wrap {
+  position: relative;
+  display: block;
+  height: 100%;
+  line-height: 0;
+}
+.furniture-object img,
+.pot-object img {
+  height: 100%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 12px rgba(60, 35, 10, 0.26));
+}
+.object-img-wrap {
+  position: relative;
+  display: block;
+  height: 100%;
+  line-height: 0;
+}
+.character-layer.world-object,
+.pet-layer.world-object {
+  cursor: grab;
+}
+.object-rotate-btn {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(150, 105, 60, 0.4);
+  background: rgba(255, 248, 235, 0.95);
+  color: #6a4526;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(60, 35, 10, 0.22);
+  -webkit-tap-highlight-color: transparent;
+}
+.object-rotate-btn:hover {
+  background: #fff;
+  transform: scale(1.06);
+}
+.sprite-rotate-btn {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(150, 105, 60, 0.4);
+  background: rgba(255, 248, 235, 0.95);
+  color: #6a4526;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 25;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(60, 35, 10, 0.22);
+}
+.garden-pot-label {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 248, 235, 0.88);
+  color: #5a3a1e;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ---------- 分層嘴型動畫 ---------- */
+.mouth-layer {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: #7d3b3b;
+  border-radius: 50%;
+  transition: height 0.05s linear, width 0.05s linear, opacity 0.05s linear, background 0.05s linear;
+  z-index: 3;
+}
+.mouth-sprite {
+  left: 52%;
+  top: 44%;
+  width: 12%;
+  height: 3%;
+  box-shadow: 0 0 0 1px rgba(125, 59, 59, 0.12);
+}
+.mouth-male,
+.mouth-female {
+  left: 50%;
+  top: 11.8%;
+  width: 14%;
+  height: 2%;
+}
+.mouth-closed {
+  width: 9%;
+  height: 1.4%;
+  background: #8a4a45;
+  opacity: 0.72;
+}
+.mouth-half {
+  width: 11%;
+  height: 3.2%;
+  background: #7b2f33;
+  opacity: 0.95;
+}
+.mouth-open {
+  width: 13%;
+  height: 5.6%;
+  background: #5c1f26;
+  opacity: 1;
+}
+.mouth-sprite.mouth-closed {
+  width: 10%;
+  height: 2.2%;
+}
+.mouth-sprite.mouth-half {
+  width: 13%;
+  height: 5%;
+}
+.mouth-sprite.mouth-open {
+  width: 16%;
+  height: 8.5%;
+}
+.character-layer[data-state='responding'] .mouth-layer,
+.sprite-anchor[data-speaking='true'] .mouth-layer {
+  filter: drop-shadow(0 0 2px rgba(120, 40, 40, 0.45));
+}
+
+/* ---------- 物件 / 盆栽 360° 檢視 ---------- */
+.object-viewer {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 72;
+  width: min(420px, calc(100vw - 24px));
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(160, 110, 60, 0.36);
+  background: rgba(255, 250, 240, 0.98);
+  color: #452d19;
+  box-shadow: 0 22px 50px rgba(30, 18, 6, 0.4);
+  animation: cardPop 0.22s ease;
+}
+.object-viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.object-viewer-stage {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  max-height: 44vh;
+  padding: 10px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 35%, #fffaf0 0%, #f3e2c8 100%);
+  overflow: hidden;
+}
+.object-viewer-stage img {
+  max-width: 100%;
+  max-height: 40vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(60, 35, 10, 0.25));
+}
+.object-viewer-meta {
+  margin: 8px 0 4px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6a4526;
+}
+.object-viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.object-viewer-controls .chip-btn {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.object-viewer-hint {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  text-align: center;
+}
+.sprite-viewer .object-viewer-stage img {
+  max-height: 34vh;
+}
+
+/* ---------- Demo 視窗風暴 ---------- */
+.demo-window-storm {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 16px 120px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 246, 230, 0.18), transparent 55%),
+    linear-gradient(160deg, rgba(38, 30, 48, 0.94), rgba(62, 38, 26, 0.94));
+  color: #fff6e6;
+  overflow: hidden;
+  animation: fadeIn 0.25s ease;
+}
+.storm-title {
+  font-size: clamp(15px, 3.2vw, 21px);
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+.storm-windows {
+  position: relative;
+  width: min(760px, 94vw);
+  height: min(46vh, 330px);
+}
+.storm-win {
+  position: absolute;
+  max-width: 46%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(247, 249, 255, 0.95);
+  color: #24304a;
+  font-size: clamp(11px, 2.3vw, 13.5px);
+  font-weight: 700;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+  animation: stormPop 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) both, stormJitter 2.4s ease-in-out infinite alternate;
+}
+.storm-win-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 0 0 0 2px rgba(255, 95, 87, 0.2);
+}
+.storm-win-1 { left: 2%; top: 6%; animation-delay: 0s, 0.1s; }
+.storm-win-2 { right: 2%; top: 2%; animation-delay: 0.12s, 0.5s; background: rgba(240, 247, 255, 0.96); }
+.storm-win-3 { left: 12%; top: 40%; animation-delay: 0.26s, 0.9s; background: rgba(255, 245, 236, 0.96); }
+.storm-win-4 { right: 6%; top: 44%; animation-delay: 0.4s, 1.3s; background: rgba(28, 32, 44, 0.96); color: #d9f99d; font-family: ui-monospace, monospace; }
+.storm-win-5 { left: 34%; top: 20%; animation-delay: 0.54s, 0.3s; background: rgba(255, 236, 240, 0.96); }
+.storm-user {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 246, 230, 0.16);
+  border: 1px solid rgba(255, 246, 230, 0.28);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.storm-skip {
+  background: rgba(255, 246, 230, 0.16) !important;
+  border-color: rgba(255, 246, 230, 0.32) !important;
+  color: #fff6e6 !important;
+}
+@keyframes stormPop {
+  from { opacity: 0; transform: scale(0.6) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes stormJitter {
+  from { margin-top: 0; }
+  to { margin-top: 6px; }
+}
+.demo-sprite-line {
+  width: min(780px, calc(100% - 24px));
+  max-height: 52vh;
+  overflow-y: auto;
+  z-index: 66;
+}
+.demo-sprite-line .demo-text {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+/* ---------- AI 帳號入口 / 引導 / OAuth 動態示範 ---------- */
+.top-btn-ai {
+  border-color: rgba(124, 58, 237, 0.35) !important;
+  background: rgba(246, 240, 255, 0.95) !important;
+  color: #4c1d95 !important;
+}
+.top-btn-ai.is-connected {
+  background: rgba(231, 250, 238, 0.95) !important;
+  border-color: rgba(22, 130, 80, 0.35) !important;
+  color: #14532d !important;
+}
+.top-btn.is-active {
+  background: rgba(60, 40, 22, 0.92) !important;
+  color: #fff6e6 !important;
+}
+.ai-guide-panel {
+  max-width: min(460px, calc(100vw - 20px));
+}
+.oauth-guide {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  background: rgba(250, 246, 255, 0.85);
+}
+.oauth-steps {
+  margin: 6px 0 8px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.oauth-kw ul,
+.oauth-prefill ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.oauth-kw li:first-child {
+  font-weight: 800;
+  color: #6d28d9;
+}
+.oauth-demo-anim {
+  margin: 10px 0 4px;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(120, 100, 160, 0.3);
+  background: #f6f4fb;
+  position: relative;
+}
+.oauth-demo-page {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateY(0);
+  animation: oauthScroll 4s ease-in-out forwards;
+}
+.oauth-demo-anim.is-done .oauth-demo-page {
+  animation: none;
+  transform: translateY(-58px);
+}
+.oauth-demo-bar {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b5670;
+  border-bottom: 1px solid rgba(120, 100, 160, 0.2);
+  padding-bottom: 6px;
+}
+.oauth-demo-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.oauth-demo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid rgba(120, 100, 160, 0.18);
+  font-size: 11px;
+  color: #4a4458;
+}
+.oauth-demo-row b {
+  color: #2b2338;
+}
+.oauth-demo-auth-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 16px;
+}
+.oauth-demo-authorize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5);
+  animation: oauthPulse 1.1s ease-in-out infinite;
+}
+.oauth-demo-tap {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #7c2d12;
+  font-size: 10.5px;
+  font-weight: 800;
+  animation: oauthBlink 0.9s step-end infinite;
+}
+.oauth-demo-anim.is-done .oauth-demo-authorize,
+.oauth-demo-anim.is-done .oauth-demo-tap {
+  animation: none;
+}
+@keyframes oauthScroll {
+  0% { transform: translateY(0); }
+  38% { transform: translateY(0); }
+  70% { transform: translateY(-58px); }
+  100% { transform: translateY(-58px); }
+}
+@keyframes oauthPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.55); }
+  50% { box-shadow: 0 0 0 9px rgba(124, 58, 237, 0); }
+}
+@keyframes oauthBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oauth-demo-page { animation-duration: 0.5s !important; }
+  .oauth-demo-authorize, .oauth-demo-tap, .storm-win { animation: none !important; }
+}
+
+/* ---------- 工程師模式主控台 ---------- */
+.engineer-console {
+  position: fixed;
+  right: 14px;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 46;
+  width: min(360px, calc(100vw - 28px));
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(120, 200, 160, 0.35);
+  background: rgba(18, 34, 28, 0.92);
+  color: #d7ffe9;
+  font-size: 12px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  pointer-events: auto;
+}
+.engineer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: #9ff5c4;
+}
+.engineer-head .icon-close {
+  color: #d7ffe9;
+  border-color: rgba(215, 255, 233, 0.3);
+}
+.engineer-last {
+  line-height: 1.5;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.engineer-log {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.engineer-log li {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- 手機頂部列與其他微調 ---------- */
+@media (max-width: 760px) {
+  .topbar {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 0;
+  }
+  .brand {
+    padding: 5px 9px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .top-btn {
+    padding: 0 6px;
+    font-size: 10px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .top-btn-sound .top-btn-label,
+  .top-btn-replay .top-btn-label,
+  .top-btn-caps .top-btn-label {
+    display: none;
+  }
+  .stage[data-engineer='on'] .engineer-console {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+  .furniture-object .object-rotate-btn,
+  .pot-object .object-rotate-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    font-size: 15px;
+  }
+}
+
+
+/* Stage 4 修正：新世界物件標記的圖片尺寸與人物起身動畫（對齊既有 .char-sprite 行為） */
+.character-layer .object-img-wrap {
+  height: 100%;
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateY(-10deg) translateY(6px) scale(0.96);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.25, 1), filter 0.3s ease;
+  filter: drop-shadow(0 8px 14px rgba(60, 35, 10, 0.28));
+  will-change: transform;
+}
+.character-layer .object-img-wrap img {
+  height: 100%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.character-layer[data-state='responding'] .object-img-wrap,
+.character-layer.is-selected .object-img-wrap {
+  transform: perspective(700px) rotateY(0deg) translateY(-16px) scale(1.05);
+  filter: drop-shadow(0 12px 20px rgba(60, 35, 10, 0.34));
+}
+.character-layer[data-state='responding'] {
+  z-index: 16;
+}
+.pet-layer .object-img-wrap {
+  height: 100%;
+  display: block;
+  line-height: 0;
+}
+.pet-layer .object-img-wrap img {
+  height: 100%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(60, 35, 10, 0.25));
+  transition: transform 0.2s ease;
+}
+.pet-layer[data-state='reacting'] .object-img-wrap img,
+.pet-layer.is-selected .object-img-wrap img {
+  transform: translateY(-8px) scale(1.08) rotate(-3deg);
+}
+.sprite-bob { position: relative; }
+
+
+/* Stage 4 integration overrides */
+.scene-viewport .scene-rotator {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: auto;
+  will-change: transform;
+  pointer-events: none;
+}
+.character-layer.world-object,
+.pet-layer.world-object {
+  height: auto;
+}
+.object-img-wrap {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.character-layer[data-state='responding'] .object-img-wrap,
+.character-layer.is-selected .object-img-wrap {
+  transform: translateY(-10px) scale(1.04);
+}
+.pet-layer.world-object .object-img-wrap img {
+  width: auto;
+  height: 100%;
+}
+.character-layer.world-object .object-img-wrap img {
+  width: auto;
+  height: 100%;
+}
+.demo-window-storm.is-line {
+  z-index: 18;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(40, 32, 54, 0.35), transparent 55%),
+    linear-gradient(160deg, rgba(38, 30, 48, 0.66), rgba(62, 38, 26, 0.62));
+}
+.demo-window-storm.is-line .storm-skip { display: none; }
+.sprite-layer { z-index: 32; }

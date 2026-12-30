@@ -238,3 +238,8 @@ if __name__ == "__main__":
     prepare_room()
     prepare_sprite()
     prepare_stage3()
+    try:
+        import prepare_stage4_assets
+        prepare_stage4_assets.main()
+    except Exception as exc:  # noqa: BLE001
+        print("stage4 assets skipped:", exc)

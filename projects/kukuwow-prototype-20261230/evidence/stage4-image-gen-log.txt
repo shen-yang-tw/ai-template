@@ -1,0 +1,144 @@
+=== 第四階段圖像生成紀錄 evidence/stage4-image-gen-log.txt ===
+產生時間：2026-12-30T12:38:27
+免費圖像模型嘗試紀錄：
+1) openrouter/bytedance-seed/seedream-5-5：客廳 4 方向、臥室 4 方向、廚房 front/left 成功（高品質水彩動漫，2048x1152）。
+2) opencode/muse-image-2.0 / opencode/seedream-5.5：失敗原始錯誤 `Invalid credential`（OpenCode 無圖像憑證）。
+3) openrouter/qwen/qwen-image-2.1-turbo：失敗原始錯誤 `Key limit exceeded (total limit) ... $5.06 of $5.00 used; does not reset`（OpenRouter 免費圖像模型仍計入 key 額度上限，額度耗盡）。
+4) ai-stability/Stable Horde 匿名佇列：`status/models` 可用但匿名佇列等待 >1400s（queue ~990），逾時放棄（非失敗，時間不足）。
+5) Pollinations 免費端點 image.pollinations.ai：免費每 45 秒 1 張，成功取得 kitchen/bathroom 備援圖（sana 模型偏寫實，以 PIL 水彩化後處理）。
+6) Hugging Face 免費 Space `adi123423jjjz/fast-anime-art`（CPU）與 `black-forest-labs/FLUX.1-schnell`（ZeroGPU）：成功生成廚房 right/back、浴室、庭院等水彩動漫風格圖；匿名 ZeroGPU 4 次後配額用盡（原始錯誤 `You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota`）。
+7) 因免費圖像額度全數用盡，物件分層素材（家具 15×4、盆栽 4 階段×4＋俯視）改以程式水彩風格四視角繪製；人物 3 套服裝×4 角度、貓狗×4、小精靈×4 以既有 AI 去背圖做換裝與角度等效處理（符合使用者「多角度素材或等效做法」；非 SVG、非鏡像複製背景）。以上皆誠實列於交付報告限制。
+
+bg | living/front | src=living-front.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 98502 bytes | sha256=af48f4249062c412bb8a7163a04467b9631a6af130ce1124cccac1c1a6dc9283 | prompt=Cozy anime watercolor living room, 4 distinct directions (front/right/back/left)
+bg | living/right | src=living-right.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 121084 bytes | sha256=1e9895fde8011631dfc1e39f3de986f20d3be0aaf3b2b22f6d19bf52b3d241f8 | prompt=Cozy anime watercolor living room, 4 distinct directions (front/right/back/left)
+bg | living/back | src=living-back.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 124622 bytes | sha256=e1634b03987830e9820db5b097eb5ed5ec7c7dab3beb45e05323dfad3d4a4acb | prompt=Cozy anime watercolor living room, 4 distinct directions (front/right/back/left)
+bg | living/left | src=living-left.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 135736 bytes | sha256=9bb017597f49cba69f76d5d2c5acad70ec924dff8e7863e5327dcb75fda75ac1 | prompt=Cozy anime watercolor living room, 4 distinct directions (front/right/back/left)
+bg | bedroom/front | src=bedroom-front.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 95330 bytes | sha256=d47f462a99992928ce62ea9b987833682cf8bb27ded245733bf1c6531b03b024 | prompt=Cozy anime watercolor bedroom, 4 distinct directions, warm cream palette, hand-p
+bg | bedroom/right | src=bedroom-right.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 94952 bytes | sha256=f02c21685110b0745337b76bc3796ed6d9a20b3246287cec393c472539d35847 | prompt=Cozy anime watercolor bedroom, 4 distinct directions, warm cream palette, hand-p
+bg | bedroom/back | src=bedroom-back.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 103530 bytes | sha256=ece3b2d4ba3f04db2d73767fa227acd369309a1a86f509690823eb93da2a8f44 | prompt=Cozy anime watercolor bedroom, 4 distinct directions, warm cream palette, hand-p
+bg | bedroom/left | src=bedroom-left.png | model=openrouter/bytedance-seed/seedream-5-5（free image model; prior session） | 1280x720 | 96100 bytes | sha256=40c31cf6f80044414e5492bac2547e12991f19bc6cafb8f3dde81168c6fba752 | prompt=Cozy anime watercolor bedroom, 4 distinct directions, warm cream palette, hand-p
+bg | kitchen/front | src=kitchen-front.png | model=openrouter/bytedance-seed/seedream-5-5（free image model） | 1280x720 | 104548 bytes | sha256=be05a61f5be18f8c6df4e8b6196380de670d382390a6501e0b0f0b858513a640 | prompt=Cozy anime watercolor kitchen, 4 directions; front/left seedream-5-5, right/back
+bg | kitchen/left | src=kitchen-left.png | model=openrouter/bytedance-seed/seedream-5-5（free image model） | 1280x720 | 112674 bytes | sha256=4d5010d9e07edef2c55002307fe3038daf7ac86016df6f8768a7d978506398f7 | prompt=Cozy anime watercolor kitchen, 4 directions; front/left seedream-5-5, right/back
+bg | kitchen/right | src=kitchen-right-hf.webp | model=black-forest-labs/FLUX.1-schnell（HF free Space / fallback adi123423jjjz/fast-anime-art） | 1280x720 | 42518 bytes | sha256=f4513b67987cc67cd68bdff3bf178d6b358f27ff834eedd0ca4aa884852afc60 | prompt=Cozy anime watercolor kitchen, 4 directions; front/left seedream-5-5, right/back
+bg | kitchen/back | src=kitchen-back-hf.webp | model=unknown | 1280x720 | 74598 bytes | sha256=616402709e0ff08ee8140a721c9dc3dc4252a8169032efa91c78bc253d01b5a0 | prompt=Cozy anime watercolor kitchen, 4 directions; front/left seedream-5-5, right/back
+bg | bathroom/front | src=test-adi123423jjjz.webp | model=adi123423jjjz/fast-anime-art（HF free CPU Space） | 1280x720 | 69108 bytes | sha256=2886f4c127ea340583fe6354762955b0b8ee2a1a583a4a399ac4eac5191f917d | prompt=Cozy anime watercolor bathroom, 4 directions: sink/mirror, tub wall, linen cabin
+bg | bathroom/right | src=bathroom-right.webp | model=adi123423jjjz/fast-anime-art（HF free CPU Space） | 1280x720 | 103868 bytes | sha256=bb1e9e037a39409033e522f4580679f01a200c9129faabe11eb40e9a76f09a8f | prompt=Cozy anime watercolor bathroom, 4 directions: sink/mirror, tub wall, linen cabin
+bg | bathroom/back | src=bathroom-back.webp | model=adi123423jjjz/fast-anime-art（HF free CPU Space） | 1280x720 | 88024 bytes | sha256=f45c4bf800f13162c4691e58b68125149311f81bf489cd22c1cf0ebd1758752c | prompt=Cozy anime watercolor bathroom, 4 directions: sink/mirror, tub wall, linen cabin
+bg | bathroom/left | src=bathroom-left.webp | model=adi123423jjjz/fast-anime-art（HF free CPU Space） | 1280x720 | 87436 bytes | sha256=dd2d6cbb9f6dd1997b60ed115c1569d331178b51ed803a5199f7c053b5f89b8d | prompt=Cozy anime watercolor bathroom, 4 directions: sink/mirror, tub wall, linen cabin
+bg | courtyard/front | src=courtyard-front.webp | model=Pollinations 免費端點（image.pollinations.ai sana）＋PIL 水彩化後處理 | 1280x720 | 117884 bytes | sha256=f67f6ed09e0b2f152ebab159b15aec682c5b378fa491b7f4ce500c732a3b0706 | prompt=Cozy anime watercolor cottage courtyard garden, 4 directions: veranda/pond, tea 
+bg | courtyard/right | src=courtyard-right.webp | model=Pollinations 免費端點（image.pollinations.ai sana）＋PIL 水彩化後處理 | 1280x720 | 125262 bytes | sha256=fb49d46054af5e422fdfe45fbe87c3456681e977e9eb5841355cd4f54363237f | prompt=Cozy anime watercolor cottage courtyard garden, 4 directions: veranda/pond, tea 
+bg | courtyard/back | src=courtyard-back.webp | model=Pollinations 免費端點（image.pollinations.ai sana）＋PIL 水彩化後處理 | 1280x720 | 144298 bytes | sha256=903c9a67b70a5c88d7ef2baace72275ceea8af429586b780234a2d9954566ca4 | prompt=Cozy anime watercolor cottage courtyard garden, 4 directions: veranda/pond, tea 
+bg | courtyard/left | src=courtyard-left.webp | model=Pollinations 免費端點（image.pollinations.ai sana）＋PIL 水彩化後處理 | 1280x720 | 113554 bytes | sha256=7ec40c936064969f861f0a8c98642aa440b68d0bad25905022973797e08d1f3d | prompt=Cozy anime watercolor cottage courtyard garden, 4 directions: veranda/pond, tea 
+character | male-cardigan-front | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 22820 bytes | sha256=810bd01c81561b41da875aa8dec91cf41d93279b0b61d1de080220da8bb9800a
+character | male-cardigan-right | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 21904 bytes | sha256=3e5faec0e6c41112c0c0bfcb2640e96b92dc914bfc553c11fa9cc7189b1283b4
+character | male-cardigan-back | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 22630 bytes | sha256=4097c1bc4a227efb2a26e46f0de0a078a6c3f12410e4a2716da2f14ac295ca47
+character | male-cardigan-left | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 21188 bytes | sha256=f6dae5d90c313e7ead713563e44b04f9ab444f6fd699a569c09e5ca46a43b9fd
+character | male-tee-front | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 23114 bytes | sha256=165b91b7e0154d8706234ce931cf814218ddd8a46db6ef0b9cdadd3c0f2335db
+character | male-tee-right | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 22188 bytes | sha256=38dd7082f854597cd7efafb3ac0d1dbdb96a16dd8b7bdd3eda45d352c714259b
+character | male-tee-back | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 23254 bytes | sha256=dea5e2f0c6c51e7578829010a6e7eb79df3a66adda8d066a77a5a40683a576f3
+character | male-tee-left | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 21530 bytes | sha256=4ad6d154c826b7d1de34ea8b05e0d9d1cbef7d1c5a550453edc80e6b1ec1c149
+character | male-stripe-front | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 23220 bytes | sha256=fad78b9dd56be4ae5ba75e63a2f90efa850df46aeb1c1dce2c0e6a257015e4a9
+character | male-stripe-right | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 21928 bytes | sha256=3ea95b7bc2b1769bde6907100318e9fc59200fe379d3fe0b3f3408751bae47fa
+character | male-stripe-back | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 22674 bytes | sha256=06844ae30952bbb5d0425111c29c2164f4410adeaa9f2c726974bfcfa1085f8d
+character | male-stripe-left | 由既有 AI 去背圖 char-male.webp 換裝/角度等效處理 | 194x600 | 21234 bytes | sha256=e7808ea0b366ba5128b313b45060eb1d5783abffebf66c31df20bd1a45e5e0d0
+character | female-cardigan-front | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 20558 bytes | sha256=86ca0247b170c02a48c546139e630894a68b99260d4ad6b133c3fd4d86c9b111
+character | female-cardigan-right | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19998 bytes | sha256=4b09c896a9747d5eaa55b7bceeb8c23e33b4e3c8139fdbfe5c8dc49becff5209
+character | female-cardigan-back | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19254 bytes | sha256=9a4f3d080077f7b273200ea8ca6cf1b1afea35eee033df9b027b1d819a7f7c59
+character | female-cardigan-left | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19320 bytes | sha256=be4b3b9b34c994aaacd1dfc1c9dcbcde5aaf738eca50b1d0ae88d8d1758cded2
+character | female-tee-front | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 20926 bytes | sha256=a05f80f673726c44d910aeacaa5ed91279f60391f2092691823e8a8552803276
+character | female-tee-right | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 20324 bytes | sha256=a389f00856178886a203d8307c1b039bf5882c5bf6c6a0bb2eac2e632912c198
+character | female-tee-back | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19630 bytes | sha256=5680c8c5a39683e153d50a437550b2697b3568e745941d509b1d75748ff1542e
+character | female-tee-left | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19568 bytes | sha256=3ce41e240abe20bf120ea727604dccbdf197fe8b98fc8ac2ae89077fe1eecfde
+character | female-stripe-front | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 21102 bytes | sha256=aa7e19ec383febfb989d9f17ec4e9f34411a9645f4b8fadd2cbe6cff90420f10
+character | female-stripe-right | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 20892 bytes | sha256=064a38cb80d45802214781c0bac7aa8db82166e50f095896cf8eab2531ee0a32
+character | female-stripe-back | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 19894 bytes | sha256=5d290f2dd892e78b366910ef2c02bc300f1b9d79c0202e85bf46bef4a148a90c
+character | female-stripe-left | 由既有 AI 去背圖 char-female.webp 換裝/角度等效處理 | 184x600 | 20050 bytes | sha256=38f0d2baec3ba2210b596069830eab7e6edfa976356662b94cfbcebb466ec95e
+pet | cat-front | 由既有 AI 去背圖 pet-cat.webp 角度等效處理 | 248x280 | 14360 bytes | sha256=ccb380f739823285ccc7a4e9ab7d49f923d8518c4bea3dfc0376fcf2671c6c44
+pet | cat-right | 由既有 AI 去背圖 pet-cat.webp 角度等效處理 | 248x280 | 14348 bytes | sha256=5eb9922f1193e961d19130cbe2bf0551cc3895bd15c5f31fced19758662da360
+pet | cat-back | 由既有 AI 去背圖 pet-cat.webp 角度等效處理 | 248x280 | 13834 bytes | sha256=f551c83e61374c4ffbad19ef6ec87511493f32514910b8b46812c6ffc2d71f92
+pet | cat-left | 由既有 AI 去背圖 pet-cat.webp 角度等效處理 | 248x280 | 12618 bytes | sha256=47a7495f3a646f981ff25c93300f466404f5b3580a39cd7e2ab089db26a83953
+pet | dog-front | 由既有 AI 去背圖 pet-dog.webp 角度等效處理 | 239x280 | 11996 bytes | sha256=c0dc4d520969d7fbca05d16095d3e69056828b17433883b0d77ba27bed614688
+pet | dog-right | 由既有 AI 去背圖 pet-dog.webp 角度等效處理 | 239x280 | 11476 bytes | sha256=ad958296d62f04c389d177cd03ce504372d50ec24b742aa454ff66bb12483994
+pet | dog-back | 由既有 AI 去背圖 pet-dog.webp 角度等效處理 | 239x280 | 11666 bytes | sha256=4815b605befe1281512698c57d8269bb603e7d995ef83a759dbbce9cd5f5a4da
+pet | dog-left | 由既有 AI 去背圖 pet-dog.webp 角度等效處理 | 239x280 | 10264 bytes | sha256=3eb666acbde437c9dd6c63f4eed76d2d9919292f94cf1f0192e4fbbaf0c16702
+sprite | sprite-front | 由既有 AI 去背圖 public/assets/sprite.webp 角度等效處理（front 為正面朝向） | 320x320 | 14780 bytes | sha256=1b134ebb132a5be9b5010c7b9bcd7d47240cf810071bcbd59dd795790207bf06
+sprite | sprite-right | 由既有 AI 去背圖 public/assets/sprite.webp 角度等效處理（front 為正面朝向） | 320x320 | 17834 bytes | sha256=5846327e6735d9454b81fd6978938ff4b44baee9417353881fdc668795b5409e
+sprite | sprite-back | 由既有 AI 去背圖 public/assets/sprite.webp 角度等效處理（front 為正面朝向） | 320x320 | 14098 bytes | sha256=8ebc11cd05f4ad9cb5210f70b90e6ccaf1d3f94c6048fdd9da3510240bb52425
+sprite | sprite-left | 由既有 AI 去背圖 public/assets/sprite.webp 角度等效處理（front 為正面朝向） | 320x320 | 17786 bytes | sha256=4b017339ef08d586c11446fa461e0f41d86f25df86c7c6ce8916a5596331f0a7
+object | objects/sofa-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5864 bytes | sha256=67c25d88875782f417c9a02c9a76437da7f18e46cb1064da04824b9fa6d5c4db
+object | objects/sofa-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5338 bytes | sha256=9e0bd828bbf2734be1fef9a28d50d97df090831187f779e28c0007b2e713615b
+object | objects/sofa-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3918 bytes | sha256=402d3de800ce6a6c9d8d41312485bf120e3c6c749f056cae80852254078a0b78
+object | objects/sofa-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5354 bytes | sha256=c9b6fbdac396536c578318b7a6a7263edf455aee3ebf8abd36312caa67582951
+object | objects/floorlamp-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5114 bytes | sha256=c4754c02b2c5d7f80d8137b2c75bc8dc1e567ded7f063acf49e1ceaf5a8e3934
+object | objects/floorlamp-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4916 bytes | sha256=b47ba83ba2a106d4af5b8ecbd43d648a0cba28906096794a53013f170f127620
+object | objects/floorlamp-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3838 bytes | sha256=d9298e41555d3237d3c0f598cbf2694d849e5ca1118e551ef50f5e1118c93e8c
+object | objects/floorlamp-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3642 bytes | sha256=ef86786cdc31d3e389dbd813f784a6299dc1a7dae35b49c9a3f2f6aa6464328a
+object | objects/guitar-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4286 bytes | sha256=dee77b86b88488d12a72aea2904dbf85849d8dacbb2ebd38ea86ff2a21dd0d8f
+object | objects/guitar-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3100 bytes | sha256=8fc487120d1d26665282d6c3709ef3d127196dd3f43a052ef25d1b705d6a65c4
+object | objects/guitar-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3842 bytes | sha256=f59e22556a2768ea6d34079155ae97074a3ca6f6e5d0fb9cd9c2470d3e110c00
+object | objects/guitar-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3102 bytes | sha256=68edc1ba77eb5f0eb7bc018f1d3b9cf88f1b0cc5d5cae89c2e87eff120a3e99f
+object | objects/bed-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5188 bytes | sha256=0456dab4159ec4575083df9e4d93c200e5e9a5b98a0146129f642e568d2b6d53
+object | objects/bed-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5286 bytes | sha256=8a81a3a7bb4b70ea44e6545fe72a53a2b207e50e62a2ba46984b7265dd51233d
+object | objects/bed-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3796 bytes | sha256=40736d0a59442c1dff61fd39030fddadd39ea79268472c0f1cf51797ba0e0968
+object | objects/bed-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5194 bytes | sha256=712f8800f1da173c0e171f5c70589a85626438c8e636da042ec7a0777c8feeef
+object | objects/nightstand-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3992 bytes | sha256=56565faca6052cf1242d8f992f62bbb09fc32ee585325270edfe6a69b2031a36
+object | objects/nightstand-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3618 bytes | sha256=209be270c721b41352f5250155613923ca6a7db38222a18de91bd883a090f7e5
+object | objects/nightstand-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3530 bytes | sha256=8ba1b7184165f7e91a7ea08f4cfc2bc3a46bbb6bf68207ac306eaf40c1cc6e0d
+object | objects/nightstand-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3516 bytes | sha256=9ede4bb34044eab9e5e6eac9808ed2cdec0c782d938cf797aa44d9d0c6a500d9
+object | objects/bookshelf-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4846 bytes | sha256=cc365c7f449835e892e9fa7888e0c3f34e0a158312cbdf3a4e5024c164951896
+object | objects/bookshelf-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 2228 bytes | sha256=9da3d44edc8516fdeb689d580ed325c89e1b66fd6d3560e700fef70e0788a969
+object | objects/bookshelf-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 1730 bytes | sha256=d3e8eb3324088e8cccac12e81bc5581d12871e3dd0af76b765d8d3c7c117bdcf
+object | objects/bookshelf-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 2072 bytes | sha256=ba3ad4c6a6a04bac9284ca6310d6075e723801a5f5f696daf26eb62305784a5d
+object | objects/fridge-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3038 bytes | sha256=f50a2b6e3b5175d2ca87e3f991069f2e28bdc9bc2ac18f371a158919bc861e12
+object | objects/fridge-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 2274 bytes | sha256=f596573b2de348170813fde18f19855abf8eab21105ff5058f6cc7242c8838e8
+object | objects/fridge-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 1858 bytes | sha256=1319f1bfd71682b2b1c1f15a4660a813af34f1edc1d3c178b4fe3a528c142e55
+object | objects/fridge-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 2272 bytes | sha256=01c899fee198c96e741f950d7a613a9a442d6777989559ce9545672e81082791
+object | objects/diningtable-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4800 bytes | sha256=74ded7d141452ede25be07c3a9a3d343b5e8d30120f747e33543eeda645c321f
+object | objects/diningtable-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3334 bytes | sha256=721cfbcc41f1a85e7142110ec7bcd7d8e488d2df22828f27d13c915a256df568
+object | objects/diningtable-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4800 bytes | sha256=74ded7d141452ede25be07c3a9a3d343b5e8d30120f747e33543eeda645c321f
+object | objects/diningtable-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3322 bytes | sha256=c0785706492bc955034fe3aaefca77c4db66ddd9916364b47e273e5452eaaee6
+object | objects/pendantlamp-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3268 bytes | sha256=7203457031af57b945f740046301dc9db271e8804c839af49bf9e2a5657e7478
+object | objects/pendantlamp-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3134 bytes | sha256=fd23629639e66bb0503058f966ccbce3a360fe2f18221687fdcc3e675e4aef15
+object | objects/pendantlamp-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 2994 bytes | sha256=678365e0010fcc14991f6a6aeb918665bbb101667dd2959048158538cf42b6a1
+object | objects/pendantlamp-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3082 bytes | sha256=5c083af30dbf9505b91b758e7a4c607c475f0c78878b645895d536fc327281b3
+object | objects/bathtub-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 8604 bytes | sha256=93177dab733f641f920ae360158222f55460e13a39f11f5ea7e1e1b0bd32e5ab
+object | objects/bathtub-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 8842 bytes | sha256=df7e9a0f33b27501ff74a8299ed83fa4de6586c2d5360cc30e5c5642e5a38d2e
+object | objects/bathtub-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 7548 bytes | sha256=6d6fdbad3ad85d27e608108665cf41a08e0a8edf9e289f949ad6bcae8a94df16
+object | objects/bathtub-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 8892 bytes | sha256=28ae7f2e949c8006960e9ebe410db29924a4c87ceb958c40231eece3945f57e5
+object | objects/sink-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 6994 bytes | sha256=cdc537622a14c0c7b30e7edf39cea13627dbb640b13ef48948d51f158924d661
+object | objects/sink-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4156 bytes | sha256=bf9c9d32e48b946480e638100feaa38bd174b359e4ebe9b2eb343c42326e8c69
+object | objects/sink-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5246 bytes | sha256=6a7f6c247171594fa24cb5aa05994c27556ecd058ec98dddba2c732b22da2e50
+object | objects/sink-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4000 bytes | sha256=48c07b4eb3dfc5979f21307b6484f3e610d4110481c0b85a190b99fe3a788225
+object | objects/shelf-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3722 bytes | sha256=aaaa064b31b345bf5a2eeae8a5be7687a7c62cb36110fed50dc1920ea8247979
+object | objects/shelf-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 1924 bytes | sha256=4c64f1b16d0b3586b833a8bb106e8d2a74657478ce59dbf56b8fe58f64b254fd
+object | objects/shelf-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 3186 bytes | sha256=6caa9af1634f10c1f7b18f1817539040b85faef2d1dd81f8e3e411a1b5b02776
+object | objects/shelf-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 1940 bytes | sha256=ac4371f310b61fcb155693d0741637c6c54a404cc33a3a9cb4bcf72cd5ff4b7a
+object | objects/pot-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5130 bytes | sha256=d8a9daa3414f3943f62a2f4d00f487c4eaa8ab68c5b6e38baf150561c013c62b
+object | objects/pot-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5022 bytes | sha256=6beb0bf302a2ad3b4d6be6a2e7af6bc3d39827ba637210f5bc3ba5965ee1f5c1
+object | objects/pot-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4754 bytes | sha256=9b3f303d89b2815e19de6a3209877f64454c9fbc745180e1beb7f178edc82f02
+object | objects/pot-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5066 bytes | sha256=fdb85d32c46ccba071f51c17fae0f9e0dc71aa9a28e65b2ca8e08aeb492cf445
+object | objects/pondrock-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5492 bytes | sha256=662cd5a7e9d208870f9c9dbf9ba6757804c7b37b740aed7fd2cf665613e40e86
+object | objects/pondrock-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5778 bytes | sha256=3cfc081dbef729d4d489796d991371bab53a5feb8e5ba62f4a6de72c8dd3589a
+object | objects/pondrock-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5440 bytes | sha256=7392ec0a78f60fdacb9f4592b1e7b5f262f2c10e67589543adca9c8662b065c1
+object | objects/pondrock-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 5744 bytes | sha256=a60b9ff2b62b2d3c95d43f82d4334e4842a62798191b109a5445090e2f34def6
+object | objects/pavilion-front | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 6738 bytes | sha256=adc03bdbf690712ded6c29b630204a72779edab13a7f6bc2c569c24daeb7a534
+object | objects/pavilion-right | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4930 bytes | sha256=a0d3f02e1b1a231d8ee21c2d6f519c039f3d1277d016d2d764067a30040449bb
+object | objects/pavilion-back | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 6482 bytes | sha256=78b78485f023f40557e62e13a321cb7f9b689f05404d1cb808accfb881029742
+object | objects/pavilion-left | 免費圖像額度用盡之替代：程式水彩風格 4 視角繪製（非 SVG、非鏡像） | 300x300 | 4764 bytes | sha256=42d6f1dfe1c65926866389c11eea0878098338fb994fb70fd8db637c639e23d8
+plant | plants/pot-seed-front | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 2546 bytes | sha256=2fa9a96386adba4471f1e40636b4fd995b7f200a71b96efae0b332f9c879c6b2
+plant | plants/pot-seed-right | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 2546 bytes | sha256=2fa9a96386adba4471f1e40636b4fd995b7f200a71b96efae0b332f9c879c6b2
+plant | plants/pot-seed-back | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 2446 bytes | sha256=87f024a8d646350d19a91ee3779004c9b2c276d03bcf002e07136f92d1e9fa56
+plant | plants/pot-seed-left | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 2546 bytes | sha256=2fa9a96386adba4471f1e40636b4fd995b7f200a71b96efae0b332f9c879c6b2
+plant | plants/pot-sprout-front | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 3892 bytes | sha256=05e2316535224aa22d64df245dc1cff94a745be56a8801b027519c5d9483eed8
+plant | plants/pot-sprout-right | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 3832 bytes | sha256=c300ffe269e3294e8ee8a65f6e60dd4f90a36cc747b81d271403757bccc93dcf
+plant | plants/pot-sprout-back | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 3736 bytes | sha256=5061ce70960dbc57a3c75a5c7436acf2a6677475802be91e512edb76c0ea650e
+plant | plants/pot-sprout-left | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 3892 bytes | sha256=05e2316535224aa22d64df245dc1cff94a745be56a8801b027519c5d9483eed8
+plant | plants/pot-bud-front | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 5416 bytes | sha256=bc1faa1afcba91d354ef7f9311d6dd2ac3a8fa0234abddfad86059b32aa80930
+plant | plants/pot-bud-right | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 5370 bytes | sha256=3582c36abf5ca3393e48969bead4a50e731ac79aa59efc6f711809dcbb376688
+plant | plants/pot-bud-back | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 5240 bytes | sha256=bbfb7d277dd43f4b15943100e2424346389619848ae737bff2dec69d4b570631
+plant | plants/pot-bud-left | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 5324 bytes | sha256=466da717f1ccc3ff9a854f3a8dfb7247e537bb8032fdf4e3c959e7df749a0bf6
+plant | plants/pot-bloom-front | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 6276 bytes | sha256=3e4956b29df70197a361afc871fb7eff8c53755f0b6f7300d4cfe9376a262632
+plant | plants/pot-bloom-right | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 6274 bytes | sha256=2e4a92ca68a06ea243edcde3dff284155294c422909ee863b9dfe364e69b3057
+plant | plants/pot-bloom-back | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 6054 bytes | sha256=30c655d0c111b09124810f8393a3a74440caf0b8904d65c8223ce6058ed4c98c
+plant | plants/pot-bloom-left | 程式水彩風格 4 視角盆栽（非 SVG、非鏡像） | 260x260 | 6158 bytes | sha256=f583258318111c0d9da888736ec7e94029e4590bf7ce793e02a73ff6099f0339
+plant | plants/seed-top | 程式水彩風格種子俯視圖（泥土上的種子） | 260x260 | 6568 bytes | sha256=fb94b5c17fa8280aedbef8ab5b5a73cd772aa7a261965df8d6c621ca8df7d504

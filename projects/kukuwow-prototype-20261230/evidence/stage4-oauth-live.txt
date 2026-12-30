@@ -1,0 +1,50 @@
+=== 第四階段 OAuth 官方頁與 curl 實測 ===
+時間：2026-12-30T04:51:49.394Z
+網址：http://127.0.0.1:8931/
+授權 URL：https://openrouter.ai/auth?callback_url=http%3A%2F%2F127.0.0.1%3A8931%2F&code_challenge=eEPsFyZQYjLnNloAK7DWxhnDZDqZbRWvQ8qEm_qL-50&code_challenge_method=S256&state=AkW07tmZ_Dhwfd9iuDzW3hWKPumivU1p&key_label=Kukuwow+Home&limit=5&expiration=30-days
+授權參數：{"callback_url":"http://127.0.0.1:8931/","code_challenge":"eEPsFyZQYjLnNloAK7DWxhnDZDqZbRWvQ8qEm_qL-50","code_challenge_method":"S256","state":"AkW07tmZ_Dhwfd9iuDzW3hWKPumivU1p","key_label":"Kukuwow Home","limit":"5","expiration":"30-days"}
+動態示範完成 data-demo-done：true
+導向官方頁：https://openrouter.ai/sign-up?redirect_url=https%3A%2F%2Fopenrouter.ai%2Fauth%3Fcallback_url%3Dhttp%253A%252F%252F127.0.0.1%253A8931%252F%26code_challenge%3DeEPsFyZQYjLnNloAK7DWxhnDZDqZbRWvQ8qEm_qL-50%26code_challenge_method%3DS256%26state%3DAkW07tmZ_Dhwfd9iuDzW3hWKPumivU1p%26key_label%3DKukuwow%2BHome%26limit%3D5%26expiration%3D30-days
+官方頁標題：Sign Up | OpenRouter
+官方頁內容摘要：Skip to content | Search | ⌘ | K | Models | Rankings | Ori | Docs | Chat | Universe 2026 | Pricing | Talk to sales | Sign in | Sign up | OpenRouter Universe 2026: your year in tokens. | Enter | Dismiss | Sign Up | or | First name | Optional | Last name | Optional | Email address | Password | I agree to the Terms of Service, Privacy Policy, and Model Terms. | Continue | Already have an account? | S
+官方頁截圖：screenshots/stage4-oauth-official.png
+
+--- curl 原始回應 ---
+## OPTIONS /api/v1/auth/keys (Origin https://shen-yang-tw.github.io)
+HTTP/2 204 
+date: Wed, 30 Dec 2026 04:51:49 GMT
+access-control-allow-origin: *
+vary: Access-Control-Request-Headers
+access-control-allow-headers: Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,If-Range,Range,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3
+access-control-allow-methods: GET,OPTIONS,PATCH,DELETE,POST,PUT
+access-control-expose-headers: WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range
+set-cookie: __cf_bm=TLQIifo0GdafZJ72W9MeqxeiaQ27J4zVOGlLRqbwC5o-1798606309.0703897-1.0.1.1-hEFJ4_OZmtZdFE3qvEHUbpoYGUyrDqgHnQOFbV30ANahRwGEWS7cwRZDVRzSTd8fmxHp_nY0S96XkHJ.Ux5oEh98HYP1W4qJQ9D7qP1L48CnqShnXkiYq7.sC05LSf7G; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:21:49 GMT
+permissions-policy: payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com" "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+referrer-policy: no-referrer, strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=63072000; includeSubDomains
+server: cloudflare
+cf-ray: a71e6e77ace1085d-TPE
+alt-svc: h3=":443"; ma=86400
+
+
+## POST /api/v1/auth/keys (fake code → expect 400 Invalid code, CORS *)
+HTTP/2 400 
+date: Wed, 30 Dec 2026 04:51:49 GMT
+content-type: application/json
+access-control-allow-origin: *
+access-control-expose-headers: WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range
+x-openrouter-error-origin: client
+set-cookie: __cf_bm=UtjHTTOAX.U4XTwm0rBV99pEpJ1w0jnAi7U3YOuMvQk-1798606309.116929-1.0.1.1-ZyA_4XFpPxgXjz.H0gDEGAqkfaDhyuscXUT6KoQ3OhBu4vyD7lP1tNGK9OBe.U.lSYfprTwTVswDHauxGv51PI.O3eM4GV_cOs8_lqLCKuN1QXvMyC7CCqL3nXi14VLD; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 30 Dec 2026 05:21:49 GMT
+permissions-policy: payment=(self "https://checkout.stripe.com" "https://connect-js.stripe.com" "https://js.stripe.com" "https://*.js.stripe.com" "https://hooks.stripe.com")
+referrer-policy: no-referrer, strict-origin-when-cross-origin
+x-content-type-options: nosniff
+strict-transport-security: max-age=63072000; includeSubDomains
+server: cloudflare
+cf-ray: a71e6e77ffd6f711-TPE
+alt-svc: h3=":443"; ma=86400
+
+{"error":{"message":"Invalid code","code":400}}
+
+限制（誠實揭露）：完成官方授權頁需要使用者已登入 OpenRouter 的瀏覽器 session；本環境無帳密／驗證碼，故只驗證到官方授權頁並截圖，無法代替使用者按紫色 Authorize。回跳成功處理以 e2e mock callback（code_challenge_method:S256）回歸測試驗證；真金鑰即時聊天以 stage4-live-chat.mjs 實測。
+RESULT: PASS — 授權 URL 參數完整、動態示範完成、實際導向官方頁

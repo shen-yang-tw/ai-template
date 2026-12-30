@@ -1,0 +1,12 @@
+{
+  "zh": {
+    "guideText": "🔑 要不要串接你自己的 AI 帳號？✕為什麼要串：小精靈和人物即時對話都會用你的 OpenRouter AI 帳號，回覆才是真的即時生成，不是預設台詞。費用：使用你自己的 OpenRouter 額度（預設上限 US$5、30 天到期），平",
+    "oauthText": "連結 OpenRouter 前，看清楚這幾步1. 按下方按鈕前往 OpenRouter 官方授權頁（英文頁面）。2. 名稱 Kukuwow Home、額度上限 US$5、到期日 30 天，我們都幫你預先填好了。3. 確認後只要按紫色的 Authorize 按鈕，就會自動回到這裡。4. 回來後會立刻告訴你成功或失敗的原因，不會無聲無息。英文關鍵字對照Authorize=授權（按這個紫色按鈕）Deny",
+    "demoDone": "true"
+  },
+  "en": {
+    "guideText": "🔑 Link your own AI account?✕Why link: real-time chats with the sprite and characters use your own OpenRouter AI account",
+    "oauthText": "Before linking OpenRouter, read these steps1. Press the button below to open OpenRouter’s official authorization page (in English).2. Name Kukuwow Home, credit limit US$5 and expiration 30 days are al",
+    "demoDone": "true"
+  }
+}

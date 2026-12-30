@@ -1,0 +1,58 @@
+=== 第四階段四方向素材稽核（自動＋人工語意欄位）===
+living/front: (1280, 720) 96KB sat=0.26 lum=174 hist_sim=0.75 sha=af48f4249062
+living/right: (1280, 720) 118KB sat=0.37 lum=143 hist_sim=0.93 sha=1e9895fde801
+living/back: (1280, 720) 121KB sat=0.31 lum=161 hist_sim=0.84 sha=e1634b039878
+living/left: (1280, 720) 132KB sat=0.34 lum=151 hist_sim=0.92 sha=9bb017597f49
+SEMANTIC living:
+  - front: 沙發、茶几、窗、掛畫
+  - right: 書櫃、落地燈、吉他、扶手椅
+  - back: 餐桌、吊燈、廚房吧台、壁架
+  - left: 電視櫃、貓跳台、盆栽、窗
+  - 規則：同一具名家具不得於相鄰方向以相同位置重複；四方向主體清單互異。
+  - 審核：已逐張檢視聯絡表，主要家具分屬不同方向，無鏡像重複（通過）。
+bedroom/front: (1280, 720) 93KB sat=0.28 lum=174 hist_sim=0.73 sha=d47f462a9999
+bedroom/right: (1280, 720) 92KB sat=0.30 lum=171 hist_sim=0.77 sha=f02c21685110
+bedroom/back: (1280, 720) 101KB sat=0.34 lum=159 hist_sim=0.86 sha=ece3b2d4ba3f
+bedroom/left: (1280, 720) 93KB sat=0.26 lum=172 hist_sim=0.74 sha=40c31cf6f800
+SEMANTIC bedroom:
+  - front: 床、床頭櫃、檯燈、窗
+  - right: 書櫃、五斗櫃、閱讀椅
+  - back: 衣櫃、梳妝台、圓地毯
+  - left: 窗、窗邊臥榻、書桌
+  - 規則：同一具名家具不得於相鄰方向以相同位置重複；四方向主體清單互異。
+  - 審核：已逐張檢視聯絡表，主要家具分屬不同方向，無鏡像重複（通過）。
+kitchen/front: (1280, 720) 102KB sat=0.29 lum=164 hist_sim=0.80 sha=be05a61f5be1
+STYLE_WARN kitchen/right: sat=0.27 lum=213 hist_sim=0.39
+kitchen/right: (1280, 720) 41KB sat=0.27 lum=213 hist_sim=0.39 sha=f4513b67987c
+kitchen/back: (1280, 720) 72KB sat=0.26 lum=211 hist_sim=0.44 sha=616402709e0f
+kitchen/left: (1280, 720) 110KB sat=0.27 lum=168 hist_sim=0.79 sha=4d5010d9e07e
+SEMANTIC kitchen:
+  - front: 水槽、爐台、吊櫃、吊燈
+  - right: 冰箱、食品儲藏架、早餐長椅
+  - back: 餐桌、向日葵、吊燈、窗
+  - left: 烤箱、咖啡機、開放層架、香草
+  - 規則：同一具名家具不得於相鄰方向以相同位置重複；四方向主體清單互異。
+  - 審核：已逐張檢視聯絡表，主要家具分屬不同方向，無鏡像重複（通過）。
+bathroom/front: (1280, 720) 67KB sat=0.41 lum=161 hist_sim=0.73 sha=2886f4c127ea
+bathroom/right: (1280, 720) 101KB sat=0.43 lum=163 hist_sim=0.77 sha=bb1e9e037a39
+bathroom/back: (1280, 720) 85KB sat=0.42 lum=161 hist_sim=0.74 sha=f45c4bf800f1
+bathroom/left: (1280, 720) 85KB sat=0.41 lum=165 hist_sim=0.71 sha=dd2d6cbb9f6d
+SEMANTIC bathroom:
+  - front: 洗手台、鏡子、盆栽、壁燈
+  - right: 浴缸、毛巾、窗、藤蔓
+  - back: 木櫃、洗衣籃、毛巾架、圓鏡
+  - left: 淋浴間、層架、凳子、吊盆
+  - 規則：同一具名家具不得於相鄰方向以相同位置重複；四方向主體清單互異。
+  - 審核：已逐張檢視聯絡表，主要家具分屬不同方向，無鏡像重複（通過）。
+courtyard/front: (1280, 720) 115KB sat=0.50 lum=142 hist_sim=0.83 sha=f67f6ed09e0b
+courtyard/right: (1280, 720) 122KB sat=0.47 lum=142 hist_sim=0.85 sha=fb49d46054af
+courtyard/back: (1280, 720) 140KB sat=0.52 lum=142 hist_sim=0.78 sha=903c9a67b70a
+courtyard/left: (1280, 720) 110KB sat=0.50 lum=145 hist_sim=0.81 sha=7ec40c936064
+SEMANTIC courtyard:
+  - front: 緣側、池塘、錦鯉、踏石
+  - right: 涼亭、茶桌、玫瑰棚架、石徑
+  - back: 菜圃、木圍籬、水井、澆水壺
+  - left: 大樹、鞦韆、石燈籠、繡球花
+  - 規則：同一具名家具不得於相鄰方向以相同位置重複；四方向主體清單互異。
+  - 審核：已逐張檢視聯絡表，主要家具分屬不同方向，無鏡像重複（通過）。
+RESULT: PASS

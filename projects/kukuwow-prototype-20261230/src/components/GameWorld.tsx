@@ -5,15 +5,13 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 import { translate } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 import type { Period } from '@/lib/life';
-import { SCENES, SCENE_IDS, isSceneId } from '@/lib/scenes';
-import type { SceneId } from '@/lib/scenes';
-import { characterAsset, characterNameKey } from '@/lib/characters';
-import { FESTIVALS, getFestival } from '@/lib/festival';
+import { SCENES, SCENE_DIRS, SCENE_IDS, isSceneId } from '@/lib/scenes';
+import type { SceneDir, SceneId } from '@/lib/scenes';
+import { getFestival } from '@/lib/festival';
 import type { FestivalInfo } from '@/lib/festival';
 import {
   SEED_KINDS,
   effectiveElapsedDays,
-  getDaysSince,
   getDaysToNextStage,
   getGardenOverride,
   getPlantStage,
@@ -24,8 +22,24 @@ import {
 } from '@/lib/garden';
 import type { GardenPlot, PlantStage, SeedKind } from '@/lib/garden';
 import { KEYS, readJSON, readString, writeJSON, writeString } from '@/lib/storage';
+import {
+  OBJECT_ANGLES,
+  angleName,
+  clampPos,
+  getObjectState,
+  getSceneObjects,
+  normalizeAngle,
+  objectAssetPath,
+  readWorldState,
+  setObjectState,
+  writeWorldState,
+} from '@/lib/world';
+import type { ObjectAngle, ObjectState, WorldObjDef, WorldState } from '@/lib/world';
+import MouthLayer from '@/components/MouthLayer';
 
 export type GameTarget = 'sprite' | 'male' | 'female' | 'cat' | 'dog';
+
+type Outfit = 'cardigan' | 'tee' | 'stripe';
 
 interface Props {
   lang: Lang;
@@ -36,6 +50,7 @@ interface Props {
   homeStyle: 'default' | 'night' | 'festival';
   activeTarget: GameTarget;
   bubbles: { male: string; female: string; cat: string; dog: string };
+  outfit: Outfit;
   onCharacterClick: (id: 'male' | 'female') => void;
   onPetClick: (id: 'cat' | 'dog') => void;
   onAffinityPlus: (n: number) => void;
@@ -43,109 +58,6 @@ interface Props {
   onLog: (key: string) => void;
   onToast: (msg: string) => void;
   gardenDayOverride: number | null;
-}
-
-interface LayerPos {
-  x: number;
-  y: number;
-  size: number;
-}
-
-const LAYOUT: Record<
-  SceneId,
-  {
-    male?: LayerPos;
-    female?: LayerPos;
-    cat?: LayerPos;
-    dog?: LayerPos;
-  }
-> = {
-  living: {
-    male: { x: 33, y: 82, size: 52 },
-    female: { x: 64, y: 82, size: 50 },
-    cat: { x: 15, y: 86, size: 14 },
-    dog: { x: 86, y: 87, size: 14 },
-  },
-  bedroom: {
-    male: { x: 32, y: 82, size: 48 },
-    female: { x: 64, y: 82, size: 46 },
-    cat: { x: 82, y: 86, size: 12 },
-    dog: { x: 16, y: 87, size: 12 },
-  },
-  kitchen: {
-    male: { x: 38, y: 80, size: 46 },
-    female: { x: 66, y: 80, size: 44 },
-  },
-  bathroom: {},
-  courtyard: {
-    male: { x: 36, y: 46, size: 34 },
-    female: { x: 62, y: 46, size: 32 },
-    cat: { x: 22, y: 56, size: 9 },
-    dog: { x: 78, y: 56, size: 9 },
-  },
-};
-
-const SEED_COLORS: Record<SeedKind, { petal: string; center: string }> = {
-  rose: { petal: '#e98a9e', center: '#f7d98c' },
-  sunflower: { petal: '#f2c44d', center: '#9a6a3a' },
-  lavender: { petal: '#a48bd8', center: '#f4e6b8' },
-  tomato: { petal: '#e26548', center: '#f2c05c' },
-  herb: { petal: '#7fbe7a', center: '#e9f1c9' },
-};
-
-function PlantArt({ stage, kind }: { stage: PlantStage; kind: SeedKind }) {
-  const c = SEED_COLORS[kind];
-  if (stage === 'seed') {
-    return (
-      <svg viewBox="0 0 100 100" className="plant-art" aria-hidden="true">
-        <ellipse cx="50" cy="84" rx="26" ry="8" fill="#5b3d29" opacity="0.55" />
-        <ellipse cx="50" cy="80" rx="7" ry="5" fill="#8b5e3a" />
-        <path d="M50 78 q-2 -8 3 -12" stroke="#7fae6a" strokeWidth="3" fill="none" />
-      </svg>
-    );
-  }
-  if (stage === 'sprout') {
-    return (
-      <svg viewBox="0 0 100 100" className="plant-art" aria-hidden="true">
-        <path d="M50 86 V56" stroke="#5f8d52" strokeWidth="4" strokeLinecap="round" />
-        <path d="M50 66 Q26 58 24 42 Q44 42 50 60 Z" fill="#7fbe7a" stroke="#4f7a49" strokeWidth="2.5" />
-        <path d="M50 60 Q74 50 78 34 Q56 36 50 56 Z" fill="#8fc988" stroke="#4f7a49" strokeWidth="2.5" />
-      </svg>
-    );
-  }
-  if (stage === 'bud') {
-    return (
-      <svg viewBox="0 0 100 100" className="plant-art" aria-hidden="true">
-        <path d="M50 88 V48" stroke="#5f8d52" strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M50 72 Q24 66 22 48 Q44 46 50 66 Z" fill="#7fbe7a" stroke="#4f7a49" strokeWidth="2.5" />
-        <path d="M50 64 Q76 56 80 38 Q58 40 50 60 Z" fill="#8fc988" stroke="#4f7a49" strokeWidth="2.5" />
-        <ellipse cx="50" cy="38" rx="13" ry="18" fill={c.petal} stroke="#9a6a5a" strokeWidth="2.5" />
-        <path d="M50 21 Q58 34 50 46 Q42 34 50 21 Z" fill="#ffffff" opacity="0.25" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 100 100" className="plant-art" aria-hidden="true">
-      <path d="M50 88 V46" stroke="#5f8d52" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M50 74 Q22 68 20 50 Q44 46 50 68 Z" fill="#7fbe7a" stroke="#4f7a49" strokeWidth="2.5" />
-      <path d="M50 64 Q78 56 82 38 Q58 40 50 60 Z" fill="#8fc988" stroke="#4f7a49" strokeWidth="2.5" />
-      {[0, 60, 120, 180, 240, 300].map((deg) => (
-        <ellipse
-          key={deg}
-          cx="50"
-          cy="34"
-          rx="9"
-          ry="15"
-          fill={c.petal}
-          stroke="#9a6a5a"
-          strokeWidth="2"
-          transform={`rotate(${deg} 50 42)`}
-          opacity="0.95"
-        />
-      ))}
-      <circle cx="50" cy="42" r="9" fill={c.center} stroke="#9a6a5a" strokeWidth="2" />
-    </svg>
-  );
 }
 
 function Koi({ color, feeding, startled, variant }: { color: string; feeding: boolean; startled: boolean; variant: 'a' | 'b' }) {
@@ -179,6 +91,17 @@ function Turtle({ startled }: { startled: boolean }) {
   );
 }
 
+function housePlantStage(days: number): PlantStage {
+  if (days <= 1) return 'seed';
+  if (days <= 3) return 'sprout';
+  if (days <= 6) return 'bud';
+  return 'bloom';
+}
+
+function dirIndex(angle: number): number {
+  return Math.floor((((angle % 360) + 360) % 360) / 90) % 4;
+}
+
 export default function GameWorld({
   lang,
   period,
@@ -188,6 +111,7 @@ export default function GameWorld({
   homeStyle,
   activeTarget,
   bubbles,
+  outfit,
   onCharacterClick,
   onPetClick,
   onAffinityPlus,
@@ -197,11 +121,13 @@ export default function GameWorld({
   gardenDayOverride,
 }: Props) {
   const t = useCallback((key: string, vars?: Record<string, string>) => translate(lang, key, vars), [lang]);
-  const tRef = useRef(t);
-  tRef.current = t;
 
   const [scene, setScene] = useState<SceneId>('living');
+  const sceneRef = useRef<SceneId>('living');
+  sceneRef.current = scene;
   const [sceneLoaded, setSceneLoaded] = useState(false);
+  const [frontLoaded, setFrontLoaded] = useState(false);
+  const [dirsLoaded, setDirsLoaded] = useState(false);
   const [respondingId, setRespondingId] = useState<'male' | 'female' | null>(null);
   const [petReactId, setPetReactId] = useState<'cat' | 'dog' | null>(null);
   const [plots, setPlots] = useState<(GardenPlot | null)[]>([null, null, null]);
@@ -215,59 +141,109 @@ export default function GameWorld({
   const [pavilionMessage, setPavilionMessage] = useState('');
   const [festivalMessage, setFestivalMessage] = useState('');
   const [dateOverride, setDateOverride] = useState('');
+  const [worldState, setWorldState] = useState<WorldState>({});
+  const [viewer, setViewer] = useState<{ def: WorldObjDef; angle: ObjectAngle; view: 'side' | 'top'; plotId: number | null } | null>(null);
+  const [angleLabel, setAngleLabel] = useState(0);
 
   const worldRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const rotatorRef = useRef<HTMLDivElement | null>(null);
-  const angleLabelRef = useRef<HTMLSpanElement | null>(null);
+  const dirRefs = useRef<Array<HTMLDivElement | null>>([]);
   const angleRef = useRef(0);
   const tileWRef = useRef(1200);
   const dragRef = useRef<{ pointerId: number; startX: number; startAngle: number } | null>(null);
+  const objDragRef = useRef<{
+    pointerId: number;
+    id: string;
+    startX: number;
+    startY: number;
+    startPctX: number;
+    startPctY: number;
+    startMs: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(0);
   const charTimerRef = useRef<number | null>(null);
   const petTimerRef = useRef<number | null>(null);
   const pondTimerRef = useRef<number | null>(null);
   const pavilionTimerRef = useRef<number | null>(null);
   const festivalTimerRef = useRef<number | null>(null);
 
-  /* ---------------- 場景與 360 環視 ---------------- */
+  /* ---------------- 場景與真 4 方向 360 環視 ---------------- */
   const applyAngle = useCallback((angle: number) => {
-    const vp = viewportRef.current;
-    const rot = rotatorRef.current;
     const a = ((angle % 360) + 360) % 360;
     angleRef.current = a;
-    if (!vp || !rot) return;
-    const vw = vp.clientWidth;
-    const vh = vp.clientHeight;
-    const tileW = vh * (16 / 9);
-    tileWRef.current = tileW;
-    const baseLeft = (vw - tileW) / 2;
-    const shift = baseLeft - (a / 360) * 2 * tileW;
-    rot.style.transform = `translate3d(${shift}px, 0, 0)`;
-    rot.style.width = `${tileW * 4}px`;
-    vp.setAttribute('data-view-angle', String(Math.round(a)));
-    worldRef.current?.setAttribute('data-view-angle', String(Math.round(a)));
-    if (angleLabelRef.current) {
-      angleLabelRef.current.textContent = tRef.current('viewAngle', { deg: String(Math.round(a)) });
+    const vp = viewportRef.current;
+    if (vp) {
+      const tileW = (vp.clientHeight || 720) * (16 / 9);
+      tileWRef.current = tileW;
     }
+    const idx = dirIndex(a);
+    const nextIdx = (idx + 1) % 4;
+    const seg = (((a % 90) + 90) % 90) / 90;
+    const weights = [0, 0, 0, 0];
+    weights[idx] = 1 - seg;
+    weights[nextIdx] += seg;
+    for (let i = 0; i < 4; i += 1) {
+      const el = dirRefs.current[i];
+      if (!el) continue;
+      const w = weights[i];
+      el.style.opacity = w.toFixed(3);
+      const shift = i === idx ? -seg * 4 : (1 - seg) * 4;
+      el.style.transform = `translate3d(${shift.toFixed(2)}%, 0, 0) scale(1.04)`;
+      el.style.zIndex = w > 0.5 ? '3' : w > 0 ? '2' : '1';
+      el.style.visibility = w > 0.001 ? 'visible' : 'hidden';
+    }
+    if (rotatorRef.current) {
+      rotatorRef.current.style.transform = `translate3d(${(-a * 0.03).toFixed(2)}px, 0, 0)`;
+    }
+    vp?.setAttribute('data-view-angle', String(Math.round(a)));
+    worldRef.current?.setAttribute('data-view-angle', String(Math.round(a)));
+    setAngleLabel(Math.round(a));
   }, []);
 
   const switchScene = useCallback(
     (id: SceneId) => {
+      if (id !== sceneRef.current) {
+        setFrontLoaded(false);
+        setDirsLoaded(false);
+      }
       setScene(id);
       writeString(KEYS.scene, id);
+      try {
+        window.dispatchEvent(new CustomEvent('kw-scene-changed', { detail: id }));
+      } catch {
+        /* ignore */
+      }
       setPlantCard(null);
       setSeedPlotId(null);
       setFestivalMessage('');
       setPavilionMessage('');
+      setViewer(null);
       window.requestAnimationFrame(() => applyAngle(0));
     },
     [applyAngle]
   );
 
   useEffect(() => {
+    if (!sceneLoaded) return;
+    const img = viewportRef.current?.querySelector('[data-testid="scene-dir-front"] img') as HTMLImageElement | null;
+    if (img && img.complete && img.naturalWidth > 0) setFrontLoaded(true);
+  }, [scene, sceneLoaded]);
+
+  useEffect(() => {
     const saved = readString(KEYS.scene);
-    if (isSceneId(saved)) setScene(saved);
     const params = new URLSearchParams(window.location.search);
+    const sceneParam = params.get('scene');
+    if (isSceneId(sceneParam)) {
+      setScene(sceneParam);
+    } else if (isSceneId(saved)) {
+      setScene(saved);
+    }
+    const angleParam = Number(params.get('angle'));
+    if (Number.isFinite(angleParam)) {
+      angleRef.current = ((angleParam % 360) + 360) % 360;
+    }
     const d = params.get('date') || '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) setDateOverride(d);
     const savedGarden = readJSON<(GardenPlot | null)[] | null>(KEYS.garden, null);
@@ -278,9 +254,15 @@ export default function GameWorld({
       setPlots(init);
       writeJSON(KEYS.garden, init);
     }
+    setWorldState(readWorldState());
     setSceneLoaded(true);
     const onResize = () => applyAngle(angleRef.current);
     window.addEventListener('resize', onResize);
+    const onSetScene = (ev: Event) => {
+      const detail = (ev as CustomEvent<string>).detail;
+      if (isSceneId(detail)) switchScene(detail);
+    };
+    window.addEventListener('kw-set-scene', onSetScene as EventListener);
     const onDataCleared = () => {
       setPlots([null, null, null]);
       setScene('living');
@@ -289,18 +271,42 @@ export default function GameWorld({
       setPondState({ reaction: 'idle', message: '', seq: 0 });
       setPavilionMessage('');
       setFestivalMessage('');
+      setViewer(null);
+      setWorldState({});
       applyAngle(0);
     };
     window.addEventListener('kw-data-cleared', onDataCleared);
     return () => {
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('kw-set-scene', onSetScene as EventListener);
       window.removeEventListener('kw-data-cleared', onDataCleared);
     };
-  }, [applyAngle]);
+  }, [applyAngle, switchScene]);
 
   useEffect(() => {
     if (!sceneLoaded) return;
-    const id = window.requestAnimationFrame(() => applyAngle(0));
+    const raf = window.requestAnimationFrame(() => applyAngle(angleRef.current));
+    return () => window.cancelAnimationFrame(raf);
+  }, [scene, sceneLoaded, applyAngle]);
+
+  useEffect(() => {
+    if (!frontLoaded) return;
+    const idle =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(() => setDirsLoaded(true), { timeout: 900 })
+        : window.setTimeout(() => setDirsLoaded(true), 350);
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function' && typeof idle === 'number') {
+        window.cancelIdleCallback(idle);
+      } else if (typeof idle === 'number') {
+        window.clearTimeout(idle);
+      }
+    };
+  }, [frontLoaded]);
+
+  useEffect(() => {
+    if (!sceneLoaded) return;
+    const id = window.requestAnimationFrame(() => applyAngle(angleRef.current));
     return () => window.cancelAnimationFrame(id);
   }, [scene, sceneLoaded, applyAngle]);
 
@@ -316,7 +322,13 @@ export default function GameWorld({
 
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    if (target.closest('button, a, input, [data-interactive="true"]')) return;
+    if (
+      target.closest(
+        'button, a, input, [data-interactive="true"], [data-world-object="true"], .object-viewer, .modal-backdrop'
+      )
+    ) {
+      return;
+    }
     dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startAngle: angleRef.current };
     worldRef.current?.setAttribute('data-dragging', 'true');
     try {
@@ -361,6 +373,7 @@ export default function GameWorld({
   /* ---------------- 人物與寵物點擊 ---------------- */
   const handleCharacter = useCallback(
     (id: 'male' | 'female') => {
+      if (Date.now() < suppressClickRef.current) return;
       setRespondingId(id);
       if (charTimerRef.current !== null) window.clearTimeout(charTimerRef.current);
       charTimerRef.current = window.setTimeout(() => setRespondingId(null), 2600);
@@ -371,6 +384,7 @@ export default function GameWorld({
 
   const handlePet = useCallback(
     (id: 'cat' | 'dog') => {
+      if (Date.now() < suppressClickRef.current) return;
       setPetReactId(id);
       if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
       petTimerRef.current = window.setTimeout(() => setPetReactId(null), 1800);
@@ -415,6 +429,7 @@ export default function GameWorld({
 
   const openPlantCard = useCallback(
     (mode: { mode: 'plot'; plotId: number } | { mode: 'house' }) => {
+      setViewer(null);
       setPlantCard(mode);
       onLog('recordPlantCard');
       onAudioEvent('tea');
@@ -462,22 +477,163 @@ export default function GameWorld({
     festivalTimerRef.current = window.setTimeout(() => setFestivalMessage(''), 6000);
   }, [festival, onAffinityPlus, onAudioEvent, onLog, t]);
 
-  /* ---------------- 顯示衍生資料 ---------------- */
-  const def = SCENES[scene];
-  const layout = LAYOUT[scene];
+  /* ---------------- 物件系統（拖動、存檔、旋轉檢視） ---------------- */
+  const defs = useMemo(() => getSceneObjects(scene), [scene]);
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
-  const bgSrc = `${base}/${def.bg}`;
-  const maleName = profileName.trim() || t('characterMaleName');
-  const femaleName = t('characterFemaleName');
   const now = nowMs || Date.now();
   const effectiveDateLabel = dateOverride || new Date(now).toISOString().slice(0, 10);
   const isCourtyard = scene === 'courtyard';
   const gardenDayLabel = gardenDayOverride !== null ? `?gardenDay=${gardenDayOverride}` : '';
 
+  const stageForPlot = useCallback(
+    (idx: number): PlantStage => {
+      const plot = plots[idx];
+      if (!plot) return 'seed';
+      const elapsed = effectiveElapsedDays(plot.plantedAt, now, gardenDayOverride);
+      return getPlantStage(elapsed);
+    },
+    [gardenDayOverride, now, plots]
+  );
+
+  const assetForDef = useCallback(
+    (def: WorldObjDef, angle: number, view: 'side' | 'top' = 'side', plotIdx: number | null = null): string => {
+      const norm = angleName(angle);
+      void norm;
+      if (def.type === 'character') {
+        return `${base}/${objectAssetPath(def, { angle, outfit: outfit as Outfit })}`;
+      }
+      if (def.type === 'pet') {
+        return `${base}/${objectAssetPath(def, { angle })}`;
+      }
+      if (def.type === 'plant') {
+        if (def.id.startsWith('pot-garden')) {
+          const idx = plotIdx ?? Number(def.id.split('-').pop());
+          return `${base}/${objectAssetPath(def, { angle, stage: stageForPlot(idx), view })}`;
+        }
+        return `${base}/${objectAssetPath(def, { angle, stage: housePlantStage(daysTogether), view })}`;
+      }
+      if (def.type === 'sprite') {
+        return `${base}/${objectAssetPath(def, { angle })}`;
+      }
+      return `${base}/${objectAssetPath(def, { angle })}`;
+    },
+    [base, daysTogether, outfit, stageForPlot]
+  );
+
+  const updateObject = useCallback((sceneId: SceneId, id: string, patch: Partial<ObjectState>) => {
+    const latest = readWorldState();
+    const defForObj = getSceneObjects(sceneId).find((o) => o.id === id);
+    if (!defForObj) return;
+    const current = getObjectState(latest, sceneId, defForObj);
+    const next = setObjectState(latest, sceneId, id, { ...current, ...patch });
+    writeWorldState(next);
+    setWorldState(next);
+  }, []);
+
+  const onObjPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>, def: WorldObjDef, st: ObjectState) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('button')) return;
+      e.stopPropagation();
+      objDragRef.current = {
+        pointerId: e.pointerId,
+        id: def.id,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPctX: st.x,
+        startPctY: st.y,
+        startMs: Date.now(),
+        moved: false,
+      };
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    },
+    []
+  );
+
+  const onObjPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = objDragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      const world = worldRef.current;
+      if (!world) return;
+      const rect = world.getBoundingClientRect();
+      const nx = drag.startPctX + (dx / Math.max(1, rect.width)) * 100;
+      const ny = drag.startPctY + (dy / Math.max(1, rect.height)) * 100;
+      const clamped = clampPos(nx, ny);
+      e.currentTarget.style.left = `${clamped.x}%`;
+      e.currentTarget.style.top = `${clamped.y}%`;
+      updateObject(scene, drag.id, { x: clamped.x, y: clamped.y });
+    },
+    [scene, updateObject]
+  );
+
+  const onObjPointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = objDragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+      const wasMoved = drag.moved;
+      const elapsed = Date.now() - drag.startMs;
+      objDragRef.current = null;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      if (wasMoved || elapsed >= 350) {
+        suppressClickRef.current = Date.now() + 260;
+      }
+    },
+    []
+  );
+
+  const openObjectViewer = useCallback(
+    (def: WorldObjDef, angle: number, plotId: number | null = null) => {
+      setViewer({ def, angle: normalizeAngle(angle), view: 'side', plotId });
+      onLog('recordObjectInspect');
+    },
+    [onLog]
+  );
+
+  const rotateViewer = useCallback(
+    (delta: number) => {
+      setViewer((prev) => {
+        if (!prev) return prev;
+        const nextAngle = normalizeAngle(prev.angle + delta);
+        updateObject(scene, prev.def.id, { angle: nextAngle });
+        return { ...prev, angle: nextAngle, view: 'side' };
+      });
+    },
+    [scene, updateObject]
+  );
+
+  const setViewerAngle = useCallback(
+    (angle: ObjectAngle) => {
+      setViewer((prev) => {
+        if (!prev) return prev;
+        updateObject(scene, prev.def.id, { angle });
+        return { ...prev, angle, view: 'side' };
+      });
+    },
+    [scene, updateObject]
+  );
+
+  /* ---------------- 顯示衍生資料 ---------------- */
+  const def = SCENES[scene];
+  const maleName = profileName.trim() || t('characterMaleName');
+  const femaleName = t('characterFemaleName');
+
   const plantCardContent = useMemo(() => {
     if (!plantCard) return null;
     if (plantCard.mode === 'house') {
-      const stage = getPlantStage(daysTogether);
+      const stage = housePlantStage(daysTogether);
       return {
         title: t('plantCardHouseTitle'),
         kind: t('housePlantKind'),
@@ -514,6 +670,17 @@ export default function GameWorld({
   const prevScene = SCENE_IDS[(sceneIdx - 1 + SCENE_IDS.length) % SCENE_IDS.length];
   const nextScene = SCENE_IDS[(sceneIdx + 1) % SCENE_IDS.length];
 
+  const viewerStage: PlantStage | null = useMemo(() => {
+    if (!viewer || viewer.def.type !== 'plant') return null;
+    if (viewer.def.id.startsWith('pot-garden')) {
+      const idx = viewer.plotId ?? Number(viewer.def.id.split('-').pop());
+      return stageForPlot(idx);
+    }
+    return housePlantStage(daysTogether);
+  }, [daysTogether, stageForPlot, viewer]);
+
+  const viewerPlotIdx = viewer && viewer.def.id.startsWith('pot-garden') ? viewer.plotId ?? Number(viewer.def.id.split('-').pop()) : null;
+
   return (
     <div
       ref={worldRef}
@@ -529,12 +696,29 @@ export default function GameWorld({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      {/* 360° 鏡像接續寬景 */}
+      {/* 真 4 方向 360° 環視：front/right/back/left 各自獨立 AI 生成圖 */}
       <div ref={viewportRef} className="scene-viewport" data-testid="scene-viewport" data-view-angle="0">
         <div ref={rotatorRef} className="scene-rotator" data-testid="scene-rotator">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className={`scene-tile${i % 2 === 1 ? ' scene-tile-mirror' : ''}`}>
-              <img src={bgSrc} alt="" draggable={false} />
+          {SCENE_DIRS.map((dirName: SceneDir, i: number) => (
+            <div
+              key={dirName}
+              ref={(el) => {
+                dirRefs.current[i] = el;
+              }}
+              className={`scene-dir scene-dir-${dirName}`}
+              data-dir={dirName}
+              data-testid={`scene-dir-${dirName}`}
+              style={{ opacity: i === 0 ? 1 : 0 }}
+            >
+              <img
+                src={i === 0 || dirsLoaded ? `${base}/${def.dirs[dirName]}` : undefined}
+                data-dir-img={dirName}
+                alt=""
+                draggable={false}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                onLoad={i === 0 ? () => setFrontLoaded(true) : undefined}
+              />
             </div>
           ))}
         </div>
@@ -581,8 +765,8 @@ export default function GameWorld({
           ›
         </button>
       </nav>
-      <span className="view-angle-badge" ref={angleLabelRef} data-testid="view-angle" title={t('rotateHint')}>
-        {t('viewAngle', { deg: '0' })}
+      <span className="view-angle-badge" data-testid="view-angle" title={t('rotateHint')} data-angle={angleLabel}>
+        {t('viewAngle', { deg: String(angleLabel) })}
       </span>
 
       {/* 庭院節日旗幟 */}
@@ -607,137 +791,234 @@ export default function GameWorld({
         </div>
       )}
 
-      {/* 人物（一男一女） */}
-      {def.showCharacters && layout.male && (
-        <button
-          type="button"
-          className={`character-layer char-male${activeTarget === 'male' ? ' is-selected' : ''}`}
-          data-testid="character-male"
-          data-state={respondingId === 'male' ? 'responding' : 'idle'}
-          aria-label={t('characterLabelMale')}
-          style={{ left: `${layout.male.x}%`, top: `${layout.male.y}%`, height: `${layout.male.size}%` }}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleCharacter('male');
-          }}
-        >
-          <span className="char-sprite">
-            <img src={`${base}/${characterAsset('male')}`} alt="" draggable={false} />
-          </span>
-          <span className="char-name-tag">{maleName}</span>
-        </button>
-      )}
-      {def.showCharacters && layout.female && (
-        <button
-          type="button"
-          className={`character-layer char-female${activeTarget === 'female' ? ' is-selected' : ''}`}
-          data-testid="character-female"
-          data-state={respondingId === 'female' ? 'responding' : 'idle'}
-          aria-label={t('characterLabelFemale')}
-          style={{ left: `${layout.female.x}%`, top: `${layout.female.y}%`, height: `${layout.female.size}%` }}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleCharacter('female');
-          }}
-        >
-          <span className="char-sprite">
-            <img src={`${base}/${characterAsset('female')}`} alt="" draggable={false} />
-          </span>
-          <span className="char-name-tag">{femaleName}</span>
-        </button>
-      )}
+      {/* 所有獨立物件圖層：人物、貓狗、盆栽、家具（可拖動、可旋轉、位置保存） */}
+      {defs
+        .filter((d) => d.type !== 'sprite')
+        .map((d) => {
+          const st = getObjectState(worldState, scene, d);
+          const isChar = d.type === 'character';
+          const isPet = d.type === 'pet';
+          const isPot = d.type === 'plant';
+          const label = t(d.labelKey);
+          const speaking =
+            isChar && (respondingId === d.id || Boolean(bubbles[d.id as 'male' | 'female']));
+          const imgSrc = assetForDef(d, st.angle, 'side', d.id.startsWith('pot-garden') ? Number(d.id.split('-').pop()) : null);
+          const className =
+            d.type === 'character'
+              ? `character-layer char-${d.id} world-object${activeTarget === d.id ? ' is-selected' : ''}`
+              : isPet
+                ? `pet-layer pet-${d.id} world-object${activeTarget === d.id ? ' is-selected' : ''}`
+                : isPot
+                  ? `pot-object world-object${d.id.startsWith('pot-garden') ? ' is-garden-pot' : ' is-house-pot'}`
+                  : `furniture-object world-object object-${d.id}`;
+          const testId =
+            isChar || isPet
+              ? `${isChar ? 'character' : 'pet'}-${d.id}`
+              : d.id === 'pot-house'
+                ? 'pot-house'
+                : d.id.startsWith('pot-garden')
+                  ? d.id
+                  : `object-${d.id}`;
+          return (
+            <div
+              key={d.id}
+              className={className}
+              data-world-object="true"
+              data-testid={testId}
+              data-object-id={d.id}
+              data-object-type={d.type}
+              data-angle={st.angle}
+              data-outfit={isChar ? outfit : undefined}
+              data-stage={
+                isPot
+                  ? d.id.startsWith('pot-garden')
+                    ? stageForPlot(Number(d.id.split('-').pop()))
+                    : housePlantStage(daysTogether)
+                  : undefined
+              }
+              data-kind={
+                isPot && d.id.startsWith('pot-garden')
+                  ? plots[Number(d.id.split('-').pop())]?.kind || ''
+                  : undefined
+              }
+              data-state={isChar && respondingId === d.id ? 'responding' : isPet && petReactId === d.id ? 'reacting' : 'idle'}
+              aria-label={label}
+              style={{ left: `${st.x}%`, top: `${st.y}%`, height: `${d.size}%` }}
+              onPointerDown={(e) => onObjPointerDown(e, d, st)}
+              onPointerMove={onObjPointerMove}
+              onPointerUp={onObjPointerUp}
+              onPointerCancel={onObjPointerUp}
+              onClick={(e) => {
+                if (Date.now() < suppressClickRef.current) return;
+                e.stopPropagation();
+                if (isChar) {
+                  handleCharacter(d.id as 'male' | 'female');
+                } else if (isPet) {
+                  handlePet(d.id as 'cat' | 'dog');
+                } else if (isPot) {
+                  openObjectViewer(d, st.angle, d.id.startsWith('pot-garden') ? Number(d.id.split('-').pop()) : null);
+                } else {
+                  openObjectViewer(d, st.angle, null);
+                }
+              }}
+            >
+              <span className="object-img-wrap">
+                {isChar ? (
+                  <>
+                    <img src={frontLoaded ? imgSrc : undefined} alt="" draggable={false} />
+                    <MouthLayer variant={d.id as 'male' | 'female'} speaking={speaking} />
+                  </>
+                ) : (
+                  <img src={frontLoaded ? imgSrc : undefined} alt="" draggable={false} />
+                )}
+                {isPot && d.id.startsWith('pot-garden') && plots[Number(d.id.split('-').pop())] && (
+                  <span className="garden-pot-label">
+                    {t(kindKey(plots[Number(d.id.split('-').pop())]!.kind))}・{t(stageKey(stageForPlot(Number(d.id.split('-').pop()))))}
+                  </span>
+                )}
+              </span>
+              {(isChar || isPet) && (
+                <span className="char-name-tag">
+                  {isChar ? (d.id === 'male' ? maleName : femaleName) : t(d.id === 'cat' ? 'petCatName' : 'petDogName')}
+                </span>
+              )}
+              <button
+                type="button"
+                className="object-rotate-btn"
+                data-testid={`object-rotate-${d.id}`}
+                aria-label={t('objectRotate', { name: label })}
+                title={t('objectRotate', { name: label })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openObjectViewer(d, st.angle, d.id.startsWith('pot-garden') ? Number(d.id.split('-').pop()) : null);
+                }}
+              >
+                ⟳
+              </button>
+            </div>
+          );
+        })}
 
-      {/* 貓與狗 */}
-      {def.showPets && layout.cat && (
-        <button
-          type="button"
-          className={`pet-layer pet-cat${activeTarget === 'cat' ? ' is-selected' : ''}`}
-          data-testid="pet-cat"
-          data-state={petReactId === 'cat' ? 'reacting' : 'idle'}
-          aria-label={t('petCatLabel')}
-          style={{ left: `${layout.cat.x}%`, top: `${layout.cat.y}%`, width: `${layout.cat.size}%` }}
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePet('cat');
-          }}
+      {/* 物件 360° 檢視 / 盆栽檢視 */}
+      {viewer && (
+        <div
+          className="object-viewer"
+          data-testid={viewer.def.type === 'plant' ? 'pot-viewer' : 'object-viewer'}
+          data-object-id={viewer.def.id}
+          data-object-angle={viewer.angle}
+          data-view={viewer.view}
+          role="dialog"
+          aria-label={viewer.def.type === 'plant' ? t('potViewerTitle') : t('objectViewerTitle', { name: t(viewer.def.labelKey) })}
+          onClick={(e) => e.stopPropagation()}
         >
-          <img src={`${base}/assets/stage3/pet-cat.webp`} alt="" draggable={false} />
-          <span className="pet-name-tag">{t('petCatName')}</span>
-        </button>
-      )}
-      {def.showPets && layout.dog && (
-        <button
-          type="button"
-          className={`pet-layer pet-dog${activeTarget === 'dog' ? ' is-selected' : ''}`}
-          data-testid="pet-dog"
-          data-state={petReactId === 'dog' ? 'reacting' : 'idle'}
-          aria-label={t('petDogLabel')}
-          style={{ left: `${layout.dog.x}%`, top: `${layout.dog.y}%`, width: `${layout.dog.size}%` }}
-          onClick={(e) => {
-            e.stopPropagation();
-            handlePet('dog');
-          }}
-        >
-          <img src={`${base}/assets/stage3/pet-dog.webp`} alt="" draggable={false} />
-          <span className="pet-name-tag">{t('petDogName')}</span>
-        </button>
-      )}
-
-      {/* 室內植物（碰一下看生長卡） */}
-      {def.housePlant && (
-        <button
-          type="button"
-          className="plant-hotspot"
-          data-testid="plant-hotspot"
-          aria-label={t('housePlantLabel')}
-          title={t('housePlantLabel')}
-          onClick={(e) => {
-            e.stopPropagation();
-            openPlantCard({ mode: 'house' });
-          }}
-        >
-          🌿
-        </button>
-      )}
-
-      {/* 庭院：花圃菜圃 */}
-      {isCourtyard && (
-        <section className="garden-zone" data-testid="garden-zone" aria-label={t('gardenTitle')}>
-          <div className="zone-title">🌱 {t('gardenTitle')}</div>
-          <div className="garden-plots">
-            {plots.map((plot, idx) => {
-              const elapsed = plot ? effectiveElapsedDays(plot.plantedAt, now, gardenDayOverride) : 0;
-              const stage = plot ? getPlantStage(elapsed) : 'seed';
-              return (
+          {viewer.def.type === 'plant' && (
+            <div
+              data-testid="object-viewer"
+              data-object-id={viewer.def.id}
+              data-object-angle={viewer.angle}
+              data-view={viewer.view}
+              className="sr-only"
+            >
+              {viewer.angle}
+            </div>
+          )}
+          <div className="object-viewer-head">
+            <span className="card-head-title">
+              🔄 {viewer.def.type === 'plant' ? t('potViewerTitle') : t('objectViewerTitle', { name: t(viewer.def.labelKey) })}
+            </span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="object-viewer-close"
+              aria-label={viewer.def.type === 'plant' ? t('potViewClose') : t('objectViewerClose')}
+              onClick={() => setViewer(null)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="object-viewer-stage">
+            <img
+              data-testid="object-viewer-img"
+              src={assetForDef(viewer.def, viewer.angle, viewer.view, viewerPlotIdx)}
+              alt={t(viewer.def.labelKey)}
+              draggable={false}
+            />
+          </div>
+          <div className="object-viewer-meta" data-testid="object-viewer-angle">
+            {t(viewer.def.type === 'plant' ? 'potViewAngle' : 'objectViewerAngle', { deg: String(viewer.angle) })}
+            {' · '}
+            {viewer.view === 'top' ? t('plantCardStage') : angleName(viewer.angle)}
+          </div>
+          <div className="object-viewer-controls">
+            <button type="button" className="chip-btn" data-testid="object-viewer-prev" onClick={() => rotateViewer(-90)}>
+              ↺ 90°
+            </button>
+            {OBJECT_ANGLES.map((a) => (
+              <button
+                key={a}
+                type="button"
+                className={`chip-btn${viewer.angle === a && viewer.view === 'side' ? ' chip-primary' : ''}`}
+                data-testid={`object-angle-${a}`}
+                onClick={() => setViewerAngle(a)}
+              >
+                {a}°
+              </button>
+            ))}
+            <button type="button" className="chip-btn" data-testid="object-viewer-next" onClick={() => rotateViewer(90)}>
+              90° ↻
+            </button>
+          </div>
+          {viewer.def.type === 'plant' && (
+            <div className="object-viewer-controls pot-controls">
+              {viewerStage === 'seed' && (
                 <button
-                  key={idx}
                   type="button"
-                  className={`garden-plot${plot ? ' is-planted' : ' is-empty'}`}
-                  data-testid={`garden-plot-${idx}`}
-                  data-stage={plot ? stage : 'empty'}
-                  data-kind={plot ? plot.kind : ''}
-                  aria-label={t('gardenPlotLabel', { n: String(idx + 1) })}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!plot) setSeedPlotId(idx);
-                    else openPlantCard({ mode: 'plot', plotId: idx });
+                  className={`chip-btn${viewer.view === 'top' ? ' chip-primary' : ''}`}
+                  data-testid="pot-top-btn"
+                  onClick={() =>
+                    setViewer((prev) => (prev ? { ...prev, view: prev.view === 'top' ? 'side' : 'top' } : prev))
+                  }
+                >
+                  🌱 {t('potViewTop')}
+                </button>
+              )}
+              {viewerPlotIdx !== null && plots[viewerPlotIdx] ? (
+                <button
+                  type="button"
+                  className="chip-btn chip-primary"
+                  data-testid="pot-record-btn"
+                  onClick={() => openPlantCard({ mode: 'plot', plotId: viewerPlotIdx })}
+                >
+                  🌿 {t('potViewRecord')}
+                </button>
+              ) : viewerPlotIdx === null ? (
+                <button
+                  type="button"
+                  className="chip-btn chip-primary"
+                  data-testid="pot-record-btn"
+                  onClick={() => openPlantCard({ mode: 'house' })}
+                >
+                  🌿 {t('potViewRecord')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="chip-btn chip-primary"
+                  data-testid="pot-sow-btn"
+                  onClick={() => {
+                    setSeedPlotId(viewerPlotIdx);
+                    setViewer(null);
                   }}
                 >
-                  {plot ? (
-                    <>
-                      <PlantArt stage={stage} kind={plot.kind} />
-                      <span className="garden-plot-label">
-                        {t(kindKey(plot.kind))}・{t(stageKey(stage))}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="garden-empty-text">＋<br />{t('gardenPlotEmptyShort')}</span>
-                  )}
+                  🌱 {t('potViewSow')}
                 </button>
-              );
-            })}
-          </div>
-        </section>
+              )}
+            </div>
+          )}
+          {viewer.def.type !== 'plant' && (
+            <p className="muted object-viewer-hint">{t('objectViewerHint')}</p>
+          )}
+        </div>
       )}
 
       {/* 庭院：池塘（魚與水中動物） */}
@@ -750,9 +1031,7 @@ export default function GameWorld({
           aria-label={t('pondLabel')}
         >
           <div className="pond-water">
-            {pondState.seq > 0 && (
-              <span key={pondState.seq} className="pond-ripple" aria-hidden="true" />
-            )}
+            {pondState.seq > 0 && <span key={pondState.seq} className="pond-ripple" aria-hidden="true" />}
             <Koi color="#f08a4b" variant="a" feeding={pondState.reaction === 'feeding'} startled={pondState.reaction === 'startled'} />
             <Koi color="#f4efe6" variant="b" feeding={pondState.reaction === 'feeding'} startled={pondState.reaction === 'startled'} />
             <Turtle startled={pondState.reaction === 'startled'} />
@@ -812,7 +1091,7 @@ export default function GameWorld({
         </section>
       )}
 
-      {/* 人物／寵物對話泡泡（固定於畫面上方，不因靠近邊緣被裁切） */}
+      {/* 人物／寵物對話泡泡 */}
       {bubbles.male && (
         <div className="fab-bubble" data-testid="character-bubble-male" role="status">
           {bubbles.male}
@@ -834,7 +1113,7 @@ export default function GameWorld({
         </div>
       )}
 
-      {/* 種子選擇卡 */}
+      {/* 種子選擇卡（文字與簡化圖示，不用 SVG） */}
       {seedPlotId !== null && (
         <div
           className="modal-backdrop"
@@ -867,7 +1146,7 @@ export default function GameWorld({
                   onClick={() => handleSow(seedPlotId, kind)}
                 >
                   <span className="seed-art" aria-hidden="true">
-                    <PlantArt stage="bloom" kind={kind} />
+                    {kind === 'rose' ? '🌹' : kind === 'sunflower' ? '🌻' : kind === 'lavender' ? '💜' : kind === 'tomato' ? '🍅' : '🌿'}
                   </span>
                   <span>{t(kindKey(kind))}</span>
                 </button>
@@ -877,7 +1156,7 @@ export default function GameWorld({
         </div>
       )}
 
-      {/* 植物生長狀況卡 */}
+      {/* 植物生長狀況卡（只呈現文字紀錄，不放插圖） */}
       {plantCard && plantCardContent && (
         <div
           className="modal-backdrop"
@@ -900,13 +1179,6 @@ export default function GameWorld({
               </button>
             </div>
             <div className="plant-card-body">
-              <div className="plant-card-art" data-stage={plantCardContent.stageRaw}>
-                {plantCardContent.kindRaw ? (
-                  <PlantArt stage={plantCardContent.stageRaw as PlantStage} kind={plantCardContent.kindRaw} />
-                ) : (
-                  <PlantArt stage={plantCardContent.stageRaw as PlantStage} kind="herb" />
-                )}
-              </div>
               <dl className="plant-facts">
                 <div>
                   <dt>{t('plantCardKind')}</dt>

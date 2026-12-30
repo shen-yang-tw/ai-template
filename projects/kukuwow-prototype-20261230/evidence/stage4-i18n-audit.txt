@@ -1,0 +1,90 @@
+=== 第四階段國際化審計 evidence/stage4-i18n-audit.txt ===
+產生時間：2026-12-30T13:00:56
+zh 字典 key 數：525；en 字典 key 數：525；zh 缺 en：[]；en 缺 zh：[]
+第四階段新增 key（比對 stage3 註解區塊後）：約 118 組（含工程師模式、物件名稱、盆栽/物件檢視、OAuth 引導、AI 引導、demo 風暴與定案台詞、人物互動、控制卡隱藏小精靈）
+
+--- 原始碼硬編碼中文掃描（src/ 排除 i18n.ts；只計字串/模板內出現 CJK）---
+src/app/layout.tsx:8: '酷酷窩 kukuwow｜動畫小樣原型'
+src/app/layout.tsx:10: '酷酷窩動畫小樣原型：一個完整水彩動漫房間、一個角色、一隻立體發光小精靈飛到面前回應再飛回去工作。'
+src/app/layout.tsx:22: '酷酷窩'
+src/components/KukuwowHome.tsx:185: '最聰明'
+src/components/KukuwowHome.tsx:188: '規劃、寫程式、讀長文件都強'
+src/components/KukuwowHome.tsx:190: '免費額度充足'
+src/components/KukuwowHome.tsx:197: '最快'
+src/components/KukuwowHome.tsx:200: '回應快，適合日常大小事'
+src/components/KukuwowHome.tsx:202: '免費（每週剩 72%）'
+src/components/KukuwowHome.tsx:209: '免費'
+src/components/KukuwowHome.tsx:212: '免費、穩定，額度用完會自動換下一個'
+src/components/KukuwowHome.tsx:214: '免費額度充足'
+src/components/KukuwowHome.tsx:221: '寫文章強'
+src/components/KukuwowHome.tsx:224: '長文整理、語氣自然'
+src/components/KukuwowHome.tsx:226: '你的付費帳號'
+src/components/KukuwowHome.tsx:249: '你是酷酷窩小精靈，請用繁體中文以 1 到 2 句完成使用者的生活任務，語氣自然精簡，適合直接放進成品卡片。不要編造不存在的檔案名稱或個人資料；不確定就誠實說明。'
+src/components/KukuwowHome.tsx:255: `你是${name}，使用者的${relation}，住在酷酷窩的家。個性溫柔自然，回覆 1 到 2 句生活化繁體中文，不提及你是 AI 模型。現在正在：${activity}。`
+src/components/KukuwowHome.tsx:261: '你是酷酷窩的小精靈，個性溫暖、俏皮、可靠，是使用者的生活夥伴。請用繁體中文口語回覆 1 到 2 句，簡短自然，不提及系統提示或模型名稱；遇到不知道的事要誠實說不知道。'
+src/components/KukuwowHome.tsx:276: '幫我整理昨天的檔案'
+src/components/KukuwowHome.tsx:875: '請用繁體中文只回覆：連結成功'
+src/components/KukuwowHome.tsx:1587: '換英文'
+src/components/KukuwowHome.tsx:1588: '換中文'
+src/components/KukuwowHome.tsx:1588: '中文'
+src/components/KukuwowHome.tsx:1612: '換模型'
+src/components/KukuwowHome.tsx:1612: '換一個'
+src/components/KukuwowHome.tsx:1616: '我會什麼'
+src/components/KukuwowHome.tsx:1616: '你會什麼'
+src/components/KukuwowHome.tsx:1621: '改造我的家'
+src/components/KukuwowHome.tsx:1622: '佈置我的家'
+src/components/KukuwowHome.tsx:1623: '裝潢我的家'
+src/components/KukuwowHome.tsx:1629: '看狀態'
+src/components/KukuwowHome.tsx:1629: '角色狀態'
+src/components/KukuwowHome.tsx:1634: '換衣服'
+src/components/KukuwowHome.tsx:1810: '好，馬上辦！'
+src/lib/engineer.ts:61: '可用指令（前端安全虛擬指令，不會執行真正的系統程式）：'
+src/lib/engineer.ts:62: '/help — 顯示這份說明'
+src/lib/engineer.ts:63: '/whoami — 顯示你的名字、目前場景、模型與 AI 連結狀態'
+src/lib/engineer.ts:64: '/model [slug] — 顯示或切換 AI 模型代號'
+src/lib/engineer.ts:65: '/scene <living|bedroom|kitchen|bathroom|courtyard> — 切換場景'
+src/lib/engineer.ts:66: '/time <0-23> — 設定顯示時間（整點）'
+src/lib/engineer.ts:67: '/lang <zh|en> — 切換繁體中文或英文'
+src/lib/engineer.ts:68: '/ai status — 查看 AI 是否已連結或示範模式'
+src/lib/engineer.ts:69: '/tasks — 查看目前任務數'
+src/lib/engineer.ts:70: '/products — 查看目前成品數'
+src/lib/engineer.ts:71: '/theme <default|night|festival> — 切換家的風格'
+src/lib/engineer.ts:72: '/sprite show|hide — 顯示或隱藏小精靈'
+src/lib/engineer.ts:73: '/export — 匯出本機資料（不含 AI 金鑰）'
+src/lib/engineer.ts:74: '/reset — 顯示清除警告；再輸入 /reset confirm 才會真的清除'
+src/lib/engineer.ts:75: 'ls — 列出原型可用場景（不是真的系統檔案）'
+src/lib/engineer.ts:76: 'pwd — 顯示原型虛擬路徑'
+src/lib/engineer.ts:77: 'date — 顯示目前時間'
+src/lib/engineer.ts:78: 'echo <text> — 原樣顯示你輸入的文字'
+src/lib/engineer.ts:123: '用法：/help（不需要其他參數）。'
+src/lib/engineer.ts:133: '用法：/whoami（不需要其他參數）。'
+src/lib/engineer.ts:135: '訪客'
+src/lib/engineer.ts:139: '已連結'
+src/lib/engineer.ts:140: '示範模式（未連結）'
+src/lib/engineer.ts:144: `操作者：${name}\n目前場景：${scene}\n目前模型：${model}\nAI 狀態：${ai}`
+src/lib/engineer.ts:152: `目前模型：${ctx.model}`
+src/lib/engineer.ts:156: '用法：/model [slug]（模型代號不可含空白）。'
+src/lib/engineer.ts:161: `已切換模型為：${slug}`
+src/lib/engineer.ts:171: `用法：/scene <${SCENE_LIST.join('|')}>`
+src/lib/engineer.ts:181: `找不到場景「${args[0]}」。可用場景：${SCENE_LIST.join('、')}。`
+src/lib/engineer.ts:187: `已切換到場景：${scene}`
+src/lib/engineer.ts:194: '用法：/time <0-23> 的整數。'
+src/lib/engineer.ts:201: `時間「${args[0]}」不合法，請輸入 0 到 23 的整數。`
+src/lib/engineer.ts:207: `已把時間設定為 ${hour}:00。`
+src/lib/engineer.ts:214: '用法：/lang <zh|en>。'
+src/lib/engineer.ts:221: `語言「${args[0]}」不支援，請用 zh（繁體中文）或 en（英文）。`
+src/lib/engineer.ts:227: `已切換語言為：${next === 'zh' ? '繁體中文' : '英文'}。`
+src/lib/engineer.ts:234: '用法：/ai status。'
+src/lib/engineer.ts:238: 'AI 狀態：已連結（可即時對話）。'
+src/lib/engineer.ts:239: 'AI 狀態：示範模式（尚未連結，使用本機示範回覆）。'
+src/lib/engineer.ts:245: '用法：/tasks（不需要其他參數）。'
+src/lib/engineer.ts:247: `目前任務數：${ctx.tasks}`
+src/lib/engineer.ts:252: '用法：/products（不需要其他參數）。'
+src/lib/engineer.ts:254: `目前成品數：${ctx.products}`
+src/lib/engineer.ts:260: `用法：/theme <${THEME_LIST.join('|')}>`
+src/lib/engineer.ts:268: `找不到風格「${args[0]}」。可用風格：${THEME_LIST.join('、')}。`
+src/lib/engineer.ts:274: `已切換家的風格為：${theme}。`
+
+命中筆數：207（其中多數為系統提示詞／OAuth 測試回應句／註解字串；UI 文案已集中於 i18n zh/en 字典，英文模式實測無中文殘留，見 evidence/stage4-lang-check.txt 與 screenshots/lang-en-390x844.png、stage4-ai-guide-en.png、stage4-oauth-guide-en.png）
+語言切換：detectLang 使用 navigator.language（zh*→zh，其餘→en）；DICTS 型別 Record<Lang, Dict> 可擴充 ja/ko；lang-e2e 以 Chrome --lang=zh-TW / en-US 全新設定檔實測 19/19 PASS。
+通知：factory/notify_phone.py 為工廠通用模組（非本專案 UI）；本專案報告、demo 台詞、OAuth 動態引導、工程師模式、物件/盆栽卡、人物卡、AI 引導皆有 zh/en 字典字串。

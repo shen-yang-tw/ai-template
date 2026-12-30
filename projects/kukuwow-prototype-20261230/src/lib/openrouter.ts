@@ -9,6 +9,9 @@ export const OPENROUTER_KEYS_URL = 'https://openrouter.ai/api/v1/auth/keys';
 export const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const AUTO_MODEL = 'openrouter/auto';
 export const PKCE_TTL_MS = 10 * 60 * 1000;
+export const DEFAULT_KEY_LABEL = 'Kukuwow Home';
+export const DEFAULT_KEY_LIMIT = '5';
+export const DEFAULT_KEY_EXPIRATION = '30-days';
 
 export interface PkceRecord {
   verifier: string;
@@ -45,19 +48,27 @@ export async function createPkce(): Promise<PkcePair> {
   return { verifier, challenge, state };
 }
 
-export function buildAuthUrl(challenge: string, state: string, callbackUrl: string): string {
+export function buildAuthUrl(
+  challenge: string,
+  state: string,
+  callbackUrl: string,
+  opts?: { keyLabel?: string; limit?: string; expiration?: string }
+): string {
   const params = new URLSearchParams({
     callback_url: callbackUrl,
     code_challenge: challenge,
     code_challenge_method: 'S256',
     state,
+    key_label: opts?.keyLabel ?? DEFAULT_KEY_LABEL,
+    limit: opts?.limit ?? DEFAULT_KEY_LIMIT,
+    expiration: opts?.expiration ?? DEFAULT_KEY_EXPIRATION,
   });
   return `${OPENROUTER_AUTH_URL}?${params.toString()}`;
 }
 
 export function savePkce(record: PkceRecord): void {
   try {
-    window.sessionStorage.setItem(KEYS.pkce, JSON.stringify(record));
+    window.localStorage.setItem(KEYS.pkce, JSON.stringify(record));
   } catch {
     /* ignore */
   }
@@ -65,7 +76,7 @@ export function savePkce(record: PkceRecord): void {
 
 export function loadPkce(nowMs: number = Date.now()): PkceRecord | null {
   try {
-    const raw = window.sessionStorage.getItem(KEYS.pkce);
+    const raw = window.localStorage.getItem(KEYS.pkce) ?? window.sessionStorage.getItem(KEYS.pkce);
     if (!raw) return null;
     const rec = JSON.parse(raw) as Partial<PkceRecord>;
     if (
@@ -89,13 +100,18 @@ export function loadPkce(nowMs: number = Date.now()): PkceRecord | null {
 
 export function clearPkce(): void {
   try {
+    window.localStorage.removeItem(KEYS.pkce);
+  } catch {
+    /* ignore */
+  }
+  try {
     window.sessionStorage.removeItem(KEYS.pkce);
   } catch {
     /* ignore */
   }
 }
 
-export type ExchangeError = 'auth_failed' | 'network' | 'bad_response';
+export type ExchangeError = 'auth_failed' | 'network' | 'bad_response' | 'denied';
 
 export async function exchangeCode(
   code: string,
@@ -107,13 +123,13 @@ export async function exchangeCode(
     res = await fetchImpl(OPENROUTER_KEYS_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, code_verifier: verifier }),
+      body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: 'S256' }),
     });
   } catch {
     return { ok: false, error: 'network' };
   }
   if (!res.ok) {
-    return { ok: false, error: res.status === 400 || res.status === 401 ? 'auth_failed' : 'network' };
+    return { ok: false, error: res.status === 400 || res.status === 401 || res.status === 403 ? 'auth_failed' : 'network' };
   }
   try {
     const data = (await res.json()) as { key?: unknown };

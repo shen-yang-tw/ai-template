@@ -1,8 +1,20 @@
-=== 360° 鏡像接續檢查 ===
-angle   0: left_edge_luma=97.9 right_edge_luma=137.2
-angle  90: left_edge_luma=133.7 right_edge_luma=133.5
-angle 180: left_edge_luma=137.6 right_edge_luma=97.7
-angle 270: left_edge_luma=148.0 right_edge_luma=147.7
-angle 359: left_edge_luma=95.1 right_edge_luma=140.8
-359° vs 0° downscaled(96x54) mean_abs_diff=8.15 similarity=0.9680 (門檻 >=0.95)
-RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）
+=== 第四階段 360° 真四方向檢查 ===
+OK living: 4 distinct direction files (sha distinct)
+OK bedroom: 4 distinct direction files (sha distinct)
+OK kitchen: 4 distinct direction files (sha distinct)
+OK bathroom: 4 distinct direction files (sha distinct)
+OK courtyard: 4 distinct direction files (sha distinct)
+OK GameWorld.tsx has no scene-tile-mirror / scaleX(-1)
+angle   0: left_edge_luma=134.1 right_edge_luma=98.8
+angle  90: left_edge_luma=150.4 right_edge_luma=107.3
+angle 180: left_edge_luma=155.1 right_edge_luma=160.3
+angle 270: left_edge_luma=135.1 right_edge_luma=114.5
+angle 359: left_edge_luma=140.9 right_edge_luma=103.9
+diff 0 vs 90: mean_abs_diff=49.4 (需 >20), similarity=0.808
+diff 0 vs 180: mean_abs_diff=38.9 (需 >20), similarity=0.849
+diff 0 vs 270: mean_abs_diff=44.2 (需 >20), similarity=0.829
+diff 90 vs 180: mean_abs_diff=44.6 (需 >20), similarity=0.825
+diff 90 vs 270: mean_abs_diff=37.4 (需 >20), similarity=0.854
+diff 180 vs 270: mean_abs_diff=40.3 (需 >20), similarity=0.843
+359° vs 0° similarity=0.9713 (門檻 >=0.90)
+RESULT: PASS — 真四方向互異、非鏡像、無黑邊、循環接續

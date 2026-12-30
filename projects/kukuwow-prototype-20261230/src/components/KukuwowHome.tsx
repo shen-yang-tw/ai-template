@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, FormEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { detectLang, translate } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 import { getAudio } from '@/lib/audio';
@@ -28,6 +28,21 @@ import type { CharacterId } from '@/lib/characters';
 import { getGardenOverride } from '@/lib/garden';
 import GameWorld from '@/components/GameWorld';
 import type { GameTarget } from '@/components/GameWorld';
+import MouthLayer from '@/components/MouthLayer';
+import { parseEngineerCommand } from '@/lib/engineer';
+import type { EngineerAction } from '@/lib/engineer';
+import {
+  clampPos,
+  getObjectState,
+  normalizeAngle,
+  objectAssetPath,
+  readWorldState,
+  setObjectState,
+  writeWorldState,
+} from '@/lib/world';
+import type { ObjectAngle, WorldObjDef } from '@/lib/world';
+import { isSceneId } from '@/lib/scenes';
+import type { SceneId } from '@/lib/scenes';
 import {
   AUTO_MODEL,
   buildAuthUrl,
@@ -259,8 +274,22 @@ const MOTES = [
 ];
 
 const DEMO_TEXT = '幫我整理昨天的檔案';
-const DEMO_PROGRESS = [0, 0, 32, 68, 100];
-const DEMO_PHASES: Phase[] = ['idle', 'toFront', 'respond', 'working', 'done'];
+const DEMO_PROGRESS = [0, 45, 100];
+const DEMO_PHASES: Phase[] = ['idle', 'respond', 'done'];
+
+function spriteObjDef(scene: SceneId): WorldObjDef {
+  return {
+    id: 'sprite',
+    type: 'sprite',
+    scene,
+    labelKey: 'objSprite',
+    defaultPos: { x: 50, y: 60 },
+    size: 22,
+    assetGroup: 'sprites',
+    draggable: true,
+    rotatable: true,
+  };
+}
 
 export default function KukuwowHome() {
   const [lang, setLang] = useState<Lang>('zh');
@@ -337,6 +366,19 @@ export default function KukuwowHome() {
   const [summaryNotice, setSummaryNotice] = useState('');
   const [gardenDayOverride, setGardenDayOverride] = useState<number | null>(null);
 
+  // ---- Stage 4 狀態 ----
+  const [engineerMode, setEngineerMode] = useState(false);
+  const [engineerLog, setEngineerLog] = useState<string[]>([]);
+  const [engineerLast, setEngineerLast] = useState('');
+  const [aiGuideOpen, setAiGuideOpen] = useState(false);
+  const [oauthGuideActive, setOauthGuideActive] = useState(false);
+  const [oauthDemoDone, setOauthDemoDone] = useState(false);
+  const [aiVerifyMsg, setAiVerifyMsg] = useState('');
+  const [spriteViewAngle, setSpriteViewAngle] = useState<ObjectAngle>(0);
+  const [spriteViewerOpen, setSpriteViewerOpen] = useState(false);
+  const [spritePos, setSpritePos] = useState<{ x: number; y: number }>({ x: 50, y: 60 });
+  const [currentScene, setCurrentScene] = useState<SceneId>('living');
+
   const timersRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
   const deleteTimerRef = useRef<number | null>(null);
@@ -363,6 +405,18 @@ export default function KukuwowHome() {
   const pendingSummaryRef = useRef('');
   const inviteShownRef = useRef(false);
   const oauthProcessingRef = useRef(false);
+  const engineerModeRef = useRef(false);
+  const demoTimingRef = useRef<{ storm: number; line: number; home: number }>({ storm: 2600, line: 6500, home: 1800 });
+  const spriteDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startPctX: number;
+    startPctY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressSpriteClickRef = useRef(0);
+  const spritePosRef = useRef<{ x: number; y: number }>({ x: 50, y: 60 });
   const handleSubmitTextRef = useRef<(text: string, opts?: { asSprite?: boolean }) => void>(() => {});
   const startTaskRef = useRef<(text: string) => void>(() => {});
   const profileRefSet = (next: Profile) => {
@@ -375,6 +429,7 @@ export default function KukuwowHome() {
   aiModelSlugRef.current = aiModelSlug;
   activeTargetRef.current = activeTarget;
   phaseRef.current = phase;
+  spritePosRef.current = spritePos;
 
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
@@ -559,15 +614,25 @@ export default function KukuwowHome() {
     setOutfitOpen(false);
     setPersonalizeOpen(false);
     setAiAccountOpen(false);
-    setSpriteVisible(true);
+    setAiGuideOpen(false);
+    setSpriteVisible(false);
     setAmbientActive(false);
+    setSpriteViewerOpen(false);
     setDemoScene(0);
     setDemoActive(true);
+    setCurrentScene('living');
+    writeString(KEYS.scene, 'living');
+    try {
+      window.dispatchEvent(new CustomEvent('kw-set-scene', { detail: 'living' }));
+    } catch {
+      /* ignore */
+    }
   }, [clearSpriteHideTimer, clearTimers]);
 
   const finishDemo = useCallback(
     (markSeen: boolean) => {
       setDemoActive(false);
+      setDemoScene(0);
       if (markSeen) {
         try {
           window.localStorage.setItem(KEYS.demoSeen, '1');
@@ -576,14 +641,18 @@ export default function KukuwowHome() {
         }
         setDemoSeen(true);
       }
-      // 短劇結束：小精靈自動隱藏，底部只留單一輸入框與呼叫按鈕
+      // demo 結束：小精靈自動隱藏，底部只留單一輸入框與呼叫按鈕
       clearSpriteHideTimer();
       setSpriteVisible(false);
       setAmbientActive(false);
       setPhase('idle');
       setBubble('');
+      setOptionsVisible(false);
+      setIntentOptions(false);
       pendingSummaryRef.current = '';
       inputRef.current?.focus();
+      // 未連結 AI 帳號時，demo 後主動引導
+      if (markSeen && !aiKeyRef.current) setAiGuideOpen(true);
     },
     [clearSpriteHideTimer]
   );
@@ -601,6 +670,21 @@ export default function KukuwowHome() {
     setGardenDayOverride(gd);
     setNowMs(now);
     const params = new URLSearchParams(search);
+    const demoMsParam = Number(params.get('demoMs'));
+    if (Number.isFinite(demoMsParam) && demoMsParam >= 100 && demoMsParam <= 20000) {
+      demoTimingRef.current = { storm: demoMsParam, line: demoMsParam * 2, home: demoMsParam };
+    }
+    const sceneParam = params.get('scene');
+    const storedScene = readString(KEYS.scene);
+    const initScene: SceneId = isSceneId(sceneParam)
+      ? sceneParam
+      : isSceneId(storedScene)
+        ? storedScene
+        : 'living';
+    setCurrentScene(initScene);
+    const ws0 = readWorldState();
+    const spriteSt0 = getObjectState(ws0, initScene, spriteObjDef(initScene));
+    setSpritePos({ x: spriteSt0.x, y: spriteSt0.y });
     const hideParam = Number(params.get('spriteHide'));
     if (Number.isFinite(hideParam) && hideParam >= 100 && hideParam <= 20000) {
       replyHideMsRef.current = hideParam;
@@ -715,7 +799,7 @@ export default function KukuwowHome() {
     };
   }, [showToast]);
 
-  // OpenRouter OAuth PKCE 回跳處理（單次使用 verifier，finally 清除）
+  // OpenRouter OAuth PKCE 回跳處理（單次使用 verifier，finally 清除；成功／失敗都有白話訊息）
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
@@ -739,16 +823,23 @@ export default function KukuwowHome() {
       try {
         if (oauthError) {
           clearPkce();
-          setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
+          const msg = translate(langRef.current, 'aiErrorDenied');
+          setOauthMsg(msg);
+          setOauthGuideActive(false);
+          setOauthPendingUrl(null);
           setAiAccountOpen(true);
+          showToast(msg);
           cleanUrl();
           return;
         }
         const rec = loadPkce();
         if (!code || !rec || state !== rec.state) {
           clearPkce();
-          setOauthMsg(translate(langRef.current, 'aiStateMismatch'));
+          const msg = translate(langRef.current, 'aiErrorState');
+          setOauthMsg(msg);
+          setOauthGuideActive(false);
           setAiAccountOpen(true);
+          showToast(msg);
           cleanUrl();
           return;
         }
@@ -759,19 +850,64 @@ export default function KukuwowHome() {
           clearPkce();
         }
         cleanUrl();
+        setOauthGuideActive(false);
+        setOauthPendingUrl(null);
         if (result.ok) {
           saveApiKey(result.key);
           setAiKey(result.key);
           aiKeyRef.current = result.key;
-          const msg = translate(langRef.current, 'aiConnectSuccess');
-          setOauthMsg(msg);
-          showToast(msg);
-          setBubble(msg);
+          const verifying = translate(langRef.current, 'aiConnectSuccessVerify');
+          setOauthMsg(verifying);
+          showToast(verifying);
+          setBubble(verifying);
           setAiAccountOpen(true);
+          setAiGuideOpen(false);
           addLog('recordAI');
+          try {
+            const res = await runChatCompletion({
+              apiKey: result.key,
+              model: aiModelSlugRef.current || AUTO_MODEL,
+              messages: [
+                {
+                  role: 'user',
+                  content:
+                    langRef.current === 'zh'
+                      ? '請用繁體中文只回覆：連結成功'
+                      : 'Please reply with only: Linked OK',
+                },
+              ],
+              maxTokens: 20,
+              timeoutMs: 20000,
+            });
+            if (res.ok && res.text) {
+              const okMsg = translate(langRef.current, 'aiVerifyOk', { text: res.text });
+              setOauthMsg(okMsg);
+              setAiVerifyMsg(okMsg);
+              showToast(okMsg);
+              setBubble(okMsg);
+            } else {
+              const failMsg = translate(langRef.current, 'aiVerifyFail', { reason: res.kind ?? 'unknown' });
+              setOauthMsg(failMsg);
+              setAiVerifyMsg(failMsg);
+            }
+          } catch {
+            const failMsg = translate(langRef.current, 'aiVerifyFail', { reason: 'network' });
+            setOauthMsg(failMsg);
+            setAiVerifyMsg(failMsg);
+          }
         } else {
-          setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
+          const msg = translate(
+            langRef.current,
+            result.error === 'auth_failed'
+              ? 'aiErrorAuthFailed'
+              : result.error === 'network'
+                ? 'aiOAuthNetwork'
+                : 'aiErrorBadResponse'
+          );
+          setOauthMsg(msg);
+          setAiVerifyMsg('');
           setAiAccountOpen(true);
+          showToast(msg);
         }
       } finally {
         oauthProcessingRef.current = false;
@@ -781,18 +917,35 @@ export default function KukuwowHome() {
 
   useEffect(() => {
     if (!demoActive) return;
-    const id = window.setTimeout(
-      () => {
-        if (demoScene >= 4) {
-          finishDemo(true);
-        } else {
-          setDemoScene((s) => s + 1);
-        }
-      },
-      demoScene >= 4 ? 3200 : 2900
-    );
+    const timing = demoTimingRef.current;
+    const ms = demoScene === 0 ? timing.storm : demoScene === 1 ? timing.line : timing.home;
+    const id = window.setTimeout(() => {
+      if (demoScene >= 2) {
+        finishDemo(true);
+      } else {
+        setDemoScene((sc) => sc + 1);
+      }
+    }, ms);
     return () => window.clearTimeout(id);
   }, [demoActive, demoScene, finishDemo]);
+
+  // 場景變更同步（GameWorld 或工程師模式 /scene）
+  useEffect(() => {
+    const sync = () => {
+      const saved = readString(KEYS.scene);
+      if (isSceneId(saved)) setCurrentScene(saved);
+    };
+    const onSet = (ev: Event) => {
+      const detail = (ev as CustomEvent<string>).detail;
+      if (isSceneId(detail)) setCurrentScene(detail);
+    };
+    window.addEventListener('kw-scene-changed', sync);
+    window.addEventListener('kw-set-scene', onSet as EventListener);
+    return () => {
+      window.removeEventListener('kw-scene-changed', sync);
+      window.removeEventListener('kw-set-scene', onSet as EventListener);
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -1013,7 +1166,7 @@ export default function KukuwowHome() {
         setTargetBubble(id, translate(langRef.current, 'chatFallback'));
         return;
       }
-      setTargetBubble(id, localLine);
+      setTargetBubble(id, `${translate(langRef.current, 'aiDemoResultBadge')}：${localLine}`);
       getAudio().click();
     },
     [addLog, charNameFor, period, setTargetBubble, showToast, updateProfile]
@@ -1043,23 +1196,38 @@ export default function KukuwowHome() {
   );
 
   const handleDoTogether = useCallback(() => {
+    const target = activeTargetRef.current;
     setInteractionOpen(false);
-    resetTarget();
+    setControlOpen(false);
+    setOptionsVisible(false);
+    setIntentOptions(false);
     updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
-    addLog('recordInteraction');
-    startTaskRef.current(translate(langRef.current, 'doTogetherTask'));
-  }, [addLog, resetTarget, updateProfile]);
+    addLog('recordDoTogether');
+    const msg = translate(langRef.current, 'doTogetherBubble');
+    if (target === 'male' || target === 'female' || target === 'cat' || target === 'dog') {
+      setTargetBubble(target, msg, 8000);
+    } else {
+      setBubble(msg);
+    }
+    clearSpriteHideTimer();
+    setSpriteVisible(false);
+    setAmbientActive(false);
+    getAudio().magic();
+  }, [addLog, clearSpriteHideTimer, setTargetBubble, updateProfile]);
 
   /* ------------------------- Stage 2：自有 AI 帳號 ------------------------- */
   const startConnectAI = useCallback(async () => {
-    setOauthMsg(translate(langRef.current, 'aiConnectBusy'));
+    setOauthMsg('');
+    setAiVerifyMsg('');
+    setOauthGuideActive(true);
+    setOauthDemoDone(false);
     try {
       const pair = await createPkce();
       const callbackUrl = window.location.origin + window.location.pathname;
       savePkce({ verifier: pair.verifier, state: pair.state, createdAt: Date.now(), callbackUrl });
       setOauthPendingUrl(buildAuthUrl(pair.challenge, pair.state, callbackUrl));
-      setOauthMsg('');
     } catch {
+      setOauthGuideActive(false);
       setOauthMsg(translate(langRef.current, 'aiConnectFailed'));
     }
   }, []);
@@ -1068,7 +1236,25 @@ export default function KukuwowHome() {
     clearPkce();
     setOauthPendingUrl(null);
     setOauthMsg('');
+    setOauthGuideActive(false);
+    setOauthDemoDone(false);
   }, []);
+
+  // 動態示範動畫看完才啟用前往 OpenRouter 按鈕
+  useEffect(() => {
+    if (!oauthPendingUrl) {
+      setOauthDemoDone(false);
+      return;
+    }
+    setOauthDemoDone(false);
+    const params = new URLSearchParams(window.location.search);
+    const msParam = Number(params.get('oauthDemoMs'));
+    const reduce =
+      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = Number.isFinite(msParam) && msParam >= 100 && msParam <= 10000 ? msParam : reduce ? 500 : 4200;
+    const id = window.setTimeout(() => setOauthDemoDone(true), ms);
+    return () => window.clearTimeout(id);
+  }, [oauthPendingUrl]);
 
   const disconnectAI = useCallback(() => {
     clearApiKey();
@@ -1118,13 +1304,7 @@ export default function KukuwowHome() {
     }
   }, [showToast]);
 
-  const handleDeleteData = useCallback(() => {
-    if (!deleteArmed) {
-      setDeleteArmed(true);
-      if (deleteTimerRef.current !== null) window.clearTimeout(deleteTimerRef.current);
-      deleteTimerRef.current = window.setTimeout(() => setDeleteArmed(false), 5000);
-      return;
-    }
+  const resetAllData = useCallback(() => {
     clearTimers();
     clearAllAppData();
     if (deleteTimerRef.current !== null) window.clearTimeout(deleteTimerRef.current);
@@ -1153,6 +1333,12 @@ export default function KukuwowHome() {
     setShelfOpen(false);
     setOauthPendingUrl(null);
     setOauthMsg('');
+    setAiVerifyMsg('');
+    setOauthGuideActive(false);
+    setOauthDemoDone(false);
+    setAiGuideOpen(false);
+    setEngineerLog([]);
+    setEngineerLast('');
     setActiveTarget('sprite');
     activeTargetRef.current = 'sprite';
     setBubbles({ male: '', female: '', cat: '', dog: '' });
@@ -1167,13 +1353,97 @@ export default function KukuwowHome() {
     setBubble('');
     setOptionsVisible(false);
     setPaused(false);
+    setSpriteViewerOpen(false);
+    setSpriteViewAngle(0);
+    setSpritePos({ x: 50, y: 60 });
+    setCurrentScene('living');
     try {
       window.dispatchEvent(new Event('kw-data-cleared'));
     } catch {
       /* ignore */
     }
     showToast(translate(langRef.current, 'dataDeleted'));
-  }, [clearSpriteHideTimer, clearTimers, deleteArmed, showToast]);
+  }, [clearSpriteHideTimer, clearTimers, showToast]);
+
+  const handleDeleteData = useCallback(() => {
+    if (!deleteArmed) {
+      setDeleteArmed(true);
+      if (deleteTimerRef.current !== null) window.clearTimeout(deleteTimerRef.current);
+      deleteTimerRef.current = window.setTimeout(() => setDeleteArmed(false), 5000);
+      return;
+    }
+    resetAllData();
+  }, [deleteArmed, resetAllData]);
+
+  // 工程師模式：執行白名單前端安全動作
+  const executeEngineerAction = useCallback(
+    (action: EngineerAction) => {
+      switch (action.type) {
+        case 'lang': {
+          setLang(action.lang);
+          langRef.current = action.lang;
+          try {
+            window.localStorage.setItem(KEYS.lang, action.lang);
+          } catch {
+            /* ignore */
+          }
+          break;
+        }
+        case 'scene': {
+          writeString(KEYS.scene, action.scene);
+          setCurrentScene(action.scene);
+          try {
+            window.dispatchEvent(new CustomEvent('kw-set-scene', { detail: action.scene }));
+            window.dispatchEvent(new CustomEvent('kw-scene-changed', { detail: action.scene }));
+          } catch {
+            /* ignore */
+          }
+          break;
+        }
+        case 'time': {
+          setClockOverride(action.hour);
+          setNowMs(Date.now());
+          break;
+        }
+        case 'theme': {
+          updateProfile({ style: action.style });
+          break;
+        }
+        case 'model': {
+          if (action.slug) {
+            writeString(KEYS.aiModel, action.slug);
+            setAiModelSlug(action.slug);
+            aiModelSlugRef.current = action.slug;
+            setAiModelInput(action.slug);
+          } else {
+            removeKey(KEYS.aiModel);
+            setAiModelSlug('');
+            aiModelSlugRef.current = '';
+            setAiModelInput('');
+          }
+          break;
+        }
+        case 'sprite': {
+          if (action.visible) ensureSpriteVisible();
+          else hideSpriteNow();
+          break;
+        }
+        case 'export': {
+          handleExportData();
+          break;
+        }
+        case 'reset': {
+          if (action.confirm) {
+            resetAllData();
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    },
+    [ensureSpriteVisible, handleExportData, hideSpriteNow, resetAllData, updateProfile]
+  );
 
   const startSpriteTask = useCallback(
     (text: string) => {
@@ -1279,7 +1549,7 @@ export default function KukuwowHome() {
         })();
         return;
       }
-      setBubble(spriteLocalChat(text));
+      setBubble(`${translate(langRef.current, 'aiDemoResultBadge')}：${spriteLocalChat(text)}`);
       getAudio().click();
       scheduleSpriteHide(hideMs);
     },
@@ -1291,6 +1561,27 @@ export default function KukuwowHome() {
       const text = raw.trim();
       if (!text) return;
       setInput('');
+
+      // 工程師模式：所有輸入優先走安全指令解析（不先被意圖分流）
+      if (engineerModeRef.current) {
+        const result = parseEngineerCommand(text, {
+          whoami: profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName'),
+          tasks: tasks.length,
+          products: products.length,
+          aiConnected: Boolean(aiKeyRef.current),
+          model: aiModelSlugRef.current || AUTO_MODEL,
+        });
+        const msg = translate(langRef.current, result.messageKey, result.messageVars);
+        const outLine = `${translate(langRef.current, 'engResultPrefix')}${msg}`;
+        setEngineerLog((prev) => [`> ${text}`, msg, ...prev].slice(0, 24));
+        setEngineerLast(outLine);
+        setBubble(outLine);
+        setPhase('respond');
+        ensureSpriteVisible();
+        scheduleSpriteHide(4200);
+        if (result.ok && result.action) executeEngineerAction(result.action);
+        return;
+      }
 
       const lower = text.toLowerCase();
       const wantsEn = text.includes('換英文') || lower.includes('switch to english') || lower === 'english';
@@ -1417,6 +1708,8 @@ export default function KukuwowHome() {
       showToast,
       startSpriteTask,
       t,
+      tasks,
+      executeEngineerAction,
     ]
   );
   handleSubmitTextRef.current = handleSubmitText;
@@ -1726,6 +2019,70 @@ export default function KukuwowHome() {
     scheduleSpriteHide(callHideMsRef.current);
   }, [ensureSpriteVisible, phase, scheduleSpriteHide, showToast, t]);
 
+  /* ------------------------- Stage 4：小精靈拖動、嘴型與旋轉檢視 ------------------------- */
+  const onSpritePointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('input, a')) return;
+      spriteDragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPctX: spritePosRef.current.x,
+        startPctY: spritePosRef.current.y,
+        moved: false,
+      };
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    },
+    []
+  );
+
+  const onSpritePointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = spriteDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    const nx = drag.startPctX + (dx / Math.max(1, window.innerWidth)) * 100;
+    const ny = drag.startPctY + (dy / Math.max(1, window.innerHeight)) * 100;
+    const clamped = clampPos(nx, ny);
+    spritePosRef.current = clamped;
+    setSpritePos(clamped);
+  }, []);
+
+  const onSpritePointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = spriteDragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+      const moved = drag.moved;
+      spriteDragRef.current = null;
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      if (moved) {
+        suppressSpriteClickRef.current = Date.now() + 260;
+        const latest = readWorldState();
+        const next = setObjectState(latest, currentScene, 'sprite', {
+          x: spritePosRef.current.x,
+          y: spritePosRef.current.y,
+        });
+        writeWorldState(next);
+      }
+    },
+    [currentScene]
+  );
+
+  const rotateSpriteViewer = useCallback((delta: number) => {
+    setSpriteViewAngle((prev) => normalizeAngle(prev + delta));
+  }, []);
+
   // 小精靈偶爾（預設 22–40 秒）短暫飛過場景上方，不擋主角；結束立刻隱藏
   useEffect(() => {
     if (demoActive || spriteVisible || ambientActive) return;
@@ -1865,7 +2222,7 @@ export default function KukuwowHome() {
           id: -1,
           text: translate(lang, 'quickTry1'),
           progress: DEMO_PROGRESS[demoScene],
-          status: demoScene >= 4 ? 'done' : 'working',
+          status: demoScene >= 2 ? 'done' : 'working',
         },
       ];
     }
@@ -1874,7 +2231,7 @@ export default function KukuwowHome() {
 
   const displayProducts: ProductItem[] = useMemo(() => {
     if (demoActive) {
-      if (demoScene < 4) return products;
+      if (demoScene < 2) return products;
       return [
         {
           id: -1,
@@ -1889,16 +2246,12 @@ export default function KukuwowHome() {
 
   const effectiveBubble = useMemo(() => {
     if (!demoActive) return bubble;
-    if (demoScene === 2) {
-      return translate(lang, 'respondRepeat', { text: translate(lang, 'quickTry1') });
-    }
-    if (demoScene === 4) return translate(lang, 'doneBubble');
     return '';
-  }, [bubble, demoActive, demoScene, lang]);
+  }, [bubble, demoActive]);
 
   const plaqueText = useMemo(() => {
     if (demoActive) {
-      const keys = ['phaseIdle', 'phaseToFront', 'phaseRespond', 'phaseWorking', 'phaseDone'];
+      const keys = ['phaseIdle', 'phaseRespond', 'phaseDone'];
       return translate(lang, keys[demoScene]);
     }
     if (paused && phase === 'working') return t('phasePaused');
@@ -1943,13 +2296,20 @@ export default function KukuwowHome() {
       : activeTarget === 'male' || activeTarget === 'female'
         ? targetCharName
         : t('brand');
-  const inputPlaceholder =
-    activeTarget === 'cat' || activeTarget === 'dog'
+  const inputPlaceholder = engineerMode
+    ? t('engineerPlaceholder')
+    : activeTarget === 'cat' || activeTarget === 'dog'
       ? t('dockPlaceholderPet', { pet: targetPetName })
       : activeTarget === 'male' || activeTarget === 'female'
         ? t('dockPlaceholderCharacter', { name: targetCharName })
         : t('inputPlaceholder');
-  const spriteShown = spriteVisible || demoActive || ambientActive;
+  const spriteShown = demoActive ? demoScene >= 1 : spriteVisible || ambientActive;
+  const spriteSpeaking =
+    (demoActive && demoScene === 1) ||
+    (!demoActive && Boolean(effectiveBubble) && effectivePhase !== 'working' && effectivePhase !== 'idle');
+  const spriteBase = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  const spriteFrontSrc = `${spriteBase}/${objectAssetPath({ id: 'sprite', type: 'sprite', assetGroup: 'sprites' }, { angle: 0 })}`;
+  const spriteViewerSrc = `${spriteBase}/${objectAssetPath({ id: 'sprite', type: 'sprite', assetGroup: 'sprites' }, { angle: spriteViewAngle })}`;
 
   return (
     <main
@@ -1966,6 +2326,7 @@ export default function KukuwowHome() {
       data-sprite-visible={spriteShown ? '1' : '0'}
       data-target={activeTarget}
       data-demo={demoActive ? 'true' : 'false'}
+      data-engineer={engineerMode ? 'on' : 'off'}
     >
       {/* 五場景＋360° 環視＋人物／寵物／庭院互動 */}
       <GameWorld
@@ -1977,6 +2338,7 @@ export default function KukuwowHome() {
         homeStyle={profile.style}
         activeTarget={activeTarget}
         bubbles={bubbles}
+        outfit={profile.outfit}
         onCharacterClick={selectCharacter}
         onPetClick={selectPet}
         onAffinityPlus={(n) => updateProfile({ affinity: Math.min(100, profileRef.current.affinity + n) })}
@@ -1996,7 +2358,42 @@ export default function KukuwowHome() {
         <div className="top-actions">
           <button
             type="button"
-            className="top-btn"
+            className={`top-btn top-btn-ai${aiConnected ? ' is-connected' : ''}`}
+            data-testid="ai-account-btn"
+            data-status={aiConnected ? 'connected' : 'demo'}
+            aria-label={t('aiAccountBtn')}
+            title={t('aiAccountBtn')}
+            onClick={() => {
+              setOauthGuideActive(false);
+              setOauthPendingUrl(null);
+              setAiAccountOpen(true);
+              getAudio().click();
+            }}
+          >
+            <span aria-hidden="true">🔑</span>
+            <span className="top-btn-label">{t('aiAccountBtn')}</span>
+          </button>
+          <button
+            type="button"
+            className={`top-btn${engineerMode ? ' is-active' : ''}`}
+            data-testid="engineer-toggle"
+            data-engineer={engineerMode ? 'on' : 'off'}
+            aria-pressed={engineerMode}
+            aria-label={t('engineerMode')}
+            title={t('engineerMode')}
+            onClick={() => {
+              const next = !engineerMode;
+              setEngineerMode(next);
+              engineerModeRef.current = next;
+              getAudio().click();
+            }}
+          >
+            <span aria-hidden="true">⌨️</span>
+            <span className="top-btn-label">{engineerMode ? t('engineerOn') : t('engineerOff')}</span>
+          </button>
+          <button
+            type="button"
+            className="top-btn top-btn-sound"
             data-testid="sound-btn"
             aria-label={soundOn ? t('soundOff') : t('soundOn')}
             title={soundOn ? t('soundOff') : t('soundOn')}
@@ -2007,7 +2404,7 @@ export default function KukuwowHome() {
           </button>
           <button
             type="button"
-            className="top-btn"
+            className="top-btn top-btn-replay"
             data-testid="replay-demo-btn"
             aria-label={t('replayDemo')}
             title={t('replayDemo')}
@@ -2018,7 +2415,7 @@ export default function KukuwowHome() {
           </button>
           <button
             type="button"
-            className="top-btn"
+            className="top-btn top-btn-caps"
             data-testid="capabilities-btn"
             aria-label={t('capabilities')}
             title={t('capabilities')}
@@ -2129,11 +2526,32 @@ export default function KukuwowHome() {
           data-visible={spriteShown ? 'true' : 'false'}
           data-ambient={ambientActive ? 'true' : 'false'}
           data-facing="front"
-          style={{ '--sprite-hue': spriteHue } as CSSProperties}
+          data-angle="0"
+          data-speaking={spriteSpeaking ? 'true' : 'false'}
+          style={{ '--sprite-hue': spriteHue, left: `${spritePos.x}%`, top: `${spritePos.y}%` } as CSSProperties}
+          onPointerDown={onSpritePointerDown}
+          onPointerMove={onSpritePointerMove}
+          onPointerUp={onSpritePointerUp}
+          onPointerCancel={onSpritePointerUp}
         >
           <span className="sprite-plaque" data-testid="sprite-plaque">
             {plaqueText}
           </span>
+          <button
+            type="button"
+            className="sprite-rotate-btn"
+            data-testid="object-rotate-sprite"
+            aria-label={t('objectRotate', { name: t('objSprite') })}
+            title={t('objectRotate', { name: t('objSprite') })}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (Date.now() < suppressSpriteClickRef.current) return;
+              setSpriteViewAngle(0);
+              setSpriteViewerOpen(true);
+            }}
+          >
+            ⟳
+          </button>
           {effectiveBubble && (
             <div className="sprite-bubble" data-testid="sprite-bubble" role="status" aria-live="polite">
               {effectiveBubble}
@@ -2145,6 +2563,7 @@ export default function KukuwowHome() {
             data-testid="sprite-btn"
             aria-label={t('spriteLabel')}
             onClick={() => {
+              if (Date.now() < suppressSpriteClickRef.current) return;
               getAudio().click();
               setRecordsOpen(false);
               setAdvancedOpen(false);
@@ -2154,10 +2573,11 @@ export default function KukuwowHome() {
             <span className="sprite-bob">
               <img
                 className="sprite-img"
-                src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/assets/sprite.webp`}
+                src={spriteShown || spriteViewerOpen ? spriteFrontSrc : undefined}
                 alt=""
                 draggable={false}
               />
+              <MouthLayer variant="sprite" speaking={spriteSpeaking} />
             </span>
             <span className="sprite-glow" aria-hidden="true" />
             {effectivePhase === 'done' && (
@@ -2289,10 +2709,17 @@ export default function KukuwowHome() {
             <button
               type="button"
               className="chip-btn chip-danger"
-              data-testid="control-cancel"
-              onClick={cancelTask}
+              data-testid="control-hide"
+              onClick={() => {
+                hideSpriteNow();
+                setControlOpen(false);
+                setRecordsOpen(false);
+                setAdvancedOpen(false);
+                showToast(t('controlHideToast'));
+                getAudio().click();
+              }}
             >
-              🗑️ {t('controlCancel')}
+              🙈 {t('controlHide')}
             </button>
             <button
               type="button"
@@ -2350,7 +2777,7 @@ export default function KukuwowHome() {
               ✕
             </button>
           </div>
-          <p className="muted interaction-hint">💬 {t('interactionHint')}</p>
+          <p className="muted interaction-hint">💬 {t('interactionCharHint')}</p>
           <div className="interaction-grid interaction-grid-3">
             <button type="button" className="interaction-btn" data-testid="interaction-do" onClick={handleDoTogether}>
               <span className="interaction-icon" aria-hidden="true">☕</span>
@@ -2548,6 +2975,60 @@ export default function KukuwowHome() {
         </div>
       )}
 
+      {/* demo 後主動引導串接 AI 帳號 */}
+      {aiGuideOpen && !aiConnected && !demoActive && (
+        <div
+          className="modal-backdrop"
+          data-testid="ai-guide-prompt"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAiGuideOpen(false);
+          }}
+        >
+          <section className="modal-panel ai-guide-panel" role="dialog" aria-label={t('aiGuideTitle')}>
+            <div className="card-head">
+              <span className="card-head-title">🔑 {t('aiGuideTitle')}</span>
+              <button
+                type="button"
+                className="icon-close"
+                data-testid="ai-guide-close"
+                aria-label={t('genericClose')}
+                onClick={() => setAiGuideOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <p className="ai-intro">{t('aiGuideWhy')}</p>
+            <p className="muted">{t('aiGuideCost')}</p>
+            <p className="muted">{t('aiGuideSkipNote')}</p>
+            <div className="model-search-row">
+              <button
+                type="button"
+                className="chip-btn chip-primary"
+                data-testid="ai-guide-connect"
+                onClick={() => {
+                  setAiGuideOpen(false);
+                  setAiAccountOpen(true);
+                  void startConnectAI();
+                }}
+              >
+                🔗 {t('aiGuideConnect')}
+              </button>
+              <button
+                type="button"
+                className="chip-btn"
+                data-testid="ai-guide-skip"
+                onClick={() => {
+                  setAiGuideOpen(false);
+                  showToast(t('aiGuideSkipToast'));
+                }}
+              >
+                {t('aiGuideSkip')}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* 我的 AI 帳號 */}
       {aiAccountOpen && (
         <div
@@ -2573,7 +3054,7 @@ export default function KukuwowHome() {
             <p className="ai-intro">{t('aiIntro')}</p>
             <div className="ai-status-row">
               <span className="field-label">{t('aiStatusLabel')}</span>
-              <span className={`ai-status-badge${aiConnected ? ' is-on' : ''}`} data-testid="ai-status">
+              <span className={`ai-status-badge${aiConnected ? ' is-on' : ''}`} data-testid="ai-status" data-connected={aiConnected ? 'true' : 'false'}>
                 {aiConnected ? t('aiStatusConnected') : t('aiStatusDemo')}
               </span>
             </div>
@@ -2590,19 +3071,84 @@ export default function KukuwowHome() {
               </button>
             )}
             {oauthPendingUrl && (
-              <div className="ai-auth-box" data-testid="ai-auth-instructions">
-                <p>{t('aiAuthInstructions')}</p>
+              <div
+                className="oauth-guide"
+                data-testid="oauth-guide"
+                data-auth-url={oauthPendingUrl}
+                data-demo-done={oauthDemoDone ? 'true' : 'false'}
+              >
+                <div className="card-sub-title">{t('oauthGuideTitle')}</div>
+                <ol className="oauth-steps">
+                  <li>{t('oauthStep1')}</li>
+                  <li>{t('oauthStep2')}</li>
+                  <li>{t('oauthStep3')}</li>
+                  <li>{t('oauthStep4')}</li>
+                </ol>
+                <div className="oauth-kw" data-testid="oauth-keywords">
+                  <div className="field-label">{t('oauthKeywordsTitle')}</div>
+                  <ul>
+                    <li>{t('oauthKwAuthorize')}</li>
+                    <li>{t('oauthKwDeny')}</li>
+                    <li>{t('oauthKwLimit')}</li>
+                    <li>{t('oauthKwExpiration')}</li>
+                  </ul>
+                </div>
+                <div className="oauth-prefill">
+                  <div className="field-label">{t('oauthPrefillTitle')}</div>
+                  <ul>
+                    <li>{t('oauthPrefillLabel')}</li>
+                    <li>{t('oauthPrefillLimit')}</li>
+                    <li>{t('oauthPrefillExp')}</li>
+                  </ul>
+                </div>
+                <div
+                  className={`oauth-demo-anim${oauthDemoDone ? ' is-done' : ''}`}
+                  data-testid="oauth-demo-anim"
+                  data-demo-done={oauthDemoDone ? 'true' : 'false'}
+                  aria-label={t('oauthDemoScroll')}
+                >
+                  <div className="oauth-demo-page">
+                    <div className="oauth-demo-bar">OpenRouter · {t('oauthDemoScroll')}</div>
+                    <div className="oauth-demo-rows">
+                      <div className="oauth-demo-row">
+                        <span>key_label</span>
+                        <b>Kukuwow Home</b>
+                      </div>
+                      <div className="oauth-demo-row">
+                        <span>limit</span>
+                        <b>US$5</b>
+                      </div>
+                      <div className="oauth-demo-row">
+                        <span>expiration</span>
+                        <b>30-days</b>
+                      </div>
+                    </div>
+                    <div className="oauth-demo-auth-wrap">
+                      <span className="oauth-demo-tap">{t('oauthDemoTap')}</span>
+                      <span className="oauth-demo-authorize">Authorize</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="muted oauth-demo-hint" data-testid="oauth-demo-hint">
+                  {oauthDemoDone ? t('oauthDemoDone') : t('oauthDemoHint')}
+                </p>
                 <div className="model-search-row">
-                  <a
-                    className="chip-btn chip-primary"
-                    data-testid="ai-auth-link"
-                    href={oauthPendingUrl}
-                    rel="noopener noreferrer"
-                  >
-                    {t('aiAuthOpenLink')}
-                  </a>
+                  {oauthDemoDone ? (
+                    <a
+                      className="chip-btn chip-primary"
+                      data-testid="ai-auth-link"
+                      href={oauthPendingUrl}
+                      rel="noopener noreferrer"
+                    >
+                      {t('oauthGoButton')}
+                    </a>
+                  ) : (
+                    <button type="button" className="chip-btn" data-testid="ai-auth-link" disabled>
+                      {t('oauthAnimWait')}
+                    </button>
+                  )}
                   <button type="button" className="chip-btn" data-testid="ai-auth-cancel" onClick={cancelConnectAI}>
-                    {t('aiAuthCancel')}
+                    {t('oauthGuideCancel')}
                   </button>
                 </div>
               </div>
@@ -2906,24 +3452,119 @@ export default function KukuwowHome() {
         </div>
       )}
 
-      {/* 新手短劇字幕 */}
-      {demoActive && (
-        <section className="demo-caption" data-testid="demo-caption" aria-live="polite">
-          <div className="demo-step">
-            {demoScene + 1} / 5
+      {/* 工程師模式指令結果 */}
+      {(engineerMode || engineerLast) && (
+        <section className="engineer-console" data-testid="engineer-console" aria-label={t('engineerConsoleTitle')}>
+          <div className="engineer-head">
+            <span>⌨️ {t('engineerConsoleTitle')}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="engineer-console-clear"
+              aria-label={t('engineerClose')}
+              onClick={() => {
+                setEngineerLog([]);
+                setEngineerLast('');
+              }}
+            >
+              ✕
+            </button>
           </div>
-          <p className="demo-text">{t(`demoCaption${demoScene}`)}</p>
-          <div className="demo-dots" aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span key={i} className={i === demoScene ? 'is-active' : ''} />
+          {engineerLast ? (
+            <div className="engineer-last" data-testid="engineer-output">
+              {engineerLast}
+            </div>
+          ) : (
+            <div className="engineer-last muted">{t('engineerPlaceholder')}</div>
+          )}
+          {engineerLog.length > 0 && (
+            <ul className="engineer-log" data-testid="engineer-log">
+              {engineerLog.slice(0, 8).map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* 小精靈物件 360° 檢視 */}
+      {spriteViewerOpen && (
+        <div
+          className="object-viewer sprite-viewer"
+          data-testid="object-viewer"
+          data-object-id="sprite"
+          data-object-angle={spriteViewAngle}
+          data-view="side"
+          role="dialog"
+          aria-label={t('objectViewerTitle', { name: t('objSprite') })}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="object-viewer-head">
+            <span className="card-head-title">🔄 {t('objectViewerTitle', { name: t('objSprite') })}</span>
+            <button
+              type="button"
+              className="icon-close"
+              data-testid="sprite-viewer-close"
+              aria-label={t('objectViewerClose')}
+              onClick={() => setSpriteViewerOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+          <div className="object-viewer-stage">
+            <img data-testid="object-viewer-img" src={spriteViewerSrc} alt={t('objSprite')} draggable={false} />
+          </div>
+          <div className="object-viewer-meta" data-testid="object-viewer-angle">
+            {t('objectViewerAngle', { deg: String(spriteViewAngle) })}
+          </div>
+          <div className="object-viewer-controls">
+            <button type="button" className="chip-btn" data-testid="object-viewer-prev" onClick={() => rotateSpriteViewer(-90)}>
+              ↺ 90°
+            </button>
+            {([0, 90, 180, 270] as ObjectAngle[]).map((a) => (
+              <button
+                key={a}
+                type="button"
+                className={`chip-btn${spriteViewAngle === a ? ' chip-primary' : ''}`}
+                data-testid={`object-angle-${a}`}
+                onClick={() => setSpriteViewAngle(a)}
+              >
+                {a}°
+              </button>
+            ))}
+            <button type="button" className="chip-btn" data-testid="object-viewer-next" onClick={() => rotateSpriteViewer(90)}>
+              90° ↻
+            </button>
+          </div>
+          <p className="muted object-viewer-hint">{t('objectViewerHint')}</p>
+        </div>
+      )}
+
+      {/* 新開場 demo：視窗風暴 → 小精靈逐字台詞 → 視窗消失變成家 */}
+      {demoActive && demoScene <= 1 && (
+        <div className={`demo-window-storm${demoScene === 1 ? ' is-line' : ''}`} data-testid="demo-window-storm">
+          <div className="storm-title">🌪️ {t('demoStormTitle')}</div>
+          <div className="storm-windows">
+            {(['demoWin1', 'demoWin2', 'demoWin3', 'demoWin4', 'demoWin5'] as const).map((k, i) => (
+              <div key={k} className={`storm-win storm-win-${i + 1}`}>
+                <span className="storm-win-dot" aria-hidden="true" />
+                {t(k)}
+              </div>
             ))}
           </div>
-          <button
-            type="button"
-            className="chip-btn"
-            data-testid="demo-skip"
-            onClick={() => finishDemo(true)}
-          >
+          <div className="storm-user" data-testid="demo-overwhelmed">🙆 {t('demoOverwhelmed')}</div>
+          <button type="button" className="chip-btn storm-skip" data-testid="demo-skip" onClick={() => finishDemo(true)}>
+            {t('demoSkip')} ⏭
+          </button>
+        </div>
+      )}
+      {demoActive && demoScene === 1 && (
+        <section className="demo-caption demo-sprite-line" aria-live="polite">
+          <div className="demo-step">2 / 3</div>
+          <p className="demo-text" data-testid="demo-caption">
+            {t('demoFinalLine')}
+          </p>
+          <button type="button" className="chip-btn" data-testid="demo-skip" onClick={() => finishDemo(true)}>
             {t('demoSkip')} ⏭
           </button>
         </section>

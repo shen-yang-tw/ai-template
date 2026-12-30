@@ -32,3 +32,29 @@
 - 圖像生成工具（`openrouter/sourceful/riverflow-v2.7-pro`）於第三階段顯示「Key limit exceeded ... $5.31 of $5.00 used」→ 圖像生成按鍵額度上限 US$5，已用完（原始錯誤曾回傳於 session，未另存 log；新階段須改用免費圖像模型）。
 - 專案監督者主會話（`openrouter/deepseek/deepseek-v4.1-flash-1214`，Orca 主會話 `ses_d3d6711c6ffeNgrfZv0UF5S5Wk`）：本環境未提供逐次費用查詢，標記「未查到」；不得編造數字。
 - 第四階段政策（使用者要求）：**工人免費優先**（`opencode/deepseek-v4.1-flash-free` 等免費模型；只有全部免費實測 429／額度耗盡並留原始錯誤證據後才可切付費工人）；**付費只給監督者**（工廠監督者 `openrouter/qwen/qwen3.8-flash`、專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`）。每次派工／評分後把新的 session ID、cost 證據檔寫入本表更新版。
+
+
+=== 第四階段（2026-12-30）新增花費與派工證據 ===
+更新時間：2026-12-30T13:00:12
+政策：工人免費優先（opencode/deepseek-v4.1-flash-free 等免費模型；實測 429/額度耗盡才可切付費工人）；付費只給兩位監督者（工廠監督者 openrouter/qwen/qwen3.8-flash、專案監督者 openrouter/deepseek/deepseek-v4.1-flash-1214）。
+
+| 證據檔 | 角色/模型 | 會話 ID | step_finish cost 合計(USD) | 結果 |
+|---|---|---|---|---|
+| `evidence/stage4-spec-score-qwen-v1.1.json` | 工廠監督者 Qwen 規格評分 / openrouter/qwen/qwen3.8-flash（付費） | ses_d3af07e12ffeDRY12731RaUdAX | 0.012169778 | SCORE 92 FAIL |
+| `evidence/stage4-spec-score-qwen-v1.2.json` | 工廠監督者 Qwen 規格評分 / openrouter/qwen/qwen3.8-flash（付費） | ses_d3aee8a2cffeuluXJhrQ357bSU | 0.005620082 | 中斷/無最終文字 |
+| `evidence/stage4-spec-score-qwen-v1.3.json` | 工廠監督者 Qwen 規格評分 / openrouter/qwen/qwen3.8-flash（付費） | ses_d3aecf657ffepFTPmlD40ywPMW | 0.004593036 | SCORE 96 PASS |
+| `evidence/stage4-spec-score-qwen-v2.json` | 工廠監督者 Qwen 規格評分 / openrouter/qwen/qwen3.8-flash（付費） | ses_d3aef96a0ffe9fR196703t6i89 | 0.011928252 | SCORE 95 PASS |
+| `evidence/stage4-spec-score-qwen.json` | 工廠監督者 Qwen 規格評分 / openrouter/qwen/qwen3.8-flash（付費） | ses_d3af247c9ffezmzFtA1PCwk7m3 | 0.012274066 | SCORE 93 FAIL |
+| `evidence/worker-stage4-core.json` | 免費工人 / opencode/deepseek-v4.1-flash-free | ses_d3ae7159cffeU3A506aG6K4dy2 | 0.000000000 | DONE |
+| `evidence/worker-stage4-smoke.json` | 免費工人 / opencode/deepseek-v4.1-flash-free | ses_d3af3e76bffemb6K98YsZ1nmvI | 0.000000000 | SMOKE_OK |
+| `evidence/worker-stage4.json` | 免費工人 / opencode/deepseek-v4.1-flash-free | ses_d3ade7c46ffe4oxUhG32yjytK0 | 0.000000000 | DONE |
+
+**第四階段可查 step_finish cost 合計：US$0.046585**（含 Qwen 規格初評/複評/中斷的 v1.2/v1.3/v2；免費工人全部為 0 或由 OpenCode 回報 0）
+
+### 第四階段圖像生成花費與額度證據（免費優先）
+- 使用 `openrouter/bytedance-seed/seedream-5-5`（免費圖像模型）生成客廳/臥室/廚房部分背景；OpenRouter API key 資訊查詢（`GET /api/v1/key`）顯示 key limit US$5，spend 約 US$4.66→US$5.06，之後圖像呼叫原始錯誤：`Key limit exceeded (total limit) ... $5.06 of $5.00 used; does not reset. Limit: Per-API key limit.`
+- 改用免費替代：`opencode/muse-image-2.0` → `Invalid credential`；`opencode/seedream-5.5` → `Invalid credential`；Stable Horde 匿名佇列等待 >1400s 放棄；Pollinations 免費端點（每 45 秒 1 張）成功取得部分備援背景（sana 模型以 PIL 水彩化）；Hugging Face 免費 Space（`adi123423jjjz/fast-anime-art`、`black-forest-labs/FLUX.1-schnell`）成功生成廚房/浴室等背景，匿名 ZeroGPU 配額用盡原始錯誤：`You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota`。
+- 物件分層素材因免費圖像額度全數用盡，改以程式水彩風格四視角繪製 / 既有 AI 去背圖換裝與角度等效處理（詳見 `evidence/stage4-image-gen-log.txt`），未使用付費圖像模型、未使用 SVG、未鏡像複製背景。
+- 圖像生成未產生可逐筆查詢的帳單明細；僅有上述 OpenRouter key limit 原始錯誤與 HF/Pollinations 免費紀錄；不編造金額。
+- 專案監督者主會話（`openrouter/deepseek/deepseek-v4.1-flash-1214`，工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`）：Orca 環境無逐次費用查詢，標記「未查到」，不編造。
+- 第三階段前既有可查證據合計 US$0.271227；含第四階段規格評分後累計可查 step_finish cost 約 US$0.317812。

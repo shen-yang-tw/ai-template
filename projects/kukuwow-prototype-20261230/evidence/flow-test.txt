@@ -1,9 +1,13 @@
 === 酷酷窩第三階段 e2e 實跑結果 ===
-時間：2026-12-30T02:23:10.015Z
-網址：https://shen-yang-tw.github.io/ai-template/
-[PASS] 首次開啟短劇播放、小精靈現身
-[PASS] Demo 結束小精靈自動隱藏、回到待機 — {"vis":"false","phase":"idle","call":true,"inputCount":1,"chatInput":false,"spriteCount":1,"mainPlaceholder":"說一句話，例如：幫我整理昨天的檔案"}
+時間：2026-12-30T05:01:42.793Z
+網址：http://127.0.0.1:8931/
+[PASS] 新 demo 開場：一堆視窗／更新通知／看不懂指令＋使用者抱頭 — {"wins":5,"sprite":"false"}
+[PASS] 新 demo 小精靈飛出說定案台詞（逐字比對 zh） — 哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，
+[PASS] 台詞說完視窗消失、場景變成家（客廳）
+[PASS] demo 結束小精靈自動隱藏＋主動引導串接 AI 帳號（白話說明原因／費用／可跳過） — 🔑 要不要串接你自己的 AI 帳號？✕為什麼要串：小精靈和人物即時對話
+[PASS] Demo 結束小精靈自動隱藏、回到待機 — {"vis":"false","phase":"idle"}
 [PASS] 畫面只有唯一訊息輸入框＋呼叫小精靈按鈕、無 chat-input — inputs=1
+[PASS] 「我的 AI 帳號」明顯常駐入口與工程師模式切換按鈕存在
 [PASS] 開場客廳同時有一男一女兩位人物且可點 — [{"id":"character-male","ok":true},{"id":"character-female","ok":true}]
 [PASS] 小精靈正面朝前（data-facing=front、無負 scaleX）
 [PASS] 按呼叫後小精靈飛到畫面中央放大對著使用者說話 — bubble=我在！想跟我說什麼？ w=300
@@ -19,21 +23,35 @@
 [PASS] 任務完成後才邀請個人化，可改名／關係／家風格
 [PASS] 關閉個人化後小精靈回到隱藏
 [PASS] 點人物起身面向使用者回應（狀態 responding、transform 改變、說話） — bubble=午後的房間暖洋洋的，很適合看書。
+[PASS] 人物說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖） — half,open,closed
 [PASS] 人物卡片沒有第二個輸入框、底部仍是唯一對話框 — inputs=1
-[PASS] 用底部同一個對話框跟人物聊天有回覆、不產生成品 — 你好，我是阿晨，很高興認識你。
+[PASS] 用底部同一個對話框跟人物聊天有回覆、不產生成品 — 本機示範結果：你好，我是阿晨，很高興認識你。
 [PASS] 點女性人物（小晴）也有起身回應與對話泡泡
 [PASS] 人物卡片「看狀態」可開
-[PASS] 人物卡片「換衣服」有效並記住
-[PASS] 人物卡片「一起做事」觸發任務流程 — 一起準備下午茶
+[PASS] 人物卡片「換衣服」真的換人物圖層（src 改成 tee 且記住） — {"outfit":"tee","src":"ts/stage4/characters/male-tee-front.webp"}
+[PASS] 人物卡片「一起做事」只跟人物做（不呼叫小精靈、不建任務、人物有回應） — {"bubble":"好，我們一起準備下午茶！","sprite":"false"}
 [PASS] 點貓有喵叫聲事件＋文字回應並切換同一對話對象 — ev=meow bubble=喵～（小橘貓抬起頭看著你）
 [PASS] 對貓輸入文字有動物語言文字回覆並再次叫一聲 — 喵嗚～肚子餓了，魚或肉都可以！
 [PASS] 點狗有汪叫聲事件＋文字回應 — 汪！（旺財搖著尾巴看你）
 [PASS] 對狗輸入文字有回覆 — 汪！帶我出去散步嘛～
 [PASS] 可切回小精靈對話對象（只有一個輸入框）
-[PASS] 碰室內植物顯示生長狀況卡片（種類／階段／天數） — 發芽
+[PASS] 場景中已無圓形植物熱點按鈕（plant-hotspot 不存在）
+[PASS] 室內盆栽是場景中獨立物件圖層（pot-house 可見）
+[PASS] 拖曳盆栽會移動並存 kw_world_v1，且不會誤開盆栽檢視 — {"x":22.083333333333332,"y":72.66666666666667,"angle":0}
+[PASS] 點盆栽在場景內開啟 360° 旋轉檢視（0/90/180/270 角度與素材皆不同） — srcs=4
+[PASS] 種子階段可轉到正上方看泥土上的種子（seed-top.webp） — sets/stage4/plants/seed-top.webp
+[PASS] 植物卡只呈現文字紀錄（種類／階段／天數／澆水，無插圖 SVG/IMG） — media=0 stage=種子
 [PASS] DLP 敏感資料被擋、不送出、不記原文、不成品 — 這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不
-[PASS] AI 帳號連結產生 PKCE S256 授權網址
-[PASS] OAuth 回跳換金鑰、verifier 用後即刪、URL 清理、金鑰不顯示 — ?spriteHide=600&clock=14
+[PASS] 授權前顯示中文步驟＋關鍵字翻譯（Authorize/Deny/Credit limit/Expiration）＋預填欄位 — 連結 OpenRouter 前，看清楚這幾步1. 按下方按鈕前往 Ope
+[PASS] 動態示範畫面播放中，前往按鈕尚未啟用（看完才跳轉） — disabled=true
+[PASS] 動態示範看完後才出現前往連結
+[PASS] 授權網址含 PKCE S256＋state＋key_label＋limit=5＋expiration=30-days — https://openrouter.ai/auth?callback_url=http%3A%2F%2F127.0.0.1%3A8931%2F&code_challenge=oy
+[PASS] 取消連結會清除 PKCE
+[PASS] 授權拒絕（error=access_denied）顯示白話失敗原因、未連結、URL 清理 — 你剛剛在 OpenRouter 頁面按了拒絕（Deny），所
+[PASS] OAuth state 不符顯示白話失敗原因、未連結、清除 PKCE — 授權比對不符或已超過 10 分鐘，請重新連結一次。
+[PASS] 換金鑰失敗（400）顯示白話原因（授權碼過期／已使用）且未連結 — 授權驗證失敗（授權碼可能過期或已被使用），請再按一次連結重新
+[PASS] OAuth 換金鑰 request body 含 code_challenge_method=S256 與 verifier — ["code","code_verifier","code_challenge_method"]
+[PASS] OAuth 回跳成功：已連結、立即真金鑰對話驗證成功、verifier 用後即刪、URL 清理、金鑰不顯示 — 即時對話測試成功：連結成功
 [PASS] 已連結時小精靈一般聊天真的呼叫 OpenRouter 並標示 AI 回覆、不成品 — AI 回覆：辛苦你了，先喝口水休息一下。
 [PASS] AI 聊天後小精靈也會自動隱藏
 [PASS] 已連結時「你是誰」仍直接回答（不呼叫模型、不成品）
@@ -41,39 +59,55 @@
 [PASS] 音效切背景／pagehide 自動暫停（suspended），回來才恢復 — {"audioOn":{"s":"playing","c":"running"},"audioHidden":{"s":"paused","c":"suspended"},"audioBack":{"s":"playing","c":"running"},"audioHide2":"paused","audioShow2":"playing"}
 [PASS] 夜晚只用窗戶暮光＋燈光細節、無全螢幕深色遮罩 — {"tint":"1","lamp":"1","bg":"0","periodOverlay":false}
 [PASS] 夜景與日景平均亮度差 ≤12%（主場景清楚可互動） — RESULT: PASS — 夜景僅局部窗戶/燈光細節，主場景仍清楚可互動
-[PASS] 五場景齊全（客廳／臥室／廚房／浴室／庭院），背景皆正常載入且有植物互動 — ["bedroom:true","kitchen:true","bathroom:true","courtyard:true"]
+[PASS] 五場景齊全（客廳／臥室／廚房／浴室／庭院），各 4 張方向圖皆載入且互異、有盆栽物件 — ["bedroom:true:true:8","kitchen:true:true:6","bathroom:true:true:5","courtyard:true:true:11"]
 [PASS] 場景列左右箭頭可循環切換（庭院→客廳）
 [PASS] 中秋節（?date=2026-09-25）庭院顯示節日旗幟與烤肉活動 — 🥮 今天是中秋節庭院烤肉
-[PASS] 花圃初始植物在 ?gardenDay=0 為種子階段 — seed
-[PASS] 庭院可播種（向日葵）並顯示生長卡、資料存 localStorage — {"kind":"向日葵","stage":"種子"}
+[PASS] 花圃初始植物在 ?gardenDay=0 為種子階段（盆栽物件） — seed
+[PASS] 庭院可播種（向日葵）並顯示文字生長卡、資料存 localStorage — {"kind":"向日葵","stage":"種子"}
 [PASS] 植物依真實時間天數成長：種下 6 天後重載自動變成開花 — stage=bloom
-[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：上午10:22
-[PASS] 室內植物卡也可從庭院植物熱點開啟
+[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：下午01:00
+[PASS] 室內盆栽紀錄卡可從盆栽檢視開啟（只文字）
 [PASS] 投入小石子到池塘：魚群受驚快速游開、烏龜縮頭、水波紋與文字 — koi=2
 [PASS] 餵魚時魚群聚集（feeding 狀態與文字）
-[PASS] 涼亭喝茶有熱茶文字回應與親密度 +1 — aff 0->1
+[PASS] 涼亭喝茶有熱茶文字回應與親密度 +1 — aff 10->11
 [PASS] 中秋節活動「庭院烤肉」可點並有節日文字與親密度 +2 — 中秋夜的庭院升起炭火，大家圍著烤棉花糖和玉米，月餅香氣飄了過
 [PASS] 聖誕節（?date=2026-12-25）有對應節日活動與訊息 — 🎄 今天是聖誕節聖誕交換禮物
 [PASS] 平日（?date=2026-12-30）沒有節日旗幟
-[PASS] 拖曳背景可 360° 旋轉（角度變 90°、transform 改變） — angle=90
+[PASS] 客廳 4 張方向圖皆載入且 URL 互異、無鏡像 tile — front.webp,right.webp,back.webp,left.webp
+[PASS] 拖曳背景可 360° 旋轉（0→90°，對應 right 方向圖顯示） — angle=90 front=0 right=1
+[PASS] 180° 顯示 back 方向圖、270° 顯示 left（非同一張鏡像） — {"dir180":{"back":1,"right":0},"dir270":{"left":1,"back":0}}
 [PASS] 角度可連續循環回到 0°（359° → 0°） — 359->0
-[PASS] 鏡像接續無黑邊、359° 與 0° 相似度 ≥95%（seam-check.py） — RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）
-[PASS] PWA manifest 與 Service Worker 註冊成功 — [{"active":true,"scope":"https://shen-yang-tw.github.io/ai-template/"},"酷酷窩 kukuwow"]
+[PASS] 真四方向無鏡像／0-90-180-270 互異／無黑邊／359≈0（seam-check.py） — RESULT: PASS — 真四方向互異、非鏡像、無黑邊、循環接續
+[PASS] 點家具旋轉按鈕可 360° 檢視（吉他 0→90 角度與素材改變） — guitar-front.webp -> guitar-right.webp
+[PASS] 拖動家具會移動位置並存入 kw_world_v1 — {"bx":936,"by":594,"ax":846,"ay":564,"saved":{"x":63.75,"y":70.66666666666667,"angle":90}}
+[PASS] 重新載入後拖動位置仍在原位、換衣服（tee）也保留 — {"left":846,"saved":{"x":63.75,"y":70.66666666666667,"angle":90},"outfit":"tee"}
+[PASS] 小精靈說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖） — half,closed
+[PASS] 小精靈也可單獨 360° 檢視（4 角度素材切換） — sprite-front.webp -> sprite-right.webp
+[PASS] 工程師模式切換開啟、同一對話框（仍只有 1 個輸入框） — {"mode":"on","toggle":"on","inputs":1,"console":true}
+[PASS] 工程師模式 /help 直接執行且不建立任務／成品
+[PASS] 工程師指令 /scene kitchen 真的切換場景
+[PASS] 工程師指令 /lang en 切換英文介面 — Type a command, e.g. /help, /s
+[PASS] 工程師指令 /whoami、/ai status、echo、未知指令皆有白話回應
+[PASS] 工程師 /reset 需二段確認（第一段只警告、第二段才清空） — 8->8->0
+[PASS] 關閉工程師模式回到一般模式
+[PASS] PWA manifest 與 Service Worker 註冊成功 — [{"active":true,"scope":"http://127.0.0.1:8931/"},"酷酷窩 kukuwow"]
 [PASS] 離線提示條出現與消失 — 📴 目前離線：可看快取房間，AI 任務與同步需連線
-[PASS] 匯出本機資料含花圃/設定且不含 AI 金鑰 — bytes=1599
-[PASS] 刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話 — 4->0 {"ai":"demo","target":"sprite","scene":"living"}
+[PASS] 匯出本機資料含花圃/設定且不含 AI 金鑰 — bytes=551
+[PASS] 刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話 — 2->0 {"ai":"demo","target":"sprite","scene":"living"}
+[PASS] 嘴型連續截圖像素差證明嘴巴確實有動（人物＋小精靈） — RESULT: PASS — 連續截圖有可量測像素差（嘴型動畫）
 [PASS] 手機首次開啟短劇可跳過
 [PASS] 手機主畫面：唯一輸入框、小精靈隱藏、所有主要元件在視窗內且無溢出
 [PASS] 手機庭院：人物／寵物／花圃／池塘／涼亭全在視窗內、按鈕 ≥44px
 [PASS] 手機觸控左右滑動可 360° 旋轉場景（角度 >0） — angle=29
 [PASS] 手機拖曳旋轉 FPS ≥45 — 60.1 fps
-[PASS] 手機呼叫小精靈後用底部輸入框聊天有回應 — 嗨，我在這裡陪你！
+[PASS] 手機呼叫小精靈後用底部輸入框聊天有回應 — 本機示範結果：嗨，我在這裡陪你！
 [PASS] 手機意圖澄清選項卡在視窗內且可按
 [PASS] 手機點貓也有喵叫聲事件與文字回應
-[PASS] 手機點人物起身回應，卡片沒有第二個輸入框且按鈕 ≥44px — {"state":"responding","inputs":0,"minBtn":44,"bubble":"早安，今天的光線好舒服。"}
+[PASS] 手機點人物起身回應，卡片沒有第二個輸入框且按鈕 ≥44px — {"state":"responding","inputs":0,"minBtn":44,"bubble":"午後的房間暖洋洋的，很適合看書。"}
+[PASS] 手機點盆栽可在場景內開啟 360° 檢視且在視窗內
 [PASS] 手機種子選擇卡 5 種種子皆在視窗內且可按
-[PASS] 手機植物生長卡在視窗內且顯示種類／階段
-[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":155,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
+[PASS] 手機植物生長卡（只文字）在視窗內且顯示種類／階段
+[PASS] 小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏 — {"top":157,"vh":900,"bubble":"偷偷去看看他們在做什麼～"}
 [PASS] 無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）
 [PASS] Console 無致命錯誤
 

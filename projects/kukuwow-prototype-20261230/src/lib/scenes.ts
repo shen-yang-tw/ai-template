@@ -1,25 +1,37 @@
-/** 酷酷窩第三階段：五場景定義（邏輯資料與 UI 分離）。 */
+/** 酷酷窩第四階段：五場景定義（每場景 4 張真正不同方向 AI 生成圖）。 */
 export type SceneId = 'living' | 'bedroom' | 'kitchen' | 'bathroom' | 'courtyard';
+export type SceneDir = 'front' | 'right' | 'back' | 'left';
 
 export interface SceneDef {
   id: SceneId;
   nameKey: string;
-  bg: string;
+  /** 4 個方向各自獨立 AI 生成圖（不得鏡像複製） */
+  dirs: Record<SceneDir, string>;
   /** 是否顯示兩位主角（浴室尊重隱私不顯示） */
   showCharacters: boolean;
   /** 是否顯示貓／狗圖層 */
   showPets: boolean;
-  /** 室內植物互動點 */
+  /** 室內盆栽互動點 */
   housePlant: boolean;
 }
 
 export const SCENE_IDS: SceneId[] = ['living', 'bedroom', 'kitchen', 'bathroom', 'courtyard'];
+export const SCENE_DIRS: SceneDir[] = ['front', 'right', 'back', 'left'];
+
+function dirs(scene: SceneId): Record<SceneDir, string> {
+  return {
+    front: `assets/stage4/${scene}/front.webp`,
+    right: `assets/stage4/${scene}/right.webp`,
+    back: `assets/stage4/${scene}/back.webp`,
+    left: `assets/stage4/${scene}/left.webp`,
+  };
+}
 
 export const SCENES: Record<SceneId, SceneDef> = {
   living: {
     id: 'living',
     nameKey: 'sceneLiving',
-    bg: 'assets/stage3/living.webp',
+    dirs: dirs('living'),
     showCharacters: true,
     showPets: true,
     housePlant: true,
@@ -27,7 +39,7 @@ export const SCENES: Record<SceneId, SceneDef> = {
   bedroom: {
     id: 'bedroom',
     nameKey: 'sceneBedroom',
-    bg: 'assets/stage3/bedroom.webp',
+    dirs: dirs('bedroom'),
     showCharacters: true,
     showPets: true,
     housePlant: true,
@@ -35,7 +47,7 @@ export const SCENES: Record<SceneId, SceneDef> = {
   kitchen: {
     id: 'kitchen',
     nameKey: 'sceneKitchen',
-    bg: 'assets/stage3/kitchen.webp',
+    dirs: dirs('kitchen'),
     showCharacters: true,
     showPets: false,
     housePlant: true,
@@ -43,7 +55,7 @@ export const SCENES: Record<SceneId, SceneDef> = {
   bathroom: {
     id: 'bathroom',
     nameKey: 'sceneBathroom',
-    bg: 'assets/stage3/bathroom.webp',
+    dirs: dirs('bathroom'),
     showCharacters: false,
     showPets: false,
     housePlant: true,
@@ -51,7 +63,7 @@ export const SCENES: Record<SceneId, SceneDef> = {
   courtyard: {
     id: 'courtyard',
     nameKey: 'sceneCourtyard',
-    bg: 'assets/stage3/courtyard.webp',
+    dirs: dirs('courtyard'),
     showCharacters: true,
     showPets: true,
     housePlant: true,

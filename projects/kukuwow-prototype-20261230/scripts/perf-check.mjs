@@ -26,7 +26,7 @@ const t0=Date.now();
 const loaded = new Promise((resolve)=>{ const cb=()=>resolve(); const l=[]; l.push(cb); });
 await send('Page.navigate',{url:`${BASE}?clock=14`});
 for(let i=0;i<400;i++){
-  const ok = await evaluate(`document.documentElement.getAttribute('data-kw-ready')==='1' && (()=>{const sc=document.querySelector('.scene-tile img'); return sc && sc.complete && sc.naturalWidth>0;})() && Boolean(document.querySelector('[data-testid="call-sprite-btn"]'))`).catch(()=>false);
+  const ok = await evaluate(`document.documentElement.getAttribute('data-kw-ready')==='1' && (()=>{const sc=document.querySelector('[data-testid="scene-dir-front"] img'); return sc && sc.complete && sc.naturalWidth>0;})() && Boolean(document.querySelector('[data-testid="call-sprite-btn"]'))`).catch(()=>false);
   if(ok) break;
   await sleep(25);
 }
@@ -37,6 +37,7 @@ await send('Network.setCacheDisabled',{cacheDisabled:false});
 await send('Page.navigate',{url:`${BASE}?clock=14`});
 await sleep(1200);
 if(await evaluate(`Boolean(document.querySelector('[data-testid="demo-skip"]'))`)){ await evaluate(`document.querySelector('[data-testid="demo-skip"]').click()`); await sleep(400); }
+if(await evaluate(`Boolean(document.querySelector('[data-testid="ai-guide-skip"]'))`)){ await evaluate(`document.querySelector('[data-testid="ai-guide-skip"]').click()`); await sleep(250); }
 await evaluate(`document.querySelector('[data-testid="call-sprite-btn"]').click()`);
 await sleep(1300);
 const avgFps = await evaluate(`new Promise((resolve)=>{ let frames=0; const start=performance.now(); function tick(now){ frames+=1; if(now-start>=3000){ resolve(Math.round((frames/((now-start)/1000))*10)/10); } else requestAnimationFrame(tick);} requestAnimationFrame(tick); })`, true);

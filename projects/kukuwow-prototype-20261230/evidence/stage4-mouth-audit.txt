@@ -1,0 +1,17 @@
+=== 第四階段嘴型動畫與模組化審計（自動產生）===
+
+## 1. 嘴巴會不會動？
+- 分層嘴型元件 MouthLayer.tsx 存在：是
+- 嘴型三段（closed/half/open）：是
+- 說話輪替間隔 125ms（約 8fps）：是
+- 暴露 data-speaking / data-mouth：是
+- 原始碼搜尋 mouth/嘴型：26 筆；CSS 嘴型樣式：15 筆
+- 連續截圖：stage4-mouth-character-0.png, stage4-mouth-character-1.png, stage4-mouth-character-2.png, stage4-mouth-character-3.png, stage4-mouth-sprite-0.png, stage4-mouth-sprite-1.png, stage4-mouth-sprite-2.png, stage4-mouth-sprite-3.png
+- 結論：人物（男女）與小精靈皆疊加分層嘴型動畫（說話時 closed/half/open 輪替、停止後回閉口），以連續截圖與像素差驗證。
+
+## 2. 模組化
+- 邏輯模組（src/lib/）：14 個 — audio.ts, characters.ts, dlp.ts, engineer.ts, festival.ts, garden.ts, i18n.ts, intent.ts, life.ts, openrouter.ts, pets.ts, scenes.ts, storage.ts, world.ts
+- UI 元件 src/components/KukuwowHome.tsx：3651 行
+- UI 元件 src/components/GameWorld.tsx：1224 行
+- UI 元件 src/components/MouthLayer.tsx：50 行
+- 結論：新增 engineer.ts、world.ts 純邏輯模組與 MouthLayer.tsx 元件；GameWorld 拆出物件／嘴型／場景檢視，KukuwowHome 仍為主要控制器（部分模組化，如實揭露）。

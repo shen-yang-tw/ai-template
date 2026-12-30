@@ -92,9 +92,18 @@ async function runLocale(locale, short) {
     callText: document.querySelector('[data-testid="call-sprite-btn"]')?.textContent || '',
     scenes: [...document.querySelectorAll('.scene-btn')].map((b) => b.textContent),
     boardHint: document.querySelector('[data-testid="task-board"]')?.getAttribute('aria-label') || '',
+    aiAccount: document.querySelector('[data-testid="ai-account-btn"]')?.textContent || '',
+    engineer: document.querySelector('[data-testid="engineer-toggle"]')?.textContent || '',
+    aiGuide: document.querySelector('[data-testid="ai-guide-prompt"]')?.textContent || '',
     title: document.title,
     localLang: localStorage.getItem('kw_lang'),
+    bodyText: document.body.innerText,
   }))()`);
+  // 關閉 demo 後的主動 AI 引導，避免擋截圖
+  if (await evaluate(`Boolean(document.querySelector('[data-testid="ai-guide-skip"]'))`)) {
+    await evaluate(`document.querySelector('[data-testid="ai-guide-skip"]').click()`);
+    await sleep(250);
+  }
   const shot = await send('Page.captureScreenshot', { format: 'png' });
   const shotPath = path.join(SHOTS, `lang-${short}-390x844.png`);
   writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
@@ -117,14 +126,21 @@ const checks = [
   ['zh 場景按鈕中文', zh.scenes.includes('客廳') && zh.scenes.includes('庭院'), zh.scenes.join(',')],
   ['en 場景按鈕英文', en.scenes.includes('Living room') && en.scenes.includes('Courtyard'), en.scenes.join(',')],
   ['首次偵測不寫死 localStorage kw_lang', zh.localLang === null && en.localLang === null, `${zh.localLang}/${en.localLang}`],
+  ['zh 我的 AI 帳號入口中文', /我的 AI 帳號/.test(zh.aiAccount), zh.aiAccount.trim()],
+  ['en 我的 AI 帳號入口英文', /My AI account/i.test(en.aiAccount), en.aiAccount.trim()],
+  ['zh 工程師模式按鈕中文', /工程師模式/.test(zh.engineer), zh.engineer.trim()],
+  ['en 工程師模式按鈕英文', /Engineer mode/i.test(en.engineer), en.engineer.trim()],
+  ['zh demo 後 AI 引導中文', /串接你自己的 AI 帳號/.test(zh.aiGuide), zh.aiGuide.slice(0, 40)],
+  ['en demo 後 AI 引導英文', /Link your own AI account/i.test(en.aiGuide), en.aiGuide.slice(0, 40)],
+  ['en 介面無殘留中文（品牌除外）', !/[\u4e00-\u9fff]/.test(en.bodyText.replace(/酷酷窩/g, '')), (en.bodyText.match(/[\u4e00-\u9fff]+/g) || []).slice(0, 6).join(',')],
   ['無 console/頁面例外', zh.errs.length === 0 && en.errs.length === 0, JSON.stringify([...zh.errs, ...en.errs])],
 ];
 let ok = true;
 const lines = [
   '=== 語言自動偵測實測（Chrome 全新設定檔、--lang 指定）===',
   `url: ${URL_ARG}`,
-  `zh: ${JSON.stringify({ lang: zh.navigatorLanguage, langs: zh.navigatorLanguages, htmlLang: zh.htmlLang, placeholder: zh.placeholder, call: zh.callText.trim(), scenes: zh.scenes, shot: path.basename(zh.shotPath) })}`,
-  `en: ${JSON.stringify({ lang: en.navigatorLanguage, langs: en.navigatorLanguages, htmlLang: en.htmlLang, placeholder: en.placeholder, call: en.callText.trim(), scenes: en.scenes, shot: path.basename(en.shotPath) })}`,
+  `zh: ${JSON.stringify({ lang: zh.navigatorLanguage, langs: zh.navigatorLanguages, htmlLang: zh.htmlLang, placeholder: zh.placeholder, call: zh.callText.trim(), scenes: zh.scenes, aiAccount: zh.aiAccount.trim(), engineer: zh.engineer.trim(), aiGuide: zh.aiGuide.slice(0, 30), shot: path.basename(zh.shotPath) })}`,
+  `en: ${JSON.stringify({ lang: en.navigatorLanguage, langs: en.navigatorLanguages, htmlLang: en.htmlLang, placeholder: en.placeholder, call: en.callText.trim(), scenes: en.scenes, aiAccount: en.aiAccount.trim(), engineer: en.engineer.trim(), aiGuide: en.aiGuide.slice(0, 30), shot: path.basename(en.shotPath) })}`,
   '',
 ];
 for (const [name, pass, detail] of checks) {

@@ -138,12 +138,23 @@ async function resetFresh() {
   await clearStorage();
   await navigateTo(BASE);
 }
-async function skipDemo() {
+const EXPECTED_DEMO_ZH = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：『AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活、一起變老！』';
+
+async function skipDemo(opts = { dismissGuide: true }) {
   if (await evaluate(`Boolean(document.querySelector('[data-testid="demo-skip"]'))`)) {
     await evaluate(`document.querySelector('[data-testid="demo-skip"]').click()`);
-    await waitFor(`!document.querySelector('[data-testid="demo-caption"]')`, 4000);
+    await sleep(450);
+  }
+  if (opts.dismissGuide !== false && (await evaluate(`Boolean(document.querySelector('[data-testid="ai-guide-skip"]'))`))) {
+    await evaluate(`document.querySelector('[data-testid="ai-guide-skip"]').click()`);
     await sleep(300);
   }
+  await waitFor(`!document.querySelector('[data-testid="demo-caption"]') && !document.querySelector('[data-testid="demo-window-storm"]')`, 4000);
+}
+async function captureShotBuffer(filename) {
+  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  writeFileSync(path.join(shotDir, filename), Buffer.from(data, 'base64'));
+  return filename;
 }
 async function clickTestId(id) {
   const ok = await evaluate(`(() => { const el = document.querySelector('[data-testid="${id}"]'); if (!el) return false; el.click(); return true; })()`);
@@ -196,10 +207,7 @@ async function rotateTo(target) {
   await sleep(180);
 }
 async function openAIAccount() {
-  if ((await evaluate(`document.querySelector('[data-testid="sprite"]')?.dataset.visible`)) !== 'true') await clickTestId('call-sprite-btn');
-  await clickTestId('sprite-btn');
-  await waitFor(`Boolean(document.querySelector('[data-testid="control-card"]'))`, 1500);
-  await clickTestId('control-ai');
+  await clickTestId('ai-account-btn');
   await waitFor(`Boolean(document.querySelector('[data-testid="ai-account-panel"]'))`, 1500);
 }
 
@@ -207,10 +215,29 @@ async function openAIAccount() {
 async function runDesktop() {
   await setViewport(1440, 900, false);
   await resetFresh();
-  // --- 2/7：demo 後隱藏、唯一輸入框、呼叫按鈕、開場一男一女 ---
-  record('首次開啟短劇播放、小精靈現身', await evaluate(`Boolean(document.querySelector('[data-testid="demo-caption"]')) && document.querySelector('[data-testid="sprite"]')?.dataset.visible === 'true'`));
-  await screenshot('desktop-demo.png');
-  await skipDemo();
+  // --- 11：新 demo（視窗風暴 → 逐字台詞 → 視窗消失變成家 → 精靈自動隱藏 → AI 引導）---
+  const storm = await evaluate(`({
+    storm: Boolean(document.querySelector('[data-testid="demo-window-storm"]')),
+    overwhelmed: Boolean(document.querySelector('[data-testid="demo-overwhelmed"]')),
+    wins: document.querySelectorAll('.storm-win').length,
+    spriteVis: document.querySelector('[data-testid="sprite"]')?.dataset.visible,
+    text: document.querySelector('[data-testid="demo-window-storm"]')?.textContent || '',
+  })`);
+  record('新 demo 開場：一堆視窗／更新通知／看不懂指令＋使用者抱頭', storm.storm && storm.overwhelmed && storm.wins >= 5 && /更新|AI 工具|指令/.test(storm.text) && storm.spriteVis === 'false', JSON.stringify({ wins: storm.wins, sprite: storm.spriteVis }));
+  await screenshot('stage4-demo-storm.png');
+  await waitFor(`Boolean(document.querySelector('[data-testid="demo-caption"]'))`, 5000);
+  const demoLine = await evaluate(`({ text: document.querySelector('[data-testid="demo-caption"]')?.textContent || '', spriteVis: document.querySelector('[data-testid="sprite"]')?.dataset.visible, speaking: document.querySelector('[data-testid="sprite"]')?.dataset.speaking })`);
+  record('新 demo 小精靈飛出說定案台詞（逐字比對 zh）', demoLine.text.replace(/\s+/g, '') === EXPECTED_DEMO_ZH.replace(/\s+/g, '') && demoLine.spriteVis === 'true' && demoLine.speaking === 'true', demoLine.text.slice(0, 30));
+  await screenshot('stage4-demo-sprite.png');
+  await waitFor(`!document.querySelector('[data-testid="demo-window-storm"]')`, 9000);
+  record('台詞說完視窗消失、場景變成家（客廳）', (await evaluate(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene`)) === 'living' && !(await evaluate(`Boolean(document.querySelector('[data-testid="demo-window-storm"]'))`)));
+  await screenshot('stage4-demo-home.png');
+  await waitFor(`Boolean(document.querySelector('[data-testid="ai-guide-prompt"]'))`, 5000);
+  const guide = await evaluate(`({ text: document.querySelector('[data-testid="ai-guide-prompt"]')?.textContent || '', spriteVis: document.querySelector('[data-testid="sprite"]')?.dataset.visible })`);
+  record('demo 結束小精靈自動隱藏＋主動引導串接 AI 帳號（白話說明原因／費用／可跳過）', guide.spriteVis === 'false' && /為什麼要串/.test(guide.text) && /額度/.test(guide.text) && /跳過/.test(guide.text), guide.text.slice(0, 36));
+  await screenshot('stage4-ai-guide-prompt.png');
+  await clickTestId('ai-guide-skip');
+  await waitFor(`!document.querySelector('[data-testid="ai-guide-prompt"]')`, 1500);
   const afterDemo = await evaluate(`({
     vis: document.querySelector('[data-testid="sprite"]')?.dataset.visible,
     phase: document.querySelector('[data-testid="sprite"]')?.dataset.phase,
@@ -219,9 +246,12 @@ async function runDesktop() {
     chatInput: Boolean(document.querySelector('[data-testid="chat-input"]')),
     spriteCount: document.querySelectorAll('[data-testid="sprite"]').length,
     mainPlaceholder: document.querySelector('[data-testid="input"]')?.getAttribute('placeholder') || '',
+    aiEntry: Boolean(document.querySelector('[data-testid="ai-account-btn"]')),
+    engineer: Boolean(document.querySelector('[data-testid="engineer-toggle"]')),
   })`);
-  record('Demo 結束小精靈自動隱藏、回到待機', afterDemo.vis === 'false' && afterDemo.phase === 'idle', JSON.stringify(afterDemo));
+  record('Demo 結束小精靈自動隱藏、回到待機', afterDemo.vis === 'false' && afterDemo.phase === 'idle', JSON.stringify({ vis: afterDemo.vis, phase: afterDemo.phase }));
   record('畫面只有唯一訊息輸入框＋呼叫小精靈按鈕、無 chat-input', afterDemo.inputCount === 1 && afterDemo.chatInput === false && afterDemo.call === true, `inputs=${afterDemo.inputCount}`);
+  record('「我的 AI 帳號」明顯常駐入口與工程師模式切換按鈕存在', afterDemo.aiEntry && afterDemo.engineer);
   const twoChars = await evaluate(`(() => {
     const ids = ['character-male','character-female'];
     return ids.map((id) => { const el = document.querySelector('[data-testid="' + id + '"]'); if (!el) return { id, ok: false }; const r = el.getBoundingClientRect(); return { id, ok: r.width > 20 && r.height > 60 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 }; });
@@ -316,14 +346,14 @@ async function runDesktop() {
   await waitFor(`document.querySelector('[data-testid="sprite"]')?.dataset.visible === 'false'`, 2000);
   record('關閉個人化後小精靈回到隱藏', true);
 
-  // --- 4：人物互動（起身面向、單一輸入框、卡片無輸入框）---
-  const tfBefore = await evaluate(`getComputedStyle(document.querySelector('[data-testid="character-male"] .char-sprite')).transform`);
+  // --- 4：人物互動（起身面向、單一輸入框、卡片無輸入框、嘴型）---
+  const tfBefore = await evaluate(`getComputedStyle(document.querySelector('[data-testid="character-male"] .object-img-wrap')).transform`);
   const prodCountBeforeChar = (await getProducts()).length;
   await clickTestId('character-male');
   await sleep(500);
   const charState = await evaluate(`({
     state: document.querySelector('[data-testid="character-male"]')?.dataset.state,
-    tf: getComputedStyle(document.querySelector('[data-testid="character-male"] .char-sprite')).transform,
+    tf: getComputedStyle(document.querySelector('[data-testid="character-male"] .object-img-wrap')).transform,
     bubble: document.querySelector('[data-testid="character-bubble-male"]')?.textContent || '',
     cardInputs: document.querySelectorAll('[data-testid="interaction-card"] input, [data-testid="interaction-card"] textarea').length,
     allInputs: document.querySelectorAll('input,textarea').length,
@@ -332,6 +362,15 @@ async function runDesktop() {
     chatInput: Boolean(document.querySelector('[data-testid="chat-input"]')),
   })`);
   record('點人物起身面向使用者回應（狀態 responding、transform 改變、說話）', charState.state === 'responding' && charState.tf !== tfBefore && charState.bubble.length > 0, `bubble=${charState.bubble.slice(0, 24)}`);
+  // 第 4 項：人物說話時嘴型動畫（連續截圖＋data-mouth 輪替）
+  const charMouthStates = new Set();
+  for (let i = 0; i < 4; i += 1) {
+    charMouthStates.add(await evaluate(`document.querySelector('[data-testid="mouth-male"]')?.dataset.mouth || ''`));
+    await captureShotBuffer(`stage4-mouth-character-${i}.png`);
+    await sleep(130);
+  }
+  const charMouth = await evaluate(`({ speaking: document.querySelector('[data-testid="mouth-male"]')?.dataset.speaking, mouth: document.querySelector('[data-testid="mouth-male"]')?.dataset.mouth })`);
+  record('人物說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖）', charMouth.speaking === 'true' && charMouthStates.size >= 2, [...charMouthStates].join(','));
   record('人物卡片沒有第二個輸入框、底部仍是唯一對話框', charState.cardInputs === 0 && charState.allInputs === 1 && charState.target === 'male' && /阿晨/.test(charState.placeholder) && !charState.chatInput, `inputs=${charState.allInputs}`);
   await screenshot('desktop-character-respond.png');
   await submitText('今天好嗎');
@@ -350,15 +389,20 @@ async function runDesktop() {
   await clickTestId('interaction-outfit');
   await waitFor(`Boolean(document.querySelector('[data-testid="outfit-panel"]'))`, 1500);
   await clickTestId('outfit-tee');
-  await sleep(200);
-  record('人物卡片「換衣服」有效並記住', (await getProfile()).outfit === 'tee');
+  await sleep(250);
+  const profAfterOutfit = await getProfile();
+  const outfitState = await evaluate(`({ outfit: document.querySelector('[data-testid="character-male"]')?.dataset.outfit, src: document.querySelector('[data-testid="character-male"] img')?.getAttribute('src') || '' })`);
+  outfitState.prof = profAfterOutfit.outfit;
+  record('人物卡片「換衣服」真的換人物圖層（src 改成 tee 且記住）', outfitState.prof === 'tee' && outfitState.outfit === 'tee' && /male-tee-front\.webp/.test(outfitState.src), JSON.stringify({ outfit: outfitState.outfit, src: outfitState.src.slice(-40) }));
+  await screenshot('stage4-outfit-tee.png');
   await clickTestId('character-male');
+  const tasksBeforeDo = await evaluate(`JSON.parse(localStorage.getItem('kw_products_v1') || '[]').length`);
   await clickTestId('interaction-do');
-  await waitFor(`Boolean(document.querySelector('[data-testid="option-later"]'))`, 4500);
-  const doTask = await evaluate(`document.querySelector('.board-task-text')?.textContent || ''`);
-  record('人物卡片「一起做事」觸發任務流程', /下午茶/.test(doTask), doTask);
-  await clickTestId('option-later');
-  await sleep(1200);
+  await sleep(450);
+  const doState = await evaluate(`({ bubble: document.querySelector('[data-testid="character-bubble-male"]')?.textContent || '', spriteVis: document.querySelector('[data-testid="sprite"]')?.dataset.visible, options: Boolean(document.querySelector('[data-testid="option-start"]')), control: Boolean(document.querySelector('[data-testid="control-card"]')), products: JSON.parse(localStorage.getItem('kw_products_v1') || '[]').length })`);
+  record('人物卡片「一起做事」只跟人物做（不呼叫小精靈、不建任務、人物有回應）', /下午茶|一起/.test(doState.bubble) && doState.spriteVis === 'false' && !doState.options && !doState.control && doState.products === tasksBeforeDo, JSON.stringify({ bubble: doState.bubble.slice(0, 16), sprite: doState.spriteVis }));
+  await screenshot('stage4-do-together.png');
+  await sleep(600);
   await evaluate(`document.querySelector('[data-testid="target-chip-clear"]')?.click()`).catch(() => {});
 
   // 貓、狗互動（叫聲＋文字＋同一輸入框）
@@ -390,13 +434,54 @@ async function runDesktop() {
   await clickTestId('target-chip-clear');
   record('可切回小精靈對話對象（只有一個輸入框）', (await evaluate(`document.querySelector('[data-testid="active-target"]')?.textContent`)) === 'sprite' && (await evaluate(`document.querySelectorAll('input,textarea').length`)) === 1);
 
-  // 植物卡（室內）
-  await clickTestId('plant-hotspot');
-  await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
-  const plantCard = await evaluate(`({ text: document.querySelector('[data-testid="plant-card"]')?.textContent || '', stage: document.querySelector('[data-testid="plant-card-stage"]')?.textContent || '' })`);
-  record('碰室內植物顯示生長狀況卡片（種類／階段／天數）', /室內盆栽/.test(plantCard.text) && plantCard.stage.length > 0, plantCard.stage);
+  // 植物盆栽（第 9 項）：場景內盆栽物件、點盆栽 360 旋轉、種子俯視、植物卡只文字
+  record('場景中已無圓形植物熱點按鈕（plant-hotspot 不存在）', !(await evaluate(`Boolean(document.querySelector('[data-testid="plant-hotspot"]'))`)));
+  const potHouseExists = await evaluate(`(() => { const el = document.querySelector('[data-testid="pot-house"]'); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 20 && r.height > 30; })()`);
+  record('室內盆栽是場景中獨立物件圖層（pot-house 可見）', potHouseExists);
+  // 手勢隔離：拖曳盆栽不應開啟檢視
+  await evaluate(`(() => {
+    const el = document.querySelector('[data-testid="pot-house"]'); const r = el.getBoundingClientRect();
+    const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 21, clientX: x0, clientY: y0, button: 0 }));
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 21, clientX: x0 + 30, clientY: y0 + 6 }));
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 21, clientX: x0 + 30, clientY: y0 + 6 }));
+    return true;
+  })()`);
+  await sleep(200);
+  const viewerAfterDrag = await evaluate(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`);
+  const worldAfterDrag = await getJSON('kw_world_v1', {});
+  record('拖曳盆栽會移動並存 kw_world_v1，且不會誤開盆栽檢視', !viewerAfterDrag && Boolean(worldAfterDrag.living?.['pot-house']), JSON.stringify(worldAfterDrag.living?.['pot-house'] || {}));
   await sleep(350);
-  await screenshot('desktop-plant-card.png');
+  await clickTestId('pot-house');
+  await waitFor(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`, 1500);
+  const pot0 = await evaluate(`({ angle: document.querySelector('[data-testid="pot-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '', stage: document.querySelector('[data-testid="pot-house"]')?.dataset.stage })`);
+  await clickTestId('object-viewer-next');
+  await sleep(150);
+  const pot90 = await evaluate(`({ angle: document.querySelector('[data-testid="pot-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+  await clickTestId('object-angle-180');
+  await sleep(150);
+  const pot180 = await evaluate(`({ angle: document.querySelector('[data-testid="pot-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+  await clickTestId('object-angle-270');
+  await sleep(150);
+  const pot270 = await evaluate(`({ angle: document.querySelector('[data-testid="pot-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+  const potSrcSet = new Set([pot0.src, pot90.src, pot180.src, pot270.src]);
+  record('點盆栽在場景內開啟 360° 旋轉檢視（0/90/180/270 角度與素材皆不同）', pot0.angle === '0' && pot90.angle === '90' && pot180.angle === '180' && pot270.angle === '270' && potSrcSet.size === 4, `srcs=${potSrcSet.size}`);
+  await screenshot('stage4-pot-rotate.png');
+  const seedStage = pot0.stage === 'seed';
+  if (seedStage) {
+    await clickTestId('pot-top-btn');
+    await sleep(180);
+    const topView = await evaluate(`({ view: document.querySelector('[data-testid="pot-viewer"]')?.dataset.view, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+    record('種子階段可轉到正上方看泥土上的種子（seed-top.webp）', topView.view === 'top' && /seed-top\.webp/.test(topView.src), topView.src.slice(-32));
+  } else {
+    record('種子階段可轉到正上方看泥土上的種子（seed-top.webp）', false, `stage=${pot0.stage}`);
+  }
+  await clickTestId('pot-record-btn');
+  await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
+  const plantCard = await evaluate(`({ text: document.querySelector('[data-testid="plant-card"]')?.textContent || '', stage: document.querySelector('[data-testid="plant-card-stage"]')?.textContent || '', media: document.querySelectorAll('[data-testid="plant-card"] svg, [data-testid="plant-card"] img').length })`);
+  record('植物卡只呈現文字紀錄（種類／階段／天數／澆水，無插圖 SVG/IMG）', /室內盆栽/.test(plantCard.text) && plantCard.stage.length > 0 && plantCard.media === 0, `media=${plantCard.media} stage=${plantCard.stage}`);
+  await sleep(350);
+  await screenshot('stage4-plant-card-text.png');
   await clickTestId('plant-card-close');
 
   // --- DLP 敏感資料 ---
@@ -409,36 +494,80 @@ async function runDesktop() {
   const logsStr = await evaluate(`localStorage.getItem('kw_logs_v1') || ''`);
   record('DLP 敏感資料被擋、不送出、不記原文、不成品', /敏感|不會把它送/.test(dlpBubble) && logsStr.includes('已阻擋敏感資料外送') && !logsStr.includes('A123456789') && (await getProducts()).length === prodBeforeDlp, dlpBubble.slice(0, 30));
 
-  // --- AI 帳號 OAuth mock、真聊天、真任務 ---
+  // --- 13–17：AI 帳號明顯入口、授權前引導、動態示範、OAuth 修正、成功／失敗白話回饋 ---
   const TEST_KEY = 'sk-or-v1-e2etestkey-0123456789';
+  let exchangeFail = false;
+  const exchangeBodies = [];
   await enableMock(async (req) => {
-    if (req.url.includes('/auth/keys')) return { code: 200, body: { key: TEST_KEY } };
+    if (req.url.includes('/auth/keys')) {
+      exchangeBodies.push(req.postData || '');
+      if (exchangeFail) return { code: 400, body: { error: { message: 'Invalid code', code: 400 } } };
+      return { code: 200, body: { key: TEST_KEY } };
+    }
     if (req.url.includes('/chat/completions')) {
       const body = JSON.parse(req.postData || '{}');
-      const isTask = JSON.stringify(body.messages || []).includes('整理昨天的檔案');
+      const all = JSON.stringify(body.messages || []);
+      if (all.includes('連結成功') || all.includes('Linked OK')) {
+        return { code: 200, body: { choices: [{ message: { content: '連結成功' } }] } };
+      }
+      const isTask = all.includes('整理昨天的檔案');
       return { code: 200, body: { choices: [{ message: { content: isTask ? 'AI 整理完成：3 個資料夾、12 個檔案，重要檔案放最前面。' : '辛苦你了，先喝口水休息一下。' } }] } };
     }
     return { code: 400, body: {} };
   });
-  await sleep(4500); // 等 DLP 小精靈隱藏後再開 AI 帳號流程
+  await navigateTo(`${BASE}?oauthDemoMs=450&clock=14&spriteHide=600`);
   await openAIAccount();
-  await sleep(300);
+  await sleep(250);
   await screenshot('desktop-ai-panel.png');
   await clickTestId('ai-connect-btn');
-  await waitFor(`Boolean(document.querySelector('[data-testid="ai-auth-link"]'))`, 3000);
-  const authInfo = await evaluate(`({ href: document.querySelector('[data-testid="ai-auth-link"]').getAttribute('href'), pkce: sessionStorage.getItem('kw_oauth_pkce_v1') })`);
+  await waitFor(`Boolean(document.querySelector('[data-testid="oauth-guide"]'))`, 3000);
+  const guideInfo = await evaluate(`({ text: document.querySelector('[data-testid="oauth-guide"]')?.textContent || '', anim: Boolean(document.querySelector('[data-testid="oauth-demo-anim"]')), disabled: document.querySelector('[data-testid="ai-auth-link"]')?.disabled ?? null, href: document.querySelector('[data-testid="ai-auth-link"]')?.getAttribute('href') || '' })`);
+  record('授權前顯示中文步驟＋關鍵字翻譯（Authorize/Deny/Credit limit/Expiration）＋預填欄位', /Authorize=授權/.test(guideInfo.text) && /Deny=拒絕/.test(guideInfo.text) && /Credit limit=額度上限/.test(guideInfo.text) && /Expiration=到期日/.test(guideInfo.text) && /Kukuwow Home/.test(guideInfo.text) && /US\$5/.test(guideInfo.text) && /30 天/.test(guideInfo.text), guideInfo.text.slice(0, 36));
+  record('動態示範畫面播放中，前往按鈕尚未啟用（看完才跳轉）', guideInfo.anim && guideInfo.disabled === true && !guideInfo.href, `disabled=${guideInfo.disabled}`);
+  await screenshot('stage4-oauth-guide.png');
+  await waitFor(`document.querySelector('[data-testid="ai-auth-link"]')?.getAttribute('href')`, 2500);
+  const authInfo = await evaluate(`({ href: document.querySelector('[data-testid="ai-auth-link"]').getAttribute('href'), pkce: localStorage.getItem('kw_oauth_pkce_v1'), demoDone: document.querySelector('[data-testid="oauth-demo-anim"]')?.dataset.demoDone })`);
   const authUrl = new URL(authInfo.href);
   const pkce = JSON.parse(authInfo.pkce || '{}');
   const challengeExpected = createHash('sha256').update(pkce.verifier || '').digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  record('AI 帳號連結產生 PKCE S256 授權網址', authUrl.origin === 'https://openrouter.ai' && authUrl.searchParams.get('code_challenge_method') === 'S256' && authUrl.searchParams.get('code_challenge') === challengeExpected && authUrl.searchParams.get('state') === pkce.state);
+  record('動態示範看完後才出現前往連結', authInfo.demoDone === 'true' && authInfo.href.startsWith('https://openrouter.ai/auth?'));
+  record('授權網址含 PKCE S256＋state＋key_label＋limit=5＋expiration=30-days', authUrl.origin === 'https://openrouter.ai' && authUrl.searchParams.get('code_challenge_method') === 'S256' && authUrl.searchParams.get('code_challenge') === challengeExpected && authUrl.searchParams.get('state') === pkce.state && authUrl.searchParams.get('key_label') === 'Kukuwow Home' && authUrl.searchParams.get('limit') === '5' && authUrl.searchParams.get('expiration') === '30-days' && /^https?:/.test(authUrl.searchParams.get('callback_url') || ''), authInfo.href.slice(0, 90));
   await clickTestId('ai-auth-cancel');
+  await waitFor(`!document.querySelector('[data-testid="oauth-guide"]')`, 1500);
+  record('取消連結會清除 PKCE', (await evaluate(`localStorage.getItem('kw_oauth_pkce_v1')`)) === null);
+
+  // 失敗情境：拒絕授權
+  await navigateTo(`${BASE}?error=access_denied&state=bad-state&clock=14`);
+  await waitFor(`Boolean(document.querySelector('[data-testid="ai-account-panel"]'))`, 3000);
+  const denied = await evaluate(`({ msg: document.querySelector('[data-testid="ai-msg"]')?.textContent || '', status: document.querySelector('[data-testid="ai-status"]')?.dataset.connected, search: location.search })`);
+  record('授權拒絕（error=access_denied）顯示白話失敗原因、未連結、URL 清理', /拒絕/.test(denied.msg) && denied.status === 'false' && !/error=/.test(denied.search), denied.msg.slice(0, 30));
+  // 失敗情境：state 不符
+  const badPkce = { verifier: 'e2e-verifier-bad'.padEnd(64, 'x'), state: 'e2e-state-good', createdAt: Date.now(), callbackUrl: BASE };
+  await evaluate(`localStorage.setItem('kw_oauth_pkce_v1', ${JSON.stringify(JSON.stringify(badPkce))}); true`);
+  await navigateTo(`${BASE}?code=e2e-code-bad&state=wrong-state&clock=14`);
+  await waitFor(`Boolean(document.querySelector('[data-testid="ai-account-panel"]'))`, 3000);
+  const mismatch = await evaluate(`({ msg: document.querySelector('[data-testid="ai-msg"]')?.textContent || '', status: document.querySelector('[data-testid="ai-status"]')?.dataset.connected, pkce: localStorage.getItem('kw_oauth_pkce_v1') })`);
+  record('OAuth state 不符顯示白話失敗原因、未連結、清除 PKCE', /授權比對不符/.test(mismatch.msg) && mismatch.status === 'false' && mismatch.pkce === null, mismatch.msg.slice(0, 30));
+  // 失敗情境：exchange 400
+  exchangeFail = true;
+  const failPkce = { verifier: 'e2e-verifier-fail'.padEnd(64, 'x'), state: 'e2e-state-fail', createdAt: Date.now(), callbackUrl: BASE };
+  await evaluate(`localStorage.setItem('kw_oauth_pkce_v1', ${JSON.stringify(JSON.stringify(failPkce))}); true`);
+  await navigateTo(`${BASE}?code=e2e-code-fail&state=e2e-state-fail&clock=14`);
+  await waitFor(`Boolean(document.querySelector('[data-testid="ai-msg"]'))`, 4000);
+  const failExchange = await evaluate(`({ msg: document.querySelector('[data-testid="ai-msg"]')?.textContent || '', status: document.querySelector('[data-testid="ai-status"]')?.dataset.connected })`);
+  record('換金鑰失敗（400）顯示白話原因（授權碼過期／已使用）且未連結', /授權驗證失敗/.test(failExchange.msg) && failExchange.status === 'false', failExchange.msg.slice(0, 30));
+  exchangeFail = false;
+
+  // 成功情境：OAuth 回跳換金鑰 + 立即真金鑰測試 + verifier 用後即刪
   const seedPkce = { verifier: 'e2e-verifier-'.padEnd(64, 'x'), state: 'e2e-state-123', createdAt: Date.now(), callbackUrl: BASE };
-  await evaluate(`sessionStorage.setItem('kw_oauth_pkce_v1', ${JSON.stringify(JSON.stringify(seedPkce))}); true`);
+  await evaluate(`localStorage.setItem('kw_oauth_pkce_v1', ${JSON.stringify(JSON.stringify(seedPkce))}); true`);
   await navigateTo(`${BASE}?code=e2e-code-abc&state=e2e-state-123&spriteHide=600&clock=14`);
   await waitFor(`localStorage.getItem('kw_ai_key_v1') === ${JSON.stringify(TEST_KEY)}`, 5000);
-  await sleep(350);
-  const oauthState = await evaluate(`({ pkce: sessionStorage.getItem('kw_oauth_pkce_v1'), search: location.search, key: localStorage.getItem('kw_ai_key_v1'), body: document.body.innerText })`);
-  record('OAuth 回跳換金鑰、verifier 用後即刪、URL 清理、金鑰不顯示', oauthState.pkce === null && !/code=|state=/.test(oauthState.search) && oauthState.key === TEST_KEY && !oauthState.body.includes(TEST_KEY), oauthState.search.slice(0, 40));
+  await waitFor(`(document.querySelector('[data-testid="ai-msg"]')?.textContent || '').includes('即時對話測試成功')`, 5000);
+  const oauthState = await evaluate(`({ pkce: localStorage.getItem('kw_oauth_pkce_v1'), sessionPkce: sessionStorage.getItem('kw_oauth_pkce_v1'), search: location.search, key: localStorage.getItem('kw_ai_key_v1'), body: document.body.innerText, msg: document.querySelector('[data-testid="ai-msg"]')?.textContent || '', status: document.querySelector('[data-testid="ai-status"]')?.dataset.connected })`);
+  const lastExchange = JSON.parse(exchangeBodies[exchangeBodies.length - 1] || '{}');
+  record('OAuth 換金鑰 request body 含 code_challenge_method=S256 與 verifier', lastExchange.code_challenge_method === 'S256' && lastExchange.code === 'e2e-code-abc' && lastExchange.code_verifier === seedPkce.verifier, JSON.stringify(Object.keys(lastExchange)));
+  record('OAuth 回跳成功：已連結、立即真金鑰對話驗證成功、verifier 用後即刪、URL 清理、金鑰不顯示', oauthState.pkce === null && oauthState.sessionPkce === null && !/code=|state=/.test(oauthState.search) && oauthState.key === TEST_KEY && !oauthState.body.includes(TEST_KEY) && oauthState.status === 'true' && /即時對話測試成功/.test(oauthState.msg), oauthState.msg.slice(0, 30));
   await screenshot('desktop-ai-connected.png');
   await evaluate(`document.querySelector('[data-testid="ai-account-panel"] .icon-close')?.click()`);
   openrouterRequests.length = 0;
@@ -465,13 +594,12 @@ async function runDesktop() {
   const productsAi = await getProducts();
   record('已連結時真實 AI 任務完成成品含 AI 回覆內容', productsAi.length === prodBeforeAiTask + 1 && productsAi[0].isAi === true && /AI 整理完成/.test(productsAi[0].body || ''), productsAi[0]?.body?.slice(0, 26));
   await sleep(500);
-  const shelfShot = await screenshot('desktop-ai-task.png');
-  void shelfShot;
+  await screenshot('desktop-ai-task.png');
   await disableMock();
   await sleep(4500);
 
   // --- 6：音效切背景自動停／回來恢復 ---
-  await clearStorage();
+  await evaluate(`localStorage.removeItem('kw_ai_key_v1'); localStorage.removeItem('kw_ai_model_v1'); localStorage.removeItem('kw_oauth_pkce_v1'); localStorage.setItem('kw_demo_seen', '1'); true`);
   await navigateTo(`${BASE}?clock=14&spriteHide=600`);
   await sleep(300);
   await evaluate(`document.querySelector('[data-testid="sound-btn"]').click()`);
@@ -494,6 +622,7 @@ async function runDesktop() {
   await sleep(200);
 
   // --- 5：夜景不壓暗（截圖 + brightness-check.py）---
+  await evaluate(`(() => { const p = JSON.parse(localStorage.getItem('kw_profile_v1') || '{}'); p.style = 'default'; localStorage.setItem('kw_profile_v1', JSON.stringify(p)); return true; })()`);
   await navigateTo(`${BASE}?clock=14`);
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.period === 'afternoon'`, 3000);
   await sleep(500);
@@ -520,19 +649,22 @@ async function runDesktop() {
   for (const id of ['bedroom', 'kitchen', 'bathroom', 'courtyard']) {
     await clickTestId(`scene-btn-${id}`);
     await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === '${id}'`, 2500);
-    await waitFor(`(() => { const img = document.querySelector('.scene-tile img'); return img && img.complete && img.naturalWidth > 0; })()`, 5000);
+    await waitFor(`(() => { const imgs = [...document.querySelectorAll('[data-testid="scene-dir-front"] img, [data-testid="scene-dir-right"] img, [data-testid="scene-dir-back"] img, [data-testid="scene-dir-left"] img')]; return imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0); })()`, 6000);
     await sleep(350);
     const info = await evaluate(`(() => ({
       scene: document.querySelector('[data-testid="scene-world"]')?.dataset.scene,
-      bgLoaded: (() => { const img = document.querySelector('.scene-tile img'); return Boolean(img && img.complete && img.naturalWidth > 0); })(),
+      bgLoaded: (() => { const img = document.querySelector('[data-testid="scene-dir-front"] img'); return Boolean(img && img.complete && img.naturalWidth > 0); })(),
+      dirs: ['front','right','back','left'].map((d) => document.querySelector('[data-testid="scene-dir-' + d + '"] img')?.getAttribute('src') || ''),
       male: Boolean(document.querySelector('[data-testid="character-male"]')),
       female: Boolean(document.querySelector('[data-testid="character-female"]')),
-      plant: Boolean(document.querySelector('[data-testid="plant-hotspot"]')),
+      plant: Boolean(document.querySelector('[data-testid="pot-house"]')),
+      objects: document.querySelectorAll('.world-object').length,
     }))()`);
+    info.dirsDistinct = new Set(info.dirs).size === 4;
     sceneChecks.push({ id, ...info });
-    await screenshot(`stage3-${id}.png`);
+    await screenshot(`stage4-${id}.png`);
   }
-  record('五場景齊全（客廳／臥室／廚房／浴室／庭院），背景皆正常載入且有植物互動', sceneChecks.length === 4 && sceneChecks.every((c) => c.scene === c.id && c.bgLoaded && c.plant && (c.id === 'bathroom' ? !c.male && !c.female : c.male && c.female)), JSON.stringify(sceneChecks.map((c) => `${c.id}:${c.bgLoaded}`)));
+  record('五場景齊全（客廳／臥室／廚房／浴室／庭院），各 4 張方向圖皆載入且互異、有盆栽物件', sceneChecks.length === 4 && sceneChecks.every((c) => c.scene === c.id && c.bgLoaded && c.dirsDistinct && c.plant && c.objects >= 5 && (c.id === 'bathroom' ? !c.male && !c.female : c.male && c.female)), JSON.stringify(sceneChecks.map((c) => `${c.id}:${c.bgLoaded}:${c.dirsDistinct}:${c.objects}`)));
   await clickTestId('scene-next');
   await sleep(250);
   record('場景列左右箭頭可循環切換（庭院→客廳）', (await evaluate(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene`)) === 'living');
@@ -543,27 +675,31 @@ async function runDesktop() {
   await navigateTo(`${BASE}?date=2026-09-25&gardenDay=0&clock=14`);
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'courtyard'`, 2500);
   await sleep(400);
-  const fest = await evaluate(`({ banner: document.querySelector('[data-testid="festival-banner"]')?.textContent || '', meta: document.querySelector('[data-testid="scene-meta"]')?.textContent || '', plot0: document.querySelector('[data-testid="garden-plot-0"]')?.dataset.stage || '' })`);
+  const fest = await evaluate(`({ banner: document.querySelector('[data-testid="festival-banner"]')?.textContent || '', meta: document.querySelector('[data-testid="scene-meta"]')?.textContent || '', plot0: document.querySelector('[data-testid="pot-garden-0"]')?.dataset.stage || '' })`);
   record('中秋節（?date=2026-09-25）庭院顯示節日旗幟與烤肉活動', /中秋節/.test(fest.banner) && /庭院烤肉/.test(fest.banner) && fest.meta.includes('mid_autumn'), fest.banner);
-  record('花圃初始植物在 ?gardenDay=0 為種子階段', fest.plot0 === 'seed', fest.plot0);
-  await screenshot('stage3-garden-seed.png');
-  await clickTestId('garden-plot-1');
+  record('花圃初始植物在 ?gardenDay=0 為種子階段（盆栽物件）', fest.plot0 === 'seed', fest.plot0);
+  await screenshot('stage4-garden-seed.png');
+  await clickTestId('pot-garden-1');
+  await waitFor(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`, 1500);
+  await clickTestId('pot-sow-btn');
   await waitFor(`Boolean(document.querySelector('[data-testid="seed-chooser"]'))`, 1500);
   await clickTestId('seed-sunflower');
   await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
-  const sowCard = await evaluate(`({ kind: document.querySelector('[data-testid="plant-card-kind"]')?.textContent || '', stage: document.querySelector('[data-testid="plant-card-stage"]')?.textContent || '' })`);
+  const sowCard = await evaluate(`({ kind: document.querySelector('[data-testid="plant-card-kind"]')?.textContent || '', stage: document.querySelector('[data-testid="plant-card-stage"]')?.textContent || '', media: document.querySelectorAll('[data-testid="plant-card"] svg, [data-testid="plant-card"] img').length })`);
   const garden = await getJSON('kw_garden_v1', []);
-  record('庭院可播種（向日葵）並顯示生長卡、資料存 localStorage', garden[1]?.kind === 'sunflower' && typeof garden[1]?.plantedAt === 'number' && /向日葵/.test(sowCard.kind) && /種子/.test(sowCard.stage), JSON.stringify({ kind: sowCard.kind, stage: sowCard.stage }));
+  record('庭院可播種（向日葵）並顯示文字生長卡、資料存 localStorage', garden[1]?.kind === 'sunflower' && typeof garden[1]?.plantedAt === 'number' && /向日葵/.test(sowCard.kind) && /種子/.test(sowCard.stage) && sowCard.media === 0, JSON.stringify({ kind: sowCard.kind, stage: sowCard.stage }));
   await clickTestId('plant-card-close');
   // 把 plot1 種植時間改為 6 天前（模擬真實時間經過）後重載、不用 gardenDay 覆寫
   await evaluate(`(() => { const g = JSON.parse(localStorage.getItem('kw_garden_v1')); g[1].plantedAt = Date.now() - 6 * 86400000; localStorage.setItem('kw_garden_v1', JSON.stringify(g)); return true; })()`);
   await navigateTo(`${BASE}?date=2026-09-25&clock=14`);
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'courtyard'`, 2500);
   await sleep(400);
-  const bloomStage = await evaluate(`document.querySelector('[data-testid="garden-plot-1"]')?.dataset.stage`);
+  const bloomStage = await evaluate(`document.querySelector('[data-testid="pot-garden-1"]')?.dataset.stage`);
   record('植物依真實時間天數成長：種下 6 天後重載自動變成開花', bloomStage === 'bloom', `stage=${bloomStage}`);
-  await screenshot('stage3-garden-bloom.png');
-  await clickTestId('garden-plot-1');
+  await screenshot('stage4-garden-bloom.png');
+  await clickTestId('pot-garden-1');
+  await waitFor(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`, 1500);
+  await clickTestId('pot-record-btn');
   await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
   const bloomCard = await evaluate(`({ kind: document.querySelector('[data-testid="plant-card-kind"]')?.textContent || '', stage: document.querySelector('[data-testid="plant-card-stage"]')?.textContent || '', text: document.querySelector('[data-testid="plant-card"]')?.textContent || '', watered: document.querySelector('[data-testid="plant-card-watered"]')?.textContent || '' })`);
   await clickTestId('water-plot-btn');
@@ -572,9 +708,11 @@ async function runDesktop() {
   const gardenAfterWater = await getJSON('kw_garden_v1', []);
   record('植物卡顯示階段與天數，按澆水會更新時間並保存', /向日葵/.test(bloomCard.kind) && /開花/.test(bloomCard.stage) && /6/.test(bloomCard.text) && wateredAfter !== bloomCard.watered && Boolean(gardenAfterWater[1]?.wateredAt), `watered=${wateredAfter}`);
   await clickTestId('plant-card-close');
-  await clickTestId('plant-hotspot');
+  await clickTestId('pot-house');
+  await waitFor(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`, 1500);
+  await clickTestId('pot-record-btn');
   await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
-  record('室內植物卡也可從庭院植物熱點開啟', /室內盆栽/.test(await evaluate(`document.querySelector('[data-testid="plant-card"]')?.textContent || ''`)));
+  record('室內盆栽紀錄卡可從盆栽檢視開啟（只文字）', /室內盆栽/.test(await evaluate(`document.querySelector('[data-testid="plant-card"]')?.textContent || ''`)) && (await evaluate(`document.querySelectorAll('[data-testid="plant-card"] svg, [data-testid="plant-card"] img').length`)) === 0);
   await clickTestId('plant-card-close');
 
   // 池塘投石／餵魚
@@ -623,31 +761,140 @@ async function runDesktop() {
   await sleep(350);
   record('平日（?date=2026-12-30）沒有節日旗幟', !(await evaluate(`Boolean(document.querySelector('[data-testid="festival-banner"]'))`)));
 
-  // --- 9：360 度旋轉（pointer 拖曳）＋截圖 + seam-check.py ---
+  // --- 1/3：真 4 方向 360 環視、單物件 360、拖曳保存、嘴型、工程師模式 ---
   await clickTestId('scene-btn-living');
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'living'`, 2000);
+  await waitFor(`(() => { const imgs = [...document.querySelectorAll('[data-testid="scene-dir-front"] img, [data-testid="scene-dir-right"] img, [data-testid="scene-dir-back"] img, [data-testid="scene-dir-left"] img')]; return imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0); })()`, 6000);
   await sleep(350);
-  const rotBefore = await evaluate(`({ angle: document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle, tf: document.querySelector('[data-testid="scene-rotator"]')?.style.transform })`);
+  const dirInfo = await evaluate(`({ srcs: ['front','right','back','left'].map((d) => document.querySelector('[data-testid="scene-dir-' + d + '"] img')?.getAttribute('src') || ''), mirror: Boolean(document.querySelector('.scene-tile-mirror')) })`);
+  record('客廳 4 張方向圖皆載入且 URL 互異、無鏡像 tile', new Set(dirInfo.srcs).size === 4 && dirInfo.srcs.every((s) => /assets\/stage4\/living\/(front|right|back|left)\.webp$/.test(s)) && !dirInfo.mirror, dirInfo.srcs.map((s) => s.split('/').pop()).join(','));
+  await rotateTo(0);
+  await screenshot('rot-0.png');
+  const rotBefore = await evaluate(`({ angle: Number(document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle), f: getComputedStyle(document.querySelector('[data-testid="scene-dir-front"]')).opacity, r: getComputedStyle(document.querySelector('[data-testid="scene-dir-right"]')).opacity })`);
   await rotateTo(90);
-  const rot90 = await evaluate(`({ angle: Number(document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle), tf: document.querySelector('[data-testid="scene-rotator"]')?.style.transform })`);
-  record('拖曳背景可 360° 旋轉（角度變 90°、transform 改變）', Math.abs(rot90.angle - 90) <= 2 && rot90.tf !== rotBefore.tf, `angle=${rot90.angle}`);
+  await sleep(200);
+  const rot90 = await evaluate(`({ angle: Number(document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle), f: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-front"]')).opacity), r: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-right"]')).opacity), tf: getComputedStyle(document.querySelector('[data-testid="scene-dir-right"]')).transform })`);
+  record('拖曳背景可 360° 旋轉（0→90°，對應 right 方向圖顯示）', Math.abs(rot90.angle - 90) <= 2 && rot90.r > 0.9 && rot90.f < 0.1 && rot90.tf !== rotBefore.tf, `angle=${rot90.angle} front=${rot90.f} right=${rot90.r}`);
   await screenshot('rot-90.png');
-  await rotateTo(180); await screenshot('rot-180.png');
-  await rotateTo(270); await screenshot('rot-270.png');
+  await rotateTo(180); await sleep(160); await screenshot('rot-180.png');
+  const dir180 = await evaluate(`({ back: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-back"]')).opacity), right: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-right"]')).opacity) })`);
+  await rotateTo(270); await sleep(160); await screenshot('rot-270.png');
+  const dir270 = await evaluate(`({ left: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-left"]')).opacity), back: Number(getComputedStyle(document.querySelector('[data-testid="scene-dir-back"]')).opacity) })`);
+  record('180° 顯示 back 方向圖、270° 顯示 left（非同一張鏡像）', dir180.back > 0.9 && dir180.right < 0.1 && dir270.left > 0.9 && dir270.back < 0.1, JSON.stringify({ dir180, dir270 }));
   await rotateTo(359);
   const rot359 = await evaluate(`Number(document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle)`);
   await screenshot('rot-359.png');
   await rotateTo(0);
   const rot0 = await evaluate(`Number(document.querySelector('[data-testid="scene-world"]')?.dataset.viewAngle)`);
-  await screenshot('rot-0.png');
   record('角度可連續循環回到 0°（359° → 0°）', Math.abs(rot359 - 359) <= 2 && rot0 === 0, `${rot359}->${rot0}`);
   let seamPass = false; let seamDetail = '';
   try {
     const out = execFileSync('python3', [path.join(ROOT, 'scripts/seam-check.py')], { cwd: ROOT, encoding: 'utf8' });
     seamPass = true; seamDetail = out.trim().split('\n').slice(-1)[0];
-  } catch (e) { seamDetail = String(e.stdout || e.message).slice(-200); }
-  record('鏡像接續無黑邊、359° 與 0° 相似度 ≥95%（seam-check.py）', seamPass, seamDetail);
+  } catch (e) { seamDetail = String(e.stdout || e.message).slice(-240); }
+  record('真四方向無鏡像／0-90-180-270 互異／無黑邊／359≈0（seam-check.py）', seamPass, seamDetail);
   await rotateTo(0);
+
+  // 單物件 360 檢視（家具）
+  await clickTestId('object-rotate-guitar');
+  await waitFor(`Boolean(document.querySelector('[data-testid="object-viewer"]'))`, 1500);
+  const obj0 = await evaluate(`({ angle: document.querySelector('[data-testid="object-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+  await clickTestId('object-viewer-next');
+  await sleep(180);
+  const obj90 = await evaluate(`({ angle: document.querySelector('[data-testid="object-viewer"]')?.dataset.objectAngle, src: document.querySelector('[data-testid="object-viewer-img"]')?.getAttribute('src') || '' })`);
+  record('點家具旋轉按鈕可 360° 檢視（吉他 0→90 角度與素材改變）', obj0.angle === '0' && obj90.angle === '90' && obj0.src !== obj90.src && /guitar-right\.webp/.test(obj90.src), `${obj0.src.split('/').pop()} -> ${obj90.src.split('/').pop()}`);
+  await screenshot('stage4-object-rotate.png');
+  await clickTestId('object-viewer-close');
+  await waitFor(`!document.querySelector('[data-testid="object-viewer"]')`, 1200);
+
+  // 拖曳物件＋位置保存（重載後仍在原位）
+  const dragRes = await evaluate(`(() => {
+    const el = document.querySelector('[data-testid="object-guitar"]');
+    if (!el) return null;
+    const before = el.getBoundingClientRect();
+    const r = before;
+    const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 31, clientX: x0, clientY: y0, button: 0 }));
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 31, clientX: x0 - 90, clientY: y0 - 30 }));
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 31, clientX: x0 - 90, clientY: y0 - 30 }));
+    const after = el.getBoundingClientRect();
+    return { bx: Math.round(before.left), by: Math.round(before.top), ax: Math.round(after.left), ay: Math.round(after.top), saved: JSON.parse(localStorage.getItem('kw_world_v1') || '{}').living?.guitar || null };
+  })()`);
+  record('拖動家具會移動位置並存入 kw_world_v1', Boolean(dragRes && dragRes.saved && Math.abs(dragRes.ax - dragRes.bx) > 20), JSON.stringify(dragRes));
+  await navigateTo(`${BASE}?clock=14`);
+  await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'living'`, 2500);
+  await sleep(500);
+  const reloadedPos = await evaluate(`(() => { const el = document.querySelector('[data-testid="object-guitar"]'); if (!el) return null; const r = el.getBoundingClientRect(); const saved = JSON.parse(localStorage.getItem('kw_world_v1') || '{}').living?.guitar; return { left: Math.round(r.left), top: Math.round(r.top), saved, outfit: document.querySelector('[data-testid="character-male"]')?.dataset.outfit, outfitSrc: document.querySelector('[data-testid="character-male"] img')?.getAttribute('src') || '' }; })()`);
+  record('重新載入後拖動位置仍在原位、換衣服（tee）也保留', Boolean(reloadedPos && reloadedPos.saved && Math.abs(reloadedPos.left - dragRes.ax) <= 8 && reloadedPos.outfit === 'tee' && /male-tee-front\.webp/.test(reloadedPos.outfitSrc)), JSON.stringify({ left: reloadedPos?.left, saved: reloadedPos?.saved, outfit: reloadedPos?.outfit }));
+
+  // 小精靈 360 檢視＋嘴型動畫
+  await clickTestId('call-sprite-btn');
+  await waitFor(`document.querySelector('[data-testid="sprite"]')?.dataset.visible === 'true'`, 1500);
+  await sleep(300);
+  const spriteMouthStates = new Set();
+  for (let i = 0; i < 4; i += 1) {
+    spriteMouthStates.add(await evaluate(`document.querySelector('[data-testid="mouth-sprite"]')?.dataset.mouth || ''`));
+    await captureShotBuffer(`stage4-mouth-sprite-${i}.png`);
+    await sleep(130);
+  }
+  const spriteMouth = await evaluate(`({ speaking: document.querySelector('[data-testid="mouth-sprite"]')?.dataset.speaking, facing: document.querySelector('[data-testid="sprite"]')?.dataset.facing })`);
+  record('小精靈說話時分層嘴型會動（data-speaking=true、600ms 內至少 2 種嘴型＋連續截圖）', spriteMouth.speaking === 'true' && spriteMouth.facing === 'front' && spriteMouthStates.size >= 2, [...spriteMouthStates].join(','));
+  await clickTestId('object-rotate-sprite');
+  await waitFor(`Boolean(document.querySelector('.sprite-viewer'))`, 1500);
+  const sp0 = await evaluate(`document.querySelector('.sprite-viewer img')?.getAttribute('src') || ''`);
+  await clickTestId('object-viewer-next');
+  await sleep(180);
+  const sp90 = await evaluate(`document.querySelector('.sprite-viewer img')?.getAttribute('src') || ''`);
+  record('小精靈也可單獨 360° 檢視（4 角度素材切換）', /sprite-front\.webp/.test(sp0) && /sprite-right\.webp/.test(sp90), `${sp0.split('/').pop()} -> ${sp90.split('/').pop()}`);
+  await clickTestId('sprite-viewer-close');
+  await waitFor(`!document.querySelector('.sprite-viewer')`, 1200);
+  await sleep(4500);
+
+  // --- 10：工程師模式（同一對話框打指令）---
+  await clickTestId('engineer-toggle');
+  await sleep(200);
+  const engOn = await evaluate(`({ mode: document.querySelector('[data-testid="stage"]')?.dataset.engineer, toggle: document.querySelector('[data-testid="engineer-toggle"]')?.dataset.engineer, inputs: document.querySelectorAll('input,textarea').length, console: Boolean(document.querySelector('[data-testid="engineer-console"]')) })`);
+  record('工程師模式切換開啟、同一對話框（仍只有 1 個輸入框）', engOn.mode === 'on' && engOn.toggle === 'on' && engOn.inputs === 1 && engOn.console, JSON.stringify(engOn));
+  const prodBeforeEng = (await getProducts()).length;
+  await submitText('/help');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('可用指令')`, 2000);
+  record('工程師模式 /help 直接執行且不建立任務／成品', !(await evaluate(`Boolean(document.querySelector('[data-testid="option-start"]'))`)) && (await getProducts()).length === prodBeforeEng);
+  await submitText('/whoami');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('目前操作者')`, 2000);
+  await submitText('/scene kitchen');
+  await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'kitchen'`, 2500);
+  record('工程師指令 /scene kitchen 真的切換場景', true);
+  await submitText('/lang en');
+  await waitFor(`document.documentElement.lang === 'en'`, 2000);
+  const engEn = await evaluate(`({ placeholder: document.querySelector('[data-testid="input"]')?.getAttribute('placeholder') || '', toggle: document.querySelector('[data-testid="engineer-toggle"]')?.textContent || '' })`);
+  record('工程師指令 /lang en 切換英文介面', /command/i.test(engEn.placeholder) && /Engineer/i.test(engEn.toggle), engEn.placeholder.slice(0, 30));
+  await submitText('/lang zh');
+  await waitFor(`document.documentElement.lang === 'zh-Hant'`, 2000);
+  await submitText('/ai status');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('AI 帳號')`, 2000);
+  await submitText('echo hello-kukuwow');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('hello-kukuwow')`, 2000);
+  await submitText('/nope');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('不認得')`, 2000);
+  record('工程師指令 /whoami、/ai status、echo、未知指令皆有白話回應', true);
+  await screenshot('stage4-engineer.png');
+  const keysBeforeEngReset = await evaluate(`Object.keys(localStorage).filter(k => k.startsWith('kw_')).length`);
+  await submitText('/reset');
+  await waitFor(`(document.querySelector('[data-testid="engineer-output"]')?.textContent || '').includes('/reset confirm')`, 2000);
+  const keysAfterEngWarn = await evaluate(`Object.keys(localStorage).filter(k => k.startsWith('kw_')).length`);
+  await submitText('/reset confirm');
+  await sleep(350);
+  const keysAfterEngReset = await evaluate(`Object.keys(localStorage).filter(k => k.startsWith('kw_')).length`);
+  record('工程師 /reset 需二段確認（第一段只警告、第二段才清空）', keysBeforeEngReset > 0 && keysAfterEngWarn === keysBeforeEngReset && keysAfterEngReset === 0, `${keysBeforeEngReset}->${keysAfterEngWarn}->${keysAfterEngReset}`);
+  await clickTestId('engineer-toggle');
+  await sleep(200);
+  record('關閉工程師模式回到一般模式', (await evaluate(`document.querySelector('[data-testid="stage"]')?.dataset.engineer`)) === 'off');
+  // 重建本機資料供後續匯出／刪除測試
+  await clickTestId('character-male');
+  await sleep(300);
+  await clickTestId('interaction-close');
+  await clickTestId('target-chip-clear');
+  await sleep(200);
 
   // --- PWA / 隱私 / 離線回歸 ---
   const pwa = await evaluate(`Promise.all([
@@ -682,6 +929,12 @@ async function runDesktop() {
   const keysAfter = await evaluate(`Object.keys(localStorage).filter(k => k.startsWith('kw_')).length`);
   const resetScene = await evaluate(`({ ai: document.querySelector('[data-testid="stage"]')?.dataset.ai, target: document.querySelector('[data-testid="active-target"]')?.textContent, scene: document.querySelector('[data-testid="scene-world"]')?.dataset.scene })`);
   record('刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話', keysBefore > 0 && /確認/.test(armed) && keysAfter === 0 && resetScene.ai === 'demo' && resetScene.scene === 'living' && resetScene.target === 'sprite', `${keysBefore}->${keysAfter} ${JSON.stringify(resetScene)}`);
+  let mouthDiffPass = false; let mouthDiffDetail = '';
+  try {
+    const out = execFileSync('python3', [path.join(ROOT, 'scripts/stage4-mouth-pixel-diff.py')], { cwd: ROOT, encoding: 'utf8' });
+    mouthDiffPass = true; mouthDiffDetail = out.trim().split('\n').slice(-1)[0];
+  } catch (e) { mouthDiffDetail = String(e.stdout || e.message).slice(-200); }
+  record('嘴型連續截圖像素差證明嘴巴確實有動（人物＋小精靈）', mouthDiffPass, mouthDiffDetail);
   return { prodAfterTask: prodAfterTask.length };
 }
 
@@ -693,7 +946,7 @@ async function runMobile() {
   await skipDemo();
   await sleep(350);
   await screenshot('mobile-390x844.png');
-  const ids = ['scene-rail','life-status','task-board','shelf','dock','input','call-sprite-btn','send-btn','mic-btn','character-male','character-female','pet-cat','pet-dog','plant-hotspot'];
+  const ids = ['scene-rail','life-status','task-board','shelf','dock','input','call-sprite-btn','send-btn','mic-btn','character-male','character-female','pet-cat','pet-dog','pot-house','ai-account-btn','engineer-toggle'];
   const dom = await evaluate(`(() => {
     const ids = ${JSON.stringify(ids)};
     const rects = {};
@@ -708,17 +961,17 @@ async function runMobile() {
   }
   if (dom.sw > dom.w + 1) domFails.push(`overflow ${dom.sw}>${dom.w}`);
   for (const need44 of ['scene-rail', 'input']) { const r = dom.rects[need44]; if (r && r.h < 44) domFails.push(`${need44} h=${r.h}`); }
-  for (const need44 of ['call-sprite-btn', 'send-btn', 'mic-btn', 'task-board', 'shelf']) { const r = dom.rects[need44]; if (r && (r.h < 44 || r.w < 44)) domFails.push(`${need44} size=${r.w}x${r.h}`); }
+  for (const need44 of ['call-sprite-btn', 'send-btn', 'mic-btn', 'task-board', 'shelf', 'ai-account-btn', 'engineer-toggle']) { const r = dom.rects[need44]; if (r && (r.h < 44 || r.w < 44)) domFails.push(`${need44} size=${r.w}x${r.h}`); }
   if (dom.sceneBtns.some((b) => b.h < 44)) domFails.push(`sceneBtn h=${dom.sceneBtns.map((b) => b.h)}`);
   record('手機主畫面：唯一輸入框、小精靈隱藏、所有主要元件在視窗內且無溢出', dom.inputs === 1 && dom.spriteVis === 'false' && domFails.length === 0, domFails.join('; '));
 
   // 手機庭院版面
   await clickTestId('scene-btn-courtyard');
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'courtyard'`, 2500);
-  await waitFor(`(() => { const img = document.querySelector('.scene-tile img'); return img && img.complete && img.naturalWidth > 0; })()`, 5000);
+  await waitFor(`(() => { const img = document.querySelector('[data-testid="scene-dir-front"] img'); return img && img.complete && img.naturalWidth > 0; })()`, 5000);
   await sleep(450);
-  await screenshot('stage3-courtyard-mobile.png');
-  const cyIds = ['character-male','character-female','pet-cat','pet-dog','garden-plot-0','garden-plot-1','garden-plot-2','pond','pond-throw-btn','pond-feed-btn','pavilion-tea-btn','plant-hotspot'];
+  await screenshot('stage4-courtyard-mobile.png');
+  const cyIds = ['character-male','character-female','pet-cat','pet-dog','pot-garden-0','pot-garden-1','pot-garden-2','pond','pond-throw-btn','pond-feed-btn','pavilion-tea-btn','pot-house'];
   const cy = await evaluate(`(() => {
     const ids = ${JSON.stringify(cyIds)};
     const rects = {};
@@ -803,7 +1056,12 @@ async function runMobile() {
   await clickTestId('scene-btn-courtyard');
   await waitFor(`document.querySelector('[data-testid="scene-world"]')?.dataset.scene === 'courtyard'`, 2500);
   await sleep(350);
-  await clickTestId('garden-plot-2');
+  await clickTestId('pot-garden-2');
+  await waitFor(`Boolean(document.querySelector('[data-testid="pot-viewer"]'))`, 1500);
+  await sleep(300);
+  const potViewerOk = await evaluate(`(() => { const el = document.querySelector('[data-testid="pot-viewer"]'); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; })()`);
+  record('手機點盆栽可在場景內開啟 360° 檢視且在視窗內', potViewerOk);
+  await clickTestId('pot-sow-btn');
   await waitFor(`Boolean(document.querySelector('[data-testid="seed-chooser"]'))`, 1500);
   await sleep(350);
   const seedOk = await evaluate(`(() => { const cards = [...document.querySelectorAll('.seed-card')]; const rects = cards.map((c) => c.getBoundingClientRect()); return cards.length === 5 && rects.every((r) => r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.height >= 44); })()`);
@@ -811,8 +1069,8 @@ async function runMobile() {
   await clickTestId('seed-rose');
   await waitFor(`Boolean(document.querySelector('[data-testid="plant-card"]'))`, 1500);
   await sleep(400);
-  const plantCardOk = await evaluate(`(() => { const el = document.querySelector('[data-testid="plant-card"] .plant-panel'); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && /玫瑰/.test(el.textContent || ''); })()`);
-  record('手機植物生長卡在視窗內且顯示種類／階段', plantCardOk);
+  const plantCardOk = await evaluate(`(() => { const el = document.querySelector('[data-testid="plant-card"] .plant-panel'); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && /玫瑰/.test(el.textContent || '') && el.querySelectorAll('svg,img').length === 0; })()`);
+  record('手機植物生長卡（只文字）在視窗內且顯示種類／階段', plantCardOk);
   await screenshot('mobile-390x844-plant-card.png');
   await clickTestId('plant-card-close');
   return { dragFps };

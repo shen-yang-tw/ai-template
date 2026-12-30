@@ -1,0 +1,12 @@
+=== 第四階段真連線聊天實測（非 mock，真實 OpenRouter API）===
+時間：2026-12-30T04:56:04.436Z
+網址：http://127.0.0.1:8931/
+問題（含隨機 nonce KW-UHE4LA）：今天心情很好，想跟你聊聊：請只回答這個代號 KW-UHE4LA，不要多說別的。
+HTTP 狀態：200
+模型：nvidia/nemotron-3-ultra-550b-a55b:free
+API 回覆：KW-UHE4LA
+畫面氣泡：AI 回覆：KW-UHE4LA
+AI 回覆標示：true
+金鑰外洩檢查：PASS (未出現在回應/畫面)
+截圖：screenshots/stage4-live-chat.png
+RESULT: PASS — 真即時對話已實測（App 實際呼叫 OpenRouter HTTP 200，回覆含隨機代號）
