@@ -1,0 +1,970 @@
+{
+  "base": "http://127.0.0.1:8940/",
+  "time": "2026-12-30T14:42:43.906Z",
+  "desktop": {
+    "W": 1440,
+    "H": 900,
+    "scrollW": 1440,
+    "scrollH": 900,
+    "lang": "zh-Hant",
+    "title": "酷酷窩｜第一階段最上層 UI",
+    "brand": {
+      "x": 24,
+      "y": 24,
+      "w": 156.015625,
+      "h": 64.78125,
+      "right": 180.015625,
+      "bottom": 88.78125,
+      "text": "✦酷酷窩動畫小樣原型"
+    },
+    "rounds": [
+      {
+        "x": 958,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1026,
+        "bottom": 96,
+        "text": "開啟聲音"
+      },
+      {
+        "x": 1036,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1104,
+        "bottom": 96,
+        "text": "重看短劇"
+      },
+      {
+        "x": 1114,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1182,
+        "bottom": 96,
+        "text": "幫助"
+      },
+      {
+        "x": 1192,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1260,
+        "bottom": 96,
+        "text": "商店"
+      },
+      {
+        "x": 1270,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1338,
+        "bottom": 96,
+        "text": "</>工程師"
+      },
+      {
+        "x": 1348,
+        "y": 20,
+        "w": 68,
+        "h": 76,
+        "right": 1416,
+        "bottom": 96,
+        "text": "設定"
+      }
+    ],
+    "task": {
+      "x": 1146,
+      "y": 135,
+      "w": 270,
+      "h": 143.5,
+      "right": 1416,
+      "bottom": 278.5,
+      "text": "今日任務0還沒有任務，說一句話交給我整理全部 ›"
+    },
+    "shelf": {
+      "x": 24,
+      "y": 628.5,
+      "w": 250,
+      "h": 143.5,
+      "right": 274,
+      "bottom": 772,
+      "text": "成品架0完成的作品放在這裡點選成品 ›"
+    },
+    "scene": {
+      "x": 548.8203125,
+      "y": 743,
+      "w": 342.359375,
+      "h": 49,
+      "right": 891.1796875,
+      "bottom": 792,
+      "text": "傍晚、準備晚餐、聊聊天在一起第1天›"
+    },
+    "chat": {
+      "x": 360,
+      "y": 812,
+      "w": 720,
+      "h": 64,
+      "right": 1080,
+      "bottom": 876,
+      "text": ""
+    },
+    "chatInput": {
+      "x": 423,
+      "y": 823,
+      "w": 590,
+      "h": 42,
+      "right": 1013,
+      "bottom": 865,
+      "text": ""
+    },
+    "send": {
+      "x": 1023,
+      "y": 821,
+      "w": 46,
+      "h": 46,
+      "right": 1069,
+      "bottom": 867,
+      "text": ""
+    },
+    "taskBadge": {
+      "x": 1369,
+      "y": 154,
+      "w": 28,
+      "h": 28,
+      "right": 1397,
+      "bottom": 182,
+      "text": "0"
+    },
+    "shelfBadge": {
+      "x": 227,
+      "y": 647.5,
+      "w": 28,
+      "h": 28,
+      "right": 255,
+      "bottom": 675.5,
+      "text": "0"
+    },
+    "taskLabel": {
+      "text": "今日任務",
+      "x": 1203,
+      "y": 154.796875,
+      "w": 88.015625,
+      "h": 26.390625,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "clip": "auto",
+      "overflow": "visible",
+      "position": "static",
+      "clientRects": 1
+    },
+    "shelfLabel": {
+      "text": "成品架",
+      "x": 81,
+      "y": 648.296875,
+      "w": 66.015625,
+      "h": 26.390625,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "clip": "auto",
+      "overflow": "visible",
+      "position": "static",
+      "clientRects": 1
+    },
+    "bubbleMain": {
+      "x": 646.671875,
+      "y": 198,
+      "w": 261.828125,
+      "h": 53.15625,
+      "right": 908.5,
+      "bottom": 251.15625,
+      "text": "換你說一句話，我在聽。"
+    },
+    "bubbleSub": {
+      "x": 723.609375,
+      "y": 259.15625,
+      "w": 107.96875,
+      "h": 37.609375,
+      "right": 831.578125,
+      "bottom": 296.765625,
+      "text": "正在聽你說"
+    },
+    "sprite": {
+      "x": 669.59375,
+      "y": 306.765625,
+      "w": 216,
+      "h": 216,
+      "right": 885.59375,
+      "bottom": 522.765625,
+      "text": ""
+    },
+    "text": "換你說一句話，我在聽。 正在聽你說 ✦ 酷酷窩 動畫小樣原型 開啟聲音 重看短劇 幫助 商店 </> 工程師 設定 今日任務 0 還沒有任務，說一句話交給我 整理全部 › 成品架 0 完成的作品放在這裡 點選成品 › 傍晚、準備晚餐、聊聊天 在一起第1天 ›",
+    "allText": "換你說一句話，我在聽。正在聽你說✦酷酷窩動畫小樣原型開啟聲音重看短劇幫助商店</>工程師設定今日任務0還沒有任務，說一句話交給我整理全部 ›成品架0完成的作品放在這裡點選成品 ›傍晚、準備晚餐、聊聊天在一起第1天›(globalThis[\"TURBOPACK\"] || (globalThis[\"TURBOPACK\"] = [])).push({\"otherChunks\":[\"static/chunks/0uyl-6artxdov.js\",\"static/chunks/1w998bag4a2ul.js\",\"static/chunks/3y4h-25f1pmpn.js\"],\"runtimeModuleIds\":[94553]});(self.__next_f=self.__next_f||[]).push([0])self.__next_f.push([1,\"1:\\\"$Sreact.fragment\\\"\\n2:\\\"/_next/static/chunks/12zzghlqdi8c5.js\\\"\\n3:I[39756,[\\\"$2\\\"],\\\"default\\\"]\\n4:I[37457,[\\\"$2\\\"],\\\"default\\\"]\\n6:I[47257,[\\\"$2\\\"],\\\"ClientPageRoot\\\"]\\n7:\\\"/_next/static/chunks/0t-q_kdnujxnq.js\\\"\\n8:I[96229,[\\\"$2\\\",\\\"$7\\\"],\\\"default\\\"]\\nb:I[97367,[\\\"$2\\\"],\\\"OutletBoundary\\\"]\\nc:\\\"$Sreact.suspense\\\"\\ne:\\\"ViewportBoundary\\\"\\nf:I[97367,[\\\"$2\\\"],\\\"$e\\\"]\\n11:\\\"MetadataBoundary\\\"\\n12:I[97367,[\\\"$2\\\"],\\\"$11\\\"]\\n14:I[68027,[\\\"$2\\\"],\\\"default\\\",1]\\n:HL[\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"style\\\"]\\n5:[[\\\"children\\\",{\\\"s\\\":\\\"__PAGE__\\\",\\\"h\\\":512,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"$L6\\\",null,{\\\"Component\\\":\\\"$8\\\",\\\"serverProvidedParams\\\":{\\\"searchParams\\\":{},\\\"params\\\":{},\\\"promises\\\":[\\\"$@9\\\",\\\"$@a\\\"]}}],[[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/0t-q_kdnujxnq.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"$Lb\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$c\\\",null,{\\\"name\\\":\\\"Next.MetadataOutlet\\\",\\\"children\\\":\\\"$@d\\\"}]}]]}],\\\"p\\\":false,\\\"v\\\":null}}]]\\n\"])self.__next_f.push([1,\"0:{\\\"P\\\":null,\\\"c\\\":[\\\"\\\",\\\"\\\"],\\\"q\\\":\\\"\\\",\\\"i\\\":false,\\\"t\\\":{\\\"t\\\":{\\\"s\\\":\\\"\\\",\\\"h\\\":528,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/12zzghlqdi8c5.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"zh-Hant\\\",\\\"children\\\":[\\\"$\\\",\\\"body\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$L3\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L4\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}}],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"}]}]]}]}]],[]],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]}]}]]}],\\\"p\\\":false,\\\"v\\\":null},\\\"c\\\":\\\"$Q5\\\"},\\\"h\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"h\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$Lf\\\",null,{\\\"children\\\":\\\"$L10\\\"}],[\\\"$\\\",\\\"$L12\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$c\\\",null,{\\\"name\\\":\\\"Next.Metadata\\\",\\\"children\\\":\\\"$L13\\\"}]}],null]}],null]}],\\\"p\\\":false,\\\"v\\\":null}},\\\"m\\\":\\\"$undefined\\\",\\\"G\\\":[\\\"$14\\\",[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}]]],\\\"S\\\":true,\\\"r\\\":\\\"$undefined\\\",\\\"s\\\":\\\"$undefined\\\",\\\"a\\\":\\\"$undefined\\\",\\\"p\\\":\\\"$undefined\\\",\\\"d\\\":\\\"$undefined\\\",\\\"b\\\":\\\"07yNH1gs2lQFMIiiMWMgv\\\"}\\n\"])self.__next_f.push([1,\"9:{}\\na:\\\"$5:0:1:d:r:props:children:0:props:serverProvidedParams:params\\\"\\n\"])self.__next_f.push([1,\"10:[[\\\"$\\\",\\\"meta\\\",\\\"0\\\",{\\\"charSet\\\":\\\"utf-8\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"viewport\\\",\\\"content\\\":\\\"width=device-width, initial-scale=1, viewport-fit=cover\\\"}]]\\n\"])self.__next_f.push([1,\"15:I[27201,[\\\"$2\\\"],\\\"IconMark\\\"]\\nd:null\\n13:[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"酷酷窩｜第一階段最上層 UI\\\"}],[\\\"$\\\",\\\"link\\\",\\\"1\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/favicon.svg\\\",\\\"type\\\":\\\"image/svg+xml\\\"}],[\\\"$\\\",\\\"$L15\\\",\\\"2\\\",{}]]\\n\"])",
+    "inputPlaceholder": "說一句話，例如：幫我整理昨天的檔案",
+    "engineerBtnText": "</>工程師",
+    "hasGear": true,
+    "roundLabels": [
+      "開啟聲音",
+      "重看短劇",
+      "幫助",
+      "商店",
+      "</>工程師",
+      "設定"
+    ],
+    "extImgs": []
+  },
+  "mobile": {
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "scrollH": 844,
+    "lang": "zh-Hant",
+    "title": "酷酷窩｜第一階段最上層 UI",
+    "brand": {
+      "x": 8,
+      "y": 12,
+      "w": 94.515625,
+      "h": 40,
+      "right": 102.515625,
+      "bottom": 52,
+      "text": "✦酷酷窩動畫小樣原型"
+    },
+    "rounds": [
+      {
+        "x": 105,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 149,
+        "bottom": 60,
+        "text": "開啟聲音"
+      },
+      {
+        "x": 152,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 196,
+        "bottom": 60,
+        "text": "重看短劇"
+      },
+      {
+        "x": 199,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 243,
+        "bottom": 60,
+        "text": "幫助"
+      },
+      {
+        "x": 246,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 290,
+        "bottom": 60,
+        "text": "商店"
+      },
+      {
+        "x": 293,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 337,
+        "bottom": 60,
+        "text": "</>工程師"
+      },
+      {
+        "x": 340,
+        "y": 10,
+        "w": 44,
+        "h": 50,
+        "right": 384,
+        "bottom": 60,
+        "text": "設定"
+      }
+    ],
+    "task": {
+      "x": 298,
+      "y": 371.359375,
+      "w": 80,
+      "h": 69.1875,
+      "right": 378,
+      "bottom": 440.546875,
+      "text": "今日任務0還沒有任務，說一句話交給我整理全部 ›"
+    },
+    "shelf": {
+      "x": 12,
+      "y": 606.8125,
+      "w": 80,
+      "h": 69.1875,
+      "right": 92,
+      "bottom": 676,
+      "text": "成品架0完成的作品放在這裡點選成品 ›"
+    },
+    "scene": {
+      "x": 88.484375,
+      "y": 695,
+      "w": 213.015625,
+      "h": 45,
+      "right": 301.5,
+      "bottom": 740,
+      "text": "傍晚、準備晚餐、聊聊天在一起第1天›"
+    },
+    "chat": {
+      "x": 12,
+      "y": 766,
+      "w": 366,
+      "h": 62,
+      "right": 378,
+      "bottom": 828,
+      "text": ""
+    },
+    "chatInput": {
+      "x": 73,
+      "y": 776,
+      "w": 240,
+      "h": 42,
+      "right": 313,
+      "bottom": 818,
+      "text": ""
+    },
+    "send": {
+      "x": 323,
+      "y": 774,
+      "w": 46,
+      "h": 46,
+      "right": 369,
+      "bottom": 820,
+      "text": ""
+    },
+    "taskBadge": {
+      "x": 359,
+      "y": 366.359375,
+      "w": 24,
+      "h": 24,
+      "right": 383,
+      "bottom": 390.359375,
+      "text": "0"
+    },
+    "shelfBadge": {
+      "x": 73,
+      "y": 601.8125,
+      "w": 24,
+      "h": 24,
+      "right": 97,
+      "bottom": 625.8125,
+      "text": "0"
+    },
+    "taskLabel": {
+      "text": "今日任務",
+      "x": 316,
+      "y": 416.359375,
+      "w": 44,
+      "h": 13.1875,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "clip": "auto",
+      "overflow": "visible",
+      "position": "static",
+      "clientRects": 1
+    },
+    "shelfLabel": {
+      "text": "成品架",
+      "x": 35.5,
+      "y": 651.8125,
+      "w": 33,
+      "h": 13.1875,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "clip": "auto",
+      "overflow": "visible",
+      "position": "static",
+      "clientRects": 1
+    },
+    "bubbleMain": {
+      "x": 135.484375,
+      "y": 143.46875,
+      "w": 197.015625,
+      "h": 42.5,
+      "right": 332.5,
+      "bottom": 185.96875,
+      "text": "換你說一句話，我在聽。"
+    },
+    "bubbleSub": {
+      "x": 189.984375,
+      "y": 191.96875,
+      "w": 88.015625,
+      "h": 32,
+      "right": 278,
+      "bottom": 223.96875,
+      "text": "正在聽你說"
+    },
+    "sprite": {
+      "x": 167.703125,
+      "y": 231.96875,
+      "w": 132.59375,
+      "h": 132.59375,
+      "right": 300.296875,
+      "bottom": 364.5625,
+      "text": ""
+    },
+    "text": "換你說一句話，我在聽。 正在聽你說 ✦ 酷酷窩 開啟聲音 重看短劇 幫助 商店 </> 工程師 設定 今日任務 0 成品架 0 傍晚、準備晚餐、聊聊天 在一起第1天 ›",
+    "allText": "換你說一句話，我在聽。正在聽你說✦酷酷窩動畫小樣原型開啟聲音重看短劇幫助商店</>工程師設定今日任務0還沒有任務，說一句話交給我整理全部 ›成品架0完成的作品放在這裡點選成品 ›傍晚、準備晚餐、聊聊天在一起第1天›(globalThis[\"TURBOPACK\"] || (globalThis[\"TURBOPACK\"] = [])).push({\"otherChunks\":[\"static/chunks/0uyl-6artxdov.js\",\"static/chunks/1w998bag4a2ul.js\",\"static/chunks/3y4h-25f1pmpn.js\"],\"runtimeModuleIds\":[94553]});(self.__next_f=self.__next_f||[]).push([0])self.__next_f.push([1,\"1:\\\"$Sreact.fragment\\\"\\n2:\\\"/_next/static/chunks/12zzghlqdi8c5.js\\\"\\n3:I[39756,[\\\"$2\\\"],\\\"default\\\"]\\n4:I[37457,[\\\"$2\\\"],\\\"default\\\"]\\n6:I[47257,[\\\"$2\\\"],\\\"ClientPageRoot\\\"]\\n7:\\\"/_next/static/chunks/0t-q_kdnujxnq.js\\\"\\n8:I[96229,[\\\"$2\\\",\\\"$7\\\"],\\\"default\\\"]\\nb:I[97367,[\\\"$2\\\"],\\\"OutletBoundary\\\"]\\nc:\\\"$Sreact.suspense\\\"\\ne:\\\"ViewportBoundary\\\"\\nf:I[97367,[\\\"$2\\\"],\\\"$e\\\"]\\n11:\\\"MetadataBoundary\\\"\\n12:I[97367,[\\\"$2\\\"],\\\"$11\\\"]\\n14:I[68027,[\\\"$2\\\"],\\\"default\\\",1]\\n:HL[\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"style\\\"]\\n5:[[\\\"children\\\",{\\\"s\\\":\\\"__PAGE__\\\",\\\"h\\\":512,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[\\\"$\\\",\\\"$L6\\\",null,{\\\"Component\\\":\\\"$8\\\",\\\"serverProvidedParams\\\":{\\\"searchParams\\\":{},\\\"params\\\":{},\\\"promises\\\":[\\\"$@9\\\",\\\"$@a\\\"]}}],[[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/0t-q_kdnujxnq.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"$Lb\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$c\\\",null,{\\\"name\\\":\\\"Next.MetadataOutlet\\\",\\\"children\\\":\\\"$@d\\\"}]}]]}],\\\"p\\\":false,\\\"v\\\":null}}]]\\n\"])self.__next_f.push([1,\"0:{\\\"P\\\":null,\\\"c\\\":[\\\"\\\",\\\"\\\"],\\\"q\\\":\\\"\\\",\\\"i\\\":false,\\\"t\\\":{\\\"t\\\":{\\\"s\\\":\\\"\\\",\\\"h\\\":528,\\\"d\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"c\\\",{\\\"children\\\":[[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}],[\\\"$\\\",\\\"script\\\",\\\"script-0\\\",{\\\"src\\\":\\\"/_next/static/chunks/12zzghlqdi8c5.js\\\",\\\"async\\\":true,\\\"nonce\\\":\\\"$undefined\\\"}]],[\\\"$\\\",\\\"html\\\",null,{\\\"lang\\\":\\\"zh-Hant\\\",\\\"children\\\":[\\\"$\\\",\\\"body\\\",null,{\\\"children\\\":[\\\"$\\\",\\\"$L3\\\",null,{\\\"parallelRouterKey\\\":\\\"children\\\",\\\"error\\\":\\\"$undefined\\\",\\\"errorStyles\\\":\\\"$undefined\\\",\\\"errorScripts\\\":\\\"$undefined\\\",\\\"template\\\":[\\\"$\\\",\\\"$L4\\\",null,{}],\\\"templateStyles\\\":\\\"$undefined\\\",\\\"templateScripts\\\":\\\"$undefined\\\",\\\"notFound\\\":[[[\\\"$\\\",\\\"title\\\",null,{\\\"children\\\":\\\"404: This page could not be found.\\\"}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"fontFamily\\\":\\\"system-ui,\\\\\\\"Segoe UI\\\\\\\",Roboto,Helvetica,Arial,sans-serif,\\\\\\\"Apple Color Emoji\\\\\\\",\\\\\\\"Segoe UI Emoji\\\\\\\"\\\",\\\"height\\\":\\\"100vh\\\",\\\"textAlign\\\":\\\"center\\\",\\\"display\\\":\\\"flex\\\",\\\"flexDirection\\\":\\\"column\\\",\\\"alignItems\\\":\\\"center\\\",\\\"justifyContent\\\":\\\"center\\\"},\\\"children\\\":[\\\"$\\\",\\\"div\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"style\\\",null,{\\\"dangerouslySetInnerHTML\\\":{\\\"__html\\\":\\\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\\\"}}],[\\\"$\\\",\\\"h1\\\",null,{\\\"className\\\":\\\"next-error-h1\\\",\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\",\\\"margin\\\":\\\"0 20px 0 0\\\",\\\"padding\\\":\\\"0 23px 0 0\\\",\\\"fontSize\\\":24,\\\"fontWeight\\\":500,\\\"verticalAlign\\\":\\\"top\\\",\\\"lineHeight\\\":\\\"49px\\\"},\\\"children\\\":404}],[\\\"$\\\",\\\"div\\\",null,{\\\"style\\\":{\\\"display\\\":\\\"inline-block\\\"},\\\"children\\\":[\\\"$\\\",\\\"h2\\\",null,{\\\"style\\\":{\\\"fontSize\\\":14,\\\"fontWeight\\\":400,\\\"lineHeight\\\":\\\"49px\\\",\\\"margin\\\":0},\\\"children\\\":\\\"This page could not be found.\\\"}]}]]}]}]],[]],\\\"forbidden\\\":\\\"$undefined\\\",\\\"unauthorized\\\":\\\"$undefined\\\"}]}]}]]}],\\\"p\\\":false,\\\"v\\\":null},\\\"c\\\":\\\"$Q5\\\"},\\\"h\\\":{\\\"r\\\":[\\\"$\\\",\\\"$1\\\",\\\"h\\\",{\\\"children\\\":[null,[\\\"$\\\",\\\"$Lf\\\",null,{\\\"children\\\":\\\"$L10\\\"}],[\\\"$\\\",\\\"$L12\\\",null,{\\\"children\\\":[[\\\"$\\\",\\\"div\\\",null,{\\\"hidden\\\":true,\\\"children\\\":[\\\"$\\\",\\\"$c\\\",null,{\\\"name\\\":\\\"Next.Metadata\\\",\\\"children\\\":\\\"$L13\\\"}]}],null]}],null]}],\\\"p\\\":false,\\\"v\\\":null}},\\\"m\\\":\\\"$undefined\\\",\\\"G\\\":[\\\"$14\\\",[[\\\"$\\\",\\\"link\\\",\\\"0\\\",{\\\"rel\\\":\\\"stylesheet\\\",\\\"href\\\":\\\"/_next/static/chunks/1iea784-bw5a5.css\\\",\\\"precedence\\\":\\\"next\\\",\\\"crossOrigin\\\":\\\"$undefined\\\",\\\"nonce\\\":\\\"$undefined\\\"}]]],\\\"S\\\":true,\\\"r\\\":\\\"$undefined\\\",\\\"s\\\":\\\"$undefined\\\",\\\"a\\\":\\\"$undefined\\\",\\\"p\\\":\\\"$undefined\\\",\\\"d\\\":\\\"$undefined\\\",\\\"b\\\":\\\"07yNH1gs2lQFMIiiMWMgv\\\"}\\n\"])self.__next_f.push([1,\"9:{}\\na:\\\"$5:0:1:d:r:props:children:0:props:serverProvidedParams:params\\\"\\n\"])self.__next_f.push([1,\"10:[[\\\"$\\\",\\\"meta\\\",\\\"0\\\",{\\\"charSet\\\":\\\"utf-8\\\"}],[\\\"$\\\",\\\"meta\\\",\\\"1\\\",{\\\"name\\\":\\\"viewport\\\",\\\"content\\\":\\\"width=device-width, initial-scale=1, viewport-fit=cover\\\"}]]\\n\"])self.__next_f.push([1,\"15:I[27201,[\\\"$2\\\"],\\\"IconMark\\\"]\\nd:null\\n13:[[\\\"$\\\",\\\"title\\\",\\\"0\\\",{\\\"children\\\":\\\"酷酷窩｜第一階段最上層 UI\\\"}],[\\\"$\\\",\\\"link\\\",\\\"1\\\",{\\\"rel\\\":\\\"icon\\\",\\\"href\\\":\\\"/favicon.svg\\\",\\\"type\\\":\\\"image/svg+xml\\\"}],[\\\"$\\\",\\\"$L15\\\",\\\"2\\\",{}]]\\n\"])",
+    "inputPlaceholder": "說一句話，例如：幫我整理昨天的檔案",
+    "engineerBtnText": "</>工程師",
+    "hasGear": true,
+    "roundLabels": [
+      "開啟聲音",
+      "重看短劇",
+      "幫助",
+      "商店",
+      "</>工程師",
+      "設定"
+    ],
+    "extImgs": []
+  },
+  "panels": {
+    "desktop_shop": {
+      "missing": [],
+      "info": {
+        "x": 260,
+        "y": 108,
+        "w": 920,
+        "h": 792,
+        "bottom": 900,
+        "scrollW": 1440,
+        "W": 1440,
+        "H": 900
+      }
+    },
+    "desktop_settings": {
+      "missing": [],
+      "info": {
+        "x": 260,
+        "y": 108,
+        "w": 920,
+        "h": 792,
+        "bottom": 900,
+        "scrollW": 1440,
+        "W": 1440,
+        "H": 900
+      }
+    },
+    "desktop_help": {
+      "missing": [],
+      "info": {
+        "x": 260,
+        "y": 205.015625,
+        "w": 920,
+        "h": 694.984375,
+        "bottom": 900,
+        "scrollW": 1440,
+        "W": 1440,
+        "H": 900
+      }
+    },
+    "desktop_engineer": {
+      "missing": [],
+      "info": {
+        "x": 260,
+        "y": 108,
+        "w": 920,
+        "h": 792,
+        "bottom": 900,
+        "scrollW": 1440,
+        "W": 1440,
+        "H": 900
+      }
+    },
+    "mobile_shop": {
+      "missing": [],
+      "info": {
+        "x": 0,
+        "y": 101.28125,
+        "w": 390,
+        "h": 742.71875,
+        "bottom": 844,
+        "scrollW": 390,
+        "W": 390,
+        "H": 844,
+        "bodyScrollW": 388,
+        "bodyClientW": 388
+      }
+    },
+    "mobile_settings": {
+      "missing": [],
+      "info": {
+        "x": 0,
+        "y": 101.28125,
+        "w": 390,
+        "h": 742.71875,
+        "bottom": 844,
+        "scrollW": 390,
+        "W": 390,
+        "H": 844,
+        "bodyScrollW": 388,
+        "bodyClientW": 388
+      }
+    },
+    "mobile_help": {
+      "missing": [],
+      "info": {
+        "x": 0,
+        "y": 101.28125,
+        "w": 390,
+        "h": 742.71875,
+        "bottom": 844,
+        "scrollW": 390,
+        "W": 390,
+        "H": 844,
+        "bodyScrollW": 388,
+        "bodyClientW": 388
+      }
+    },
+    "mobile_engineer": {
+      "missing": [],
+      "info": {
+        "x": 0,
+        "y": 101.28125,
+        "w": 390,
+        "h": 742.71875,
+        "bottom": 844,
+        "scrollW": 390,
+        "W": 390,
+        "H": 844,
+        "bodyScrollW": 388,
+        "bodyClientW": 388
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "desktop_lang_zh_hant",
+      "ok": true,
+      "detail": "zh-Hant"
+    },
+    {
+      "name": "desktop_top_buttons_count_6",
+      "ok": true,
+      "detail": "count=6"
+    },
+    {
+      "name": "desktop_top_buttons_labels_order",
+      "ok": true,
+      "detail": "開啟聲音|重看短劇|幫助|商店|</>工程師|設定"
+    },
+    {
+      "name": "desktop_engineer_icon_text",
+      "ok": true,
+      "detail": "</>工程師"
+    },
+    {
+      "name": "desktop_settings_gear_svg",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "desktop_brand_shelf_task_present",
+      "ok": true,
+      "detail": "brand=true shelf=true task=true"
+    },
+    {
+      "name": "desktop_badges_zero",
+      "ok": true,
+      "detail": "task=0 shelf=0"
+    },
+    {
+      "name": "desktop_required_texts",
+      "ok": true,
+      "detail": "check-all"
+    },
+    {
+      "name": "desktop_input_placeholder",
+      "ok": true,
+      "detail": "說一句話，例如：幫我整理昨天的檔案"
+    },
+    {
+      "name": "desktop_no_horizontal_overflow",
+      "ok": true,
+      "detail": "scrollW=1440 W=1440"
+    },
+    {
+      "name": "desktop_no_external_images",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "desktop_task_shelf_text_labels_visible",
+      "ok": true,
+      "detail": "task={\"text\":\"今日任務\",\"x\":1203,\"y\":154.796875,\"w\":88.015625,\"h\":26.390625,\"display\":\"block\",\"visibility\":\"visible\",\"opacity\":\"1\",\"clip\":\"auto\",\"overflow\":\"visible\",\"position\":\"static\",\"clientRects\":1} shelf={\"text\":\"成品架\",\"x\":81,\"y\":648.296875,\"w\":66.015625,\"h\":26.390625,\"display\":\"block\",\"visibility\":\"visible\",\"opacity\":\"1\",\"clip\":\"auto\",\"overflow\":\"visible\",\"position\":\"static\",\"clientRects\":1}"
+    },
+    {
+      "name": "desktop_scene_chat_gap_ge_16",
+      "ok": true,
+      "detail": "gap=20.0"
+    },
+    {
+      "name": "desktop_shelf_chat_gap_ge_24",
+      "ok": true,
+      "detail": "gap=40.0"
+    },
+    {
+      "name": "desktop_bottom_cards_no_overlap",
+      "ok": true,
+      "detail": "shelfChat=false shelfScene=false taskChat=false sceneChat=false"
+    },
+    {
+      "name": "desktop_brand_top_left",
+      "ok": true,
+      "detail": "x=24.0 y=24.0"
+    },
+    {
+      "name": "desktop_buttons_top_right",
+      "ok": true,
+      "detail": "958,20 1036,20 1114,20 1192,20 1270,20 1348,20"
+    },
+    {
+      "name": "desktop_task_card_right",
+      "ok": true,
+      "detail": "{\"x\":1146,\"y\":135,\"w\":270,\"h\":143.5,\"right\":1416,\"bottom\":278.5,\"text\":\"今日任務0還沒有任務，說一句話交給我整理全部 ›\"}"
+    },
+    {
+      "name": "desktop_shelf_card_bottom_left",
+      "ok": true,
+      "detail": "x=24 bottom=772"
+    },
+    {
+      "name": "desktop_scene_centered_above_input",
+      "ok": true,
+      "detail": "center=0.500 y=743 chatY=812"
+    },
+    {
+      "name": "desktop_chat_centered_bottom",
+      "ok": true,
+      "detail": "center=0.500 w=720 bottom=876"
+    },
+    {
+      "name": "desktop_console_http_errors_zero",
+      "ok": true,
+      "detail": "console=0 http=0"
+    },
+    {
+      "name": "desktop_no_external_requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "interaction_sound_toggle",
+      "ok": true,
+      "detail": "已靜音"
+    },
+    {
+      "name": "interaction_replay_feedback",
+      "ok": true,
+      "detail": "replay feedback"
+    },
+    {
+      "name": "interaction_scene_tabs",
+      "ok": true,
+      "detail": "open/select/close"
+    },
+    {
+      "name": "interaction_chat_send",
+      "ok": true,
+      "detail": "local demo reply"
+    },
+    {
+      "name": "desktop_chat_reply_no_overlap",
+      "ok": true,
+      "detail": "{\"y\":647.21875,\"bottom\":740,\"overlapScene\":false,\"overlapChat\":false}"
+    },
+    {
+      "name": "desktop_panel_shop_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "desktop_panel_shop_layout",
+      "ok": true,
+      "detail": "w=920 h=792 y=108"
+    },
+    {
+      "name": "desktop_panel_shop_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "desktop_settings_rows_left_right",
+      "ok": true,
+      "detail": "{\"ok\":true,\"count\":6,\"rows\":[{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0}],\"noOverflow\":true}"
+    },
+    {
+      "name": "desktop_panel_settings_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "desktop_panel_settings_layout",
+      "ok": true,
+      "detail": "w=920 h=792 y=108"
+    },
+    {
+      "name": "desktop_panel_settings_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "desktop_panel_help_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "desktop_panel_help_layout",
+      "ok": true,
+      "detail": "w=920 h=695 y=205"
+    },
+    {
+      "name": "desktop_panel_help_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "desktop_panel_engineer_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "desktop_panel_engineer_layout",
+      "ok": true,
+      "detail": "w=920 h=792 y=108"
+    },
+    {
+      "name": "desktop_panel_engineer_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "desktop_panel_task_opens",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "desktop_panel_shelf_opens",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "desktop_escape_closes_panel",
+      "ok": true,
+      "detail": "esc"
+    },
+    {
+      "name": "desktop_end_console_http_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "mobile_top_buttons_count_6",
+      "ok": true,
+      "detail": "count=6"
+    },
+    {
+      "name": "mobile_buttons_labels",
+      "ok": true,
+      "detail": "開啟聲音|重看短劇|幫助|商店|</>工程師|設定"
+    },
+    {
+      "name": "mobile_engineer_icon_text",
+      "ok": true,
+      "detail": "</>工程師"
+    },
+    {
+      "name": "mobile_settings_gear_svg",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "mobile_badges_zero",
+      "ok": true,
+      "detail": "task=0 shelf=0"
+    },
+    {
+      "name": "mobile_required_texts",
+      "ok": true,
+      "detail": "check-all"
+    },
+    {
+      "name": "mobile_input_placeholder",
+      "ok": true,
+      "detail": "說一句話，例如：幫我整理昨天的檔案"
+    },
+    {
+      "name": "mobile_no_horizontal_overflow",
+      "ok": true,
+      "detail": "scrollW=390 W=390"
+    },
+    {
+      "name": "mobile_no_external_images",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "mobile_task_shelf_text_labels_visible",
+      "ok": true,
+      "detail": "task={\"text\":\"今日任務\",\"x\":316,\"y\":416.359375,\"w\":44,\"h\":13.1875,\"display\":\"block\",\"visibility\":\"visible\",\"opacity\":\"1\",\"clip\":\"auto\",\"overflow\":\"visible\",\"position\":\"static\",\"clientRects\":1} shelf={\"text\":\"成品架\",\"x\":35.5,\"y\":651.8125,\"w\":33,\"h\":13.1875,\"display\":\"block\",\"visibility\":\"visible\",\"opacity\":\"1\",\"clip\":\"auto\",\"overflow\":\"visible\",\"position\":\"static\",\"clientRects\":1}"
+    },
+    {
+      "name": "mobile_scene_chat_gap_ge_16",
+      "ok": true,
+      "detail": "gap=26.0"
+    },
+    {
+      "name": "mobile_shelf_chat_gap_ge_24",
+      "ok": true,
+      "detail": "gap=90.0"
+    },
+    {
+      "name": "mobile_bottom_cards_no_overlap",
+      "ok": true,
+      "detail": "shelfChat=false shelfScene=false taskChat=false sceneChat=false"
+    },
+    {
+      "name": "mobile_buttons_touch_and_in_view",
+      "ok": true,
+      "detail": "44x50@105 44x50@152 44x50@199 44x50@246 44x50@293 44x50@340"
+    },
+    {
+      "name": "mobile_brand_not_overlap_buttons",
+      "ok": true,
+      "detail": "brandRight=102.5 firstBtnLeft=105.0"
+    },
+    {
+      "name": "mobile_cards_collapsed_icon",
+      "ok": true,
+      "detail": "taskW=80 shelfW=80"
+    },
+    {
+      "name": "mobile_task_card_right_side",
+      "ok": true,
+      "detail": "x=298 y=371"
+    },
+    {
+      "name": "mobile_shelf_card_bottom_left",
+      "ok": true,
+      "detail": "x=12 bottom=676"
+    },
+    {
+      "name": "mobile_chat_full_width_bottom",
+      "ok": true,
+      "detail": "w=366 bottom=828"
+    },
+    {
+      "name": "mobile_scene_above_chat",
+      "ok": true,
+      "detail": "sceneBottom=740 chatY=766"
+    },
+    {
+      "name": "mobile_console_http_errors_zero",
+      "ok": true,
+      "detail": "console=0 http=0"
+    },
+    {
+      "name": "mobile_no_external_requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "mobile_sprite_and_bubbles_visible",
+      "ok": true,
+      "detail": "visible"
+    },
+    {
+      "name": "mobile_chat_reply_no_overlap",
+      "ok": true,
+      "detail": "{\"y\":601.21875,\"bottom\":694,\"overlapScene\":false,\"overlapChat\":false}"
+    },
+    {
+      "name": "mobile_panel_shop_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "mobile_panel_shop_bottom_sheet_no_overflow",
+      "ok": true,
+      "detail": "w=390 h=743 bodyScroll=388/388"
+    },
+    {
+      "name": "mobile_panel_shop_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "mobile_settings_rows_left_right",
+      "ok": true,
+      "detail": "{\"ok\":true,\"count\":6,\"rows\":[{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0},{\"ok\":true,\"dir\":\"row\",\"gap\":16,\"dy\":0}],\"noOverflow\":true}"
+    },
+    {
+      "name": "mobile_panel_settings_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "mobile_panel_settings_bottom_sheet_no_overflow",
+      "ok": true,
+      "detail": "w=390 h=743 bodyScroll=388/388"
+    },
+    {
+      "name": "mobile_panel_settings_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "mobile_panel_help_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "mobile_panel_help_bottom_sheet_no_overflow",
+      "ok": true,
+      "detail": "w=390 h=743 bodyScroll=388/388"
+    },
+    {
+      "name": "mobile_panel_help_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "mobile_panel_engineer_content",
+      "ok": true,
+      "detail": "all-present"
+    },
+    {
+      "name": "mobile_panel_engineer_bottom_sheet_no_overflow",
+      "ok": true,
+      "detail": "w=390 h=743 bodyScroll=388/388"
+    },
+    {
+      "name": "mobile_panel_engineer_closes",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "mobile_end_console_http_zero",
+      "ok": true,
+      "detail": "console=0 http=0 ext=0"
+    },
+    {
+      "name": "compare_images_generated",
+      "ok": true,
+      "detail": "stage10-compare-desktop.png: 2234x644\nstage10-compare-mobile.png: 809x644"
+    }
+  ],
+  "pass": true,
+  "failed": []
+}

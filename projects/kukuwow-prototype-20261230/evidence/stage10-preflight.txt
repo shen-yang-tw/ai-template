@@ -1,0 +1,59 @@
+=== 第十階段開工前硬閘門（2026-12-30T22:35:30+08:00）===
+=== 開工前監督者登記程式檢查 ===
+workspace: /home/shenny/Works/ai-template
+registry:  /home/shenny/Works/ai-template/factory/supervisor-registry.md
+registry_last_updated: 2026-12-29 22:00 Asia/Taipei）
+--- 登記角色摘要（已讀取） ---
+| **工廠監督者** | `openrouter/qwen/qwen3.8-flash` | OpenRouter（強模型池） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。偏好規則：**先測 Gemini 免費 → 實測 0%／`RESOURCE_EXHAUSTED` 不可用 → 改用 Qwen**（`factory/evidence/spec-20261229-supervisor-preference/gemini_free_test.txt`） | 1. Gemini（0%，待 2027-01-05 回復；回復後依偏好優先回任）<br>2. `openrouter/z-ai/glm-5.4`（strong，`SMOKE_OK`，`ses_d3df16248ffexnFveI6VCTgLuA`） |
+| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214` | OpenRouter（強模型池，DeepSeek） | **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3de8b915ffevn0zzEwnP1FPMT`）；本會話持續回應並操作工具。偏好規則：**專案監督者用 DeepSeek** | 1. `openrouter/deepseek/deepseek-v4.1-flash`（strong，同家族付費備援）<br>2. Gemini（0%，待 2027-01-05 回復） |
+| **工人（輪替）** | 免費優先 `opencode/deepseek-v4.1-flash-free` → 付費備援 `openrouter/z-ai/glm-5.3` | 免費池 → OpenRouter | **政策：後續工人先免費再付費**。免費優先 `opencode/deepseek-v4.1-flash-free`（weak，實測 `SMOKE_OK 6*7=42`，`ses_d3e35d7b8ffebvIXqnOQSpcVnk`；額度用完才切付費） | 1. `openrouter/z-ai/glm-5.3`（strong，付費備援）<br>2. `opencode/iceman-free`（weak，免費備援） |
+handover:  /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/HANDOVER-STATE.md
+handover_registry_checked_box: PASS
+handover_registry_read_box: PASS
+handover_identity_recorded: PASS
+[PASS] 監督者登記檢查通過，可以開工。
+=== 開工前監督者選擇程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+[PASS] registry_exists
+[PASS] factory_supervisor_selected
+[PASS] project_supervisor_selected
+factory_supervisor: `openrouter/qwen/qwen3.8-flash`
+project_supervisor: `openrouter/deepseek/deepseek-v4.1-flash-1214`
+[PASS] supervisors_different_model factory=`openrouter/qwen/qwen3.8-flash` project=`openrouter/deepseek/deepseek-v4.1-flash-1214`
+[PASS] supervisors_different_family factory_family=qwen project_family=deepseek
+[PASS] factory_has_status_or_quota **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3df17096ffeQESAXtvzO0Jgyq`）。偏好規則：**先測 Gemini 免費 → 實測 0%／`RESOURCE_EXHAUSTED` 不可用
+[PASS] project_has_status_or_quota **正常（strong）**：`SMOKE_OK 6*7=42`（`ses_d3de8b915ffevn0zzEwnP1FPMT`）；本會話持續回應並操作工具。偏好規則：**專案監督者用 DeepSeek** 1. `openrouter/
+[PASS] factory_has_real_test_evidence
+[PASS] project_has_real_test_evidence
+[PASS] criteria_strongest_recorded
+[PASS] criteria_quota_recorded
+[PASS] criteria_stable_recorded
+[PASS] criteria_different_family_recorded
+[PASS] criteria_real_test_recorded
+[PASS] handover_exists /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/HANDOVER-STATE.md
+[PASS] handover_has_factory_supervisor
+[PASS] handover_has_project_supervisor
+[PASS] handover_has_selection_check
+---
+[PASS] 兩位監督者選擇檢查通過（已選定、不同家族、有實測/額度/穩定證據）。
+=== 監督者「最強模型」程式檢查 ===
+registry: /home/shenny/Works/ai-template/factory/supervisor-registry.md
+parsed: {'工廠監督者': 'openrouter/qwen/qwen3.8-flash', '專案監督者': 'openrouter/deepseek/deepseek-v4.1-flash-1214', '工人': 'opencode/deepseek-v4.1-flash-free'}
+  工廠監督者: openrouter/qwen/qwen3.8-flash -> strong
+[PASS] 工廠監督者_present
+[PASS] 工廠監督者_is_strong tier=strong
+  專案監督者: openrouter/deepseek/deepseek-v4.1-flash-1214 -> strong
+[PASS] 專案監督者_present
+[PASS] 專案監督者_is_strong tier=strong
+  工人: opencode/deepseek-v4.1-flash-free -> weak（weak 當工人＝允許）
+[PASS] worker_role_allows_weak tier=weak
+[PASS] 兩位監督者皆為最強（strong）等級；弱模型僅用於工人。
+=== 監督者偏好檢查（Gemini 免費 → Qwen／專案 DeepSeek／工人先免費再付費）===
+factory_supervisor: openrouter/qwen/qwen3.8-flash
+project_supervisor: openrouter/deepseek/deepseek-v4.1-flash-1214
+gemini_free: unavailable (agy usage 每週剩餘 0%)
+[PASS] gemini_status_determined
+[PASS] factory_supervisor_is_qwen Gemini 免費不可用，工廠監督者須為 Qwen；實際=openrouter/qwen/qwen3.8-flash
+[PASS] project_supervisor_is_deepseek 專案監督者須為 DeepSeek；實際=openrouter/deepseek/deepseek-v4.1-flash-1214
+[PASS] worker_free_first 工人須先免費再付費；實際 primary=opencode/deepseek-v4.1-flash-free
+[PASS] 監督者偏好符合：工廠＝Gemini/Qwen（依 Gemini 可用性）、專案＝DeepSeek、工人先免費再付費。

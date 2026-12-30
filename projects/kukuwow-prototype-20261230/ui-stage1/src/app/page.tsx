@@ -292,7 +292,7 @@ export default function Home() {
         <div className="card-head">
           <div className="card-title-row">
             <span className="card-icon"><IconClipboard /></span>
-            <span className="card-title">今日任務</span>
+            <span className="card-title" data-testid="task-label">今日任務</span>
           </div>
           <span className="badge" data-testid="task-badge">0</span>
         </div>
@@ -310,7 +310,7 @@ export default function Home() {
         <div className="card-head">
           <div className="card-title-row">
             <span className="card-icon"><IconGift /></span>
-            <span className="card-title">成品架</span>
+            <span className="card-title" data-testid="shelf-label">成品架</span>
           </div>
           <span className="badge" data-testid="shelf-badge">0</span>
         </div>

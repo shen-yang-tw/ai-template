@@ -361,7 +361,7 @@ img {
 .shelf-card {
   position: absolute;
   left: 24px;
-  bottom: 120px;
+  bottom: 128px;
   width: 250px;
   background: rgba(255, 250, 241, 0.94);
   border: 1px solid rgba(232, 207, 168, 0.8);
@@ -381,7 +381,7 @@ img {
 .scene-tabs-wrap {
   position: absolute;
   left: 50%;
-  bottom: 96px;
+  bottom: 108px;
   transform: translateX(-50%);
   z-index: 20;
   display: flex;
@@ -535,7 +535,7 @@ img {
 .chat-reply {
   position: absolute;
   left: 50%;
-  bottom: 100px;
+  bottom: 160px;
   transform: translateX(-50%);
   width: min(720px, calc(100vw - 48px));
   z-index: 19;
@@ -857,6 +857,11 @@ img {
   gap: 16px;
 }
 
+.setting-card > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
 .setting-label {
   font-size: 20px;
   font-weight: 800;
@@ -876,6 +881,7 @@ img {
   font-weight: 700;
   color: #7a5a3a;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .setting-link {
@@ -883,6 +889,7 @@ img {
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .setting-volume {
@@ -890,6 +897,7 @@ img {
   align-items: center;
   gap: 12px;
   min-width: 220px;
+  flex-shrink: 0;
 }
 
 .setting-volume input[type="range"] {
@@ -1291,8 +1299,8 @@ img {
   .task-card {
     top: 44%;
     right: 12px;
-    width: 68px;
-    min-width: 68px;
+    width: 80px;
+    min-width: 80px;
     padding: 10px 8px;
     border-radius: 18px;
     display: flex;
@@ -1311,15 +1319,16 @@ img {
     gap: 4px;
   }
   .task-card .card-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(1px, 1px, 1px, 1px);
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
     white-space: nowrap;
-    border: 0;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
   }
   .task-card .card-body,
   .task-card .card-link {
@@ -1344,9 +1353,9 @@ img {
 
   .shelf-card {
     left: 12px;
-    bottom: 18%;
-    width: 68px;
-    min-width: 68px;
+    bottom: 168px;
+    width: 80px;
+    min-width: 80px;
     padding: 10px 8px;
     border-radius: 18px;
     display: flex;
@@ -1365,15 +1374,16 @@ img {
     gap: 4px;
   }
   .shelf-card .card-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(1px, 1px, 1px, 1px);
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
     white-space: nowrap;
-    border: 0;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
   }
   .shelf-card .card-body,
   .shelf-card .card-link {
@@ -1397,7 +1407,7 @@ img {
   }
 
   .scene-tabs-wrap {
-    bottom: 88px;
+    bottom: 104px;
     width: calc(100vw - 24px);
   }
   .scene-tabs {
@@ -1433,7 +1443,7 @@ img {
   }
   .chat-reply {
     width: calc(100vw - 24px);
-    bottom: 86px;
+    bottom: 150px;
   }
 
   .panel-overlay {
@@ -1486,21 +1496,21 @@ img {
     align-items: flex-start;
   }
 
-  .setting-row {
-    flex-direction: column;
-    align-items: flex-start;
+  .setting-label {
+    font-size: 17px;
   }
-  .setting-account {
-    flex-direction: column;
-    align-items: flex-start;
+  .setting-desc {
+    font-size: 12px;
+  }
+  .setting-value {
+    font-size: 14px;
   }
   .setting-volume {
-    width: 100%;
     min-width: 0;
+    gap: 8px;
   }
   .setting-volume input[type="range"] {
-    width: 100%;
-    flex: 1;
+    width: 104px;
   }
 
   .help-item {
