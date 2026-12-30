@@ -1,0 +1,8 @@
+{
+  "note": "第十二階段使用者指定工人白名單（僅三個免費模型，無付費工人；付費只給兩位監督者 DeepSeek V4.1／deepseek-v4.1-flash-1214，不用 Qwen）",
+  "fallbackModels": [
+    {"providerID": "opencode", "modelID": "iceman-free"},
+    {"providerID": "opencode", "modelID": "hy4-flash-free"},
+    {"providerID": "openrouter", "modelID": "z-ai/glm-5.3:free"}
+  ]
+}

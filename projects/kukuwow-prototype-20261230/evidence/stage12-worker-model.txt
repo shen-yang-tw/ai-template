@@ -1,0 +1,6 @@
+=== 第十二階段工人模型與整合紀錄 ===
+UI 實作工人：opencode/iceman-free（providerID=opencode, modelID=iceman-free），會話 ses_d3854f9b8ffebpV3O6CqwWRtZ4，cost 0；原始事件輸出 evidence/stage12-worker-ui.json。
+工人修改 ui-stage1/src/app/page.tsx、globals.css、新增 src/lib/bgm.ts；tsc exit0、build exit0。
+專案監督者整合微調（不另動模型、不生圖）：手機角標改內縮避免卡 scrollWidth 溢出、768–1023 平板 media query 調整 shelf-card bottom 172px 與 sprite 位置/氣泡寬度避免與卡重疊、80 字元 stub。
+工人 smoke：opencode/iceman-free PASS cost0（ses_d385741faffeFE2a4dVyh8RWYF）、opencode/hy4-flash-free PASS cost0（ses_d38573181ffeXOloF9M89I41Na）、openrouter/z-ai/glm-5.3:free 40s timeout/429重試 cost0（ses_d385721dfffekPLCY8MIdPTpmr）。
+無付費工人、無名單外模型；付費只給兩位監督者（工廠 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），未使用 Qwen。

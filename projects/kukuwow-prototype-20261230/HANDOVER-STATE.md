@@ -495,3 +495,27 @@
 
 ## 三十三、第十一階段備份與回滾
 - 開工前備份：`/tmp/opencode/backup-stage11/src`；基準 commit `e5acd22`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。
+
+---
+
+# 第十二階段（ui-stage1 七項體驗修正：Logo小精靈、膠囊間距、提示條不遮擋、任務/成品架卡不被切、工程師終端機icon、Web Audio背景音樂、開場文字等看完；公開獨立路徑預覽不覆蓋正式站）— 總帳更新（2026-12-31）
+
+## 三十四、第十二階段開工前硬閘門與角色（依使用者指定，不用 Qwen）
+- [x] 開工前四項硬閘門實跑 PASS：`preflight_registry_check.py`／`supervisor_selection_check.py`／`supervisor_strength_check.py`／`supervisor_preference_check.py`（`evidence/stage12-preflight.txt`；已讀 `factory/supervisor-registry.md`；本會話 `ses_d38a8c18dffe8jQZ60DXPbZ8xR`，模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`，strong，專案監督者）。
+- **監督者（使用者指定，不用 Qwen）**：工廠監督者 `openrouter/deepseek/deepseek-v4.1-flash`（DeepSeek V4.1，strong，付費，smoke `SMOKE_OK 6*7=42` 會話 `ses_d3857564fffe6gZKo9fvW2t8fY`、cost US$0.0011606544；`evidence/stage12-factory-smoke.json`）；專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費，本會話）。
+- **工人白名單（使用者指定）**：僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；付費只給兩位監督者；花費逐項附證據。
+- 隱私等級：**T1 一般／公開**（無個資、無帳號、無後端、無外部追蹤、無外部音檔／圖片下載；背景音樂 Web Audio 合成、不新增素材）。
+- **SDD 撰寫**：專案監督者撰寫 `SDD-STAGE12-UI.md`；**規格閘門評分：96 PASS**（工廠監督者 DeepSeek V4.1 `ses_d38559719ffeWNvEQ2HqgLb9J0`，US$0.005593342；`evidence/stage12-spec-score-deepseek.json`）；**可派工：是**。
+- 派工：工人 `opencode/iceman-free` 會話 `ses_d3854f9b8ffebpV3O6CqwWRtZ4` cost 0，修改 `ui-stage1/src/app/page.tsx`、`globals.css`、新增 `src/lib/bgm.ts`（監督者整合微調手機角標與 768–1023 平板 CSS）；tsc exit 0、build exit 0（`evidence/stage12-worker-ui.json`、`stage12-worker-model.txt`）；smoke iceman PASS cost0 `ses_d385741faffeFE2a4dVyh8RWYF`、hy4 PASS cost0 `ses_d38573181ffeXOloF9M89I41Na`、glm-5.3:free 40s timeout/429重試 cost0 `ses_d385721dfffekPLCY8MIdPTpmr`。無付費工人。
+
+## 三十五、第十二階段執行結果
+- **公開預覽（不同路徑，不覆蓋正式站）**：**https://shen-yang-tw.github.io/ai-template/ui-stage1/**（GitHub Actions run `52788337407` success，commit `e8263f6`，HTTP 200；資源 room/sprite/四張 scenes 皆 200）；正式站 https://shen-yang-tw.github.io/ai-template/ 未覆蓋（root HTML 長度 24953、特徵 shop-btn=1/panorama=7/top-btn=11/酷酷窩=7 前後一致、差分僅 build id/chunk 識別字串、不含 ui-stage1；`evidence/stage12-official-unchanged.txt`）。交付不提供本機網址。
+- **七項修正**：①Logo 與小精靈/氣泡/按鈕在 320×700～1440×900 七種視窗零交集、品牌右緣 ≤ 第一顆按鈕−4px（窄螢幕品牌文字視覺隱藏保留 DOM）；②膠囊間距（頂部 10/6/3px、商店 10/8px、場景選單 ≥8px 可換行同列不重疊）；③hint-bar 與聊天區在 7 視窗與卡片/按鈕/氣泡零交集且在視窗內；④任務/成品架卡完整在視窗內、文字標籤可見不 ellipsis、無水平溢出、角標內縮；⑤工程師按鈕與面板標題改用終端機 SVG `data-icon="terminal"`、保留隱藏 `</>`；⑥Web Audio 合成背景音樂（`src/lib/bgm.ts`，無外部音檔）、聲音按鈕/`data-music`/`bgm-status`/音量同步；⑦開場浮層無自動關閉、桌機與手機等 3.5 秒仍存在、按下「看完了，開始吧」才關閉並記 localStorage、重看短劇開重看浮層不自動關且不清聊天歷史。
+- **截圖比對**：`screenshots/stage12-deploy-intro-{desktop,mobile}.png`、`stage12-deploy-{desktop,mobile}.png`、`stage12-deploy-compare-{desktop,mobile}.png`、四面板與操作後 `stage12-deploy-{shop-filter,shop-bought,scene-bedroom,chat-history,settings-clicked}-*.png`。
+- **稽核**：`scripts/stage12-ui-audit.mjs` 本機 **209/209 PASS**（`evidence/stage12-ui-audit.json`）、公開站 **209/209 PASS**（`evidence/stage12-deploy-audit.json`）；typecheck root 與 ui-stage1 exit 0（`evidence/stage12-typecheck.txt`）、build exit 0（`evidence/stage12-build-local.txt`）。
+- **評分**：規格 **96 PASS**（`ses_d38559719ffeWNvEQ2HqgLb9J0`，US$0.005593342）；驗收 **93 PASS**（`ses_d38468874ffekwol9Do2P581xK`，US$0.04655195838；`evidence/stage12-acceptance-score-deepseek.json`，是否可交付＝是）；交付 **94 PASS**（`ses_d3840d57dffeRxq5bfU9ndZkDW`，US$0.0119002788；`evidence/stage12-delivery-score-deepseek.json`，是否可交付＝是）。全程未使用 Qwen。
+- **閘門與通知**：`full_factory_gate.py` PASS（`evidence/stage12-full-gate.txt`）、入口總閘門 11/11 PASS（`evidence/stage12-run-all-gates.txt`）、手機通知已實送（`evidence/stage12-notify.txt`）、完成旗標 `evidence/stage12-ui-preview.flag`、免費先用完再付費 PASS（`evidence/stage12-free-before-paid.txt`）。
+- **花費**：`evidence/stage12-cost-evidence.txt`（逐項列 DeepSeek V4.1 工廠監督各次評分 step_finish cost、專案監督者本階段段唯讀 SQLite 查詢、工人 smoke/實作全部 cost 0；無編造）。
+
+## 三十六、第十二階段備份與回滾
+- 開工前備份：`/tmp/opencode/backup-stage12/src`；基準 commit `0c32d88`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。

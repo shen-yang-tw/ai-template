@@ -436,7 +436,7 @@ try {
 
   // ---------- Mobile ----------
   await openViewport(390, 844, true);
-  await checkIntroOnLoad('mobile', 600, `${PREFIX}-intro-mobile.png`);
+  await checkIntroOnLoad('mobile', 3500, `${PREFIX}-intro-mobile.png`);
   await shot(`${PREFIX}-mobile.png`);
   const m = await ev(layoutExpr);
   report.mobile = m;

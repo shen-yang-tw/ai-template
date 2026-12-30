@@ -1,0 +1,8 @@
+=== 第十二階段正式站未被覆蓋證據 evidence/stage12-official-unchanged.txt ===
+時間：2026-12-31 (Asia/Taipei)
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（部署前後皆 200）
+部署前 root HTML：長度 24953 bytes；sha256 前16碼 8189fd2f752e5334；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+部署後 root HTML：長度 24953 bytes；sha256 前16碼 49f0d3bf28b3ca50；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+差分工具 difflib 僅 2 處 replace，皆為 Next.js build id／chunk 識別字串差異；長度與全部特徵計數不變；root 不含 ui-stage1。
+git diff 5b1fdda..HEAD -- projects/kukuwow-prototype-20261230/src projects/kukuwow-prototype-20261230/public projects/kukuwow-prototype-20261230/package.json projects/kukuwow-prototype-20261230/next.config.mjs 為空（正式站 app 原始碼未變更）。
+結論：正式站未被 ui-stage1 覆蓋；公開預覽在不同路徑 /ai-template/ui-stage1/。

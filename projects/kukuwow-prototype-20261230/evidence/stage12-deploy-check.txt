@@ -1,0 +1,8 @@
+=== 第十二階段公開預覽部署檢查 evidence/stage12-deploy-check.txt ===
+時間：2026-12-31 (Asia/Taipei)
+GitHub Actions run：52788337407 conclusion=success commit=e8263f6b4d567b6b7d2ca65ccd213b01580aafab
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp 200、assets/sprite.webp 200、assets/scenes/{bedroom,kitchen,bathroom,courtyard}.webp 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage12-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage12-deploy UI_AUDIT_NAME=stage12-deploy-audit.json node scripts/stage12-ui-audit.mjs → STAGE12 UI AUDIT PASS (209/209)，evidence/stage12-deploy-audit.json pass=true
+公開站截圖：screenshots/stage12-deploy-intro-{desktop,mobile}.png、stage12-deploy-{desktop,mobile,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-*,engineer-*}.png、stage12-deploy-{shop-filter,shop-bought,scene-bedroom,chat-history,settings-clicked}-*.png、stage12-deploy-compare-{desktop,mobile}.png

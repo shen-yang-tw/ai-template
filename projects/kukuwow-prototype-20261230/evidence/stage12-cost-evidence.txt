@@ -1,0 +1,14 @@
+=== 第十二階段花費證據 evidence/stage12-cost-evidence.txt ===
+政策：工人只能使用三個指定免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者（工廠 DeepSeek V4.1 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），不用 Qwen；花費逐項附證據。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| 工廠監督者 smoke（SMOKE_OK） | openrouter/deepseek/deepseek-v4.1-flash（付費監督者） | ses_d3857564fffe6gZKo9fvW2t8fY | 0.0011606544 | evidence/stage12-factory-smoke.json |
+| 規格閘門（96 PASS） | 同上 | ses_d38559719ffeWNvEQ2HqgLb9J0 | 0.005593342 | evidence/stage12-spec-score-deepseek.json |
+| 驗收評分（93 PASS） | 同上 | ses_d38468874ffekwol9Do2P581xK | 0.04655195838 | evidence/stage12-acceptance-score-deepseek.json |
+| 交付評分（94 PASS） | 同上 | ses_d3840d57dffeRxq5bfU9ndZkDW | 0.0119002788 | evidence/stage12-delivery-score-deepseek.json |
+| 工人 smoke：iceman-free | opencode/iceman-free（免費） | ses_d385741faffeFE2a4dVyh8RWYF | 0 | SMOKE_OK；evidence/stage12-smoke-opencode_iceman-free.json |
+| 工人 smoke：hy4-flash-free | opencode/hy4-flash-free（免費） | ses_d38573181ffeXOloF9M89I41Na | 0 | SMOKE_OK；evidence/stage12-smoke-opencode_hy4-flash-free.json |
+| 工人 smoke：glm-5.3:free | openrouter/z-ai/glm-5.3:free（免費） | ses_d385721dfffekPLCY8MIdPTpmr | 0 | 40s timeout exit124（原始JSON連續429重試）；evidence/stage12-smoke-openrouter_z-ai_glm-5.3_free.json |
+| 工人 UI 實作 | opencode/iceman-free（免費） | ses_d3854f9b8ffebpV3O6CqwWRtZ4 | 0 | 修改 page.tsx/globals.css、新增 src/lib/bgm.ts；tsc exit0、build exit0；evidence/stage12-worker-ui.json |
+| 專案監督者主會話（第十二階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d38a8c18dffe8jQZ60DXPbZ8xR | 0.045038888（截至 2026-12-30T16:20:03.730374+00:00，持續累加） | 唯讀 SQLite evidence/stage12-cost-query.txt |
+DeepSeek V4.1 工廠監督者 4 次合計 = 0.065206234 USD（smoke 0.0011606544＋規格 0.005593342＋驗收 0.04655195838＋交付 0.0119002788）；專案監督者第十二階段段 0.045038888 USD；第十二階段可查小計約 0.110245122 USD（持續累加）；工人全部 cost 0；無付費工人、無名單外模型；全程未使用 Qwen；無編造。

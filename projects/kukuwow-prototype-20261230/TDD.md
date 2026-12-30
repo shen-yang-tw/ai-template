@@ -207,3 +207,13 @@
 - 公開部署：GitHub Actions run `52780335759` success，commit `b4230bf`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage11-official-unchanged.txt`）。
 - 評分：規格 89 FAIL → 97 PASS；驗收 93 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 92 PASS（`evidence/stage11-delivery-score-deepseek.json`）。
 - 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage11-run-all-gates.txt`、`evidence/stage11-notify.txt`）。
+
+---
+
+## 第十二階段（ui-stage1 七項體驗修正，監督者 DeepSeek V4.1／1214 不用 Qwen）測試與驗收紀錄（2026-12-31）
+- 範圍：`ui-stage1/src/app/page.tsx`、`globals.css`、新增 `src/lib/bgm.ts`（Logo/膠囊間距/提示條不遮擋/卡片不被切/工程師終端機 icon/Web Audio 背景音樂/開場文字等看完）；正式站 app 原始碼不變、未新增素材。
+- 型別／建置：root 與 ui-stage1 `npx tsc --noEmit` exit 0（`evidence/stage12-typecheck.txt`）；`NEXT_PUBLIC_BASE_PATH=/ai-template/ui-stage1 npm run build` exit 0（`evidence/stage12-build-local.txt`）。
+- 稽核：`scripts/stage12-ui-audit.mjs` 本機 209/209 PASS（`evidence/stage12-ui-audit.json`）、公開站 209/209 PASS（`evidence/stage12-deploy-audit.json`）；涵蓋 intro 首次/等待 3.5 秒/關閉/重看、工程師終端機 icon、bgm 狀態切換與靜態檢查、320×700～1440×900 七種視窗 Logo/間距/hint/卡片/聊天零遮擋、商店/場景/聊天/設定回歸。
+- 公開部署：GitHub Actions run `52788337407` success，commit `e8263f6`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage12-official-unchanged.txt`）。
+- 評分：規格 96 PASS、驗收 93 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 94 PASS（`evidence/stage12-delivery-score-deepseek.json`）。
+- 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage12-run-all-gates.txt`、`evidence/stage12-notify.txt`）。

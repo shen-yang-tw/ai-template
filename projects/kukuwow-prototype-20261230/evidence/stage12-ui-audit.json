@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:8940/",
-  "time": "2026-12-30T16:08:18.024Z",
+  "time": "2026-12-30T16:14:41.927Z",
   "desktop": {
     "W": 1440,
     "H": 900,
@@ -1010,7 +1010,7 @@
     {
       "name": "mobile_intro_waits_no_auto_close",
       "ok": true,
-      "detail": "waitMs=600"
+      "detail": "waitMs=3500"
     },
     {
       "name": "mobile_intro_done_closes_and_marks_seen",
