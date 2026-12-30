@@ -1,0 +1,6 @@
+=== 第十五階段工人模型與整合紀錄 ===
+UI 實作工人：opencode/iceman-free（providerID=opencode, modelID=iceman-free），會話 ses_d37645d9bffePg1fqxE5OoMKZw，cost 0；原始輸出 evidence/stage15-worker-ui.json。
+工人修改 ui-stage1/src/app/page.tsx、globals.css、src/lib/bgm.ts；tsc exit0、build exit0。
+專案監督者整合微調（不改模型、不生圖）：@media(max-width:340px) brand-pill left:2px;padding:2px 讓 320px 品牌右緣與第一顆按鈕距離 ≥4px；修正 audit 背景音樂 runtime 檔名為 stage15-bgm-runtime.txt 並還原 stage14 證據。
+工人 smoke 全數通過：opencode/iceman-free PASS cost0（ses_d376600d4ffeiLIwrfQVp1H7kv）、opencode/hy4-flash-free PASS cost0（ses_d3765f06effesabf62xASo86iM）、openrouter/z-ai/glm-5.3:free PASS cost0（ses_d3765cd37ffeJze3ONhu567L7e）。
+無付費工人、無名單外模型；付費只給兩位監督者（工廠 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），未使用 Qwen。

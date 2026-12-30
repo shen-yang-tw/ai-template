@@ -239,3 +239,14 @@
 - 公開部署：GitHub Actions run `52827054747` success，commit `fe8c7a6`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage14-official-unchanged.txt`）。
 - 評分：規格 92 FAIL→90 FAIL→96 PASS；驗收 92 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 95 PASS（`evidence/stage14-delivery-score-deepseek.json`）。
 - 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage14-run-all-gates.txt`、`evidence/stage14-notify.txt`）。
+
+---
+
+## 第十五階段（品牌小精靈頭部最大化無圓框、開場卡片文字齊左＋上方頭像垂直居中＋刪除重看文字、舒壓療癒背景音樂預設開啟聲音）測試與驗收紀錄（2026-12-31）
+- 範圍：`ui-stage1/src/app/page.tsx`、`globals.css`、`src/lib/bgm.ts`；正式站 app 原始碼不變、未新增素材。
+- 型別／建置：root 與 ui-stage1 `npx tsc --noEmit` exit 0（`evidence/stage15-typecheck.txt`）；`NEXT_PUBLIC_BASE_PATH=/ai-template/ui-stage1 npm run build` exit 0（`evidence/stage15-build-local.txt`）。
+- 稽核：`scripts/stage15-ui-audit.mjs` 本機 271/271 PASS（`evidence/stage15-ui-audit.json`）、公開站 271/271 PASS（`evidence/stage15-deploy-audit.json`）；涵蓋品牌頭部無圓框裁切/最大化/多視窗、intro head 裁切/無圓框/stack 垂直居中/文字齊左/無「正在重看短劇」/等 3.5 秒/replay、bgm 預設 soundOn=true＋首次手勢 30ms running＋Analyser/OfflineAudioContext 波形＋音量 40/70/80＋手機/重整後聊天框手勢、第十四階段回歸。
+- 背景音樂實測：`evidence/stage15-bgm-runtime.txt`（公開站 intro-done level 0.0966、offlineRms 0.0539、masterGain 0.245、ctxState running）。
+- 公開部署：GitHub Actions run `52833837779` success，commit `f3539f5`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage15-official-unchanged.txt`）。
+- 評分：規格 96 PASS；驗收第1次 87 FAIL（缺交付文件）→ 補齊重評 90 PASS；交付獨立評分 94 PASS（`evidence/stage15-acceptance-score-deepseek-v2.json`、`stage15-delivery-score-deepseek.json`）。
+- 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage15-run-all-gates.txt`、`evidence/stage15-notify.txt`）。

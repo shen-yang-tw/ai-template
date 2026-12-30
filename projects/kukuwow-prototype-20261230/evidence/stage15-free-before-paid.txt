@@ -1,0 +1,6 @@
+=== 免費模型先用完再付費檢查 ===
+config: evidence/stage15-worker-chain.json
+chain : ['opencode/iceman-free', 'opencode/hy4-flash-free', 'openrouter/z-ai/glm-5.3:free']
+free in chain: ['opencode/iceman-free', 'opencode/hy4-flash-free', 'openrouter/z-ai/glm-5.3:free']
+paid in chain: []
+[PASS] 免費模型排在付費模型之前（免費先用完再付費）。

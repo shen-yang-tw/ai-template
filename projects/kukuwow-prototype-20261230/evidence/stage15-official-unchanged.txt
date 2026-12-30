@@ -1,0 +1,8 @@
+=== 第十五階段正式站未被覆蓋證據 evidence/stage15-official-unchanged.txt ===
+時間：2026-12-31 (Asia/Taipei)
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（部署前後皆 200）
+部署前 root HTML：HTTP bytes 25745（chars 24953）；sha256 前16碼 041b50ca1e438c87；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+部署後 root HTML：HTTP bytes 25745（chars 24953）；sha256 前16碼 01f98e9be28159cc；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+bytes 長度與特徵計數前後完全相同；difflib 差分僅 3 處 build id/chunk 識別字串；root 不含 ui-stage1。
+正式站 app 凍結於 5b1fdda（fix(stage6)）：git diff 5b1fdda..HEAD -- projects/kukuwow-prototype-20261230/src projects/kukuwow-prototype-20261230/public projects/kukuwow-prototype-20261230/package.json projects/kukuwow-prototype-20261230/next.config.mjs 為空；本階段回滾基準 1044441。
+結論：正式站未被 ui-stage1 覆蓋；公開預覽在不同路徑 /ai-template/ui-stage1/。

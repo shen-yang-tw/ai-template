@@ -1,0 +1,9 @@
+=== 第十五階段公開預覽部署檢查 evidence/stage15-deploy-check.txt ===
+時間：2026-12-31 (Asia/Taipei)
+GitHub Actions run：52833837779 conclusion=success commit=f3539f5e4e5b0404e1236464859ee0703272976e
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp、assets/sprite.webp、assets/scenes/*.webp 皆 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage15-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage15-deploy UI_AUDIT_NAME=stage15-deploy-audit.json node scripts/stage15-ui-audit.mjs → STAGE15 UI AUDIT PASS (271/271)，evidence/stage15-deploy-audit.json pass=true
+公開站背景音樂實測：evidence/stage15-bgm-runtime.txt（預設開啟、intro-done 首次互動 30ms 內 ctxState running、masterGain 0.245、level≈0.0966、offlineRms 0.0539、低通 1600Hz 五聲音階；桌面/手機/音量 40→70 皆實測）
+公開站截圖：screenshots/stage15-deploy-brand-head-{desktop,mobile}.png、stage15-deploy-intro-{desktop,mobile}.png、stage15-deploy-replay-{desktop,mobile}.png、stage15-deploy-panel-{help,shop,engineer,settings}-{desktop,mobile}.png、stage15-deploy-mobile-{390x844,360x640,320x568}.png、stage15-deploy-compare-{desktop,mobile}.png 與操作後截圖。

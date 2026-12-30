@@ -565,3 +565,25 @@
 
 ## 四十二、第十四階段備份與回滾
 - 開工前備份 `/tmp/opencode/backup-stage14/src`；基準 commit `fc06f61`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。
+
+---
+
+# 第十五階段（品牌小精靈頭部最大化無圓框、開場卡片文字齊左＋上方頭像垂直居中＋刪除重看文字、舒壓療癒音樂預設開啟聲音；公開獨立路徑預覽不覆蓋正式站）— 總帳更新（2026-12-31）
+
+## 四十三、第十五階段開工前硬閘門與角色（不用 Qwen）
+- [x] 開工前四項硬閘門 PASS（`evidence/stage15-preflight.txt`）；本會話 `ses_d38a8c18dffe8jQZ60DXPbZ8xR`（`openrouter/deepseek/deepseek-v4.1-flash-1214`，strong，專案監督者）。
+- 工廠監督者 `openrouter/deepseek/deepseek-v4.1-flash`（DeepSeek V4.1，strong，付費；smoke 會話 `ses_d37660b59ffe2VA6Er093pKCdb`，cost US$0.001028272，`evidence/stage15-factory-smoke.json`）；專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費，本會話）。
+- 工人白名單僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；嚴禁監督者兼任工人。
+- SDD：`SDD-STAGE15-UI.md`；規格閘門 **96 PASS**（工廠監督者 DeepSeek V4.1 `ses_d37654a89ffe3ps5hMk7jw9PdN`，US$0.0064982952；`evidence/stage15-spec-score-deepseek.json`）；可派工：是。
+- 派工：工人 `opencode/iceman-free` 會話 `ses_d37645d9bffePg1fqxE5OoMKZw` cost 0，修改 `page.tsx`/`globals.css`/`bgm.ts`（tsc exit0、build exit0；`evidence/stage15-worker-ui.json`、`stage15-worker-model.txt`）；三免費 smoke 全 PASS cost0（iceman `ses_d376600d4ffeiLIwrfQVp1H7kv`、hy4 `ses_d3765f06effesabf62xASo86iM`、glm-5.3:free `ses_d3765cd37ffeJze3ONhu567L7e`）。專案監督者整合微調 320px 品牌間距（不改模型、不生圖）。
+
+## 四十四、第十五階段執行結果
+- 公開預覽（不同路徑，不覆蓋正式站）：**https://shen-yang-tw.github.io/ai-template/ui-stage1/**（GitHub Actions run `52833837779` success，commit `f3539f5`，HTTP 200）；正式站未覆蓋（root HTTP bytes 25745 前後相同、特徵一致、差分僅 build id/chunk、不含 ui-stage1；`evidence/stage15-official-unchanged.txt`）。交付不提供本機網址。
+- 四項修正：①品牌小精靈 `.brand-avatar` 無圓框（border none/radius 0/透明底）、CSS 頭部裁切（210.53%、left -52.63%、top -13.16%），只露頭不露身體，尺寸最大化（桌機 52px、390px 26px、360px 30px、320px 24px），品牌與按鈕間距仍 ≥4px；②開場 `.intro-stack` 上方 `.intro-head` 頭部裁切（104/84/72/60px）、下方 `.intro-card` 文字齊左（text-align left），整體垂直中心誤差 ≤12px，台詞全文逐字保留、等 3.5 秒不自動關；完全刪除「正在重看短劇」字串，重看只開同一浮層；③`bgm.ts` 改五聲音階療癒慢板＋lowpass 1600Hz（gain 音量×0.35），**預設 soundOn=true/按鈕「關閉聲音」**，首次任意 pointer 手勢自動播放（30ms 內 running、masterGain 0.245、level 0.0966、OfflineAudioContext offlineRms 0.0539），聲音按鈕可關/開、音量 40/70/80 同步、重整後點聊天框自動播放；④第十四階段全部回歸（面板+對話框零重疊、底部安全間距、工程師終端機 icon、商店/場景/聊天/設定）。
+- 稽核：`scripts/stage15-ui-audit.mjs` 本機 **271/271 PASS**（`evidence/stage15-ui-audit.json`）、公開站 **271/271 PASS**（`evidence/stage15-deploy-audit.json`）；typecheck exit0（`evidence/stage15-typecheck.txt`）、build exit0（`evidence/stage15-build-local.txt`）。
+- 評分：規格 96 PASS；驗收第 1 次 87 FAIL（四項功能到位、缺交付文件證據）→ 補齊後重評 **90 PASS**（`ses_d37552615ffelvHIfy1LDtsbOf`，US$0.026124972；`evidence/stage15-acceptance-score-deepseek-v2.json`）；交付 **94 PASS**（`ses_d375419e9ffeZnNC71UUYDsalS`，US$0.0085863328；`evidence/stage15-delivery-score-deepseek.json`，是否可交付＝是）。未使用 Qwen。
+- 閘門與通知：`full_factory_gate.py` PASS（`evidence/stage15-full-gate.txt`）、入口總閘門 11/11 PASS（`evidence/stage15-run-all-gates.txt`）、手機通知已實送（`evidence/stage15-notify.txt`）、完成旗標 `evidence/stage15-ui-preview.flag`、免費先用完再付費 PASS（`evidence/stage15-free-before-paid.txt`，paid in chain=[]）。
+- 花費：`evidence/stage15-cost-evidence.txt`（逐項列 DeepSeek V4.1 工廠監督各次評分 cost、專案監督者本階段段查詢、工人全部 0；無編造）。
+
+## 四十五、第十五階段備份與回滾
+- 開工前備份 `/tmp/opencode/backup-stage15/src`；基準 commit `1044441`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。
