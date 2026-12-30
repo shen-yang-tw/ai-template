@@ -16,7 +16,7 @@
 | **免費圖像** | Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art`（5 張單張 2:1 測試生成成功，raw 存 `assets-src/stage6/pano-raw/`） | `evidence/stage6-image-gen-log.txt`、`/tmp/opencode/s6-pano.log` | 最終全景採 4 方向 AI 圖投影（見限制），未使用付費圖像 |
 | **獨立評分** | `openrouter/qwen/qwen3.8-flash` | 規格 **96 PASS**；驗收與交付見第 5 節 | 非工人、不同會話 |
 
-- **花費證據**（`evidence/cost-evidence-stage6.txt`）：工廠監督者 Qwen 規格 v1 US$0.00485728＋v1.1 US$0.00622012＋驗收 US$0.00487549＝US$0.01595289；專案監督者主會話第六階段段 US$0.466462（`evidence/stage6-cost-query.txt`，自 10:09:13Z 指令起算持續累加；整會話 1.467288 含 Stage4–6）；交付評分費用後補；工人 cost 0；無付費工人；不編造。
+- **花費證據**（`evidence/cost-evidence-stage6.txt`）：工廠監督者 Qwen 規格 v1 US$0.00485728＋v1.1 US$0.00622012＋驗收 US$0.00487549＋交付 US$0.003047594＝US$0.019000484；專案監督者主會話第六階段段 US$0.466462（`evidence/stage6-cost-query.txt`，自 10:09:13Z 指令起算持續累加；整會話 1.467288 含 Stage4–6）；第六階段可查小計 US$0.485462（主會話段為查證時間點，持續累加）；工人 cost 0；無付費工人；不編造。
 
 ## 3. 第六階段 12 項逐項證據表
 | # | 要求 | 實測證據（e2e-stage6 52/52 PASS＋媒體稽核 PASS） | 截圖／錄影（GIF）證據 |
@@ -50,7 +50,7 @@
 | 規格閘門（SDD-STAGE6） | 初評 **91 FAIL**（合規/量化門檻/矛盾）→ v1.1 **96 PASS**（補量化門檻、使用者直接指派與工廠監督者獨立評分紀錄） | ≥95 | 工廠監督者 Qwen：`evidence/stage6-spec-score-qwen.json`（91 FAIL，US$0.00485728）、`-v2.json`（96 PASS，US$0.00622012） |
 | 派工閘門 | **通過** | — | 無付費工人；視覺由專案監督者依使用者直接指派執行（SDD §15.1 經 96 PASS 認可）；工廠監督者 Qwen 獨立評分；免費工人政策維持 |
 | 驗收閘門 | **94 PASS**（目標 38/40、品質 18/20、驗證 19/20、合規 19/20；是否可交付＝是；附條件：維持已知限制誠實列表、後續優先補實機與單張全景素材） | ≥93（L2） | 工廠監督者 Qwen 獨立會話 `ses_d395282beffeLUcyxA5Qq5gFVh`（US$0.00487549）；`evidence/stage6-acceptance-score-qwen.json` |
-| 交付閘門 | **待評分**（Qwen 獨立交付評分後補） | ≥93（L2） | 證據 `evidence/stage6-delivery-score-qwen.json` |
+| 交付閘門 | **95 PASS**（目標 38/40、品質 18/20、驗證 19/20、合規 20/20；是否可交付＝是；附條件：回填交付評分費用與會話 ID、維持限制誠實列表、後續補單張 360/實機/OAuth 真人、維持公開連結提醒） | ≥93（L2） | 工廠監督者 Qwen 獨立會話 `ses_d394f261dffeMX16sIVcCxYYNXz`（US$0.003047594）；`evidence/stage6-delivery-score-qwen.json` |
 
 **本階段修正紀錄（分類：指令不清）**：SDD 初評 91 FAIL → v1.1 補齊：①引用使用者原話「視覺由專案監督者親自重做」為直接指派、工廠監督者仍獨立規格/驗收/交付評分；②12 項可自動化數值門檻（全景空帶 std/Laplacian/接縫、臉部膚色/黑塊比、自訂 ROI 差≥8、寵物間距≥8px、植物綠葉≥8%/360 誤差≤2px、膠囊寬度/卡片交集/z-index、商店縮圖/價格/禁用術語、en 模式 CJK=0 等）→ 96 PASS。
 

@@ -1,0 +1,12 @@
+STAGE6_COMPLETE
+時間：2026-12-30 (Asia/Taipei)
+專案：酷酷窩原型第六階段（視覺與體驗 12 項修正；視覺由專案監督者依使用者直接指派親自重做）
+部署：https://shen-yang-tw.github.io/ai-template/ （app commit 5b1fdda / docs b49d6fb，Pages workflow success；部署站 e2e-stage6 52/52 PASS、媒體稽核 PASS、i18n 稽核 PASS、lang-e2e PASS、真連線寵物+人物聊天 PASS）
+本機：http://192.168.72.119:8931/ （nohup 常駐；server_delivery/keepalive PASS）
+規格：SDD-STAGE6 v1 91 FAIL → v1.1 96 PASS（Qwen）
+驗收：94 PASS（Qwen 獨立；目標38/品質18/驗證19/合規19）
+交付：95 PASS（Qwen 獨立；目標38/品質18/驗證19/合規20；是否可交付＝是）
+工人：無付費工人、本階段未派工（工人 0）；免費圖像 HF CPU Space；無編造花費
+總閘門：run_all_gates.py 11/11 PASS（evidence/run-all-gates-stage6.txt）
+手機通知：2026-12-30T19:21:15 status=200 id=fPNPp21dD1ay（含公開連結提醒）
+已知限制（誠實）：全景為 4 方向 AI 投影非單張 360 實拍；臉部/服裝程式重建；家具圖示感；語音實機與跨裝置雲端同步沿用 Stage5 仍標未完成；無實機手機；OAuth 真人授權環境限制。

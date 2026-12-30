@@ -8,5 +8,6 @@
 | 圖像生成 | HF 免費 CPU Space adi123423jjjz/fast-anime-art | 5 張 2:1 測試生成（raw 存 assets-src/stage6/pano-raw） | 0（免費） | evidence/stage6-image-gen-log.txt |
 （規格 v1+v1.1 小計 US$0.01107740；驗收/交付評分與主會話費用於完成後補記；不編造。）
 | 驗收評分（94 PASS） | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d395282beffeLUcyxA5Qq5gFVh | 0.00487549 | 94 PASS evidence/stage6-acceptance-score-qwen.json |
+| 交付評分（95 PASS） | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d394f261dffeMX16sIVcCxYYNXz | 0.003047594 | 95 PASS evidence/stage6-delivery-score-qwen.json |
 | 專案監督者主會話（第六階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d3af020bdffed7itQ0JvD2vrry | 0.466462（10:09:13Z 指令起算，持續累加） | 唯讀 SQLite 查證；整會話 1.467288（含 Stage4–6）；evidence/stage6-cost-query.txt |
 （第六階段目前可查小計：Qwen 規格 0.011077 ＋ 專案監督者主會話第六階段段 0.466462 = 0.477539 USD；驗收/交付評分後補；工人 0；無付費工人。）
