@@ -1,0 +1,14 @@
+=== 第十階段花費證據 evidence/stage10-cost-evidence.txt ===
+政策：工人只能使用三個指定免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者；花費逐項附證據。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| 規格閘門（95 PASS） | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d389f0218ffeqpbKaDovOy746G | 0.009937446 | evidence/stage10-spec-score-qwen.json |
+| 驗收評分第1次（200s逾時exit124） | 同上 | ses_d38965e0effeX731NfMAsMyvJN | 0.036575366 | evidence/stage10-acceptance-score-qwen.json |
+| 驗收評分第2次（95 PASS） | 同上 | ses_d38933a5affer6f9iIi0GU3A6d | 0.036008554 | evidence/stage10-acceptance-score-qwen-v2.json |
+| 交付評分（95 PASS） | 同上 | ses_d389031ceffeBnNI1VFQHCTqHC | 0.034283042 | evidence/stage10-delivery-score-qwen.json |
+| 工人 smoke：iceman-free | opencode/iceman-free（免費） | ses_d389d7cc2ffeXIejagQAeJKUMm | 0 | SMOKE_OK（3次429重試後成功）；evidence/stage10-smoke-opencode_iceman-free.json |
+| 工人 smoke：hy4-flash-free | opencode/hy4-flash-free（免費） | ses_d389cf753ffeoZtOVU0AXb5j0a | 0 | SMOKE_OK；evidence/stage10-smoke-opencode_hy4-flash-free.json |
+| 工人 smoke：glm-5.3:free | openrouter/z-ai/glm-5.3:free（免費） | ses_d389ce70bffeJJQteHHzzyGPn5 | 0 | 40s timeout exit124（原始JSON連續429重試）；evidence/stage10-smoke-openrouter_z-ai_glm-5.3_free.json |
+| 工人 UI 實作 | opencode/iceman-free（免費） | ses_d389c31b6ffezqiwqegHW6lNd4 | 0 | 僅改 ui-stage1 page.tsx/globals.css，tsc exit0、build exit0；evidence/stage10-worker-ui.json |
+| 專案監督者主會話（第十階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d38a8c18dffe8jQZ60DXPbZ8xR | 0.054310001（截至 2026-12-30T14:53:03.579761+00:00，持續累加） | 唯讀 SQLite evidence/stage10-cost-query.txt |
+Qwen 4 次評分合計 = 0.116804408 USD（規格 0.009937446＋驗收逾時 0.036575366＋驗收 0.036008554＋交付 0.034283042）；專案監督者第十階段段 0.054310001 USD；第十階段可查小計約 0.171114409 USD（持續累加）；工人全部 cost 0；無付費工人、無名單外模型、無編造。

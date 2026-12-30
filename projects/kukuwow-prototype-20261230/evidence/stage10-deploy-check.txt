@@ -1,0 +1,8 @@
+=== 第十階段公開預覽部署檢查 evidence/stage10-deploy-check.txt ===
+時間：2026-12-30 (Asia/Taipei)
+GitHub Actions run：52772757343 conclusion=success commit=1ab34f9e782d5ad63542de9aeaf461afc51b9b9f
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp 200、assets/sprite.webp 200、assets/shop/lamp.webp 200、favicon.svg 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage10-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage10-deploy UI_AUDIT_NAME=stage10-deploy-audit.json node scripts/stage10-ui-audit.mjs → STAGE10 UI AUDIT PASS (84/84)，evidence/stage10-deploy-audit.json pass=true
+公開站截圖：screenshots/stage10-deploy-{desktop,mobile,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-desktop,help-mobile,engineer-desktop,engineer-mobile}.png、stage10-deploy-compare-{desktop,mobile}.png

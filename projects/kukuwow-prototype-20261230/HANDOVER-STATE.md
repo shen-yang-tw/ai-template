@@ -447,3 +447,27 @@
 - **花費**：`evidence/cost-evidence-stage9.txt`（Qwen 4 次合計 US$0.044282596；專案監督者主會話第九階段段 US$0.070580875 截至 14:12Z，`evidence/stage9-cost-query.txt` 持續累加；小計約 US$0.114863471；工人全部 cost0；無編造）。
 - **閘門與通知**：preflight 四項 PASS（`evidence/stage9-preflight.txt`）；`full_factory_gate.py` PASS（`evidence/stage9-full-gate.txt`）；root `tsc` PASS（`evidence/stage9-typecheck-root.txt` 含 exit_code=0）；手機通知已實送 `2026-12-30T22:09:56 status=200 id=xeBSymd80Jfa`（`evidence/stage9-notify.txt`、`factory/evidence/phone-notify.log`）；完成旗標 `evidence/stage9-ui-preview.flag`（STAGE9_UI_PREVIEW_DELIVERED）。
 - **已知限制**：只做最上層 UI（底層房間／小精靈沿用既有靜態素材、四面板為本地示範資料、無真實 API／扣款／語音）；無實機手機（headless 390×844）；版型圖右上 7 顆誤植依指示修正為 6 顆，部分文案依 webp／使用者原話正規化；公開連結知道的人都能看，勿輸入機密或個資。
+
+---
+
+# 第十階段（ui-stage1 三處 UI 修正：設定面板左右排列、任務/成品架文字標籤、底部卡片與對話框間距，公開獨立路徑預覽，不覆蓋正式站）— 總帳更新（2026-12-30）
+
+## 二十八、第十階段開工前硬閘門與角色
+- [x] 開工前四項硬閘門實跑 PASS：`preflight_registry_check.py`／`supervisor_selection_check.py`／`supervisor_strength_check.py`／`supervisor_preference_check.py`（`evidence/stage10-preflight.txt`；已讀 `factory/supervisor-registry.md`；本會話 `ses_d38a8c18dffe8jQZ60DXPbZ8xR`，模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`，strong，專案監督者）。
+- 工廠監督者：`openrouter/qwen/qwen3.8-flash`（strong，付費，規格／驗收／交付獨立評分）；專案監督者：`openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費，本會話）。
+- **工人白名單（使用者指定）**：僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；付費只給兩位監督者；花費逐項附證據。
+- 隱私等級：**T1 一般／公開**（無個資、無帳號、無後端、無外部追蹤、無外部素材）。
+- **規格撰寫**：專案監督者撰寫 `SDD-STAGE10-UI.md`；**規格閘門評分：95 PASS**（工廠監督者 Qwen `ses_d389f0218ffeqpbKaDovOy746G`，US$0.009937446；`evidence/stage10-spec-score-qwen.json`）；**可派工：是**。
+- 派工：工人 `opencode/iceman-free` 會話 `ses_d389c31b6ffezqiwqegHW6lNd4` cost 0，僅改 `ui-stage1/src/app/page.tsx` 與 `globals.css`，tsc exit 0、build exit 0（`evidence/stage10-worker-ui.json`）；smoke iceman PASS cost0 `ses_d389d7cc2ffeXIejagQAeJKUMm`、hy4 PASS cost0 `ses_d389cf753ffeoZtOVU0AXb5j0a`、glm-5.3:free 40s timeout/429重試 cost0 `ses_d389ce70bffeJJQteHHzzyGPn5`。無付費工人。
+
+## 二十九、第十階段執行結果
+- **公開預覽（不同路徑，不覆蓋正式站）**：**https://shen-yang-tw.github.io/ai-template/ui-stage1/**（GitHub Actions run `52772757343` success，commit `1ab34f9`，HTTP 200；資源 room/sprite/shop/favicon 皆 200）；正式站 https://shen-yang-tw.github.io/ai-template/ 未覆蓋（root HTML 長度 24953、特徵 shop-btn=1/panorama=7/top-btn=11/酷酷窩=7 前後一致、正規化 build id 後相同、不含 ui-stage1；`evidence/stage10-official-unchanged.txt`）。交付不提供本機網址。
+- **三處修正**：①設定面板（六列）桌機與手機皆左右排列不堆疊；②任務／成品架卡（含手機 80px 收合卡）顯示可見文字標籤「今日任務」「成品架」；③底部卡片與對話框間距拉開（桌機 scene-chat 20px、shelf-chat 40px；手機 26px／90px），彼此無交集、回覆氣泡不遮擋。
+- **截圖比對**：`screenshots/stage10-deploy-compare-{desktop,mobile}.png`（左版型圖裁切／右公開站實拍）、`stage10-deploy-{desktop,mobile,settings-desktop,settings-mobile,shop-*,help-*,engineer-*}.png`。
+- **稽核**：`scripts/stage10-ui-audit.mjs` 本機 **84/84 PASS**（`evidence/stage10-ui-audit.json`）、公開站 **84/84 PASS**（`evidence/stage10-deploy-audit.json`）；typecheck root 與 ui-stage1 exit 0（`evidence/stage10-typecheck.txt`）、build exit 0（`evidence/stage10-build-local.txt`）。
+- **評分**：規格 95 PASS（`ses_d389f0218ffeqpbKaDovOy746G`）；驗收第 1 次逾時 exit124（US$0.036575366，`ses_d38965e0effeX731NfMAsMyvJN`）→ 重評 **95 PASS**（`ses_d38933a5affer6f9iIi0GU3A6d`，US$0.036008554；`evidence/stage10-acceptance-score-qwen-v2.json`，是否可交付＝是）；交付 **95 PASS**（`ses_d389031ceffeBnNI1VFQHCTqHC`，US$0.034283042；`evidence/stage10-delivery-score-qwen.json`，是否可交付＝是）。
+- **閘門與通知**：`full_factory_gate.py` PASS（`evidence/stage10-full-gate.txt`）、入口總閘門 11/11 PASS（`evidence/stage10-run-all-gates.txt`）、手機通知已實送（`evidence/stage10-notify.txt`）、完成旗標 `evidence/stage10-ui-preview.flag`、免費先用完再付費 PASS（`evidence/stage10-free-before-paid.txt`）。
+- **花費**：`evidence/stage10-cost-evidence.txt`（逐項列 Qwen 各次評分 step_finish cost、專案監督者本階段段唯讀 SQLite 查詢、工人 smoke/實作全部 cost 0；無編造）。
+
+## 三十、第十階段備份與回滾
+- 開工前備份：`/tmp/opencode/backup-stage10/src`（ui-stage1 原始碼）；基準 commit `222b6fd`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。

@@ -187,3 +187,13 @@
 - `scripts/stage9-ui-audit.mjs`：Chrome headless CDP 1440×900／390×844，72 項檢查（六按鈕數量與順序、工程師 `</>`、設定 `[data-icon="gear"]`、品牌/任務/成品架/場景/對話框、角標 0、所有必要文案、四面板精確內容與開關、聲音/重看/場景/送出/Esc 互動、無水平溢出、觸控 ≥44px、手機卡片收合 ≤72px、桌機／手機相對位置、console/HTTP/外部請求 0）；本機與公開站各 72/72 PASS（`evidence/stage9-ui-audit.json`、`stage9-deploy-audit.json`）。
 - `scripts/stage9-make-compare.py`：版型圖內層 app 裁切與實拍並排輸出 `screenshots/stage9-compare-{desktop,mobile}.png`（公開站重拍 `stage9-deploy-compare-*`）。
 - 派工：白名單三免費模型 smoke（iceman PASS/hy4 PASS/glm 40s timeout 429重試，cost0）；UI 實作工人 `opencode/iceman-free`（`ses_d38c971d8ffeZSGM1FyJr1GmCy`，cost0）；無付費工人；Qwen 規格 95 PASS／驗收 91 PASS／交付 89 FAIL→補件複評 92 PASS；花費 `evidence/stage9-cost-evidence.txt`；`full_factory_gate.py` PASS；通知 `xeBSymd80Jfa`。
+
+---
+
+## 第十階段（ui-stage1 三處 UI 修正）測試與驗收紀錄（2026-12-30）
+- 範圍：只改 `ui-stage1/src/app/page.tsx`（`task-label`／`shelf-label`）與 `globals.css`（設定面板左右排列、手機卡片可見文字標籤、桌機／手機底部間距）；正式站 app 原始碼不變。
+- 型別／建置：root 與 ui-stage1 `npx tsc --noEmit` exit 0（`evidence/stage10-typecheck.txt`）；`NEXT_PUBLIC_BASE_PATH=/ai-template/ui-stage1 npm run build` exit 0（`evidence/stage10-build-local.txt`）。
+- 稽核：`scripts/stage10-ui-audit.mjs` 本機 84/84 PASS（`evidence/stage10-ui-audit.json`）、公開站 84/84 PASS（`evidence/stage10-deploy-audit.json`）；新增檢查涵蓋設定卡 `flex-direction: row` 與左右並排幾何（6 列）、task/shelf 文字標籤 visible、scene-chat ≥16px、shelf-chat ≥24px、四組 bounding box 零交集、回覆氣泡不遮擋。
+- 公開部署：GitHub Actions run `52772757343` success，commit `1ab34f9`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage10-official-unchanged.txt`）。
+- 評分：規格 95 PASS、驗收 95 PASS（獨立工廠監督者 Qwen）；交付獨立評分 95 PASS（`evidence/stage10-delivery-score-qwen.json`）。
+- 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage10-run-all-gates.txt`、`evidence/stage10-notify.txt`）。

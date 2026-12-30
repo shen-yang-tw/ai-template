@@ -1,0 +1,9 @@
+STAGE10_UI_FIXES_DELIVERED
+時間：2026-12-30 (Asia/Taipei)
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/
+正式站（未覆蓋）：https://shen-yang-tw.github.io/ai-template/
+修正三處：設定面板左右排列不堆疊／任務與成品架卡加文字標籤／底部卡片與對話框間距拉開不遮擋
+截圖比對：screenshots/stage10-deploy-compare-{desktop,mobile}.png；stage10-deploy-settings-{desktop,mobile}.png；stage10-deploy-{desktop,mobile}.png
+工人：僅三指定免費模型；實作 opencode/iceman-free cost0；smoke iceman PASS/hy4 PASS/glm-5.3:free 40s timeout(429重試) cost0；無付費工人
+評分：規格 95 PASS／驗收第1次逾時→第2次 95 PASS／交付 95 PASS（stage10-delivery-score-qwen.json）
+閘門：preflight PASS、full_factory_gate PASS、run_all_gates 11/11 PASS、公開站稽核 84/84 PASS、通知已送 id=zwZGgOxXFT4N
