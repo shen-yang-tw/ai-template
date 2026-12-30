@@ -53,6 +53,32 @@ jobs:
           test -f out/assets/sprite.webp
           ! grep -rE 'https?://[^"'"'"' ]+\.(js|css)' out/index.html
 
+      - name: Prepare preview UI dependencies
+        working-directory: projects/kukuwow-prototype-20261230
+        run: ln -sfn ../node_modules ui-stage1/node_modules
+
+      - name: Type check preview UI (ui-stage1)
+        working-directory: projects/kukuwow-prototype-20261230/ui-stage1
+        run: npx tsc --noEmit
+
+      - name: Build preview UI (basePath /ai-template/ui-stage1)
+        working-directory: projects/kukuwow-prototype-20261230/ui-stage1
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ai-template/ui-stage1
+        run: npm run build
+
+      - name: Assemble preview UI under different path (official root untouched)
+        working-directory: projects/kukuwow-prototype-20261230
+        run: |
+          test -f ui-stage1/out/index.html
+          test -f ui-stage1/out/assets/room.webp
+          test -f ui-stage1/out/assets/sprite.webp
+          mkdir -p out/ui-stage1
+          cp -R ui-stage1/out/. out/ui-stage1/
+          test -f out/ui-stage1/index.html
+          test -f out/index.html
+          ! grep -q 'ui-stage1' out/index.html
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

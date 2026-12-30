@@ -420,3 +420,18 @@
 - 驗證：隔離 Stage2 副本 `full_factory_gate.py` PASS（`evidence/stage8-full-gate-stage2copy.txt`）；Qwen 獨立驗證 **96 PASS**（會話 `ses_d38fdc4c2ffe8Wa7lDdmG5jpUd`，US$0.001720404；`evidence/stage8-verify-score-qwen.json`，確認忠實還原且未覆蓋正式站＝是）。
 - 花費 `evidence/cost-evidence-stage8.txt`：Qwen 規格 v1–v1.4+獨立驗證 US$0.024262176；專案監督者主會話第八階段段 US$0.053136（`evidence/stage8-cost-query.txt`）＝約 US$0.077398；工人 0；無付費工人。
 - 完成旗標 `evidence/stage8-restore-preview.flag`：**STAGE8_RESTORE_PREVIEW_READY_WAITING_CONFIRM**；等使用者確認後才依 SDD §4.7 覆蓋正式站及部署；目前正式站未更動。
+
+---
+
+# 第九階段（第一階段：最上層 UI，公開獨立路徑預覽，不覆蓋正式站）— 總帳更新（2026-12-30）
+
+## 二十六、第九階段開工前硬閘門與角色
+- 開工前四項硬閘門實跑 PASS：`preflight_registry_check.py`、`supervisor_selection_check.py`、`supervisor_strength_check.py`、`supervisor_preference_check.py`（輸出 `evidence/stage9-preflight.txt`；已讀 `factory/supervisor-registry.md`；登記身分：專案監督者本會話 `ses_d38f5f5e7ffeRfoIFZdCyoKBK0`，模型 `openrouter/deepseek/deepseek-v4.1-flash-1214`，strong）。
+- 工廠監督者：`openrouter/qwen/qwen3.8-flash`（strong，付費，僅規格／驗收／交付獨立評分）；專案監督者：`openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費，本會話，規格／整合／部署／稽核）。
+- **本階段工人白名單（使用者指定）**：僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free` 三個免費模型；**不得使用付費工人或名單外模型**；付費只給兩位監督者；花費逐項附證據。
+- 隱私等級：**T1 一般／公開**（無個資、無帳號、無後端、無外部追蹤）。終端機同意沿用 `evidence/stage5-terminal-consent.txt`（前端虛擬 UI 展示，不執行真實 shell）。
+- **規格閘門評分：95 PASS**（工廠監督者 `openrouter/qwen/qwen3.8-flash` 獨立評分，會話 `ses_d38cc06e9ffeepdy2ts5K4Ek0d`，US$0.013196782；`evidence/stage9-spec-score-qwen.json`）；**可派工：是**（規格閘門通過後才派工）。
+- 規格：`SDD-STAGE9-UI.md`（v1，專案監督者撰寫）；範圍只做最上層 UI：右上六按鈕、任務卡、成品架卡、場景頁籤、對話框、商店／設定／我會什麼／工程師底部面板，照 `reference/layout-desktop2.png`／`layout-mobile2.png` 版型圖，工程師圖示 `</>`、設定齒輪。
+- 部署策略：新 UI 獨立子應用 `ui-stage1/`，公開預覽 **`https://shen-yang-tw.github.io/ai-template/ui-stage1/`**（不同路徑）；正式站 root 維持既有 Stage6 app 不被覆蓋；**交付不提供本機網址**。
+- 備份／回復：每階段 commit 並 push main，GitHub Pages 可回滾上一版 commit；正式站 app 原始碼不變更。
+- 監控／告警：`run_all_gates.py --notify` 與 `notify_phone.py` 完工手機通知，GitHub Actions 建置部署結果檢查。
