@@ -1,0 +1,54 @@
+[PASS] 1a 五場景全景 2:1 新檔皆 200 且由 Photo Sphere Viewer 載入 — [["living",200,162448],["bedroom",200,123488],["kitchen",200,112654],["bathroom",200,116928],["courtyard",200,172724]]
+[PASS] 1b 移除半透明矩形（.window-tint 不存在或 display:none）＋全場景光影層存在 — tint=absent lighting=true
+[PASS] 1c 拖曳全景 200px → yaw 改變 > 0.5rad — before=5.57 after=4.88
+[PASS] 1d 五場景全景 SHA 互異（每場景獨立辨識） — [["living","058af602f5ac60b9"],["bedroom","d24a9c74dc6f6801"],["kitchen","d9c202d204d8029b"],["bathroom","3e54e6a6ac8cd83b"],["courtyard","069f57fb71a00ec9"]]
+[PASS] 2a 客廳人物腳底落在地板線（anchor y 86–94%）＋有 contact-shadow — [{"id":"male","bottomPct":88,"shadow":true},{"id":"female","bottomPct":88,"shadow":true},{"id":"cat","bottomPct":93,"shadow":true},{"id":"dog","bottomPct":93,"shadow":true}]
+[PASS] 2b 人物與家具/盆栽物件 rect 不重疊（不踩家具圖示） — no overlap
+[PASS] 2c 家具/盆栽皆為場景物件（data-scene-object 且有陰影） — props=4
+[PASS] 2d 接觸陰影落在人物腳底附近（水平重疊、垂直距底 <18% 高度） — {"inX":true,"nearBottom":true,"bottomGap":8}
+[PASS] 3a Spine 會自動眨眼（data-blink=true 暫態，截圖 face-blink/open）
+[PASS] 3b 角色回覆時 speak 動畫啟動（data-speaking=true、嘴巴開合截圖 4 張） — {"speaking":"true","pSpeak":"true","anim":"idle","bubble":"AI 回覆：午後的茶正溫著，我在聽你說。","actorKey":"male-cardigan"}
+[PASS] 3c 角色使用第六階段 Spine 素材（512 畫布、髮色/膚色遮罩層、臉部圖層重建） — {"actorKey":"male-cardigan","hair":"black","skin":"light","canvas":true,"ready":"true","masks":4}
+[PASS] 4a 貓狗預設獨立名字（小橘 / 旺財） — {"cat":"小橘","dog":"旺財"}
+[PASS] 4b 貓狗命中區不重疊且間距 ≥ 8px — overlap=0 gap=781
+[PASS] 4c 點貓開貓卡片（獨立名字、不遮角色） — {"id":"cat","title":"🐱 小橘","overlap":0}
+[PASS] 4d 餵食貓有動畫（data-action=eat-happy、愛心粒子、卡片心情更新） — {"action":"eat-happy","hearts":true,"mood":"種類：貓 · 心情：開心撒嬌中"}
+[PASS] 4e 點狗開狗卡片（獨立名字與貓不同） — {"present":true,"id":"dog","title":"🐶 旺財"}
+[PASS] 4f 撫摸狗有動畫（data-action=purr-nuzzle、愛心粒子） — {"action":"purr-nuzzle","hearts":true}
+[PASS] 5a 盆栽為真綠葉素材（stage6/plants、layered=true） — {"exists":true,"src":"/assets/stage6/plants/scene/rose-sprout-terracotta.webp","kind":"rose","stage":"sprout","layered":"true"}
+[PASS] 5b 植物 360 卡片置中（sheet 中心與 stage 誤差 ≤2px）且載入新植物 sprite — {"dx":0,"dy":0,"loaded":true,"sheet":"plant-rose-sprout"}
+[PASS] 5d 植物 360 拖曳可改變 frame（連續 4 張截圖） — frames=2→4→7→1
+[PASS] 5c 植物卡有澆水按鈕，點擊後狀態/時間持久化 — {"before":{"card":true,"btn":true,"watered":"false"},"after":{"watered":"true","stored":"1798628836397"}}
+[PASS] 6a 自訂預覽有真實角色/寵物/植物圖並隨選項更新 — {"outfit":"hoodie","imgMale":"/assets/stage6/outfits/male-hoodie-front.webp","imgPet":"/assets/stage5/angles/cat-0.webp","imgPlant":"/assets/stage6/plants/scene/rose-bud-blue.webp"}
+[PASS] 6b 服裝/髮色/膚色套用場景真的變（actor 切到 male-hoodie、資料屬性更新） — {"outfit":"hoodie","key":"male-hoodie","hair":"blonde","skin":"tan","catName":"咪咪","dogName":"小黑","potColorSrc":"/assets/stage6/plants/scene/rose-sprout-blue.webp"}
+[PASS] 6c 貓狗名字獨立套用場景（咪咪 / 小黑）＋植物盆器樣式換素材 — {"cat":"咪咪","dog":"小黑","pot":"/assets/stage6/plants/scene/rose-sprout-blue.webp"}
+[PASS] 6d 自訂重整後保留（kw_customize_v1、場景狀態一致） — {"outfit":"hoodie","key":"male-hoodie","hair":"blonde","skin":"tan","catName":"咪咪","dogName":"小黑","stored":"hoodie"}
+[PASS] 7a 角色無 AI 金鑰時依人設產生非罐頭變化（4 次至少 3 種不同、含茶/休息人設） — uniq=4 replies=["本機示範結果：我剛泡好一壺茶，坐下來","本機示範結果：辛苦了，肩膀放鬆一點，","本機示範結果：這杯留給你，喝完我陪你","本機示範結果：累了就說出口，我幫你分"]
+[PASS] 7b 人物記憶寫入 kw_char_memory_v1 — len=10
+[PASS] 7c 一起做事有共同動作（兩個角色同時 data-together、overlay 與 bubble） — {"overlay":true,"kind":"tea","actors":["male","female"],"anims":["respond","together","sit","sit","idle"],"bubbles":["好，我們一起準備下午茶！","好，我們一起準備下午茶！"]}
+[PASS] 8a 召喚小精靈立即切換對話對象並關閉寵物卡、顯示小精靈 — {"before":"cat","target":"sprite","stageTarget":"sprite","spriteVisible":"1","dataVisible":"true","petCard":false,"bubble":"我在！想跟我說什麼？","phase":"respond"}
+[PASS] 8b 小精靈示範回覆依人設非罐頭（4 次至少 3 種不同） — uniq=4
+[PASS] 8c 小精靈隱藏一致（/sprite hide → data-visible=false、stage=0、ambient=false） — {"visible":"0","dataVisible":"false","phase":"idle","ambient":"false"}
+[PASS] 8d 再次召喚恢復顯示且對象=sprite — {"visible":"1","dataVisible":"true","target":"sprite"}
+[PASS] 9a 夜間整場景一致光影（全景 canvas 與 actors layer 同濾鏡、period=night） — {"day":"none","night":"brightness(0.72) saturate(0.86) contrast(1.04) hue-rotate(-12deg)","actors":"brightness(0.72) saturate(0.86) contrast(1.04) hue-rotate(-12deg)"}
+[PASS] 9b 夜間無半透明矩形（.window-tint 不存在）且全屏漸層光影啟用 — {"tint":"absent","bg":"radial-gradient(circle at 86% 36%, rgba(255, 212, 138, 0.34)"}
+[PASS] 10a 桌面狀態膠囊不溢出/不截斷且在視窗內 — {"left":580.8828125,"right":859.1171875,"top":102,"bottom":134,"vw":1440,"vh":900,"scrollW":276,"clientW":276,"textOverflow":"clip"}
+[PASS] 10b 圖層統一：modal z-index ≥120 > HUD ≤60，開啟時固定按鈕不可點 — {"modal":120,"topbar":40,"overlay":"true","topPE":"none"}
+[PASS] 11a 商店官方商品皆有縮圖（naturalWidth>0）與價格標籤 — {"cards":3,"imgs":[360,360,360],"prices":[{"id":"shop-price-official-home-pack","price":"120","text":"💰 120 貝殼幣"},{"id":"shop-price-official-voice-pack","price":"80","text":"💰 80 貝殼幣"},{"id":"shop-price-official-garden-pack","price":"100","text":"💰 100 貝殼幣"}]}
+[PASS] 11b 商店面向使用者文字無工程術語（read:own/scope/skeleton/成品包…） — clean
+[PASS] 11c 商店使用者區無工程術語（白話安全說明） — clean
+[PASS] 12 首頁/場景 英文模式無殘留中文 — clean
+[PASS] 12 浴室提示 英文模式無殘留中文 — clean
+[PASS] 12 寵物卡 英文模式無殘留中文 — clean
+[PASS] 12 我會什麼面板 英文模式無殘留中文 — clean
+[PASS] 12 自訂面板 英文模式無殘留中文 — clean
+[PASS] 12 商店官方 英文模式無殘留中文 — clean
+[PASS] 12 商店使用者 英文模式無殘留中文 — clean
+[PASS] 12 人物互動卡 英文模式無殘留中文 — clean
+[PASS] 10c 手機 320/360/390/430 狀態膠囊皆不溢出/不截斷且在視窗內 — [{"w":320,"left":8,"right":248,"sw":238,"cw":238},{"w":360,"left":8,"right":248,"sw":238,"cw":238},{"w":390,"left":8,"right":254,"sw":244,"cw":244},{"w":430,"left":8,"right":254,"sw":244,"cw":244}]
+[PASS] 2e 手機五場景：人物在視窗內、無水平溢出、浴室顯示提示、浴室無人 — [{"scene":"living","actors":4,"hint":"","overflow":false},{"scene":"bedroom","actors":4,"hint":"","overflow":false},{"scene":"kitchen","actors":2,"hint":"","overflow":false},{"scene":"bathroom","actors":0,"hint":"🛁 浴室裡現在沒有","overflow":false},{"scene":"courtyard","actors":4,"hint":"","overflow":false}]
+[PASS] 10d 手機人物互動卡不遮角色（rect 交集=0） — {"ov":0,"cardCount":1,"cardRect":{"t":176,"b":446},"actorsTop":523}
+[PASS] 10e 手機寵物卡在視窗內且不遮角色 — {"ok":true,"id":"dog","right":222,"bottom":345,"ov":0,"vw":390,"vh":844}
+[PASS] 無 console/頁面例外與非 mock HTTP 錯誤 — {"consoleErrors":[],"httpErrors":[]}
+
+OVERALL: PASS (52/52)

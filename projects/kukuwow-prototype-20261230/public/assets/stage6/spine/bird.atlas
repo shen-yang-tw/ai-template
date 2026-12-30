@@ -1,0 +1,82 @@
+bird.png
+size: 1024, 355
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+head
+  rotate: false
+  xy: 0, 0
+  size: 385, 253
+  orig: 385, 253
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 385, 0
+  size: 321, 230
+  orig: 321, 230
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 706, 0
+  size: 104, 184
+  orig: 104, 184
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 810, 0
+  size: 105, 184
+  orig: 105, 184
+  offset: 0, 0
+  index: -1
+leg-l
+  rotate: false
+  xy: 0, 253
+  size: 136, 102
+  orig: 136, 102
+  offset: 0, 0
+  index: -1
+leg-r
+  rotate: false
+  xy: 136, 253
+  size: 136, 102
+  orig: 136, 102
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 272, 253
+  size: 215, 74
+  orig: 215, 74
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 487, 253
+  size: 95, 42
+  orig: 95, 42
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 582, 253
+  size: 95, 42
+  orig: 95, 42
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 677, 253
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 678, 253
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1

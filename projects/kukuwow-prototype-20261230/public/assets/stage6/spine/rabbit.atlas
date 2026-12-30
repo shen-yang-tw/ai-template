@@ -1,0 +1,82 @@
+rabbit.png
+size: 1024, 286
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+head
+  rotate: false
+  xy: 0, 0
+  size: 278, 253
+  orig: 278, 253
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 278, 0
+  size: 232, 230
+  orig: 232, 230
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 510, 0
+  size: 75, 184
+  orig: 75, 184
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 585, 0
+  size: 76, 184
+  orig: 76, 184
+  offset: 0, 0
+  index: -1
+leg-l
+  rotate: false
+  xy: 661, 0
+  size: 98, 102
+  orig: 98, 102
+  offset: 0, 0
+  index: -1
+leg-r
+  rotate: false
+  xy: 759, 0
+  size: 98, 102
+  orig: 98, 102
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 857, 0
+  size: 163, 64
+  orig: 163, 64
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 0, 253
+  size: 60, 33
+  orig: 60, 33
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 60, 253
+  size: 60, 33
+  orig: 60, 33
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 120, 253
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 121, 253
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1

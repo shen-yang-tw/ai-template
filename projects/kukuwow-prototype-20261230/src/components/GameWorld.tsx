@@ -31,6 +31,7 @@ import {
   writeWorldState,
 } from '@/lib/world';
 import type { ObjectState, WorldObjDef, WorldState } from '@/lib/world';
+import { HAIR_COLORS, PET_SPECIES, SKIN_TONES, petDisplayName } from '@/lib/customize';
 import type { Customization } from '@/lib/customize';
 import type { GrowthState } from '@/lib/growth';
 import PanoramaScene from '@/components/PanoramaScene';
@@ -49,7 +50,7 @@ interface Props {
   homeStyle: 'default' | 'night' | 'festival';
   activeTarget: GameTarget;
   bubbles: { male: string; female: string; cat: string; dog: string };
-  outfit: 'cardigan' | 'tee' | 'stripe';
+  outfit: 'cardigan' | 'tee' | 'stripe' | 'hoodie' | 'dress';
   customize?: Customization;
   growth?: GrowthState;
   voiceSpeaking?: string | null;
@@ -62,45 +63,45 @@ interface Props {
   onLog: (key: string) => void;
   onToast: (msg: string) => void;
   gardenDayOverride: number | null;
+  togetherAction?: { kind: 'tea' | 'read' | 'music' | 'play' | 'tidy'; seq: number; target: GameTarget } | null;
 }
 
 interface Anchor { x: number; y: number; size: number; pose: 'sit' | 'stand' | 'walk' }
 const ACTOR_ANCHORS: Record<SceneId, { male?: Anchor; female?: Anchor; cat?: Anchor; dog?: Anchor; pot?: Anchor }> = {
   living: {
-    male: { x: 46, y: 76, size: 27, pose: 'sit' },
-    female: { x: 59, y: 76, size: 26, pose: 'sit' },
-    cat: { x: 13, y: 88, size: 8, pose: 'sit' },
-    dog: { x: 88, y: 88, size: 8, pose: 'sit' },
-    pot: { x: 10, y: 83, size: 12, pose: 'stand' },
+    male: { x: 43, y: 88, size: 26, pose: 'stand' },
+    female: { x: 58, y: 88, size: 25, pose: 'stand' },
+    cat: { x: 22, y: 93, size: 8, pose: 'sit' },
+    dog: { x: 80, y: 93, size: 8, pose: 'sit' },
+    pot: { x: 6, y: 80, size: 11, pose: 'stand' },
   },
   bedroom: {
-    male: { x: 26, y: 88, size: 22, pose: 'stand' },
-    female: { x: 72, y: 88, size: 21, pose: 'stand' },
-    cat: { x: 88, y: 88, size: 8, pose: 'sit' },
-    dog: { x: 12, y: 90, size: 8, pose: 'stand' },
-    pot: { x: 8, y: 82, size: 11, pose: 'stand' },
+    male: { x: 42, y: 88, size: 25, pose: 'stand' },
+    female: { x: 58, y: 88, size: 24, pose: 'stand' },
+    cat: { x: 25, y: 93, size: 8, pose: 'sit' },
+    dog: { x: 80, y: 93, size: 8, pose: 'stand' },
+    pot: { x: 6, y: 80, size: 11, pose: 'stand' },
   },
   kitchen: {
-    male: { x: 32, y: 88, size: 26, pose: 'stand' },
-    female: { x: 68, y: 88, size: 25, pose: 'stand' },
-    pot: { x: 8, y: 83, size: 10, pose: 'stand' },
+    male: { x: 42, y: 88, size: 25, pose: 'stand' },
+    female: { x: 58, y: 88, size: 24, pose: 'stand' },
+    pot: { x: 6, y: 80, size: 11, pose: 'stand' },
   },
   bathroom: {
-    pot: { x: 14, y: 83, size: 11, pose: 'stand' },
+    pot: { x: 6, y: 80, size: 11, pose: 'stand' },
   },
   courtyard: {
-    male: { x: 30, y: 84, size: 19, pose: 'walk' },
-    female: { x: 66, y: 84, size: 18, pose: 'walk' },
-    cat: { x: 18, y: 90, size: 7, pose: 'walk' },
-    dog: { x: 82, y: 90, size: 7, pose: 'walk' },
-    pot: { x: 10, y: 83, size: 10, pose: 'stand' },
+    male: { x: 20, y: 87, size: 21, pose: 'walk' },
+    female: { x: 81, y: 87, size: 20, pose: 'walk' },
+    cat: { x: 11, y: 93, size: 8, pose: 'walk' },
+    dog: { x: 90, y: 93, size: 8, pose: 'walk' },
+    pot: { x: 5, y: 84, size: 10, pose: 'stand' },
   },
 };
 
 function housePlantStage(days: number): PlantStage {
-  if (days <= 1) return 'seed';
-  if (days <= 3) return 'sprout';
-  if (days <= 6) return 'bud';
+  if (days <= 1) return 'sprout';
+  if (days <= 3) return 'bud';
   return 'bloom';
 }
 
@@ -132,7 +133,7 @@ function Turtle({ startled }: { startled: boolean }) {
 
 export default function GameWorld({
   lang, period, nowMs, daysTogether, profileName, homeStyle, activeTarget, bubbles, outfit, customize, growth, voiceSpeaking,
-  onCharacterClick, onPetClick, onPetFeed, onPetPet, onAffinityPlus, onAudioEvent, onLog, onToast, gardenDayOverride,
+  onCharacterClick, onPetClick, onPetFeed, onPetPet, onAffinityPlus, onAudioEvent, onLog, onToast, gardenDayOverride, togetherAction,
 }: Props) {
   const t = useCallback((key: string, vars?: Record<string, string>) => translate(lang, key, vars), [lang]);
   const [scene, setScene] = useState<SceneId>('living');
@@ -143,6 +144,9 @@ export default function GameWorld({
   const [petAction, setPetAction] = useState<Record<string, string>>({});
   const [plants, setPlants] = useState<(GardenPlot | null)[]>([null, null, null]);
   const [seedPlotId, setSeedPlotId] = useState<number | null>(null);
+  const [petCard, setPetCard] = useState<'cat' | 'dog' | null>(null);
+  const [houseWateredAt, setHouseWateredAt] = useState<number | null>(null);
+  const [waterPulse, setWaterPulse] = useState(0);
   const [spinner, setSpinner] = useState<{
     sheetId: string; objectId: string; title: string; plotId: number | null; housePlant: boolean; stage?: PlantStage; kind?: SeedKind;
   } | null>(null);
@@ -157,12 +161,14 @@ export default function GameWorld({
   const suppressClickRef = useRef(0);
   const charTimerRef = useRef<number | null>(null);
   const petTimerRef = useRef<number | null>(null);
+  const petTimersRef = useRef<Record<string, number | null>>({ cat: null, dog: null });
   const pondTimerRef = useRef<number | null>(null);
   const pavilionTimerRef = useRef<number | null>(null);
   const festivalTimerRef = useRef<number | null>(null);
 
   const switchScene = useCallback((id: SceneId) => {
     setScene(id);
+    setPetCard(null);
     writeString(KEYS.scene, id);
     setSpinner(null);
     setSeedPlotId(null);
@@ -192,11 +198,15 @@ export default function GameWorld({
       writeJSON(KEYS.garden, init);
     }
     setWorldState(readWorldState());
+    const hw = readJSON<number | null>('kw_house_water_v1', null);
+    if (typeof hw === 'number' && Number.isFinite(hw)) setHouseWateredAt(hw);
     const onSetScene = (ev: Event) => {
       const detail = (ev as CustomEvent<string>).detail;
       if (isSceneId(detail)) switchScene(detail);
     };
     window.addEventListener('kw-set-scene', onSetScene as EventListener);
+    const onClosePetCard = () => setPetCard(null);
+    window.addEventListener('kw-close-pet-card', onClosePetCard);
     const onDataCleared = () => {
       setPlants([null, null, null]);
       setScene('living');
@@ -210,6 +220,7 @@ export default function GameWorld({
     window.addEventListener('kw-data-cleared', onDataCleared);
     return () => {
       window.removeEventListener('kw-set-scene', onSetScene as EventListener);
+      window.removeEventListener('kw-close-pet-card', onClosePetCard);
       window.removeEventListener('kw-data-cleared', onDataCleared);
     };
   }, [switchScene]);
@@ -218,6 +229,7 @@ export default function GameWorld({
     [charTimerRef, petTimerRef, pondTimerRef, pavilionTimerRef, festivalTimerRef, longPressRef].forEach((r) => {
       if (r.current !== null) window.clearTimeout(r.current);
     });
+    Object.values(petTimersRef.current).forEach((id) => { if (id !== null) window.clearTimeout(id); });
   }, []);
 
   const festival: FestivalInfo = useMemo(() => {
@@ -238,9 +250,13 @@ export default function GameWorld({
   const maleName = profileName.trim() || t('characterMaleName');
   const femaleName = t('characterFemaleName');
   const petSpecies = customize?.pet.species || 'cat';
-  const rawPetName = customize?.pet.name || t('petCatName');
-  const petName = lang === 'en' && rawPetName === '小橘' ? 'Mikan' : rawPetName;
-  const activePetLabel = petName || (petSpecies === 'dog' ? t('petDogName') : t('petCatName'));
+  const catName = petDisplayName(customize, 'cat', lang);
+  const dogName = petDisplayName(customize, 'dog', lang);
+  const petNameFor = (id: 'cat' | 'dog') => (id === 'cat' ? catName : dogName);
+  const petSpeciesLabel = (() => {
+    const sp = PET_SPECIES.find((x) => x.id === (petCard === 'dog' ? 'dog' : petSpecies));
+    return sp ? (lang === 'zh' ? sp.zh : sp.en) : (lang === 'zh' ? '貓' : 'Cat');
+  })();
 
   const updateObject = useCallback((sceneId: SceneId, id: string, patch: Partial<ObjectState>) => {
     const latest = readWorldState();
@@ -291,7 +307,18 @@ export default function GameWorld({
     onToast(t('wateredToast'));
     onAudioEvent('splash');
     onLog('recordPlantCard');
+    setWaterPulse((n) => n + 1);
   }, [onAudioEvent, onLog, onToast, plants]);
+
+  const handleWaterHouse = useCallback(() => {
+    const nowTs = Date.now();
+    setHouseWateredAt(nowTs);
+    writeJSON('kw_house_water_v1', nowTs);
+    onToast(t('wateredToast'));
+    onAudioEvent('splash');
+    onLog('recordPlantCard');
+    setWaterPulse((n) => n + 1);
+  }, [onAudioEvent, onLog, onToast, t]);
 
   const pondAction = useCallback((action: 'throw' | 'feed') => {
     const msg = t(action === 'throw' ? 'pondThrowMsg' : 'pondFeedMsg');
@@ -320,8 +347,9 @@ export default function GameWorld({
 
   const petReact = useCallback((id: 'cat' | 'dog', action: string, sound: string) => {
     setPetAction((prev) => ({ ...prev, [id]: action }));
-    if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
-    petTimerRef.current = window.setTimeout(() => setPetAction((prev) => ({ ...prev, [id]: '' })), 1800);
+    const prev = petTimersRef.current[id];
+    if (prev !== null && prev !== undefined) window.clearTimeout(prev);
+    petTimersRef.current[id] = window.setTimeout(() => setPetAction((prev) => ({ ...prev, [id]: '' })), 2200);
     onAudioEvent(sound);
   }, [onAudioEvent]);
 
@@ -396,11 +424,11 @@ export default function GameWorld({
       const st = housePlantStage(daysTogether);
       return {
         title: t('plantCardHouseTitle'), kind: t('housePlantKind'), stage: t(stageKey(st)), days: daysTogether,
-        next: getDaysToNextStage(daysTogether), wateredAt: null as number | null, plotId: null as number | null,
+        next: getDaysToNextStage(daysTogether), wateredAt: houseWateredAt as number | null, plotId: null as number | null,
       };
     }
     return null;
-  }, [daysTogether, gardenDayOverride, now, plants, spinner, t]);
+  }, [daysTogether, gardenDayOverride, houseWateredAt, now, plants, spinner, t]);
 
   const sceneIdx = SCENE_IDS.indexOf(scene);
   const prevScene = SCENE_IDS[(sceneIdx - 1 + SCENE_IDS.length) % SCENE_IDS.length];
@@ -409,6 +437,13 @@ export default function GameWorld({
   // 依場景分層（視差不同速度）；Plx 係數：家具 0.35、人物動物 0.8、前景盆栽 1.3
   const yaw = panoYaw;
 
+  const outfits = ['cardigan', 'tee', 'stripe', 'hoodie', 'dress'];
+  const outfitKey = outfits.includes(customize?.character.outfit || '') ? (customize?.character.outfit as string) : (outfits.includes(outfit) ? outfit : 'cardigan');
+  const hairHex = HAIR_COLORS.find((c) => c.id === customize?.character.hairColor)?.hex || '#1f1f24';
+  const skinHex = SKIN_TONES.find((c) => c.id === customize?.character.skinTone)?.hex || '#f1cfb4';
+  const potFilterMap: Record<string, string> = { terracotta: 'none', ceramic: 'hue-rotate(160deg) saturate(0.75)', wood: 'sepia(0.45) saturate(0.85)', white: 'grayscale(0.75) brightness(1.25)', blue: 'hue-rotate(195deg) saturate(1.1)' };
+  const potFilter = potFilterMap[customize?.plant.potStyle || 'terracotta'] || 'none';
+
   const renderObject = (d: WorldObjDef) => {
     const anchor = ACTOR_ANCHORS[scene][d.id as 'male' | 'female' | 'cat' | 'dog' | 'pot'];
     const st = anchor ? { ...getObjectState(worldState, scene, d), x: anchor.x, y: anchor.y } : getObjectState(worldState, scene, d);
@@ -416,32 +451,35 @@ export default function GameWorld({
     const isPet = d.type === 'pet';
     const isPot = d.type === 'plant';
     const isGardenPot = d.id.startsWith('pot-garden');
-    const label = isChar ? (d.id === 'male' ? maleName : femaleName) : isPet ? activePetLabel : isPot ? t(d.labelKey) : t(d.labelKey);
-    const speaking = Boolean(voiceSpeaking && (voiceSpeaking === d.id || (isPet && d.id === 'cat' && voiceSpeaking === 'pet'))) || (isChar && (respondId === d.id || Boolean(bubbles[d.id as 'male' | 'female']) || activeTarget === d.id && false));
+    const isSprite = d.type === 'sprite';
+    if (isSprite) return null;
+    const petId = d.id as 'cat' | 'dog';
+    const label = isChar ? (d.id === 'male' ? maleName : femaleName) : isPet ? petNameFor(petId) : t(d.labelKey);
+    const tgt = togetherAction?.target;
+    const isTogether = Boolean(togetherAction && ((isChar && (tgt === 'male' || tgt === 'female')) || (isPet && tgt === d.id)));
+    const speaking = Boolean(voiceSpeaking && (voiceSpeaking === d.id || (isPet && d.id === 'cat' && voiceSpeaking === 'pet'))) || (isChar && respondId === d.id) || isTogether;
     const poseBase: 'sit' | 'stand' | 'walk' = anchor?.pose || 'stand';
     const anim: ActorAnim = isChar
-      ? respondId === d.id ? 'respond' : poseBase === 'sit' ? 'sit' : poseBase === 'walk' ? 'walk' : 'idle'
+      ? respondId === d.id ? 'respond' : isTogether ? 'together' : poseBase === 'walk' ? 'walk' : poseBase === 'sit' ? 'sit' : 'idle'
       : isPet
-        ? poseBase === 'sit' ? 'sit' : poseBase === 'walk' ? 'walk' : 'idle'
+        ? isTogether || Boolean(petAction[d.id]) ? 'respond' : poseBase === 'sit' ? 'sit' : poseBase === 'walk' ? 'walk' : 'idle'
         : 'idle';
     const actorSpecies = isPet ? (d.id === 'cat' ? petSpecies : 'dog') : d.id;
+    const actorKey = isChar ? `${d.id}-${outfitKey}` : actorSpecies;
     const sizePct = anchor?.size || d.size;
     const growthScale = isChar ? (growth?.heightFactor || 1) : 1;
     const bodyTypeFactor = isChar && customize ? (customize.character.bodyType === 'tall' ? 1.06 : customize.character.bodyType === 'petite' ? 0.92 : 1) : 1;
-    const hueFor = (() => {
-      if (!isChar || !customize) return 0;
-      const map: Record<string, number> = { black: 0, brown: 305, blonde: 40, red: 340, gray: 0 };
-      return map[customize.character.hairColor] || 0;
-    })();
-    const isSprite = d.type === 'sprite';
-    if (isSprite) return null;
+    const plantIdx = isGardenPot ? Number(d.id.split('-').pop()) : -1;
+    const plot = isGardenPot ? plants[plantIdx] : null;
+    const plantKind = isGardenPot ? (plot ? plot.kind : 'empty') : (customize?.plant.species || 'rose');
+    const plantStage: PlantStage = isGardenPot ? (plot ? stageForPlotLive(plantIdx) : 'seed') : housePlantStage(daysTogether);
+    const plantSheetId = isGardenPot ? (plot ? `plant-${plot.kind}-${plantStage}` : 'plant-empty') : `plant-${plantKind}-${plantStage}`;
 
     const spinnerOpen = () => {
       if (isGardenPot) {
-        const idx = Number(d.id.split('-').pop());
-        openSpinner({ sheetId: `pot-${stageForPlotLive(idx)}`, objectId: d.id, title: `${label} · ${t('potViewerTitle')}`, plotId: idx });
+        openSpinner({ sheetId: plantSheetId, objectId: d.id, title: `${t(d.labelKey)} · ${t('potViewerTitle')}`, plotId: plantIdx });
       } else if (isPot) {
-        openSpinner({ sheetId: `pot-${housePlantStage(daysTogether)}`, objectId: d.id, title: `${label} · ${t('potViewerTitle')}`, housePlant: true });
+        openSpinner({ sheetId: plantSheetId, objectId: d.id, title: `${label} · ${t('potViewerTitle')}`, housePlant: true });
       } else if (isChar || isPet) {
         openSpinner({ sheetId: actorSpecies, objectId: d.id, title: `${label} · ${t('objectViewerTitle', { name: label })}` });
       } else {
@@ -453,11 +491,13 @@ export default function GameWorld({
       key: d.id,
       className: `world-object ${isChar ? `actor-obj char-${d.id}` : isPet ? `actor-obj pet-${d.id}` : isPot ? `pot-object ${isGardenPot ? 'is-garden-pot' : 'is-house-pot'}` : `furniture-object object-${d.id}`}${activeTarget === d.id ? ' is-selected' : ''}`,
       'data-world-object': 'true',
+      'data-scene-object': 'true',
       'data-testid': isChar || isPet ? `${isChar ? 'character' : 'pet'}-${d.id}` : d.id === 'pot-house' ? 'pot-house' : isGardenPot ? d.id : isPot ? `pot-${d.id}` : `object-${d.id}`,
       'data-object-id': d.id,
       'data-object-type': d.type,
       'data-species': isPet ? actorSpecies : undefined,
       'data-outfit': isChar ? (customize?.character.outfit || outfit) : undefined,
+      'data-actor-key': isChar || isPet ? actorKey : undefined,
       'data-hair-style': isChar ? customize?.character.hairStyle : undefined,
       'data-hair-color': isChar ? customize?.character.hairColor : undefined,
       'data-skin-tone': isChar ? customize?.character.skinTone : undefined,
@@ -467,11 +507,14 @@ export default function GameWorld({
       'data-age-stage': isChar ? growth?.humanStage : undefined,
       'data-age-years': isChar && growth ? growth.ageYears.toFixed(1) : undefined,
       'data-growth-stage': isPet && growth ? growth.petStage : undefined,
-      'data-anchor': isChar || isPet ? `${anchor?.x},${anchor?.y}` : undefined,
-      'data-stage': isPot ? (isGardenPot ? stageForPlotLive(Number(d.id.split('-').pop())) : housePlantStage(daysTogether)) : undefined,
-      'data-kind': isGardenPot ? plants[Number(d.id.split('-').pop())]?.kind || '' : undefined,
+      'data-anchor': `${st.x},${st.y}`,
+      'data-stage': isPot ? plantStage : undefined,
+      'data-kind': isGardenPot ? (plot?.kind || 'empty') : (isPot ? plantKind : undefined),
+      'data-plant-kind': isPot ? plantKind : undefined,
+      'data-plant-layered': isPot ? 'true' : undefined,
       'data-pot-style': isPot ? customize?.plant.potStyle : undefined,
       'data-plant-species': isPot ? customize?.plant.species : undefined,
+      'data-watered': isPot && !isGardenPot ? (houseWateredAt ? 'true' : 'false') : undefined,
       style: { left: `${st.x}%`, top: `${st.y}%`, height: `${sizePct}%` } as React.CSSProperties,
       onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
         onObjPointerDown(e, d, st);
@@ -489,13 +532,13 @@ export default function GameWorld({
         if (Date.now() < suppressClickRef.current) return;
         e.stopPropagation();
         if (isChar) {
+          setPetCard(null);
           triggerRespond(d.id);
           onCharacterClick(d.id as 'male' | 'female');
         } else if (isPet) {
           const id = d.id as 'cat' | 'dog';
-          if (petTimerRef.current !== null) window.clearTimeout(petTimerRef.current);
-          petTimerRef.current = window.setTimeout(() => setPetAction((prev) => ({ ...prev, [id]: '' })), 1800);
-          setPetAction((prev) => ({ ...prev, [id]: 'tail-wag-head-up' }));
+          setPetCard(id);
+          petReact(id, 'tail-wag-head-up', id === 'cat' ? 'meow' : 'bark');
           onPetClick(id);
         } else if (isPot) {
           spinnerOpen();
@@ -506,53 +549,61 @@ export default function GameWorld({
     };
 
     if (isChar || isPet) {
-      const testid = isChar || isPet ? `${isChar ? 'character' : 'pet'}-${d.id}` : d.id;
       return (
-        <div {...shared} data-state={isChar ? (respondId === d.id ? 'responding' : 'idle') : petAction[d.id] || 'idle'} data-action={isPet ? petAction[d.id] || '' : undefined}>
+        <div {...shared} data-state={isChar ? (respondId === d.id ? 'responding' : 'idle') : petAction[d.id] || 'idle'} data-action={isPet ? petAction[d.id] || '' : undefined} data-together={isTogether ? 'true' : undefined} data-speaking={speaking ? 'true' : 'false'}>
           <span className="contact-shadow char-shadow" data-shadow="true" aria-hidden="true" />
           <div
             className="actor-canvas-wrap"
             style={{
               transform: `scaleY(${(growthScale * bodyTypeFactor).toFixed(3)})`,
-              filter: `${hueFor ? `hue-rotate(${hueFor}deg) saturate(1.05)` : ''}${growth && growth.hairGrey > 0 ? ` grayscale(${Math.min(0.75, growth.hairGrey).toFixed(2)})` : ''}` || undefined,
+              filter: growth && growth.hairGrey > 0 ? `grayscale(${Math.min(0.75, growth.hairGrey).toFixed(2)})` : undefined,
             }}
           >
-            <PixiSpineActor actor={actorSpecies} anim={anim} speaking={speaking} />
+            <PixiSpineActor actor={actorKey} anim={anim} speaking={speaking} />
+            {isChar && (
+              <>
+                <span className="actor-mask actor-hair-tint" aria-hidden="true" style={{ backgroundColor: hairHex, WebkitMaskImage: `url(${base}/assets/stage6/spine/${actorKey}.hairmask.png)`, maskImage: `url(${base}/assets/stage6/spine/${actorKey}.hairmask.png)` }} />
+                <span className="actor-mask actor-skin-tint" aria-hidden="true" style={{ backgroundColor: skinHex, WebkitMaskImage: `url(${base}/assets/stage6/spine/${actorKey}.skinmask.png)`, maskImage: `url(${base}/assets/stage6/spine/${actorKey}.skinmask.png)` }} />
+              </>
+            )}
           </div>
-          <span className="char-name-tag">
-            {isChar ? (d.id === 'male' ? maleName : femaleName) : activePetLabel}
+          <span className="char-name-tag" data-testid={`name-${d.id}`}>
+            {label}
             {isChar && growth ? ` · ${growth.ageYears.toFixed(0)}` : ''}
           </span>
+          {isPet && petAction[d.id] && (
+            <span className="pet-hearts" data-testid={`pet-hearts-${d.id}`} aria-hidden="true"><i>💛</i><i>✨</i><i>💛</i></span>
+          )}
           {isChar && (
             <span className="sr-only" data-testid={`actor-mouth-${d.id}`} data-speaking={speaking ? 'true' : 'false'}>{speaking ? 'open' : 'closed'}</span>
           )}
-          {isPet && (
-            <div className="pet-actions">
-              <button type="button" className="chip-btn pet-action-btn" data-testid={`pet-feed-btn-${d.id}`} onClick={(e) => { e.stopPropagation(); petReact(d.id as 'cat' | 'dog', 'eat-happy', d.id === 'cat' ? 'meow' : 'bark'); onPetFeed?.(d.id as 'cat' | 'dog'); }}>🍖</button>
-              <button type="button" className="chip-btn pet-action-btn" data-testid={`pet-pet-btn-${d.id}`} onClick={(e) => { e.stopPropagation(); petReact(d.id as 'cat' | 'dog', 'purr-nuzzle', d.id === 'cat' ? 'meow' : 'bark'); onPetPet?.(d.id as 'cat' | 'dog'); }}>🤚</button>
-            </div>
-          )}
-          {testid && null}
         </div>
       );
     }
 
-    // 家具 / 盆栽圖層（保留既有圖像，可拖曳、長按/雙擊 360 sprite sheet）
+    const potStyleKey = customize?.plant.potStyle || 'terracotta';
     const imgSrc = isPot
-      ? `${base}/${objectAssetPath(d, { angle: st.angle, stage: isGardenPot ? stageForPlotLive(Number(d.id.split('-').pop())) : housePlantStage(daysTogether) })}`
+      ? (isGardenPot && !plot ? `${base}/assets/stage6/plants/empty-seed-0.webp` : `${base}/assets/stage6/plants/scene/${plantKind}-${plantStage}-${potStyleKey}.webp`)
       : `${base}/${objectAssetPath(d, { angle: st.angle })}`;
     return (
-      <div {...shared}>
+      <div {...shared} data-watered={isPot && !isGardenPot ? (houseWateredAt ? 'true' : 'false') : undefined} data-watering={waterPulse > 0 && isPot && !isGardenPot ? 'true' : undefined}>
         <span className="contact-shadow" data-shadow="true" aria-hidden="true" />
-        <span className="object-img-wrap">
+        <span className={`object-img-wrap${isPot ? ` pot-plant-wrap${isGardenPot && !plot ? ' is-empty-pot' : ''}` : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imgSrc} alt="" draggable={false} />
-          {isGardenPot && plants[Number(d.id.split('-').pop())] && (
+          <img src={imgSrc} alt="" draggable={false} style={undefined} />
+          {isGardenPot && plot && (
             <span className="garden-pot-label">
-              {t(kindKey(plants[Number(d.id.split('-').pop())]!.kind))}・{t(stageKey(stageForPlotLive(Number(d.id.split('-').pop()))))}
+              {t(kindKey(plot.kind))}・{t(stageKey(plantStage))}
             </span>
           )}
+          {isPot && !isGardenPot && houseWateredAt && waterPulse > 0 && (
+            <span key={waterPulse} className="water-drops" data-testid="water-drops" aria-hidden="true"><i>💧</i><i>💧</i></span>
+          )}
         </span>
+        {isPot && <span className="sr-only" data-testid={`plant-green-${d.id}`}>{plantKind}-{plantStage}</span>}
+        {isChar && (
+          <span className="sr-only" data-testid={`actor-mouth-${d.id}`} data-speaking={speaking ? 'true' : 'false'}>{speaking ? 'open' : 'closed'}</span>
+        )}
       </div>
     );
   };
@@ -577,7 +628,7 @@ export default function GameWorld({
       <div className="scene-viewport" data-testid="scene-viewport">
         <PanoramaScene scene={scene} onYawChange={setPanoYaw} />
       </div>
-      <div className="window-tint" aria-hidden="true" />
+      <div className="scene-lighting" aria-hidden="true" />
       <div className="lamp-glow" aria-hidden="true" />
       <div className="style-overlay" aria-hidden="true" />
       <div className="festival-lights" aria-hidden="true">
@@ -590,6 +641,20 @@ export default function GameWorld({
       {sculptLayer((d) => d.type === 'furniture', 0.35, 'layer-furniture')}
       {sculptLayer((d) => d.type === 'character' || d.type === 'pet', 0.8, 'layer-actors')}
       {sculptLayer((d) => d.type === 'plant', 1.3, 'layer-foreground')}
+
+      {scene === 'bathroom' && (
+        <div className="scene-hint bathroom-hint" data-testid="bathroom-empty-hint" role="status">
+          <span aria-hidden="true">🛁</span> {t('bathroomEmptyHint')}
+        </div>
+      )}
+      {togetherAction && (
+        <div className={`together-overlay together-${togetherAction.kind}`} data-testid="together-overlay" data-kind={togetherAction.kind} data-target={togetherAction.target} role="status">
+          <span className="together-emoji" aria-hidden="true">
+            {togetherAction.kind === 'tea' ? '🍵 ☕ 💛' : togetherAction.kind === 'read' ? '📖 ✨' : togetherAction.kind === 'music' ? '🎵 🎶' : togetherAction.kind === 'play' ? '🎾 💛' : '🧹 ✨'}
+          </span>
+          <span className="together-label">{t(togetherAction.kind === 'tea' ? 'togetherTeaLabel' : togetherAction.kind === 'read' ? 'togetherReadLabel' : togetherAction.kind === 'music' ? 'togetherMusicLabel' : togetherAction.kind === 'play' ? 'togetherPlayLabel' : 'togetherTidyLabel')}</span>
+        </div>
+      )}
 
       <nav className="scene-rail" data-testid="scene-rail" aria-label={t('sceneRailLabel')}>
         <button type="button" className="scene-arrow" data-testid="scene-prev" aria-label={t('scenePrev')} onClick={() => switchScene(prevScene)}>‹</button>
@@ -636,6 +701,20 @@ export default function GameWorld({
         </section>
       )}
 
+      {petCard && (
+        <section className={`pet-card pet-card-${petCard}`} data-testid="pet-card" data-pet-id={petCard} role="dialog" aria-label={petNameFor(petCard)}>
+          <div className="pet-card-head">
+            <span className="pet-card-title">{petCard === 'cat' ? '🐱' : '🐶'} {petNameFor(petCard)}</span>
+            <button type="button" className="icon-close" data-testid="pet-card-close" aria-label={t('genericClose')} onClick={() => setPetCard(null)}>✕</button>
+          </div>
+          <div className="pet-card-meta">{t('petCardSpecies')}：{petSpeciesLabel} · {t('petCardMood')}：{petAction[petCard] ? t('petCardHappy') : t('petCardCalm')}</div>
+          <p className="pet-card-text">{petCard === 'cat' ? t('petCardCatLine', { name: petNameFor('cat') }) : t('petCardDogLine', { name: petNameFor('dog') })}</p>
+          <div className="pet-card-actions">
+            <button type="button" className="chip-btn chip-primary" data-testid={`pet-feed-btn-${petCard}`} onClick={(e) => { e.stopPropagation(); petReact(petCard, 'eat-happy', petCard === 'cat' ? 'meow' : 'bark'); onPetFeed?.(petCard); }}>🍖 {t('petFeed')}</button>
+            <button type="button" className="chip-btn" data-testid={`pet-pet-btn-${petCard}`} onClick={(e) => { e.stopPropagation(); petReact(petCard, 'purr-nuzzle', petCard === 'cat' ? 'meow' : 'bark'); onPetPet?.(petCard); }}>🤚 {t('petPet')}</button>
+          </div>
+        </section>
+      )}
       {bubbles.male && <div className="fab-bubble" data-testid="character-bubble-male" role="status">{bubbles.male}</div>}
       {bubbles.female && <div className="fab-bubble" data-testid="character-bubble-female" role="status">{bubbles.female}</div>}
       {bubbles.cat && <div className="fab-bubble" data-testid="pet-bubble-cat" role="status">{bubbles.cat}</div>}
@@ -671,7 +750,7 @@ export default function GameWorld({
           onClose={() => setSpinner(null)}
         >
           {plantCardFacts && (
-            <div className="plant-card-inline" data-testid="plant-card">
+            <div className="plant-card-inline" data-testid="plant-card" data-watered={plantCardFacts.wateredAt ? 'true' : 'false'} data-watering={waterPulse > 0 ? 'true' : 'false'}>
               <div className="plant-card-title">🌿 {plantCardFacts.title}</div>
               <dl className="plant-facts">
                 <div><dt>{t('plantCardKind')}</dt><dd data-testid="plant-card-kind">{plantCardFacts.kind}</dd></div>
@@ -680,8 +759,10 @@ export default function GameWorld({
                 <div><dt>{t('waterPlant')}</dt><dd data-testid="plant-card-watered">{plantCardFacts.wateredAt ? t('plantCardWatered', { when: new Date(plantCardFacts.wateredAt).toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) : t('plantCardNeverWatered')}</dd></div>
               </dl>
               <div className="plant-card-actions">
-                {plantCardFacts.plotId === null && spinner.plotId === null && spinner.housePlant ? null : spinner.plotId !== null && plants[spinner.plotId] ? (
-                  <button type="button" className="chip-btn chip-primary" data-testid="water-plot-btn" onClick={() => handleWater(spinner.plotId as number)}>💧 {t('waterPlant')}</button>
+                {spinner.plotId !== null && plants[spinner.plotId] ? (
+                  <button type="button" className="chip-btn chip-primary" data-testid="water-plant-btn" data-plot-water="true" onClick={() => handleWater(spinner.plotId as number)}>💧 {t('waterPlant')}</button>
+                ) : spinner.housePlant ? (
+                  <button type="button" className="chip-btn chip-primary" data-testid="water-plant-btn" data-house-water="true" onClick={handleWaterHouse}>💧 {t('waterPlant')}</button>
                 ) : spinner.plotId !== null ? (
                   <button type="button" className="chip-btn chip-primary" data-testid="pot-sow-btn" onClick={() => { setSeedPlotId(spinner.plotId); setSpinner(null); }}>🌱 {t('potViewSow')}</button>
                 ) : null}
@@ -695,7 +776,7 @@ export default function GameWorld({
       )}
 
       <span className="sr-only" data-testid="scene-meta">
-        {scene}|{effectiveDateLabel}|{festival.id}|{gardenDayLabel}|{t('characterMaleName')}={maleName}|{t('characterFemaleName')}={femaleName}|{t('petCatName')}={activePetLabel}
+        {scene}|{effectiveDateLabel}|{festival.id}|{gardenDayLabel}|{t('characterMaleName')}={maleName}|{t('characterFemaleName')}={femaleName}|{t('petCatName')}={catName}|{t('petDogName')}={dogName}
       </span>
     </div>
   );

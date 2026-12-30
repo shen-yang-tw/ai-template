@@ -1,0 +1,82 @@
+female-hoodie.png
+size: 1024, 212
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+leg-l
+  rotate: false
+  xy: 0, 0
+  size: 57, 212
+  orig: 57, 212
+  offset: 0, 0
+  index: -1
+leg-r
+  rotate: false
+  xy: 57, 0
+  size: 57, 212
+  orig: 57, 212
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 114, 0
+  size: 116, 177
+  orig: 116, 177
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 230, 0
+  size: 32, 175
+  orig: 32, 175
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 262, 0
+  size: 38, 175
+  orig: 38, 175
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 300, 0
+  size: 105, 98
+  orig: 105, 98
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 405, 0
+  size: 36, 20
+  orig: 36, 20
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 441, 0
+  size: 22, 19
+  orig: 22, 19
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 463, 0
+  size: 22, 19
+  orig: 22, 19
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 485, 0
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 486, 0
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1

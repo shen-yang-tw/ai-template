@@ -1,0 +1,18 @@
+=== 第六階段 Spine 素材 evidence/stage6-spine-assets.txt ===
+male-cardigan | kind=human | layers=11 | page=98063 bytes
+male-tee | kind=human | layers=11 | page=98273 bytes
+male-stripe | kind=human | layers=11 | page=99166 bytes
+male-hoodie | kind=human | layers=11 | page=99271 bytes
+male-dress | kind=human | layers=11 | page=89594 bytes
+female-cardigan | kind=human | layers=11 | page=94331 bytes
+female-tee | kind=human | layers=11 | page=93396 bytes
+female-stripe | kind=human | layers=11 | page=100064 bytes
+female-hoodie | kind=human | layers=11 | page=97207 bytes
+female-dress | kind=human | layers=11 | page=90055 bytes
+cat | kind=pet | layers=11 | page=315708 bytes
+dog | kind=pet | layers=11 | page=248307 bytes
+rabbit | kind=small | layers=11 | page=245923 bytes
+bird | kind=small | layers=11 | page=350910 bytes
+hamster | kind=small | layers=11 | page=223206 bytes
+sprite | kind=sprite | layers=11 | page=204860 bytes
+total=16

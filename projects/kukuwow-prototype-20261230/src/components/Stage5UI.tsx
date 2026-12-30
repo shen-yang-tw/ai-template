@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Customization } from '@/lib/customize';
 import {
   AGES, BODY_TYPES, GROWTH_SPEEDS, HAIR_COLORS, HAIR_STYLES, OUTFITS, PET_FUR_COLORS, PET_PATTERNS, PET_SOUNDS,
-  PET_SPECIES, PLANT_SPECIES, POT_STYLES, SKIN_TONES, VOICES,
+  PET_SPECIES, PLANT_SPECIES, POT_STYLES, SKIN_TONES, VOICES, petDisplayName,
 } from '@/lib/customize';
 import type { InstalledPackage, ProductPackage } from '@/lib/packages';
 
@@ -35,16 +35,23 @@ export function ShopModal({
   const [q, setQ] = useState('');
   const [consentId, setConsentId] = useState<string | null>(null);
   const zh = lang === 'zh';
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
   const official = [
-    { id: 'official-home-pack', name: zh ? '官方暖居主題包' : 'Official Cozy Home Theme', type: 'theme', author: 'Kukuwow Official', version: '1.0.0', desc: zh ? '暖米色水彩首頁風格與角色預設。' : 'Warm watercolor home theme and character presets.' },
-    { id: 'official-voice-pack', name: zh ? '官方語音角色包' : 'Official Voice Pack', type: 'widget-config', author: 'Kukuwow Official', version: '1.0.0', desc: zh ? '語音聲線與語速預設。' : 'Voice presets for characters.' },
-    { id: 'official-garden-pack', name: zh ? '官方花園植物包' : 'Official Garden Pack', type: 'plant-preset', author: 'Kukuwow Official', version: '1.0.0', desc: zh ? '五種植物與盆器預設。' : 'Five plant species and pot presets.' },
+    { id: 'official-home-pack', name: zh ? '官方暖居主題' : 'Official Cozy Home Theme', type: 'theme', author: 'Kukuwow Official', version: '1.0.0', price: 120, image: `${base}/assets/stage6/shop/official-home.webp`, desc: zh ? '暖米色水彩首頁風格與角色預設。' : 'Warm watercolor home theme and character presets.' },
+    { id: 'official-voice-pack', name: zh ? '官方語音角色' : 'Official Voice Pack', type: 'widget-config', author: 'Kukuwow Official', version: '1.0.0', price: 80, image: `${base}/assets/stage6/shop/official-voice.webp`, desc: zh ? '角色語音聲線與語速預設。' : 'Voice presets for characters.' },
+    { id: 'official-garden-pack', name: zh ? '官方花園植物' : 'Official Garden Pack', type: 'plant-preset', author: 'Kukuwow Official', version: '1.0.0', price: 100, image: `${base}/assets/stage6/shop/official-garden.webp`, desc: zh ? '六種植物與五種盆器預設。' : 'Six plant species and five pot presets.' },
   ];
+  const userImage = (type: string) =>
+    type === 'theme' ? `${base}/assets/stage6/shop/official-home.webp`
+      : type === 'plant-preset' ? `${base}/assets/stage6/shop/official-garden.webp`
+        : type === 'widget-config' ? `${base}/assets/stage6/shop/official-voice.webp`
+          : `${base}/assets/stage6/shop/user-pack.webp`;
   const list = store.filter((p) => !q.trim() || `${p.name} ${p.description} ${p.author}`.toLowerCase().includes(q.trim().toLowerCase()));
   const installedIds = new Set(installed.map((i) => i.id));
+  const priceText = (n: number) => (n <= 0 ? (zh ? '免費分享' : 'Free share') : (zh ? `${n} 貝殼幣` : `${n} shells`));
   const i18n = zh
-    ? { title: '平台商店', official: '官方商品區', user: '使用者創作區', search: '搜尋商品或作者…', install: '安裝', uninstall: '移除', update: '更新', rollback: '回復舊版', installed: '已安裝', consentTitle: '安裝權限說明', consentBody: '這個成品包只會讀寫自己的範圍（kw_pkg_<id>_），不會讀取你的專案檔案或其他物件資料。', agree: '同意並安裝', cancel: '取消', empty: '目前沒有符合的商品；小精靈完成任務後會自動上架到這裡。', version: '版本', author: '作者', perms: '權限', skeleton: '商店頁面骨架已就緒，正式商品陸續上架。' }
-    : { title: 'Platform Store', official: 'Official items', user: 'User creations', search: 'Search items or authors…', install: 'Install', uninstall: 'Uninstall', update: 'Update', rollback: 'Rollback', installed: 'Installed', consentTitle: 'Install permission notice', consentBody: 'This package can only read/write its own scope (kw_pkg_<id>_) and cannot access your project files or other items.', agree: 'Agree & install', cancel: 'Cancel', empty: 'No matching items yet. Items made by the sprite appear here automatically.', version: 'Version', author: 'Author', perms: 'Permissions', skeleton: 'Store skeleton is ready; official items coming soon.' };
+    ? { title: '平台商店', official: '官方商品區', user: '使用者創作區', search: '搜尋商品或作者…', install: '安裝', uninstall: '移除', update: '更新', rollback: '回復舊版', installed: '已安裝', consentTitle: '安裝前說明', consentBody: '這個作品只會用在它自己的小天地，不會讀取或改動你的其他資料。', agree: '同意並安裝', cancel: '取消', empty: '目前沒有符合的商品；小精靈完成任務後會自動上架到這裡。', version: '版本', author: '作者', price: '價格', safety: '安全宣告式內容・不安裝程式碼' }
+    : { title: 'Platform Store', official: 'Official items', user: 'User creations', search: 'Search items or authors…', install: 'Install', uninstall: 'Uninstall', update: 'Update', rollback: 'Rollback', installed: 'Installed', consentTitle: 'Before installing', consentBody: 'This creation is only used in its own little space and cannot read or change your other data.', agree: 'Agree & install', cancel: 'Cancel', empty: 'No matching items yet. Items made by the sprite appear here automatically.', version: 'Version', author: 'Author', price: 'Price', safety: 'Safe declarative content · no code installed' };
   return (
     <div className="modal-backdrop shop-backdrop" data-testid="shop-modal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="modal-panel shop-panel" role="dialog" aria-label={i18n.title}>
@@ -61,13 +68,18 @@ export function ShopModal({
           <div className="shop-list" data-testid="shop-official-list">
             {official.filter((o) => !q.trim() || `${o.name} ${o.desc} ${o.author}`.toLowerCase().includes(q.trim().toLowerCase())).map((o) => (
               <article key={o.id} className="shop-card" data-testid={`shop-official-${o.id}`}>
-                <div className="shop-card-head"><span className="shop-icon">📦</span><strong>{o.name}</strong><span className="shop-version">v{o.version}</span></div>
-                <p className="muted">{o.desc}</p>
-                <div className="shop-meta">{i18n.author}: {o.author} · {i18n.perms}: read:own, write:own</div>
-                <button type="button" className="chip-btn" disabled>{zh ? '即將推出' : 'Coming soon'}</button>
+                <div className="shop-card-row">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="shop-thumb" src={o.image} alt={o.name} loading="lazy" />
+                  <div className="shop-card-body">
+                    <div className="shop-card-head"><strong>{o.name}</strong><span className="shop-version">v{o.version}</span></div>
+                    <p className="muted">{o.desc}</p>
+                    <div className="shop-meta">{i18n.author}: {o.author} · {i18n.safety}</div>
+                    <div className="shop-price-row"><span className="shop-price" data-testid={`shop-price-${o.id}`} data-price={o.price}>💰 {priceText(o.price)}</span><button type="button" className="chip-btn" disabled>{zh ? '即將推出' : 'Coming soon'}</button></div>
+                  </div>
+                </div>
               </article>
             ))}
-            <p className="muted">{i18n.skeleton}</p>
           </div>
         ) : (
           <div className="shop-list" data-testid="shop-user-list">
@@ -77,22 +89,29 @@ export function ShopModal({
               const isInst = installedIds.has(p.id);
               return (
                 <article key={p.id} className="shop-card" data-testid={`shop-card-${p.id}`} data-version={p.version}>
-                  <div className="shop-card-head"><span className="shop-icon">✨</span><strong>{p.name}</strong><span className="shop-version" data-testid={`shop-version-${p.id}`}>v{p.version}</span></div>
-                  <p className="muted">{p.description}</p>
-                  <div className="shop-meta">{i18n.author}: {p.author} · {i18n.version}: {p.version} · {i18n.perms}: {p.permissions.join(', ')}</div>
-                  {isInst && <div className="shop-installed" data-testid={`shop-installed-${p.id}`}>{i18n.installed} {inst?.version ? `v${inst.version}` : ''}</div>}
-                  <div className="shop-actions">
-                    {!isInst ? (
-                      <button type="button" className="chip-btn chip-primary" data-testid={`shop-install-${p.id}`} onClick={() => setConsentId(p.id)}>{i18n.install}</button>
-                    ) : (
-                      <>
-                        <button type="button" className="chip-btn" data-testid={`shop-uninstall-${p.id}`} onClick={() => onUninstall(p.id)}>{i18n.uninstall}</button>
-                        <button type="button" className="chip-btn" data-testid={`shop-update-${p.id}`} onClick={() => onUpdate(p.id)}>{i18n.update}</button>
-                        {p.history.length > 0 && (
-                          <button type="button" className="chip-btn" data-testid={`shop-rollback-${p.id}`} onClick={() => onRollback(p.id, p.history[p.history.length - 1].version)}>{i18n.rollback} v{p.history[p.history.length - 1].version}</button>
+                  <div className="shop-card-row">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="shop-thumb" src={userImage(p.type)} alt={p.name} loading="lazy" />
+                    <div className="shop-card-body">
+                      <div className="shop-card-head"><strong>{p.name}</strong><span className="shop-version" data-testid={`shop-version-${p.id}`}>v{p.version}</span></div>
+                      <p className="muted">{p.description}</p>
+                      <div className="shop-meta">{i18n.author}: {p.author} · {i18n.version}: {p.version} · {i18n.safety}</div>
+                      <div className="shop-price-row"><span className="shop-price" data-testid={`shop-price-${p.id}`} data-price="0">💰 {priceText(0)}</span></div>
+                      {isInst && <div className="shop-installed" data-testid={`shop-installed-${p.id}`}>{i18n.installed} {inst?.version ? `v${inst.version}` : ''}</div>}
+                      <div className="shop-actions">
+                        {!isInst ? (
+                          <button type="button" className="chip-btn chip-primary" data-testid={`shop-install-${p.id}`} onClick={() => setConsentId(p.id)}>{i18n.install}</button>
+                        ) : (
+                          <>
+                            <button type="button" className="chip-btn" data-testid={`shop-uninstall-${p.id}`} onClick={() => onUninstall(p.id)}>{i18n.uninstall}</button>
+                            <button type="button" className="chip-btn" data-testid={`shop-update-${p.id}`} onClick={() => onUpdate(p.id)}>{i18n.update}</button>
+                            {p.history.length > 0 && (
+                              <button type="button" className="chip-btn" data-testid={`shop-rollback-${p.id}`} onClick={() => onRollback(p.id, p.history[p.history.length - 1].version)}>{i18n.rollback} v{p.history[p.history.length - 1].version}</button>
+                            )}
+                          </>
                         )}
-                      </>
-                    )}
+                      </div>
+                    </div>
                   </div>
                   {consentId === p.id && (
                     <div className="package-consent" data-testid={`package-consent-${p.id}`}>
@@ -124,11 +143,20 @@ export function CustomizePanel({
   onToast: (msg: string) => void;
 }) {
   const zh = lang === 'zh';
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
   const [photoConsent, setPhotoConsent] = useState(false);
   const label = (o: { zh: string; en: string }) => (zh ? o.zh : o.en);
   const update = (patch: Partial<Customization>) => onChange({ ...customization, ...patch, updatedAt: Date.now() });
   const setChar = (k: keyof Customization['character'], v: string) => update({ character: { ...customization.character, [k]: v } });
-  const setPet = (k: keyof Customization['pet'], v: string) => update({ pet: { ...customization.pet, [k]: v } });
+  const setPet = (k: keyof Customization['pet'], v: string) => {
+    if (k === 'name') {
+      const sp = customization.pet.species === 'dog' ? 'dog' : 'cat';
+      update({ pet: { ...customization.pet, name: v, names: { ...customization.pet.names, [sp]: v } } });
+    } else {
+      update({ pet: { ...customization.pet, [k]: v } });
+    }
+  };
+  const setPetName = (id: 'cat' | 'dog', v: string) => update({ pet: { ...customization.pet, names: { ...customization.pet.names, [id]: v }, ...(id === (customization.pet.species === 'dog' ? 'dog' : 'cat') ? { name: v } : {}) } });
   const setPlant = (k: keyof Customization['plant'], v: string) => update({ plant: { ...customization.plant, [k]: v } });
   const onPhoto = (file: File | undefined) => {
     if (!file) return;
@@ -149,12 +177,28 @@ export function CustomizePanel({
           <span className="card-head-title">🎨 {zh ? '角色／動物／植物自訂' : 'Character / Pet / Plant Customize'}</span>
           <button type="button" className="icon-close" data-testid="customize-close" aria-label="close" onClick={onClose}>✕</button>
         </div>
-        <div className="customize-preview" data-testid="customize-preview">
-          <div className="cp-char" style={{ height: `${Math.round(90 * ((BODY_TYPES.find((b) => b.id === customization.character.bodyType)?.heightFactor) || 1))}px`, background: HAIR_COLORS.find((c) => c.id === customization.character.hairColor)?.hex || '#3a2a1a' }}>
-            <span style={{ background: SKIN_TONES.find((s) => s.id === customization.character.skinTone)?.hex || '#f1cba8' }}>🙂</span>
+        <div className="customize-preview" data-testid="customize-preview" data-preview-outfit={customization.character.outfit} data-preview-hair-color={customization.character.hairColor} data-preview-skin-tone={customization.character.skinTone} data-preview-body={customization.character.bodyType} data-preview-hair-style={customization.character.hairStyle}>
+          <div className="cp-actors">
+            {(['male', 'female'] as const).map((actor) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={actor}
+                className="cp-actor-img"
+                data-testid={`customize-preview-${actor}`}
+                src={`${base}/assets/stage6/outfits/${actor}-${customization.character.outfit}-front.webp`}
+                alt={actor}
+                style={{
+                  height: `${Math.round(96 * ((BODY_TYPES.find((b) => b.id === customization.character.bodyType)?.heightFactor) || 1))}px`,
+                }}
+              />
+            ))}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cp-pet-img" data-testid="customize-preview-pet" src={`${base}/assets/stage5/angles/${customization.pet.species === 'dog' ? 'dog' : customization.pet.species}-0.webp`} alt={customization.pet.species} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cp-plant-img" data-testid="customize-preview-plant" src={`${base}/assets/stage6/plants/scene/${customization.plant.species}-${customization.plant.growthSpeed === 'fast' ? 'bloom' : customization.plant.growthSpeed === 'slow' ? 'sprout' : 'bud'}-${customization.plant.potStyle}.webp`} alt={customization.plant.species} />
           </div>
-          <div>🧑 {HAIR_STYLES.find((x) => x.id === customization.character.hairStyle)?.zh && label(HAIR_STYLES.find((x) => x.id === customization.character.hairStyle)!)} · {label(OUTFITS.find((x) => x.id === customization.character.outfit)!)} · {label(AGES.find((x) => x.id === customization.character.age)!)} · {label(VOICES.find((x) => x.id === customization.character.voice)!)}</div>
-          <div>🐾 {label(PET_SPECIES.find((x) => x.id === customization.pet.species)!)} · {zh || customization.pet.name !== '小橘' ? customization.pet.name : 'Mikan'} · {label(PET_FUR_COLORS.find((x) => x.id === customization.pet.furColor)!)} · {label(PET_PATTERNS.find((x) => x.id === customization.pet.pattern)!)}</div>
+          <div>🧑 {label(HAIR_STYLES.find((x) => x.id === customization.character.hairStyle)!)} · {label(OUTFITS.find((x) => x.id === customization.character.outfit)!)} · {label(AGES.find((x) => x.id === customization.character.age)!)} · {label(VOICES.find((x) => x.id === customization.character.voice)!)}</div>
+          <div>🐾 {label(PET_SPECIES.find((x) => x.id === customization.pet.species)!)} · {petDisplayName(customization, 'cat', lang)} / {petDisplayName(customization, 'dog', lang)} · {label(PET_FUR_COLORS.find((x) => x.id === customization.pet.furColor)!)} · {label(PET_PATTERNS.find((x) => x.id === customization.pet.pattern)!)}</div>
           <div>🪴 {label(PLANT_SPECIES.find((x) => x.id === customization.plant.species)!)} · {zh || customization.plant.name !== '小花' ? customization.plant.name : 'Blossom'} · {label(POT_STYLES.find((x) => x.id === customization.plant.potStyle)!)} · {label(GROWTH_SPEEDS.find((x) => x.id === customization.plant.growthSpeed)!)}</div>
         </div>
         <h4>🧑 {zh ? '角色' : 'Character'}</h4>
@@ -177,7 +221,9 @@ export function CustomizePanel({
         <div className="cz-row"><span>{zh ? '毛色' : 'Fur color'}</span><div className="pill-grid">{PET_FUR_COLORS.map((o) => <button key={o.id} type="button" className={`choice-pill${customization.pet.furColor === o.id ? ' is-active' : ''}`} data-testid={`cz-pet-fur-${o.id}`} onClick={() => setPet('furColor', o.id)}>{label(o)}</button>)}</div></div>
         <div className="cz-row"><span>{zh ? '花紋' : 'Pattern'}</span><div className="pill-grid">{PET_PATTERNS.map((o) => <button key={o.id} type="button" className={`choice-pill${customization.pet.pattern === o.id ? ' is-active' : ''}`} data-testid={`cz-pet-pattern-${o.id}`} onClick={() => setPet('pattern', o.id)}>{label(o)}</button>)}</div></div>
         <div className="cz-row"><span>{zh ? '叫聲' : 'Sound'}</span><div className="pill-grid">{PET_SOUNDS.map((o) => <button key={o.id} type="button" className={`choice-pill${customization.pet.sound === o.id ? ' is-active' : ''}`} data-testid={`cz-pet-sound-${o.id}`} onClick={() => setPet('sound', o.id)}>{label(o)}</button>)}</div></div>
-        <div className="cz-row"><span>{zh ? '名字' : 'Name'}</span><input className="text-input" data-testid="cz-pet-name" maxLength={24} value={customization.pet.name} onChange={(e) => setPet('name', e.target.value)} /></div>
+        <div className="cz-row"><span>{zh ? '貓名字' : 'Cat name'}</span><input className="text-input" data-testid="cz-pet-name-cat" maxLength={24} value={customization.pet.names.cat} onChange={(e) => setPetName('cat', e.target.value)} /></div>
+        <div className="cz-row"><span>{zh ? '狗名字' : 'Dog name'}</span><input className="text-input" data-testid="cz-pet-name-dog" maxLength={24} value={customization.pet.names.dog} onChange={(e) => setPetName('dog', e.target.value)} /></div>
+        <div className="cz-row"><span>{zh ? '目前寵物名' : 'Current pet name'}</span><input className="text-input" data-testid="cz-pet-name" maxLength={24} value={customization.pet.name} onChange={(e) => setPet('name', e.target.value)} /></div>
         <h4>🪴 {zh ? '植物' : 'Plant'}</h4>
         <div className="cz-row"><span>{zh ? '種類' : 'Species'}</span><div className="pill-grid">{PLANT_SPECIES.map((o) => <button key={o.id} type="button" className={`choice-pill${customization.plant.species === o.id ? ' is-active' : ''}`} data-testid={`cz-plant-species-${o.id}`} onClick={() => setPlant('species', o.id)}>{label(o)}</button>)}</div></div>
         <div className="cz-row"><span>{zh ? '盆器' : 'Pot style'}</span><div className="pill-grid">{POT_STYLES.map((o) => <button key={o.id} type="button" className={`choice-pill${customization.plant.potStyle === o.id ? ' is-active' : ''}`} data-testid={`cz-pot-${o.id}`} onClick={() => setPlant('potStyle', o.id)}>{label(o)}</button>)}</div></div>

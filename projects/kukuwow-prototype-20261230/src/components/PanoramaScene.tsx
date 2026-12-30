@@ -28,14 +28,15 @@ export default function PanoramaScene({ scene, onYawChange }: Props) {
         containerRef.current.innerHTML = '';
         const v = new Viewer({
           container: containerRef.current,
-          panorama: `${base}/assets/stage5/panoramas/${scene}.webp`,
+          panorama: `${base}/assets/stage6/panoramas/${scene}.webp`,
           caption: '',
           navbar: false,
-          defaultYaw: 0,
+          defaultYaw: scene === 'living' ? '-41deg' : '-131deg',
           defaultPitch: 0,
           minFov: 38,
-          maxFov: 90,
+          maxFov: 95,
           defaultZoomLvl: 0,
+          moveSpeed: 3.0,
           touchmoveTwoFingers: false,
           mousewheel: false,
           loadingImg: '',

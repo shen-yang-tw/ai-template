@@ -1,0 +1,82 @@
+male-cardigan.png
+size: 1024, 212
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+leg-r
+  rotate: false
+  xy: 0, 0
+  size: 60, 212
+  orig: 60, 212
+  offset: 0, 0
+  index: -1
+leg-l
+  rotate: false
+  xy: 60, 0
+  size: 58, 209
+  orig: 58, 209
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 118, 0
+  size: 127, 177
+  orig: 127, 177
+  offset: 0, 0
+  index: -1
+arm-l
+  rotate: false
+  xy: 245, 0
+  size: 41, 175
+  orig: 41, 175
+  offset: 0, 0
+  index: -1
+arm-r
+  rotate: false
+  xy: 286, 0
+  size: 42, 175
+  orig: 42, 175
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 328, 0
+  size: 108, 98
+  orig: 108, 98
+  offset: 0, 0
+  index: -1
+eyes-closed
+  rotate: false
+  xy: 436, 0
+  size: 42, 23
+  orig: 42, 23
+  offset: 0, 0
+  index: -1
+mouth-half
+  rotate: false
+  xy: 478, 0
+  size: 24, 21
+  orig: 24, 21
+  offset: 0, 0
+  index: -1
+mouth-open
+  rotate: false
+  xy: 502, 0
+  size: 24, 21
+  orig: 24, 21
+  offset: 0, 0
+  index: -1
+eyes-open
+  rotate: false
+  xy: 526, 0
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1
+mouth-closed
+  rotate: false
+  xy: 527, 0
+  size: 1, 1
+  orig: 1, 1
+  offset: 0, 0
+  index: -1

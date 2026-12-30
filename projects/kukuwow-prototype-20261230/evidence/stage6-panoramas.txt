@@ -1,0 +1,8 @@
+=== 第六階段全景素材 evidence/stage6-panoramas.txt ===
+來源：各場景既有 4 方向 AI 圖（front/right/back/left 各 90°，Stage4 免費生成）→ 投影為 2048x1024 2:1 equirectangular：每方向裁切中央直立 90° 視角填滿全高（消除上下空帶）、相鄰 48px 重疊交叉淡化、左右 48px 循環混合；HF 免費生成的單張 2:1 全景曾實測（raw 存 assets-src/stage6/pano-raw、日誌 /tmp/opencode/s6-pano.log 5/5 成功）但為平面視角無法作 360° 環視，故採 4 方向投影版本（非單張 360 相機實拍，誠實列限制）。
+living | 2048x1024 | 162448 bytes q=72 | sha256=058af602f5ac60b9 | top_std=45.4 bot_std=45.4 lap_top=1072.0 lap_bot=1538.2 min_band_std=40.3 | seam_cont=0.9874 edge_diff=3.22/255 min_edge_luma=151.7 | bedroom=52.2 kitchen=55.5 bathroom=49.1 courtyard=63.0 | PASS
+bedroom | 2048x1024 | 123488 bytes q=72 | sha256=d24a9c74dc6f6801 | top_std=39.2 bot_std=46.5 lap_top=913.5 lap_bot=804.6 min_band_std=28.5 | seam_cont=0.9889 edge_diff=2.83/255 min_edge_luma=166.7 | kitchen=57.7 bathroom=53.6 courtyard=60.6 | PASS
+kitchen | 2048x1024 | 112654 bytes q=72 | sha256=d9c202d204d8029b | top_std=37.7 bot_std=50.0 lap_top=874.9 lap_bot=1470.1 min_band_std=17.9 | seam_cont=0.9877 edge_diff=3.13/255 min_edge_luma=150.4 | bathroom=55.8 courtyard=73.8 | PASS
+bathroom | 2048x1024 | 116928 bytes q=72 | sha256=3e54e6a6ac8cd83b | top_std=32.3 bot_std=35.7 lap_top=778.9 lap_bot=775.7 min_band_std=26.6 | seam_cont=0.9912 edge_diff=2.24/255 min_edge_luma=172.3 | courtyard=53.3 | PASS
+courtyard | 2048x1024 | 172724 bytes q=72 | sha256=069f57fb71a00ec9 | top_std=43.6 bot_std=35.3 lap_top=863.7 lap_bot=874.8 min_band_std=32.4 | seam_cont=0.9868 edge_diff=3.37/255 min_edge_luma=128.1 |  | PASS
+SUMMARY: PASS（5 場景互異、上下 15% 無空帶、接縫連續 >=0.92、邊緣亮度>=25）

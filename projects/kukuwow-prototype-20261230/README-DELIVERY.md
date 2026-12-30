@@ -1,85 +1,65 @@
-# 酷酷窩遊戲平台原型｜第五階段「分層可動物件＋真 360°＋手機版按鈕優化」— 交付報告
+# 酷酷窩遊戲平台原型｜第六階段「視覺與體驗 12 項修正」— 交付報告
 
-> 手機與電腦點開連結即可驗收。本階段依使用者第五階段 16 節硬性驗收標準逐項完成並附實測證據；**e2e-stage5 45 組（聚合 100+ 斷言，桌機 1440×900＋手機 390×844）全 PASS**、真連線寵物與人物聊天（非 mock）以真實 OpenRouter 免費模型實測 PASS；**語音實機（麥克風/TTS）與跨裝置雲端同步兩項依規定誠實標「未完成」**，其餘限制詳見第 6 節。
+> 手機與電腦點開連結即可驗收。本階段依使用者第六階段 12 項硬性修正逐項完成，**視覺由專案監督者依使用者直接指派親自重做**；**e2e-stage6 52/52 PASS**（桌機 1440×900＋手機 390×844）、媒體稽核 PASS、英文模式無殘留中文（字典 553/553 鍵對齊）、單元測試 182/182 PASS。每項附截圖與 GIF／連續截圖證據於第 3 節。
 
 ## 1. 預覽連結與開啟方式
-- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 最終應用 commit `03fd9ed`（修正 Pixi 角色 256 畫布與待機呼吸）push main 觸發 `.github/workflows/deploy-pages.yml` run `52708431443` 成功（先前 ed7cb71 run 52705974767、d3669a8 run 52707169080 皆成功）；部署站 e2e-stage5 **45/45 PASS**、真連線聊天 PASS、媒體稽核 PASS（`evidence/flow-test-stage5.json` base 為 Pages URL、`evidence/stage5-live-chat.*`、`evidence/stage5-media-audit.txt`、`evidence/deploy-check.txt`）。
-- **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ —— 以 `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 背景常駐，日誌 `/tmp/opencode/kukuwow-proto.log`，`server_keepalive_check.py` PASS。
-- ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端、無追蹤；OpenRouter 金鑰只存在你的裝置 localStorage（不進匯出、日誌、DOM），照片自訂為 T2-Local 只留本機。
-- 語音：底部麥克風按鈕先顯示權限白話說明，同意才啟用；不同意仍可打字。**實機語音項目未完成（見第 6 節）**，headless 以 `?voiceDemo=1` 測試鉤驗證 UI 流程。
+- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 部署 commit 與 run 編號於部署完成後更新（見 `evidence/deploy-check.txt`、`evidence/flow-test-stage6.json` base）。
+- **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ —— `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 常駐，日誌 `/tmp/opencode/kukuwow-proto.log`；`server_keepalive_check.py` PASS。
+- ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端、無追蹤；OpenRouter 金鑰只存你的裝置 localStorage；照片自訂 T2-Local 只留本機。
 
-## 2. 角色、完整模型版本、派工與花費
-| 角色 | 完整模型版本（provider/model） | 會話 ID／證據 | 備註 |
+## 2. 角色、模型、派工與花費
+| 角色 | 完整模型版本 | 會話／證據 | 備註 |
 | --- | --- | --- | --- |
-| **工廠監督者** | `openrouter/qwen/qwen3.8-flash`（strong，付費） | `factory/supervisor-registry.md`；規格評分 v1 `ses_d3a5312f6ffehwgwbBSKqouFkq`（89 FAIL）、v2 `ses_d3a51ee67ffen65enW1QxxtNPo`（91 FAIL）、v3 `ses_d3a500156ffe8VsCNkUxEquoiY`（92 FAIL）、v4 `ses_d3a4f0214ffeKEgvc7w3avoAuT`（**96 PASS**）、v5 釐清 `ses_d3a0fc051ffevXL1URUE3agGRy`（**97 PASS**）；驗收 v1 `ses_d3a116192ffecbvIJ3XZK18EWa`（88 FAIL）→ v2 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`（**93 PASS**）；交付見第 5 節 | 不同家族；非工人 |
-| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費） | 本工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`；`SDD-STAGE5.md` 撰寫（含 v5 §21 釐清）與整合實作 | 主會話花費已由本機 OpenCode SQLite 唯讀查證：整會話 US$0.960133（含第四階段）；第五階段自 06:37:30Z 續跑訊息起算 US$0.454039（持續累加，`evidence/stage5-cost-query.txt`） |
-| **工人（免費，唯一）** | `opencode/deepseek-v4.1-flash-free`（weak，只能當工人） | `ses_d3a4d7e24ffe0Hc0jaKg9dMC9R`；step_finish cost 合計 **0**；`evidence/worker-stage5-core.json` | 建立 `security.ts`、`objectSpinner.ts`、`customize.ts`、`packages.ts`、`usage.ts`、`growth.ts`、`sync.ts` 與 `stage5-core/security.test.ts` **63/63 PASS** |
-| **免費工人 smoke** | `opencode/deepseek-v4.1-flash-free` | `ses_d3a4d9181ffehsaN5CP4J0TwE4`；cost **0**；`evidence/worker-stage5-smoke.json` | `SMOKE_OK 6*7=42` |
-| **圖像生成（全免費）** | Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art` | `evidence/stage5-image-gen-log.txt`、`assets-src/stage5/turnaround-raw/` | 單張一次生成 8 角度角色/寵物設定圖 8/8 成功（122–153s/張）；OpenRouter 圖像額度耗盡、Pollinations 402、HF ZeroGPU 限額原始錯誤已紀錄；無 image-to-image reference |
-| **獨立評分** | `openrouter/qwen/qwen3.8-flash` | 規格 96 PASS；驗收／交付見第 5 節 | 非工人、不同模型／會話 |
+| **工廠監督者** | `openrouter/qwen/qwen3.8-flash`（strong，付費） | 規格 v1 `ses_d398f5f1bffeXdQYqOQ2c1EKjj`（91 FAIL）→ v1.1 `ses_d398e5b96ffelRrcKDI5VaDolm`（**96 PASS**）；驗收／交付獨立會話見第 5 節 | 非執行者、不同家族 |
+| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費） | 工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`；本階段 12 項視覺與程式修正由專案監督者依使用者原話「視覺由專案監督者親自重做」親自執行（SDD §15.1 經工廠監督者規格複評 96 PASS 認可） | 監督者費用見 `evidence/cost-evidence-stage6.txt` |
+| **工人** | 無付費工人；本階段未派工（所有修正由專案監督者執行） | 免費工人政策仍生效（若派工只可用 `opencode/deepseek-v4.1-flash-free`，cost 0） | 無付費工人 |
+| **免費圖像** | Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art`（5 張單張 2:1 測試生成成功，raw 存 `assets-src/stage6/pano-raw/`） | `evidence/stage6-image-gen-log.txt`、`/tmp/opencode/s6-pano.log` | 最終全景採 4 方向 AI 圖投影（見限制），未使用付費圖像 |
+| **獨立評分** | `openrouter/qwen/qwen3.8-flash` | 規格 **96 PASS**；驗收與交付見第 5 節 | 非工人、不同會話 |
 
-- **免費優先政策**：本階段所有工人皆 `opencode/deepseek-v4.1-flash-free`（cost 0），無任何付費工人；付費僅保留兩位監督者。圖像全走免費端點。
-- **花費證據**（`evidence/cost-evidence-stage5.txt`）：第四階段累計 US$0.395939；第五階段可查付費（工廠監督者 Qwen）：規格 v1–v4 US$0.022579＋規格 v5 US$0.004079224＋驗收 v1 US$0.00505006＋驗收 v2 US$0.006080464＋交付 US$0.003762214＝**US$0.041550962**；專案監督者主會話第五階段段 **US$0.454039**（06:37:30Z 起算持續累加，`evidence/stage5-cost-query.txt`；整會話 0.960133 含 Stage4，前置會話 1.048482 不混計）；免費工人與 smoke **cost 0**；圖像免費無逐張帳單；第五階段可查小計約 **US$0.495590**，累計含 Stage4 約 **US$0.891529**（不編造）。
+- **花費證據**（`evidence/cost-evidence-stage6.txt`）：工廠監督者 Qwen 規格 v1 US$0.00485728＋v1.1 US$0.00622012；驗收／交付評分費用後補；專案監督者主會話第五階段（含第六階段）續跑段以唯讀 SQLite 查證（`evidence/stage5-cost-query.txt`）；工人 cost 0；無付費工人；不編造。
 
-## 3. 第五階段逐項證據表
-| # | 要求 | 實測證據（可重跑） | 截圖／檔案 |
+## 3. 第六階段 12 項逐項證據表
+| # | 要求 | 實測證據（e2e-stage6 52/52 PASS＋媒體稽核 PASS） | 截圖／錄影（GIF）證據 |
 | --- | --- | --- | --- |
-| 1 | 空景／全屋真 360° 全景（Photo Sphere Viewer 5.15.1） | 5 場景 2:1 equirectangular WebP（2048×1024，76–131KB）；`PanoramaScene.tsx` 動態載入 `@photo-sphere-viewer/core`、`data-viewer-engine="photo-sphere-viewer"`、`viewer.getYaw()`；e2e 拖曳 240px yaw 改變 5.98rad≥0.5rad、五檔 HTTP 200、無 `scene-tile-mirror`；`stage5-panoramas.txt`：接縫連續性 0.993–0.995≥0.92、邊緣亮度 ≥137≥25、SHA 互異 | `screenshots/stage5-psv-rotated.png`、`stage5-mobile-{living,bedroom,kitchen,bathroom,courtyard}.png`、`evidence/stage5-panoramas.txt`、`evidence/stage5-media-audit.txt` |
-| 2 | 五場景各自 360° 可環視且視差分層（家具 0.4／人物動物 0.8／前景 1.3） | `PanoramaScene.tsx` position-updated 回傳 yaw → `GameWorld.tsx` 三層 `translateX`；e2e 拖曳後三層 transform 互異且改變（119.7/273.6/444.6px）；前景盆栽/角落植物 z-index 18、人物動物 12、家具 6 | `screenshots/stage5-mobile-living.png`、`stage5-psv-rotated.png` |
-| 3 | 所有物件分層獨立、可拖曳保存、手機 CPU 不卡 | Stage4 物件系統沿用（家具 15＋人物 2＋寵物＋盆栽＋小精靈），`kw_world_v1` 保存；`GameWorld.tsx` pointer 拖曳與 360 卡片開啟；e2e 驗證五場景物件與盆栽拖曳不誤觸、重載位置保留；手機 headless 操作流暢（Playwright/CDP 實跑） | `screenshots/stage5-mobile-living.png`、`stage5-viewer-card.png` |
-| 4 | 人物／動物／小精靈骨骼動畫（PixiJS 8.24.0＋spine-pixi-v8 4.3.17） | 8 個 actor（male/female/cat/dog/rabbit/bird/hamster/sprite）各 11 個 Spine 圖層、JSON ≥10 bones/≥8 slots/≥5 動畫（idle/respond/speak/sit/walk）；`PixiSpineActor.tsx` 以 `pixi.js/unsafe-eval` + `Spine.from()` 真實 canvas 渲染（e2e 5 個 actor canvas ready）；`stage5-media-audit.py`：idle 6 張 max diff 7.384、respond/speak 6 張 0.134；GIF 已產出 | `screenshots/stage5-anim-idle-0..5.png`、`stage5-anim-idle.gif`、`stage5-anim-motion-0..5.png`、`stage5-anim-speak.gif`、`evidence/stage5-spine-assets.txt`、`evidence/stage5-media-audit.txt` |
-| 5 | 8 角度設定圖（單張生成、同服裝同畫風、非鏡像；植物 4 角度） | 免費 HF Space `adi123423jjjz/fast-anime-art` 一次生成 8 張單張設定圖（male/female/cat/dog/rabbit/bird/hamster/sprite）存 `public/assets/stage5/turnaround/*.webp`；人工框選 8 視角切 `angles/{id}-{0..7}.webp`；`stage5-media-audit.py`：8 角色 α 覆蓋 16–73%、色調 range ≤40.6、最大鏡像相似度 0.824–0.886 <0.90；植物 pot-{seed,sprout,bud,bloom} 4 角度＋8 格分層 sprite | `public/assets/stage5/turnaround/*.webp`、`public/assets/stage5/angles/*.webp`、`evidence/stage5-image-gen-log.txt`、`evidence/stage5-media-audit.txt` |
-| 6 | 物件 360 檢視（8 格 sprite sheet＋拖曳連續旋轉、無角度按鈕、卡片 ≤92vw/70vh、關閉鈕 44px、固定按鈕在下層） | 27 張 2048×256 sprite sheet（家具 15、盆栽 4、actor 8）；`ObjectSpinner.tsx` portal 卡片 pointer 拖曳每 12px 換格、`data-frame` 0–7 循環、無角度按鈕；e2e 拖曳 frames=2→4→7→1、sprite 圖層真的載入（修正 background-position 方向）、桌面 420×515、手機 359×465≤92vw/70vh、關閉鈕 44×44 elementFromPoint 命中、top-actions pointer-events=none；`stage5-media-audit.py`：27 張 α 覆蓋 ≥1.1%、相鄰內容像素差 ≥29.3>8、最大鏡像相似度 0.890<0.90；旋轉連拍 4 張像素差 0.559 | `screenshots/stage5-viewer-card.png`、`stage5-mobile-card.png`、`stage5-spin-pot-0..3.png`、`stage5-spin-pot.gif`、`evidence/stage5-media-audit.txt`、`evidence/stage5-spritesheets.txt` |
-| 7 | 場景融合：落點正確、接觸陰影、場景姿勢不同、手機不遮擋 | `GameWorld.tsx` 每場景 anchor（客廳 sit、臥室站地板、廚房站流理台前、庭院 walk 石板路、浴室無人）；每 actor `.contact-shadow`（五場景 5–11 個）；e2e 五場景 actors/shadow/pose 驗證＋手機 rect 在視窗內、無水平溢出；手機五場景截圖 | `screenshots/stage5-mobile-{living,bedroom,kitchen,bathroom,courtyard}.png` |
-| 8 | 右上角剛好 6 個 44×44 圓鈕、icon 32px（73%）、手機狀態不截斷、底部唯一輸入框 | `Stage5UI.tsx` RoundIcon：ai-account/engineer/sound/replay-demo/capabilities/shop 六鈕；e2e 實測每個 44×44、icon 32px、不溢出；狀態文字 `white-space:normal` 實測 `clipped=false`、scroller 無 ellipsis；底部唯一 input＋呼叫小精靈；商店 skeleton 官方/使用者/搜尋 | `screenshots/stage5-mobile-home.png`、`stage5-shop.png`、`stage5-engineer.png`、`stage5-mobile-engineer.png` |
-| 9 | 語音對話（STT/TTS＋波形/即時字幕/自動送出/嘴型同步/打斷/Whisper 降級） | `src/lib/voice.ts` 封裝 Web Speech API＋Whisper 相容端點設定；權限白話卡先出現、同意才啟用；`?voiceDemo=1` 驗證波形 bars≥5、即時字幕、自動送出、回覆嘴型 `data-speaking=true`、再按麥克風 `cancel()` 打斷；真實 API 檢測：headless 無麥克風/`getVoices()` 0 聲線（`evidence/stage5-voice-api.txt`）。**實機語音未完成，見第 6 節** | `screenshots/stage5-voice.png`、`stage5-mobile-mic-permission.png`、`evidence/stage5-voice-api.txt`、`evidence/stage5-voice-api.json` |
-| 10 | 角色／寵物／植物自訂 ≥5 選項、即時套用、重載保存、照片 T2-Local | `src/lib/customize.ts`：角色 7 類選項各 5、寵物 species 5（cat/dog/rabbit/bird/hamster）＋fur 5/pattern 5/sound 5、植物 species 6/pot 5/growth 3；`CustomizePanel` 即時預覽，e2e 改髮色 blonde/服裝 hoodie/身高 tall/寵物 rabbit/盆器 blue 場景 data-* 真變、重載保留；照片上傳選本機預覽＋白話限制不假裝生成；`kw_customize_v1` 保存與備份涵蓋 | `screenshots/stage5-customize-1.png`、`stage5-customize-2.png`、`stage5-customize-persist.png` |
-| 11 | 成品物件模組化（ProductPackage＋商店安裝/移除/更新/回復/權限沙箱） | `src/lib/packages.ts` manifest/permissions/version/history；`KukuwowHome` 小精靈任務完成自動 `pack()` 上架 `kw_store_v1`；e2e 商店使用者創作區看到完成品、安裝前權限同意、只寫 `kw_pkg_<id>_`、移除消失、更新版本遞增、rollback 舊版；`stage5-security.test.ts` 惡意包（script/URL/proto/超長/型別）全部拒絕 | `screenshots/stage5-store-package.png`、`stage5-shop.png`、`evidence/worker-stage5-core.json` |
-| 12 | 貓狗（五物種）即時 AI（非罐頭）＋叫聲＋文字＋動作＋記憶 | `src/lib/security.ts` 固定 system prompt＋`<UNTRUSTED_DATA>` user JSON；system 不含外部名字/記憶；寵物記憶存 `kw_pet_memory_v1` 並帶入下一輪；餵食/摸摸動作。e2e mock 驗證注入防護；**真連線** `stage5-live-chat.mjs`：貓（免費模型 `nvidia/nemotron-3-ultra-550b-a55b:free`）HTTP 200、回覆含叫聲「喵」與 nonce、AI 標示；人物亦 HTTP 200 含 nonce；金鑰不外洩 | `screenshots/stage5-pet-ai.png`、`stage5-live-chat.png`、`evidence/stage5-live-chat.txt/.json` |
-| 13 | AI 帳號/額度/錯誤白話（80% 警告、100% 停止、下一步按鈕） | 沿用 Stage4 OAuth 引導/動態動畫/官方頁與 curl 證據；`src/lib/usage.ts` 估算花費存 `kw_usage_v1`；e2e 設 4.2/5 顯示黃色 80% 警告、5.2/5 停止送出並顯示白話下一步；`chatErrorHumanKey` 對 auth/rate_limit/timeout/network/server/empty 提供繁中白話＋按鈕；`stage5-usage-warning.png` | `screenshots/stage5-usage-warning.png`、`stage5-engineer.png`、`evidence/stage4-oauth-live.*` |
-| 14 | 存檔備份匯出/匯入（跨裝置雲端同步未完成） | `src/lib/sync.ts` 匯出完整 JSON（profile/world/garden/customize/store/pet memory/logs/usage，不含金鑰）、匯入驗證與還原；e2e 匯出→清本機→匯入完整還原截圖；欄位合併 `mergeSnapshots` 單元測試；**跨裝置帳號雲端同步未完成**（無平台後端，OpenRouter 不提供資料儲存 API），已實作 `CloudAdapter` 介面預留 | `screenshots/stage5-restore.png`、`evidence/worker-stage5-core.json` |
-| 15 | 時間光線＋節日＋成長 | `?clock=7/14/23` 驗證 `data-period` morning/afternoon/night 與夜晚窗光/燈光（不壓暗主場景）；`?date` 節日 banner＋庭院活動（中秋烤肉等 7 節日沿用 festival.ts）；`src/lib/growth.ts` 依 firstVisit＋`?ageDay`/`?day` 計算年齡階段（child→senior）外型/行為變化，寵物/植物階段同步；e2e ageDay=15000 驗證 senior、節日活動、時間截圖 | `screenshots/stage5-time-morning.png`、`stage5-time-night.png`、`stage5-festival.png`、`stage5-growth.png` |
-| 16 | 安全、隱私、提示詞注入、成品包沙箱 | `security.ts` sanitizeUntrusted（控制字元/HTML/URL/長度）、wrapUntrusted（阻擋 `</UNTRUSTED_DATA>`）、validatePackage（types/permissions/depth≤4/proto 鍵禁止/URL 禁止/icon 安全路徑/SHA）；`stage5-security.test.ts` ≥12 注入樣本全通過；e2e 寵物/商店注入 `<script>` 不執行、純文字顯示、system 固定、記憶入 UNTRUSTED_DATA；照片 T2-Local 同意卡；DLP Fail-Closed；OpenRouter 回應純文字 | `evidence/worker-stage5-core.json`、`evidence/flow-test-stage5.txt`、`SDD-STAGE5.md §16.5` |
+| 1 | 全景無縫、移除半透明矩形與上下空帶、每場景獨立辨識、浴室角色消失有提示 | 5 場景新 2:1 全景（2048×1024，101–173KB，SHA 互異，兩兩平均差 49–76）；每方向中央直立 90° 投影填滿全高（上下 15% std 32–46、Laplacian var 651–1538、最小 32px 橫帶 std 18–40 ≥6 → 無空帶）；左右 48px 重疊淡化＋wrap 混合接縫連續性 0.987–0.991；移除 `.window-tint`（DOM 不存在）與 `.style-overlay`；PSV 拖曳 200px yaw 改變 >0.5rad（moveSpeed 3.0）；浴室 `bathroom-empty-hint` 顯示「浴室裡現在沒有人…」且無角色 | `screenshots/stage6-mobile-{living,bedroom,kitchen,bathroom,courtyard}.png`、`stage6-desktop-living.png`、`stage6-mobile-scenes.gif`、`evidence/stage6-panoramas.txt` |
+| 2 | 人物腳底對齊地面加陰影、不准踩家具圖示、家具做場景物件 | e2e：五場景人物 anchor y 86–93%、rect 底邊在視窗內；contact-shadow 水平置中且距腳底 8px、`data-shadow=true`；人物與家具/盆栽 rect 交集 0（no overlap）；客廳 4 個家具/盆栽皆 `data-scene-object=true` 且有陰影；手機五場景無水平溢出 | `screenshots/stage6-mobile-{living,bedroom,kitchen,bathroom,courtyard}.png`、`stage6-desktop-living.png` |
+| 3 | 重做臉部圖層：眨眼、嘴型、膚色正常，不准黑條黑洞 | 重建 16 組 512 高解析 Spine 素材：局部膚色羽化修補（避開頭髮/透明黑邊）＋2x 清晰閉眼弧線與自然小玫瑰色嘴型；眨眼 `data-blink=true` 且 blink/open 截圖差 2.8；speak 連續 4 張像素差 1.3–3.9；臉部 ROI 純黑像素 **0.00%**（<1%）；無白貼片/黑條/黑洞；idle/blink/open/speak 截圖與臉部 GIF | `screenshots/stage6-face-idle.png`、`stage6-face-blink.png`、`stage6-face-open.png`、`stage6-face-speak-0..2.png`、`stage6-face.gif`、`evidence/stage6-spine-assets.txt` |
+| 4 | 貓狗獨立名字與卡片、命中區不重疊、餵食撫摸有動畫 | 貓/狗預設獨立名 小橘/旺財（en Mikan/Lucky），可自訂 咪咪/小黑 並持久化；點貓開 `pet-card[data-pet-id=cat]`、點狗開 dog 卡（不遮角色）；貓狗命中區交集 0、間距 763px；餵食 `data-action=eat-happy`＋愛心粒子、撫摸 `purr-nuzzle`；feed 5 張／pet 4 張連續截圖像素差 >0.05（GIF） | `screenshots/stage6-pet-card-cat.png`、`stage6-pet-card-dog.png`、`stage6-pet-feed-0..4.png`、`stage6-pet-feed.gif`、`stage6-pet-pet.gif` |
+| 5 | 植物真盆栽有綠葉、澆水按鈕、360 置中 | 重繪 6 種植物×4 階段×8 角度（清晰盆器+土+綠莖綠葉+花/果，25 張 8 格 sheet）；綠色像素比例 18–47%（≥8%）；場景顯示 `stage6/plants/scene/...`（含 5 種盆色）；植物 360 sheet 中心與 stage 誤差 **0px**、拖曳 frames 改變且 GIF 像素差 >0.05；植物卡水量按鈕點擊後 `data-watered=true`＋`kw_house_water_v1` 持久化；景觀澆水動畫 | `screenshots/stage6-plant-360-water.png`、`stage6-plant-spin-0..3.png`、`stage6-plant-360.gif`、`evidence/stage6-plants.txt` |
+| 6 | 換衣服與客製化真生效並預覽保存 | 5 套服裝各有獨立 Spine 素材（cardigan/tee/stripe/hoodie/dress，hoodie/dress 程式重製差異明顯）；髮色/膚色以頭部遮罩疊色（`actor-hair-tint`/`actor-skin-tint`）；自訂面板預覽顯示真實角色/寵物/植物 `<img>` 並隨選項更新；套用後角色切到 `male-hoodie`、髮色 blonde、膚色 tan、貓狗名咪咪/小黑、盆器 blue 素材；前後角色 ROI 截圖差 **8.9**（≥8）；重載後 `kw_customize_v1` 與場景保留 | `screenshots/stage6-customize-panel.png`、`stage6-customize-before.png`、`stage6-customize-after.png`、`stage6-customize.gif` |
+| 7 | 聊天依人設回應不准罐頭、一起做事有共同動作 | 角色/小精靈各有固定 persona（男沉穩茶書、女溫柔園藝音樂、小精靈俏皮貼心）；system prompt 固定、persona/名字/記憶包在 `<UNTRUSTED_DATA>`；無 AI key 示範模式 4 次同類問題產生 4 種不同回應（人物與小精靈皆然）；人物記憶寫入 `kw_char_memory_v1`；一起做事：兩角色同時 `data-together=true`＋Spine `together` 動作＋共同 overlay「一起喝下午茶」＋雙泡泡＋親密度+1，連續 6 張截圖像素差 >0.05（GIF） | `screenshots/stage6-persona-chat.png`、`stage6-together-0..5.png`、`stage6-together.gif` |
+| 8 | 小精靈召喚即切對話對象、顯示隱藏行為一致 | 先選貓（activeTarget=cat），按呼叫小精靈後立即 `activeTarget=sprite`、關閉寵物卡、sprite 顯示與 bubble 出現；示範回覆 4 次 4 種不同；`/sprite hide` 後 `stage data-sprite-visible=0`、`sprite data-visible=false`、ambient=false；再召喚恢復顯示且對象=sprite；截圖與 show-hide GIF | `screenshots/stage6-sprite-summon.png`、`stage6-sprite-hidden.png`、`stage6-sprite-show-hide.gif` |
+| 9 | 夜間整場景光影一致 | 移除 `.window-tint` 矩形；`data-period=night` 時全景 canvas 與 actors layer 套用完全相同濾鏡 `brightness(0.72) saturate(0.86) contrast(1.04) hue-rotate(-12deg)`＋全屏夜色漸層＋柔和暖燈光暈；媒體稽核日夜亮度比：scene 0.648 / actor 0.611（差異 0.037 <0.08）；日夜對照截圖＋GIF | `screenshots/stage6-day-living.png`、`stage6-night-living.png`、`stage6-day-night.gif` |
+| 10 | 狀態膠囊不溢出、卡片不遮角色、圖層規範統一 | 膠囊在 320/360/390/430px 與桌面 1440×900 皆在視窗內、`scrollWidth<=clientWidth+1`、`textOverflow!=ellipsis`；手機人物互動卡 rect 與角色交集 0、寵物卡在視窗內且不遮角色；z-index：HUD ≤60、modal ≥120、ObjectSpinner ≥140；modal 開啟時固定按鈕 pointer-events:none；scene rail 移除大面積半透明底框 | `screenshots/stage6-mobile-{living,bedroom,kitchen,bathroom,courtyard}.png`、`stage6-mobile-interaction.png`、`stage6-mobile-pet-card.png`、`stage6-shop.png` |
+| 11 | 商店補圖價格、移除工程術語 | 官方 3 商品皆有縮圖 `<img>`（naturalWidth>0）與價格（120/80/100 貝殼幣）、作者與白話安全說明；使用者作品卡有品類縮圖與「免費分享」價格；可見文字掃描無 `read:own/write:own/kw_pkg/scope/payload/manifest/skeleton/成品包` 等工程術語；zh/en 全翻譯 | `screenshots/stage6-shop.png`、`stage6-en-shop.png` |
+| 12 | 完整國際化無殘留中文 | `i18n.ts` zh/en 各 **553 keys** 完全對齊；`scripts/stage6-i18n.mjs`：英文模式首頁、五場景、浴室提示、寵物卡、我會什麼、自訂面板、商店官方/使用者、人物互動卡逐一 CJK 掃描 8/8 clean；`lang-e2e` 部署站亦 PASS；截圖 en 全頁 | `screenshots/stage6-en-bathroom.png`、`stage6-en-pet-card.png`、`stage6-en-customize.png`、`stage6-en-shop.png`、`stage6-en-interaction.png`、`evidence/stage6-i18n-audit.txt` |
 
-## 4. 本機與部署站實跑結果摘要
-- **e2e-stage5**：本機 45/45 PASS、**部署站**（`E2E_URL=https://shen-yang-tw.github.io/ai-template/`，最終 commit `03fd9ed`／run `52708431443`）**45/45 PASS**（`evidence/flow-test-stage5.txt/.json` base 為 Pages URL）；桌面 1440×900＋手機 390×844、console error 0。
-- **單元測試**：`stage5-core.test.ts`＋`stage5-security.test.ts` **63/63 PASS**（`evidence/worker-stage5-core.json`）；Stage4 既有 112 測試亦保留。
-- **媒體稽核**：`python3 scripts/stage5-media-audit.py` → **PASS**（5 全景 2:1/接縫、27 精靈圖 8 格/非鏡像、8×8 角度切圖、idle/motion/spin 連續像素差與 GIF；`evidence/stage5-media-audit.txt`）。
-- **真連線聊天**：`node scripts/stage5-live-chat.mjs` 本機與**部署站**皆 **PASS**（寵物＋人物真實 OpenRouter HTTP 200、nonce 命中、AI 標示、金鑰不外洩；`evidence/stage5-live-chat.txt/.json`）。
-- **建置/型別**：`npx tsc --noEmit` EXIT 0、`npm run build` PASS（靜態輸出 `out/`；postbuild 產生 Brotli `.br` 預壓縮，本機 serve.py 優先回傳 br，與 GitHub Pages 壓縮行為一致）。
-- **效能**：`node scripts/perf-check.mjs`（Chrome headless 1440×900、ANGLE GL WebGL、4G 節流冷啟動）→ 連續多次 **2813 / 2825 / 2950 ms**、修正角色畫布為 256 並加呼吸後最新 **2792 ms** ≤3000ms、FPS **60.0–60.3** ≥50、0 console errors、無第三方網域（`evidence/perf.json`）；PSV 靜態載入＋首屏全景 preload＋Pixi/Spine 延後至全景就緒才載入＋Brotli。
-- **語言回歸**：`node scripts/lang-e2e.mjs`（部署站）zh-TW/en-US 全 PASS（`evidence/lang-check.txt`）；六圓鈕無文字標籤改以 aria-label/title 驗證，英文介面無中文殘留。
-- **全廠與交付閘門**：`frontend_stack_check.py`、`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`notify_phone_check.py` 與 `run_all_gates.py ... --sdd SDD-STAGE5.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage5.txt`）；手機通知已實送：入口總閘門驗證（`factory/evidence/phone-notify.log` 2026-12-30T15:56:03 status=200 id=mejB7dVLh8N9）＋本階段完工通知（2026-12-30T15:58:43 status=200 id=oSCqIIfCvONb，含公開連結提醒）。
-- **部署**：push main 觸發 GitHub Actions Pages 自動部署，部署站 e2e-stage5 與真連線聊天重跑結果見 `evidence/deploy-check.txt`、`evidence/flow-test-stage5.json`。
+## 4. 測試與實跑結果摘要
+- **e2e-stage6**：本機 **52/52 PASS**（桌機 1440×900＋手機 390×844；console errors 0、http errors 0；`evidence/flow-test-stage6.txt/.json`）；部署站實跑結果於部署後更新。
+- **媒體稽核**：`python3 scripts/stage6-media-audit.py` → **PASS**（5 場景全景證據、臉部無黑條/黑洞 0.00%、眨眼/嘴型/寵物/共同動作/植物旋轉連續像素差、自訂前後差 8.9≥8、盆栽綠葉 ≥8%、夜景亮度一致、8 個 GIF；`evidence/stage6-media-audit.txt`）。
+- **單元測試**：`node --test scripts/unit/*.test.ts` → **182/182 PASS**（新增 stage6 7 測試：5 服裝、貓狗獨立名/en 本地化、舊資料相容、人設回覆 4 變化、i18n 553 鍵對齊）。
+- **國際化稽核**：`node scripts/stage6-i18n.mjs` → **PASS**（zh/en 553 keys 對齊、英文模式 8 面板 CJK clean；`evidence/stage6-i18n-audit.txt`）。
+- **效能**：`node scripts/perf-check.mjs` → 4G 冷啟動 **2934ms** ≤3000、FPS **60.1** ≥50（`evidence/perf.json`）。
+- **舊回歸**：`node scripts/lang-e2e.mjs` → PASS（`evidence/lang-check.txt`）；Stage5/Stage4 單元測試全部保留於 182/182。
+- **全廠與交付閘門**：`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`run_all_gates.py ... --sdd SDD-STAGE6.md --notify` 最終結果見 `evidence/run-all-gates-stage6.txt`；手機通知見 `factory/evidence/phone-notify.log`。
+- **部署**：push main 觸發 GitHub Actions Pages 自動部署；部署站 e2e-stage6／i18n／媒體稽核重跑結果見 `evidence/deploy-check.txt`。
 
 ## 5. 評分與退回紀錄
 | 閘門 | 結果 | 門檻 | 評分者與證據 |
 | --- | --- | --- | --- |
-| 規格閘門（SDD-STAGE5） | **96 PASS**（v4；初評 89 FAIL → v2 91 FAIL → v3 92 FAIL → 修正 v4）；**v5 釐清 97 PASS**（§21 依使用者原始要求釐清語音實機/雲端未完成之誠實列計與必要交付，未降低其他門檻） | ≥95 | 工廠監督者 Qwen：`evidence/stage5-spec-score-qwen.json`、`-v2.json`、`-v3.json`、`-v4.json`、`-v5.json`（v5 會話 `ses_d3a0fc051ffevXL1URUE3agGRy`） |
-| 派工閘門 | **通過** | — | 監督者（Qwen／DeepSeek）≠ 工人 `opencode/deepseek-v4.1-flash-free`（會話 `ses_d3a4d7e24ffe0Hc0jaKg9dMC9R`，cost 0，smoke OK，63 tests）；無付費工人 |
-| 驗收閘門 | **93 PASS**（目標 38/40、品質 17/20、驗證 18/20、合規 20/20；初評 88 FAIL → 依退回條件補 SDD v5 釐清＋主會話花費查證 → 複評 93 PASS） | ≥93（L2） | 工廠監督者 Qwen v1 會話 `ses_d3a116192ffecbvIJ3XZK18EWa`（88 FAIL，US$0.00505006）→ v2 會話 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`（**93 PASS**，US$0.006080464）；`evidence/stage5-acceptance-score-qwen.json`、`-v2.json` |
-| 交付閘門 | **94 PASS**（目標 38/40、品質 17/20、驗證 19/20、合規 20/20；是否可交付＝是；附條件：實機語音/PWA 抽查、交付評分費用已補記、下一階段排定單張 360/image-to-image/雲端後端/OAuth 重測、維持公開連結提醒） | ≥93（L2） | 工廠監督者 Qwen 獨立會話 `ses_d3a0b5cd5ffe58U4PIe16m4eQY`（US$0.003762214）；`evidence/stage5-delivery-score-qwen.json` |
+| 規格閘門（SDD-STAGE6） | 初評 **91 FAIL**（合規/量化門檻/矛盾）→ v1.1 **96 PASS**（補量化門檻、使用者直接指派與工廠監督者獨立評分紀錄） | ≥95 | 工廠監督者 Qwen：`evidence/stage6-spec-score-qwen.json`（91 FAIL，US$0.00485728）、`-v2.json`（96 PASS，US$0.00622012） |
+| 派工閘門 | **通過** | — | 無付費工人；視覺由專案監督者依使用者直接指派執行（SDD §15.1 經 96 PASS 認可）；工廠監督者 Qwen 獨立評分；免費工人政策維持 |
+| 驗收閘門 | **待評分**（Qwen 獨立驗收後補） | ≥93（L2） | 證據 `evidence/stage6-acceptance-score-qwen*.json` |
+| 交付閘門 | **待評分**（Qwen 獨立交付後補） | ≥93（L2） | 證據 `evidence/stage6-delivery-score-qwen.json` |
 
-**修正紀錄（分類）**：
-1. `指令不清`：SDD 初評 89→91→92 FAIL（逐步補齊驗收門檻、8 角度/精靈圖量化、語音實機標示、15 圓鈕/商店/成品包/安全規格），v4 96 PASS。
-2. `模型能力／UI`：e2e 首輪 45 項多項 FAIL（PSV yaw 需動態等待、視差層初始值、成長 ageDay 上限、ObjectSpinner portal z-index/關閉鈕尺寸、手機人物覆蓋舊 CSS、mock OPTIONS CORS、寵物 system prompt 位置）→ 逐項修正，最終 **45/45 PASS**。
-3. `整合缺陷`：ObjectSpinner 的 `background-position` 百分比方向錯誤導致卡片內 sprite 空白（e2e 僅檢查 data-frame 未發現）→ 修正為正向容器寬差百分比、單元測試同步更新、e2e 新增圖層真的載入斷言，重跑 PASS。
-4. `媒體量化`：精靈圖鏡像/相鄰差以「前景內容像素」量測（透明背景不應計入相似度）；家具/盆栽鏡像視角以程式 3D 透視轉向重繪 45°/左右視角，27 張全部達 α 覆蓋>1%、相鄰差>8、鏡像相似度<0.90；角色 8 角度改以人工框選真實設定圖切格。
-5. `真連線`：Stage5 新增寵物（貓）與人物真 OpenRouter 對話腳本，免費模型 HTTP 200、nonce 命中、金鑰不外洩；語音實機與雲端同步誠實列未完成。
-6. `退回／指令不清`：Qwen 驗收初評 88 FAIL（語音實機/雲端同步未完成扣 6、美術來源扣 3、無實機/OAuth 扣 2、主會話花費未查到扣 1）→ 專案監督者提出 SDD v5 §21 依使用者原始要求釐清兩項環境/結構限制之誠實列計與必要交付（工廠監督者複評 **97 PASS**），並以唯讀 SQLite 查證補齊主會話花費（`evidence/stage5-cost-query.txt`）→ Qwen 驗收複評 **93 PASS**（已達 L2）。
+**本階段修正紀錄（分類：指令不清）**：SDD 初評 91 FAIL → v1.1 補齊：①引用使用者原話「視覺由專案監督者親自重做」為直接指派、工廠監督者仍獨立規格/驗收/交付評分；②12 項可自動化數值門檻（全景空帶 std/Laplacian/接縫、臉部膚色/黑塊比、自訂 ROI 差≥8、寵物間距≥8px、植物綠葉≥8%/360 誤差≤2px、膠囊寬度/卡片交集/z-index、商店縮圖/價格/禁用術語、en 模式 CJK=0 等）→ 96 PASS。
 
-## 6. 已知限制與未完成項目（誠實列表）
-- **語音實機（SDD §18.5 硬性）：未完成** — headless 無麥克風硬體、`speechSynthesis.getVoices()` 回傳 0 聲線（`evidence/stage5-voice-api.txt`），無法提供 Android Chrome／iOS Safari 實機說話→字幕→TTS→嘴型→打斷的錄影/連續截圖。已完成 API 檢測、權限說明、`?voiceDemo=1` UI 流程（波形/字幕/自動送出/嘴型/打斷）與 Whisper 降級設定；實機步驟見 `stage5-voice-api.txt`，不冒充完成。
-- **跨裝置帳號雲端同步：未完成** — 本原型無平台後端，OpenRouter 僅提供模型 API、不提供使用者資料雲端儲存 API（Stage4 已查證）；本階段完成本機快照、匯出/匯入 JSON、清除後還原、`mergeSnapshots` 欄位合併與 `CloudAdapter` 預留介面，不以 localStorage 假裝跨裝置雲端。
-- **OAuth 真人按 Authorize** — 無法自動化代替使用者登入 OpenRouter 官方頁；沿用 Stage4 官方頁截圖＋curl 錯誤原始回應＋e2e mock callback 回歸，真金鑰即時聊天另以真實 API HTTP 200 實測。
-- **全景拼接來源** — 5 張 2048×1024 全景由 Stage4 既有 4 方向 AI 圖拼接（8% 重疊交叉淡化＋左右循環混合），非單張 360 相機實拍；接縫連續性 0.993–0.995、邊緣亮度 ≥137 無黑邊，但左右 8% 內容相似度 0.83–0.89（不同方向圖非同一幀），已列為視覺限制。
-- **8 角度設定圖** — 免費 HF Space 成功以單張一次生成 8 角度，但排版為拼貼式而非嚴格 4×2 格線，且部分角色重複姿勢；以人工檢視框選 8 個代表視角切格（非鏡像、非壓扁），無 image-to-image 鎖臉（模型不支援 image 參數，原始限制已記錄）。
-- **角色精靈圖/動作** — 角色/寵物/小精靈 8 格 sprite sheet 由上述設定圖人工框選切格；家具/盆栽 8 格由 4 個既有視角＋程式 3D 透視轉向渲染（非付費生成）。Spine 為程式拆層 11 圖層，非專業骨架師手工綁定；閉嘴/半嘴小圖層以 bbox 檢查警告（mouth-closed 近乎全臉裁切）但實際 Pixi 渲染正常。
-- **無實機手機** — 以 Chrome headless 390×844 模擬觸控、尺寸、截圖；未在實體 iOS/Android 測試手感、Safari 語音與 PWA 安裝。
-- **花費證據** — 專案監督者主會話逐次花費 Orca 未提供（標「未查到」）；圖像生成免費無逐張帳單；Qwen 評分逐筆 `step_finish.cost` 已記於 `cost-evidence-stage5.txt`。
-- **測試鉤** — `?clock=`、`?day=`、`?ageDay=`、`?date=`、`?gardenDay=`、`?voiceDemo=1`、`?spriteHide=`、`?ambient=` 僅供驗收與截圖，不影響一般使用。
-- **公開連結提醒** — 知道 https://shen-yang-tw.github.io/ai-template/ 的人都能看，請勿輸入機密或個人資料。
-
-## 7. 看門狗與伺服器維持
-- 本機伺服器以 `setsid nohup python3 scripts/serve.py 8931 0.0.0.0 > /tmp/opencode/kukuwow-proto.log 2>&1 &` 常駐；`server_keepalive_check.py` PASS。
-- 看門狗 `scripts/stage4_watchdog.py`（同 stage5 可用）在完成旗標出現前可每 30 秒檢查活動與 8931 伺服器；完成後寫入 `evidence/stage5-complete.flag`。
+## 6. 已知限制（誠實列表）
+- **全景來源**：採各場景既有 4 方向 AI 圖（90° 各一）中央直立投影＋48px 重疊交叉淡化＋wrap 混合（非單張 360 相機實拍）。免費 HF Space 曾成功生成 5 張單張 2:1 圖（raw 存 `assets-src/stage6/pano-raw/`）但屬平面視角、無法作 360° 環視，故未採用；已誠實記錄於 `evidence/stage6-panoramas.txt`。
+- **臉部圖層**：以程式 2x 清晰重繪＋局部膚色修補重建 16 組 Spine 素材（非專業骨架師手工綁定）；近距離放大仍有小幅像素感，但無黑條/黑洞/白貼片。
+- **服裝**：cardigan/tee/stripe 來自既有 AI 素材；hoodie/dress 由程式重製色彩/輪廓（非 AI 生成新圖）。
+- **語音實機／跨裝置雲端同步**：沿用第五階段 SDD v5 釐清，仍為「未完成（環境／結構限制）」並附必要交付（API 檢測、`?voiceDemo=1` UI、Whisper 降級、備份/還原/mergeSnapshots/CloudAdapter）；不冒充完成。
+- **無實機手機**：以 Chrome headless 390×844／320／360／430 模擬；未測 iOS Safari 手感、PWA 安裝。
+- **OAuth 真人按 Authorize**：需使用者瀏覽器登入 OpenRouter；沿用官方頁截圖＋curl＋mock callback＋真 API 授權後聊天實測。
+- **家具圖示**：家具/盆栽為場景物件圖層（非全景內建像素），以邊側配置＋接觸陰影避免遮擋人物；視覺上仍帶插畫圖示感。
+- **公開連結提醒**：知道連結的人都能看，請勿輸入機密或個人資料。

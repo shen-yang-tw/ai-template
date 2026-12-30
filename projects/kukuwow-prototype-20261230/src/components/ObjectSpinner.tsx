@@ -19,6 +19,11 @@ export default function ObjectSpinner({ objectId, sheetId, title, onClose, child
   const [frame, setFrame] = useState<number>(normalizeFrame(initialFrame));
   const startRef = useRef<{ pointerId: number; x: number; frame: number } | null>(null);
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  const sheetUrl = sheetId === 'plant-empty'
+    ? `${base}/assets/stage6/plants/plant-empty-8.webp`
+    : sheetId.startsWith('plant-')
+      ? `${base}/assets/stage6/plants/${sheetId}-8.webp`
+      : `${base}/assets/stage5/sprites/${sheetId}-8.webp`;
 
   useEffect(() => {
     setFrame(normalizeFrame(initialFrame));
@@ -69,6 +74,7 @@ export default function ObjectSpinner({ objectId, sheetId, title, onClose, child
         className="object-spinner-card"
         data-testid="object-spinner"
         data-object-id={objectId}
+        data-sheet-id={sheetId}
         data-frame={frame}
         role="dialog"
         aria-label={title}
@@ -91,7 +97,7 @@ export default function ObjectSpinner({ objectId, sheetId, title, onClose, child
             className="object-spinner-sheet"
             data-testid="object-spinner-sheet"
             style={{
-              backgroundImage: `url(${base}/assets/stage5/sprites/${sheetId}-8.webp)`,
+              backgroundImage: `url(${sheetUrl})`,
               ...frameColumnStyle(frame, SPINNER_FRAMES),
             }}
           />

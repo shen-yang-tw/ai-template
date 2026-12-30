@@ -354,3 +354,40 @@
 - **全景為 4 方向 AI 圖拼接**（非單張 360 相機實拍）；**8 角度設定圖為拼貼式排版人工框選**、無 image-to-image；**家具/盆栽 8 格為程式 3D 透視轉向**；**Spine 為程式拆層**。
 - **無實機手機**：Chrome headless 390×844 模擬；未測 Safari/PWA/實體觸控。
 - 公開連結提醒：知道部署連結的人都能看，請勿輸入機密或個資。
+
+---
+
+# 第六階段（視覺與體驗 12 項修正）— 總帳更新（2026-12-30）
+
+> 依使用者第六階段 12 項硬性修正執行；規格見 **`SDD-STAGE6.md`**（v1 91 FAIL → v1.1 **96 PASS**）。本階段狀態：**視覺由專案監督者依使用者直接指派親自重做，本機實測完成、部署與評分更新中**。
+
+## 二十二、第六階段角色與派工證據
+- 開工前四項硬閘門 PASS（`evidence/stage6-preflight.txt`）；工廠監督者 `openrouter/qwen/qwen3.8-flash`（strong，付費）／專案監督者 `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費），登記檔 `factory/supervisor-registry.md` 與 `factory/model-strength.json` 沿用。
+- **視覺執行**：使用者原話「第六階段修正，視覺由專案監督者親自重做」；SDD §15.1 經工廠監督者複評 96 PASS 認可為使用者直接指派，工廠監督者維持獨立規格／驗收／交付評分（非執行者、不同家族）。**無任何付費工人；本階段未派工（免費工人 0）**。
+- **規格閘門**：Qwen v1 `ses_d398f5f1bffeXdQYqOQ2c1EKjj` 91 FAIL（US$0.00485728）→ v1.1 `ses_d398e5b96ffelRrcKDI5VaDolm` **96 PASS**（US$0.00622012）；`evidence/stage6-spec-score-qwen.json`、`-v2.json`。
+- **花費證據**：`evidence/cost-evidence-stage6.txt`（規格小計 US$0.01107740；工人 0；圖像免費 HF CPU Space 5 張測試生成，raw 存 `assets-src/stage6/pano-raw`；驗收/交付與主會話段後補）。
+
+## 二十三、第六階段素材與修正摘要（12 項）
+1. **全景**：5 場景 2048×1024 2:1 全景（4 方向 AI 圖中央直立投影全高＋48px 重疊交叉淡化＋wrap 混合）；接縫連續性 0.987–0.991、上下 15% std 32–46（無空帶）、Laplacian var 651–1538、最小 32px 橫帶 std 18–40；移除 `.window-tint` 矩形；浴室提示 `bathroom-empty-hint`。
+2. **人物落點**：anchor y=87–93%，contact-shadow 置中腳底；人物與家具/盆栽 rect 交集 0；家具/盆栽皆 `data-scene-object` 場景物件；手機五場景無水平溢出。
+3. **臉部圖層**：重建 16 組 512 高解析 Spine 素材（局部膚色羽化修補＋2x 清晰弧線/小嘴型）；臉部 ROI 純黑像素 0.00%、blink/open 差 2.8、speak 連拍差 1.3–3.9；無黑條/黑洞/白貼片。
+4. **貓狗**：`pet.names={cat,dog}` 預設小橘/旺財（en Mikan/Lucky）＋獨立 pet-card；命中區交集 0、間距 763px；餵食/撫摸動畫 hearts＋data-action＋GIF。
+5. **植物**：重繪 6 種×4 階段×8 角度真綠葉盆栽（`evidence/stage6-plants.txt`，綠色像素 18–47%）；5 盆色；360 置中誤差 0px；澆水按鈕 `water-plant-btn`＋`kw_house_water_v1`。
+6. **自訂**：5 套服裝（含程式 hoodie/dress）獨立 Spine 素材、髮色/膚色遮罩、真實預覽 `<img>`、ROI 前後差 8.9≥8、`kw_customize_v1` 重整保留。
+7. **人設對話**：`src/lib/persona.ts` 三角色人設×主題×4 變化非罐頭；人物/小精靈記憶；一起做事雙角色 `together` 動畫＋overlay＋雙泡泡＋GIF。
+8. **小精靈**：召喚立即切 activeTarget=sprite、關閉其他卡；`/sprite hide` 隱藏狀態一致、再召喚恢復；GIF show-hide。
+9. **夜間**：全景 canvas 與 actors layer 同濾鏡 brightness(.72)/sat(.86)/contrast(1.04)/hue(-12deg)＋全屏漸層；日夜亮度比 scene .648 / actor .611（差 .037<.08）；無 window-tint。
+10. **膠囊/卡片/圖層**：320/360/390/430/桌面膠囊不溢出、textOverflow!=ellipsis；手機互動卡/寵物卡 rect 與角色交集 0；z-index HUD≤60/modal≥120/spinner≥140。
+11. **商店**：官方/使用者卡片皆有縮圖 `<img>` 與價格（120/80/100 貝殼幣、免費分享）；移除 read:own/scope/skeleton/成品包等工程術語。
+12. **i18n**：zh/en 各 553 keys 對齊；英文模式 8 面板 CJK clean；`evidence/stage6-i18n-audit.txt`；舊 `lang-e2e` PASS。
+
+## 二十四、第六階段測試與部署狀態
+- e2e-stage6：本機 **52/52 PASS**（`evidence/flow-test-stage6.txt/.json`；桌機 1440×900＋手機 390×844；console/http 0）。
+- 媒體稽核：`python3 scripts/stage6-media-audit.py` PASS（`evidence/stage6-media-audit.txt`；8 個 GIF 於 `screenshots/stage6-*.gif`）。
+- 單元：`node --test scripts/unit/*.test.ts` **182/182 PASS**（含 stage6 7 測試）；i18n 稽核 PASS；效能 2934ms/60.1fps PASS；lang-e2e PASS。
+- 部署與評分：待 push 部署後更新（commit/run、部署站 e2e-stage6、媒體/i18n 重跑、Qwen 驗收/交付、11/11 總閘門與手機通知）。
+
+## 二十五、第六階段已知限制
+- 全景採 4 方向投影非單張 360 實拍；HF 免費生成 5 張平面 2:1 全景無法作 360 環視已列 `evidence/stage6-image-gen-log.txt`。
+- 臉部/服裝為程式重建（hoodie/dress 程式重製）；家具仍為插畫圖示風格場景物件。
+- 語音實機與跨裝置雲端同步沿用第五階段 SDD v5 仍標未完成；無實機手機（headless 模擬）；OAuth 真人 Authorize 環境限制。

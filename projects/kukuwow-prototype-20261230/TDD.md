@@ -161,3 +161,10 @@
 - **媒體稽核**：`scripts/stage5-media-audit.py`（全景 2:1/接縫/邊緣亮度；27 精靈圖 8 格 α/相鄰內容差/鏡像相似度；8×8 角度切圖非空白/色調/非鏡像；動畫與旋轉連拍像素差；GIF 輸出）。
 - **真連線**：`scripts/stage5-live-chat.mjs`（寵物貓＋人物真實 OpenRouter 免費模型 HTTP 200、nonce、AI 標示、金鑰不外洩）。
 - **已知限制**：語音實機（無麥克風/聲線）與跨裝置雲端同步未完成；其餘見 README-DELIVERY 第 6 節。
+
+## 11. 第六階段（視覺與體驗 12 項修正）測試與實作
+- **素材腳本**：`scripts/make_panoramas_v6.py`（4 方向中央直立投影＋48px 重疊＋wrap，5 場景 2048×1024）；`scripts/build_stage6_spine.py`（16 組 512 高解析 Spine：2 角色×5 服裝＋5 寵物＋小精靈、11 圖層、局部膚色羽化臉部、髮色/膚色遮罩）；`scripts/build_stage6_plants.py`（6 植物×4 階段×8 角度＋8 格 sheet）；`scripts/stage6-media-audit.py`（GIF/像素差/臉部/綠葉/夜景稽核）。
+- **模組**：`src/lib/persona.ts`（人設×主題×4 變化＋personaInfo）；`customize.ts` 新增 `pet.names{cat,dog}`、`petDisplayName`；`PixiSpineActor.tsx` 512 畫布＋服裝變體；`GameWorld.tsx` 新立面錨點、真盆栽、澆水、寵物卡、together overlay、浴室提示、光影層、中立圖層；`KukuwowHome.tsx` 一鍵切換對話對象、人設對話/記憶、共同動作、商店白話；`Stage5UI.tsx` 商店縮圖/價格、自訂真圖預覽與貓狗名字欄。
+- **e2e**：`scripts/e2e-stage6.mjs` **52/52 PASS**（涵蓋 12 項：全景 SHA/無矩形/無空帶/浴室提示、腳底/陰影/家具不重疊、臉部圖層與 speak/blink、貓狗卡片/命中區/動畫、盆栽綠葉/360 置中/澆水、自訂預覽/套用/保存、人設 4 變化/記憶/共同動作、召喚切換/隱藏一致、夜間濾鏡與亮度一致、膠囊 4 寬度/卡片不遮/z-index、商店縮圖/價格/術語掃描、英文 8 面板 CJK clean、手機五場景）。
+- **單元**：`scripts/unit/stage6.test.ts` 7 tests（服裝 5、獨立名字/en、舊資料相容、人設 4 變化、personaInfo、553 鍵對齊、新字串）；全部 `scripts/unit/*.test.ts` **182/182 PASS**。
+- **稽核**：`stage6-i18n.mjs` PASS（zh/en 553 keys、en 8 面板 clean）；`stage6-media-audit.py` PASS；`perf-check.mjs` 2934ms/60.1fps；`lang-e2e.mjs` PASS。

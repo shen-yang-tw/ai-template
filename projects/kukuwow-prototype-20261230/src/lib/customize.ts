@@ -151,6 +151,7 @@ export interface Customization {
     furColor: string;
     pattern: string;
     name: string;
+    names: { cat: string; dog: string };
     sound: string;
   };
   plant: {
@@ -177,6 +178,7 @@ const DEFAULT_CUSTOMIZATION = {
     furColor: 'orange',
     pattern: 'solid',
     name: '小橘',
+    names: { cat: '小橘', dog: '旺財' },
     sound: 'soft',
   },
   plant: {
@@ -204,7 +206,7 @@ function sanitizeName(value: unknown, fallback: string): string {
 export function defaultCustomization(): Customization {
   return {
     character: { ...DEFAULT_CUSTOMIZATION.character },
-    pet: { ...DEFAULT_CUSTOMIZATION.pet },
+    pet: { ...DEFAULT_CUSTOMIZATION.pet, names: { ...DEFAULT_CUSTOMIZATION.pet.names } },
     plant: { ...DEFAULT_CUSTOMIZATION.plant },
     updatedAt: Date.now(),
   };
@@ -234,11 +236,21 @@ export function sanitizeCustomization(raw: unknown): Customization {
     character.photoDataUrl = rc.photoDataUrl;
   }
 
+  const rawNames = isRecord(rp.names) ? rp.names : {};
+  const species = pickId(PET_SPECIES, rp.species, d.pet.species);
+  const legacyName =
+    species === 'dog'
+      ? d.pet.names.dog
+      : d.pet.names.cat;
   const pet: Customization['pet'] = {
-    species: pickId(PET_SPECIES, rp.species, d.pet.species),
+    species,
     furColor: pickId(PET_FUR_COLORS, rp.furColor, d.pet.furColor),
     pattern: pickId(PET_PATTERNS, rp.pattern, d.pet.pattern),
-    name: sanitizeName(rp.name, d.pet.name),
+    name: sanitizeName(rp.name, legacyName),
+    names: {
+      cat: sanitizeName(rawNames.cat ?? (species === 'dog' ? undefined : rp.name), d.pet.names.cat),
+      dog: sanitizeName(rawNames.dog ?? (species === 'dog' ? rp.name : undefined), d.pet.names.dog),
+    },
     sound: pickId(PET_SOUNDS, rp.sound, d.pet.sound),
   };
 
@@ -271,4 +283,27 @@ export function resetCustomization(): Customization {
   const d = defaultCustomization();
   saveCustomization(d);
   return d;
+}
+
+
+/** 第六階段：貓狗獨立名字（en 模式預設名本地化）。 */
+export function petDisplayName(c: Customization | null | undefined, id: 'cat' | 'dog', lang: 'zh' | 'en'): string {
+  const names = c?.pet?.names;
+  const raw = names?.[id] || (id === 'cat' ? '小橘' : '旺財');
+  if (lang === 'en') {
+    if (raw === '小橘') return 'Mikan';
+    if (raw === '旺財') return 'Lucky';
+  }
+  return raw;
+}
+
+export function potTintFor(potStyle: string | undefined): string {
+  const map: Record<string, string> = {
+    terracotta: 'none',
+    ceramic: 'hue-rotate(160deg) saturate(0.75)',
+    wood: 'sepia(0.45) saturate(0.85)',
+    white: 'grayscale(0.75) brightness(1.25)',
+    blue: 'hue-rotate(190deg) saturate(1.1)',
+  };
+  return map[potStyle || 'terracotta'] || 'none';
 }

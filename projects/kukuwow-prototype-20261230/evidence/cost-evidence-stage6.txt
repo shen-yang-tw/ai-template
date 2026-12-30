@@ -1,0 +1,9 @@
+=== 第六階段花費證據 evidence/cost-evidence-stage6.txt ===
+政策：工人只用免費最強模型（本階段依使用者直接指派由專案監督者親自重做視覺，未派任何付費工人；亦未派免費工人）；付費只保留兩位監督者（工廠監督者 Qwen 評分、專案監督者 DeepSeek 執行/監督）。圖像全免費 HF CPU Space。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| SDD-STAGE6 規格評分 v1 | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d398f5f1bffeXdQYqOQ2c1EKjj | 0.00485728 | 91 FAIL evidence/stage6-spec-score-qwen.json |
+| SDD-STAGE6 規格複評 v1.1 | 同上 | ses_d398e5b96ffelRrcKDI5VaDolm | 0.00622012 | 96 PASS evidence/stage6-spec-score-qwen-v2.json |
+| 工人 | 無（免費工人政策；本階段未派工，所有修正由專案監督者親自執行） | - | 0 | 無付費工人 |
+| 圖像生成 | HF 免費 CPU Space adi123423jjjz/fast-anime-art | 5 張 2:1 測試生成（raw 存 assets-src/stage6/pano-raw） | 0（免費） | evidence/stage6-image-gen-log.txt |
+（規格 v1+v1.1 小計 US$0.01107740；驗收/交付評分與主會話費用於完成後補記；不編造。）

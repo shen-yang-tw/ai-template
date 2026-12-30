@@ -1,0 +1,4 @@
+=== 第六階段圖像生成紀錄 evidence/stage6-image-gen-log.txt ===
+2026-12-30：免費 HF CPU Space `adi123423jjjz/fast-anime-art` 生成 5 場景單張 1024x512（2:1）「Seamless 360 degree equirectangular panorama ... full room fills entire frame ... no borders no blurred bands」：
+living 186.2s/61334B、bedroom 122.0s/58590B、kitchen 119.7s/63636B、bathroom 120.1s/71738B、courtyard 126.1s/86938B（原始日誌 /tmp/opencode/s6-pano.log；raw 存 assets-src/stage6/pano-raw/ 供查證）。
+模型輸出為「平面廣角室內視角」而非真正球面 equirectangular（放入 Photo Sphere Viewer 會只顯示中央 1/4、其餘 360° 空白/需重複），不符合 360° 環視需求；因此最終全景改用各場景既有 4 方向 AI 圖做中央直立投影＋48px 重疊交叉淡化＋wrap 混合（腳本 scripts/make_panoramas_v6.py，證據 evidence/stage6-panoramas.txt），未使用任何付費圖像模型。特此誠實記錄兩種來源與取捨。

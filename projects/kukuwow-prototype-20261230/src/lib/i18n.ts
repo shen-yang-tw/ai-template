@@ -1072,6 +1072,32 @@ const en: Dict = {
 
 Object.assign(zh, {"shopBtn": "平台商店", "customizeTitle": "角色／動物／植物自訂", "backupImport": "匯入備份還原", "backupImportDone": "備份已還原，正在重新載入家。", "backupImportFail": "匯入失敗：備份檔格式不正確", "petFeedReply": "謝謝你！好好吃～（搖尾巴）", "petPetReply": "呼嚕呼嚕～再摸摸我嘛（蹭蹭）", "usageWarning80": "提醒：AI 估算花費已達 {pct}%（{spent} / {limit}），接近上限。", "usageBlockedMsg": "AI 估算花費已達上限，已自動停止送出；請到「我的 AI 帳號」提高額度或改用免費模型。"});
 Object.assign(en, {"shopBtn": "Store", "customizeTitle": "Character / Pet / Plant Customize", "backupImport": "Import backup", "backupImportDone": "Backup restored — reloading your home.", "backupImportFail": "Import failed: invalid backup format", "petFeedReply": "Thank you! Yummy~ (wags tail)", "petPetReply": "Purr~ pet me more (nuzzles)", "usageWarning80": "Notice: estimated AI spend is at {pct}% ({spent} / {limit}), near the limit.", "usageBlockedMsg": "Estimated AI spend reached the limit; sending is paused. Raise the limit or switch to a free model in My AI account."});
+Object.assign(zh, {
+  bathroomEmptyHint: '浴室裡現在沒有人，讓小精靈陪你聊聊或看看植物吧。',
+  petHelloNamed: '我是{name}！今天想一起做什麼？',
+  petCardSpecies: '種類', petCardMood: '心情', petCardHappy: '開心撒嬌中', petCardCalm: '悠閒放鬆',
+  petCardCatLine: '{name}輕輕甩了甩尾巴，期待你摸摸或餵點心。',
+  petCardDogLine: '{name}搖著尾巴靠過來，想一起玩或吃點心。',
+  petFeed: '餵食', petPet: '摸摸',
+  doTogetherPetBubble: '一起玩吧！我把球丟給你接～',
+  doTogetherSpriteBubble: '一起整理吧！小精靈幫你施整理魔法✨',
+  togetherTeaLabel: '一起喝下午茶', togetherReadLabel: '一起看書', togetherMusicLabel: '一起聽音樂',
+  togetherPlayLabel: '一起玩球', togetherTidyLabel: '一起整理',
+  outfitHoodie: '連帽衫', outfitDress: '洋裝',
+});
+Object.assign(en, {
+  bathroomEmptyHint: 'No one is in the bathroom right now—let the sprite keep you company or check the plants.',
+  petHelloNamed: 'I am {name}! What shall we do today?',
+  petCardSpecies: 'Species', petCardMood: 'Mood', petCardHappy: 'Happy and cuddly', petCardCalm: 'Relaxed',
+  petCardCatLine: '{name} swishes their tail, hoping for a pet or a treat.',
+  petCardDogLine: '{name} wags their tail and comes over, ready to play or snack.',
+  petFeed: 'Feed', petPet: 'Pet',
+  doTogetherPetBubble: "Let's play! I'll toss the ball to you~",
+  doTogetherSpriteBubble: "Let's tidy up together! Sprite tidy magic✨",
+  togetherTeaLabel: 'Afternoon tea together', togetherReadLabel: 'Reading together', togetherMusicLabel: 'Listening to music together',
+  togetherPlayLabel: 'Playing ball together', togetherTidyLabel: 'Tidying together',
+  outfitHoodie: 'Hoodie', outfitDress: 'Dress',
+});
 export const DICTS: Record<Lang, Dict> = { zh, en };
 
 export function detectLang(): Lang {

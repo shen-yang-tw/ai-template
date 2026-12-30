@@ -1,0 +1,27 @@
+=== 第六階段盆栽素材 evidence/stage6-plants.txt ===
+empty | 8 frames | sheet=9576 bytes | green_ratio=0.00%
+rose-seed | 8 frames | sheet=14924 bytes | green_ratio=8.03%
+rose-sprout | 8 frames | sheet=19152 bytes | green_ratio=18.41%
+rose-bud | 8 frames | sheet=25444 bytes | green_ratio=33.62%
+rose-bloom | 8 frames | sheet=32436 bytes | green_ratio=34.77%
+sunflower-seed | 8 frames | sheet=14974 bytes | green_ratio=9.14%
+sunflower-sprout | 8 frames | sheet=19514 bytes | green_ratio=19.20%
+sunflower-bud | 8 frames | sheet=26762 bytes | green_ratio=38.70%
+sunflower-bloom | 8 frames | sheet=36820 bytes | green_ratio=41.13%
+lavender-seed | 8 frames | sheet=14924 bytes | green_ratio=8.03%
+lavender-sprout | 8 frames | sheet=19152 bytes | green_ratio=18.41%
+lavender-bud | 8 frames | sheet=28414 bytes | green_ratio=34.38%
+lavender-bloom | 8 frames | sheet=39112 bytes | green_ratio=43.26%
+tomato-seed | 8 frames | sheet=14924 bytes | green_ratio=8.03%
+tomato-sprout | 8 frames | sheet=19152 bytes | green_ratio=18.41%
+tomato-bud | 8 frames | sheet=25488 bytes | green_ratio=37.48%
+tomato-bloom | 8 frames | sheet=32086 bytes | green_ratio=36.33%
+herb-seed | 8 frames | sheet=14924 bytes | green_ratio=8.03%
+herb-sprout | 8 frames | sheet=19152 bytes | green_ratio=18.41%
+herb-bud | 8 frames | sheet=25626 bytes | green_ratio=37.88%
+herb-bloom | 8 frames | sheet=33350 bytes | green_ratio=46.81%
+succulent-seed | 8 frames | sheet=15180 bytes | green_ratio=9.83%
+succulent-sprout | 8 frames | sheet=17176 bytes | green_ratio=23.29%
+succulent-bud | 8 frames | sheet=20372 bytes | green_ratio=36.24%
+succulent-bloom | 8 frames | sheet=25636 bytes | green_ratio=46.87%
+sheets=25

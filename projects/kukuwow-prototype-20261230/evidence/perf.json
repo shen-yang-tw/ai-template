@@ -1,13 +1,13 @@
 {
-  "time": "2026-12-30T08:04:41.025Z",
+  "time": "2026-12-30T11:08:49.736Z",
   "base": "http://127.0.0.1:8931/",
-  "interactive4gMs": 2792,
+  "interactive4gMs": 2934,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 725,
-    "load": 2618
+    "dcl": 695,
+    "load": 2749
   },
-  "avgFps": 60.3,
+  "avgFps": 60.1,
   "fpsTarget": 50,
   "networkHosts": [
     "127.0.0.1:8931",
