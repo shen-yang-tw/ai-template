@@ -58,3 +58,20 @@
 - 圖像生成未產生可逐筆查詢的帳單明細；僅有上述 OpenRouter key limit 原始錯誤與 HF/Pollinations 免費紀錄；不編造金額。
 - 專案監督者主會話（`openrouter/deepseek/deepseek-v4.1-flash-1214`，工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`）：Orca 環境無逐次費用查詢，標記「未查到」，不編造。
 - 第三階段前既有可查證據合計 US$0.271227；含第四階段規格評分後累計可查 step_finish cost 約 US$0.317812。
+
+
+=== 第四階段工廠監督者 Qwen 獨立驗收評分花費（2026-12-30 更新）===
+| 證據檔 | 會話 ID | step_finish cost 合計(USD) | 結果 |
+|---|---|---|---|
+| `evidence/stage4-acceptance-score-qwen.json` | ses_d3aa6ca80ffel2hISfUX5gq4sq | 0.062896306 | 中斷（僅中間文字，無最終分數） |
+| `evidence/stage4-acceptance-score-qwen-v2.json` | ses_d3aa26614ffeDA2CgKkxKGgf95 | 0.004596560 | SCORE 90 FAIL |
+| `evidence/stage4-acceptance-score-qwen-v3.json` | ses_d3a98444effeVUbALuKZMts458 | 0.005343800 | SCORE 93 PASS |
+
+**獨立驗收評分新增 cost 合計：US$0.072837**（初評 90 FAIL → 視覺修正後複評 93 PASS；v1 逾時中斷仍計入花費）。
+**第四階段累計可查 cost：US$0.119422；含第三階段前 US$0.271227 累計約 US$0.390649**（交付評分費用後續補記；免費工人與免費圖像不計付費）。
+
+=== 第四階段工廠監督者 Qwen 獨立交付評分花費（2026-12-30 最終）===
+- `evidence/stage4-delivery-score-qwen.json` | 會話 ses_d3a91ec32ffeKwViP1k6SmLMvN | step_finish cost 0.00528992 | SCORE 93 PASS（目標37/40 品質18.5/20 驗證18.5/20 合規19/20）
+- **第四階段新增可查 cost 總計：US$0.124712**（規格評分 US$0.046585＋驗收評分 US$0.072837＋交付評分 US$0.005290）
+- **含第三階段前 US$0.271227，全部可查 step_finish cost 累計約 US$0.395939**
+- 免費工人 #4/#5 與 smoke cost 0；圖像生成全免費模型/免費端點（OpenRouter key limit $5 原始錯誤、HF ZeroGPU 配額、Pollinations、Stable Horde 佇列），無付費圖像；專案監督者主會話費用未查到；不編造。

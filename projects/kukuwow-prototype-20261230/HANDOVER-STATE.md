@@ -277,7 +277,7 @@
   - 派工前模型煙霧測試（工廠監督者 Qwen `ses_d3df17096ffeQESAXtvzO0Jgyq`、專案監督者 DeepSeek `ses_d3de8b915ffevn0zzEwnP1FPMT`）沿用登記檔實測。
 - **圖像生成（全免費，無付費圖像模型）**：`openrouter/bytedance-seed/seedream-5-5`（免費）生成客廳/臥室/廚房部分背景；額度耗盡後改用免費替代（Pollinations 免費端點、Hugging Face 免費 Space `adi123423jjjz/fast-anime-art`／`black-forest-labs/FLUX.1-schnell`）取得浴室/庭院/廚房其餘方向；物件分層素材（家具/盆栽 4 視角、人物 3 套服裝×4 角度、貓狗×4、小精靈×4）以程式水彩風格四視角或既有 AI 去背圖換裝/角度等效處理（非 SVG、非鏡像背景，符合「多角度素材或等效做法」）。完整生成紀錄見 `evidence/stage4-image-gen-log.txt`、`evidence/stage4-assets.txt`、`evidence/stage4-image-quota-errors.txt`。
 - **看門狗（中斷自動續跑＋伺服器健康檢查）**：`scripts/stage4_watchdog.py` 以 `setsid nohup` 常駐（PID 記錄於 `evidence/stage4-watchdog.pid`），每 30 秒檢查專案活動與 8931 伺服器；逾時（1800s 無活動）自動以 `opencode run -m openrouter/deepseek/deepseek-v4.1-flash-1214` 啟動續跑會話並記錄；`--once --dry-run --stale 0` 已實測偵測到 stale 並記錄 `WATCHDOG_DETECTED_STALE`（證據 `evidence/stage4-watchdog.log`，含自動重啟伺服器 `SERVER_RESTART ok=True`）。
-- **花費證據**：`evidence/cost-evidence-stage4.txt`（第四階段可查 step_finish 新增 US$0.046585，累計約 US$0.317812；免費工人 0；圖像免費但有 OpenRouter key limit US$5 上限用盡原始錯誤；專案監督者主會話未查到，不編造）。
+- **花費證據**：`evidence/cost-evidence-stage4.txt`（第四階段可查 step_finish 新增 US$0.124712（規格 0.046585＋驗收 0.072837＋交付 0.005290），累計約 US$0.395939；免費工人 0；圖像免費但有 OpenRouter key limit US$5 上限用盡原始錯誤；專案監督者主會話未查到，不編造）。
 
 ## 十七、第四階段驗證與三閘門評分
 ### 17.1 派工閘門：通過（規格評分 95 PASS；免費工人 smoke + session ID + cost 0；監督者與工人不同模型／會話）
@@ -294,8 +294,8 @@
 - 夜景亮度：`night-brightness.txt` PASS（full 0.981、scene 0.971 ≥0.88）。
 - 弱掃：`npm audit` 0 vulnerabilities、靜態掃描 0（`evidence/security-scan-stage4.txt`）。
 ### 17.3 交付閘門
-- 部署：GitHub Pages `https://shen-yang-tw.github.io/ai-template/`（push main commit `a2a986e` 觸發 workflow run `52683555049` 成功；部署站 e2e **109/109 PASS**（`evidence/flow-test.json` base 為 Pages URL）、語言 19/19 PASS（`evidence/lang-check.txt`）、真連線聊天 PASS、OAuth 官方頁 PASS、資產全 200（`evidence/deploy-check.txt`））。本機 `http://192.168.72.119:8931/` nohup 常駐（`server_keepalive_check.py` PASS，PID 記錄於 `evidence/stage4-watchdog.log`）。
-- 工廠監督者 Qwen 獨立評分：驗收／交付評分送評中（L2 ≥93；證據 `evidence/stage4-acceptance-score-qwen*.json`、`stage4-delivery-score-qwen*.json`，結果更新於最終交付紀錄與 `README-DELIVERY.md` 第四階段章節）。
+- 部署：GitHub Pages `https://shen-yang-tw.github.io/ai-template/`（最終 commit `28e5642` 觸發 workflow run `52686747661` 成功；部署站 e2e **109/109 PASS**（`evidence/flow-test.json` base 為 Pages URL）、語言 19/19 PASS（`evidence/lang-check.txt`）、真連線聊天 PASS、OAuth 官方頁 PASS、資產全 200（`evidence/deploy-check.txt`））。本機 `http://192.168.72.119:8931/` nohup 常駐（`server_keepalive_check.py` PASS，PID 記錄於 `evidence/stage4-watchdog.log`）。
+- 工廠監督者 Qwen 獨立評分：**驗收 93 PASS**（初評 90 FAIL 會話 `ses_d3aa26614ffeDA2CgKkxKGgf95` → 視覺修正後複評 93 PASS 會話 `ses_d3a98444effeVUbALuKZMts458`；`evidence/stage4-acceptance-score-qwen-v2.json`、`-v3.json`；扣分：物件精緻度/部分重疊 −2.5、OAuth 未真人端到端 −1、無實機 −1、模組化 −0.5、花費 −0.5）；**交付 93 PASS**（目標 37/40、品質 18.5/20、驗證 18.5/20、合規 19/20；會話 `ses_d3a91ec32ffeKwViP1k6SmLMvN`；`evidence/stage4-delivery-score-qwen.json`；附條件：文件更新最終 commit/run/花費、最終版本重跑全閘門證據，均已補齊）。
 ### 17.4 第四階段退回/修正紀錄
 1. `指令不清`：SDD 初評 93 FAIL（物件缺小精靈納入與多角度、首屏雙軌門檻、接縫語意重複檢查、風險退場/重畫上限）→ 補齊後 95 PASS；另修正小精靈納入物件系統與效能單一門檻。
 2. `模型能力／UI`：e2e 初輪 5 FAIL（OAuth 關鍵字等號格式、浴室物件數 <5、180°/270° 測試期望、demo 遮罩污染截圖導致 seam 0.842、/reset 後 GameWorld 誤重跑初始 effect 重寫 kw_garden_v1）→ 全部修正，e2e **109/109 PASS**、seam 0.9713。

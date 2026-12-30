@@ -1,11 +1,11 @@
 {
-  "time": "2026-12-30T05:22:26.741Z",
+  "time": "2026-12-30T05:30:03.424Z",
   "base": "https://shen-yang-tw.github.io/ai-template/",
   "desktop": {
     "prodAfterTask": 1
   },
   "mobile": {
-    "dragFps": 60.5
+    "dragFps": 60.4
   },
   "results": [
     {
@@ -331,7 +331,7 @@
     {
       "name": "植物卡顯示階段與天數，按澆水會更新時間並保存",
       "ok": true,
-      "detail": "watered=最近澆水：下午01:21"
+      "detail": "watered=最近澆水：下午01:29"
     },
     {
       "name": "室內盆栽紀錄卡可從盆栽檢視開啟（只文字）",
@@ -466,7 +466,7 @@
     {
       "name": "匯出本機資料含花圃/設定且不含 AI 金鑰",
       "ok": true,
-      "detail": "bytes=551"
+      "detail": "bytes=550"
     },
     {
       "name": "刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話",
@@ -501,7 +501,7 @@
     {
       "name": "手機拖曳旋轉 FPS ≥45",
       "ok": true,
-      "detail": "60.5 fps"
+      "detail": "60.4 fps"
     },
     {
       "name": "手機呼叫小精靈後用底部輸入框聊天有回應",
@@ -541,7 +541,7 @@
     {
       "name": "小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏",
       "ok": true,
-      "detail": "{\"top\":157,\"vh\":900,\"bubble\":\"偷偷去看看他們在做什麼～\"}"
+      "detail": "{\"top\":152,\"vh\":900,\"bubble\":\"偷偷去看看他們在做什麼～\"}"
     },
     {
       "name": "無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）",
