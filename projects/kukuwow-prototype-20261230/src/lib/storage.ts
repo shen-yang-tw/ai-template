@@ -12,6 +12,8 @@ export const KEYS = {
   tasks: 'kw_tasks_v1',
   products: 'kw_products_v1',
   pkce: 'kw_oauth_pkce_v1',
+  scene: 'kw_scene_v1',
+  garden: 'kw_garden_v1',
 } as const;
 
 export function readString(key: string): string | null {
@@ -81,6 +83,8 @@ export function collectExportData(): Record<string, unknown> {
     products: readJSON(KEYS.products, []),
     aiModel: readString(KEYS.aiModel),
     aiConnected: Boolean(loadApiKey()),
+    scene: readString(KEYS.scene),
+    garden: readJSON(KEYS.garden, []),
   };
 }
 

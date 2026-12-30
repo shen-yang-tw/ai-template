@@ -1,0 +1,19 @@
+=== 語言自動偵測實測（Chrome 全新設定檔、--lang 指定）===
+url: http://127.0.0.1:8931/
+zh: {"lang":"zh-TW","langs":["zh-TW"],"htmlLang":"zh-Hant","placeholder":"說一句話，例如：幫我整理昨天的檔案","call":"🧚呼叫小精靈","scenes":["客廳","臥室","廚房","浴室","庭院"],"shot":"lang-zh-390x844.png"}
+en: {"lang":"en-US","langs":["en-US"],"htmlLang":"en","placeholder":"Say something, e.g. tidy up yesterday’s files","call":"🧚Call sprite","scenes":["Living room","Bedroom","Kitchen","Bathroom","Courtyard"],"shot":"lang-en-390x844.png"}
+
+[PASS] zh navigator.language 為 zh-TW 開頭 — zh-TW
+[PASS] en navigator.language 為 en-US 開頭 — en-US
+[PASS] zh html lang = zh-Hant — zh-Hant
+[PASS] en html lang = en — en
+[PASS] zh placeholder 中文 — 說一句話，例如：幫我整理昨天的檔案
+[PASS] en placeholder 英文 — Say something, e.g. tidy up yesterday’s files
+[PASS] zh 呼叫按鈕中文 — 🧚呼叫小精靈
+[PASS] en 呼叫按鈕英文 — 🧚Call sprite
+[PASS] zh 場景按鈕中文 — 客廳,臥室,廚房,浴室,庭院
+[PASS] en 場景按鈕英文 — Living room,Bedroom,Kitchen,Bathroom,Courtyard
+[PASS] 首次偵測不寫死 localStorage kw_lang — null/null
+[PASS] 無 console/頁面例外 — []
+
+OVERALL: PASS

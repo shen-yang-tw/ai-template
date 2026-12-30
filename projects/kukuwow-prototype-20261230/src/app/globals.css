@@ -2270,3 +2270,1288 @@ input:focus-visible {
     font-size: 12.5px;
   }
 }
+
+/* ============================ Stage 3：五場景、庭院、單一對話框 ============================ */
+.scene-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.scene-world[data-dragging='true'] .scene-viewport {
+  cursor: grabbing;
+}
+
+.scene-rotator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  display: flex;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.scene-tile {
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.scene-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.scene-tile-mirror {
+  transform: scaleX(-1);
+}
+
+/* 夜景：只在窗戶與燈具做局部細節，不用全螢幕深色遮罩 */
+.window-tint {
+  position: absolute;
+  right: 8%;
+  top: 11%;
+  width: 24%;
+  height: 40%;
+  z-index: 2;
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.scene-courtyard .window-tint {
+  display: none;
+}
+
+.scene-bedroom .window-tint {
+  left: 54%;
+  right: auto;
+  top: 13%;
+  width: 26%;
+  height: 40%;
+}
+
+.stage[data-period='night'] .window-tint,
+.scene-world[data-period='night'] .window-tint {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(20, 36, 92, 0.42), rgba(40, 58, 110, 0.2));
+}
+
+.stage[data-period='evening'] .window-tint,
+.scene-world[data-period='evening'] .window-tint {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(255, 150, 80, 0.22), rgba(140, 70, 90, 0.1));
+}
+
+.stage[data-period='morning'] .window-tint,
+.scene-world[data-period='morning'] .window-tint {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(255, 236, 190, 0.2), rgba(255, 248, 225, 0.04));
+}
+
+.lamp-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.stage[data-period='night'] .lamp-glow,
+.scene-world[data-period='night'] .lamp-glow {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 86% 36%, rgba(255, 214, 140, 0.5), transparent 16%),
+    radial-gradient(circle at 18% 28%, rgba(255, 200, 120, 0.32), transparent 15%),
+    radial-gradient(circle at 50% 8%, rgba(255, 220, 150, 0.22), transparent 22%);
+}
+
+.stage[data-period='evening'] .lamp-glow,
+.scene-world[data-period='evening'] .lamp-glow {
+  opacity: 0.8;
+  background:
+    radial-gradient(circle at 86% 36%, rgba(255, 186, 110, 0.44), transparent 17%),
+    radial-gradient(ellipse at 70% 12%, rgba(255, 170, 110, 0.18), transparent 34%);
+}
+
+.stage[data-style='night'] .style-overlay,
+.scene-world[data-style='night'] .style-overlay {
+  opacity: 0;
+  background: transparent;
+}
+
+.stage[data-style='festival'] .style-overlay,
+.scene-world[data-style='festival'] .style-overlay {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(255, 190, 110, 0.12), rgba(140, 48, 32, 0.1) 45%, rgba(60, 25, 20, 0.12));
+}
+
+.stage[data-style='festival'] .festival-lights,
+.scene-world[data-style='festival'] .festival-lights {
+  opacity: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 場景列 */
+.scene-rail {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 47;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(150, 105, 60, 0.3);
+  background: rgba(255, 248, 235, 0.94);
+  box-shadow: 0 6px 18px rgba(60, 35, 10, 0.18);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.scene-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.scene-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #4a2f1a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene-btn:hover {
+  background: rgba(240, 210, 160, 0.45);
+}
+
+.scene-btn.is-active {
+  background: linear-gradient(160deg, #f6d29a, #eab06d);
+  box-shadow: inset 0 0 0 1px rgba(150, 100, 50, 0.3);
+}
+
+.scene-arrow {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b4a2a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.view-angle-badge {
+  position: fixed;
+  left: 14px;
+  top: 104px;
+  z-index: 24;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(150, 105, 60, 0.25);
+  background: rgba(255, 248, 235, 0.88);
+  color: #6b4a2a;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* HUD 位置配合場景 */
+.life-status {
+  position: fixed;
+  left: 14px;
+  top: 62px;
+  transform: none;
+  z-index: 24;
+  max-width: min(34vw, 300px);
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+.stage[data-testid='stage'] .board-widget,
+.stage[data-testid='stage'] .shelf-widget {
+  position: fixed;
+  right: 14px;
+  left: auto;
+  top: 118px;
+  bottom: auto;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  transform: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+}
+
+.stage[data-testid='stage'] .shelf-widget {
+  top: 174px;
+}
+
+.board-widget .board-head,
+.board-widget .board-list,
+.board-widget .board-empty,
+.board-widget .widget-hint,
+.board-widget .board-pin,
+.shelf-widget .shelf-head,
+.shelf-widget .shelf-list,
+.shelf-widget .board-empty,
+.shelf-widget .widget-hint {
+  display: none;
+}
+
+.board-widget::before {
+  content: '📋';
+  font-size: 21px;
+}
+
+.shelf-widget::before {
+  content: '🗄️';
+  font-size: 21px;
+}
+
+.summary-notice {
+  position: fixed;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  max-width: min(580px, calc(100% - 28px));
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(160, 110, 60, 0.32);
+  background: rgba(255, 248, 235, 0.96);
+  box-shadow: 0 8px 22px rgba(60, 35, 10, 0.22);
+  color: #442c18;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.offline-banner {
+  top: 108px;
+}
+
+/* 人物圖層 */
+.character-layer {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 12;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.char-sprite {
+  display: block;
+  height: 100%;
+  line-height: 0;
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateY(-10deg) translateY(6px) scale(0.96);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.25, 1), filter 0.3s ease;
+  filter: drop-shadow(0 8px 14px rgba(60, 35, 10, 0.28));
+  will-change: transform;
+}
+
+.char-sprite img {
+  height: 100%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.character-layer[data-state='responding'] .char-sprite,
+.character-layer.is-selected .char-sprite {
+  transform: perspective(700px) rotateY(0deg) translateY(-16px) scale(1.05);
+  filter: drop-shadow(0 12px 20px rgba(60, 35, 10, 0.34));
+}
+
+.character-layer[data-state='responding'] {
+  z-index: 16;
+}
+
+.char-name-tag,
+.pet-name-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 248, 235, 0.86);
+  color: #5a3a1e;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.char-bubble,
+.pet-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(270px, 56vw);
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(160, 110, 60, 0.4);
+  background: rgba(255, 251, 243, 0.97);
+  box-shadow: 0 10px 24px rgba(60, 35, 10, 0.24);
+  color: #442c18;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  z-index: 30;
+  pointer-events: none;
+  animation: cardPop 0.22s ease;
+}
+
+/* 寵物圖層 */
+.pet-layer {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 11;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pet-layer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 10px rgba(60, 35, 10, 0.25));
+  transition: transform 0.2s ease;
+}
+
+.pet-layer[data-state='reacting'] img,
+.pet-layer.is-selected img {
+  transform: translateY(-8px) scale(1.08) rotate(-3deg);
+}
+
+.pet-layer[data-state='reacting'] {
+  z-index: 15;
+}
+
+/* 植物熱點 */
+.plant-hotspot {
+  position: absolute;
+  z-index: 14;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(150, 105, 60, 0.35);
+  background: rgba(255, 248, 235, 0.92);
+  box-shadow: 0 6px 16px rgba(60, 35, 10, 0.22);
+  font-size: 21px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scene-living .plant-hotspot {
+  left: 91%;
+  top: 70%;
+}
+
+.scene-bedroom .plant-hotspot {
+  left: 92%;
+  top: 76%;
+}
+
+.scene-kitchen .plant-hotspot {
+  left: 5%;
+  top: 72%;
+}
+
+.scene-bathroom .plant-hotspot {
+  left: 7%;
+  top: 72%;
+}
+
+.scene-courtyard .plant-hotspot {
+  left: 2.5%;
+  top: 56%;
+}
+
+/* 庭院：花圃 */
+.garden-zone {
+  position: absolute;
+  left: 5%;
+  top: 66%;
+  width: 29%;
+  height: 23%;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zone-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff8ec;
+  text-shadow: 0 1px 5px rgba(40, 25, 10, 0.75);
+  white-space: nowrap;
+}
+
+.garden-plots {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.garden-plot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(150, 105, 60, 0.4);
+  background: rgba(255, 248, 235, 0.42);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.garden-plot.is-empty {
+  border-style: dashed;
+  background: rgba(70, 48, 32, 0.35);
+}
+
+.plant-art {
+  width: 100%;
+  max-width: 74px;
+  height: auto;
+  display: block;
+}
+
+.garden-plot .plant-art {
+  max-height: 78%;
+  max-width: 100%;
+}
+
+.garden-plot-label {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 248, 235, 0.88);
+  color: #4a2f1a;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.garden-empty-text {
+  color: #f7ecda;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* 庭院：池塘 */
+.pond-zone {
+  position: absolute;
+  left: 38.5%;
+  top: 64%;
+  width: 31%;
+  height: 34%;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.pond-water {
+  position: relative;
+  width: 88%;
+  height: 58%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(180, 232, 240, 0.42), rgba(94, 164, 192, 0.3) 70%, rgba(80, 140, 170, 0.12));
+  border: 2px solid rgba(120, 150, 150, 0.4);
+}
+
+.koi {
+  position: absolute;
+  width: 28%;
+  height: auto;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.koi-a {
+  left: 12%;
+  top: 22%;
+  animation: koiSwimA 5.4s ease-in-out infinite alternate;
+}
+
+.koi-b {
+  left: 46%;
+  top: 46%;
+  animation: koiSwimB 6.6s ease-in-out infinite alternate;
+}
+
+@keyframes koiSwimA {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  100% { transform: translate(42%, 18%) rotate(6deg); }
+}
+
+@keyframes koiSwimB {
+  0% { transform: translate(0, 0) scaleX(-1); }
+  100% { transform: translate(-36%, -24%) scaleX(-1); }
+}
+
+.koi-startle {
+  animation: koiDart 0.55s ease-in-out 2 !important;
+}
+
+@keyframes koiDart {
+  0% { transform: translate(0, 0) rotate(0); }
+  35% { transform: translate(48%, -30%) rotate(12deg); }
+  70% { transform: translate(-30%, 32%) rotate(-12deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+.koi-feed {
+  animation: koiFeed 1.2s ease-in-out infinite alternate !important;
+}
+
+@keyframes koiFeed {
+  from { transform: translate(0, 0); }
+  to { transform: translate(14%, -22%); }
+}
+
+.turtle {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 26%;
+  pointer-events: none;
+}
+
+.turtle-hide {
+  animation: turtleHide 0.9s ease-in-out 1;
+}
+
+@keyframes turtleHide {
+  30% { transform: translateX(16%) scale(0.86); }
+}
+
+.pond-ripple {
+  position: absolute;
+  left: 34%;
+  top: 16%;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  animation: pondRipple 1.4s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes pondRipple {
+  from { transform: scale(0.2); opacity: 0.9; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+
+.pond-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.pond-btn {
+  min-height: 38px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  background: rgba(255, 248, 235, 0.94);
+}
+
+.pond-zone .zone-message {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translateX(-50%);
+  z-index: 34;
+  width: max-content;
+  max-width: min(300px, 78vw);
+  padding: 8px 11px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(160, 110, 60, 0.38);
+  background: rgba(255, 251, 243, 0.97);
+  box-shadow: 0 8px 20px rgba(60, 35, 10, 0.26);
+  color: #442c18;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* 庭院：涼亭 */
+.pavilion-zone {
+  position: absolute;
+  right: 4%;
+  top: 55%;
+  width: 26%;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pavilion-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  background: rgba(255, 248, 235, 0.95);
+  box-shadow: 0 6px 16px rgba(60, 35, 10, 0.22);
+}
+
+.pavilion-zone .zone-message {
+  padding: 8px 11px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(160, 110, 60, 0.38);
+  background: rgba(255, 251, 243, 0.97);
+  box-shadow: 0 8px 20px rgba(60, 35, 10, 0.24);
+  color: #442c18;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* 庭院：節日 */
+.festival-banner {
+  position: absolute;
+  top: 64px;
+  right: 268px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(190, 120, 60, 0.5);
+  background: rgba(255, 248, 235, 0.95);
+  box-shadow: 0 8px 22px rgba(60, 35, 10, 0.24);
+  color: #5a3520;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.festival-btn {
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.festival-message {
+  position: absolute;
+  top: 114px;
+  right: 268px;
+  z-index: 27;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(160, 110, 60, 0.38);
+  background: rgba(255, 251, 243, 0.97);
+  box-shadow: 0 10px 24px rgba(60, 35, 10, 0.26);
+  color: #442c18;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 種子／植物卡 */
+.seed-panel,
+.plant-panel {
+  width: min(520px, 100%);
+}
+
+.seed-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.seed-card {
+  min-height: 96px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(160, 110, 60, 0.3);
+  background: #fff8ea;
+  color: #4a2f1a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seed-art {
+  display: block;
+  width: 100%;
+  max-width: 56px;
+}
+
+.plant-card-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.plant-card-art {
+  width: 120px;
+  height: 120px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #f7e7c9, #ecd4a9);
+  border: 1px solid rgba(160, 110, 60, 0.25);
+}
+
+.plant-facts {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plant-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(120, 80, 40, 0.18);
+}
+
+.plant-facts dt {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.plant-facts dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.plant-progress {
+  height: 10px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: rgba(120, 80, 40, 0.15);
+  overflow: hidden;
+}
+
+.plant-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8fbf7a, #f0b055);
+}
+
+.plant-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 小精靈顯隱與 ambient */
+.sprite-anchor[data-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.45);
+}
+
+.sprite-anchor[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sprite-anchor[data-visible='false'] .sprite-btn {
+  pointer-events: none;
+}
+
+.sprite-anchor[data-ambient='true'] {
+  width: 88px;
+  animation: ambientFly 2.8s ease-in-out both;
+}
+
+@keyframes ambientFly {
+  0% { left: 10%; top: 26%; opacity: 0; transform: translate(-50%, -50%) scale(0.9) rotate(-4deg); }
+  12% { opacity: 1; }
+  35% { left: 30%; top: 21%; opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(4deg); }
+  65% { left: 68%; top: 22%; opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  88% { opacity: 1; }
+  100% { left: 90%; top: 27%; opacity: 0; transform: translate(-50%, -50%) scale(0.9) rotate(3deg); }
+}
+
+.sprite-anchor[data-phase='respond'] {
+  top: 40%;
+}
+
+.sprite-anchor[data-phase='toFront'] {
+  top: 38%;
+}
+
+/* 底部 dock 呼叫按鈕與對話對象 */
+.call-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: linear-gradient(150deg, #fff1d6, #f3d5a0);
+  color: #5a3a1e;
+  border: 1px solid rgba(160, 110, 60, 0.28);
+}
+
+.call-btn-label {
+  white-space: nowrap;
+}
+
+.dock-input {
+  text-overflow: ellipsis;
+}
+
+.target-chip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 110, 60, 0.35);
+  background: rgba(255, 248, 235, 0.96);
+  box-shadow: 0 6px 18px rgba(60, 35, 10, 0.22);
+  color: #4a2f1a;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.target-chip-clear {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 110, 60, 0.3);
+  background: #fff3dd;
+  color: #4a2f1a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.interaction-hint {
+  margin: 6px 0 0;
+}
+
+.interaction-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.toast {
+  top: 108px;
+}
+
+@media (max-width: 720px) {
+  .scene-rail {
+    top: 58px;
+    width: calc(100% - 12px);
+    max-width: none;
+    padding: 3px;
+  }
+
+  .scene-btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .scene-arrow {
+    width: 26px;
+  }
+
+  .life-status {
+    left: 10px;
+    top: 104px;
+    max-width: 190px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
+  .view-angle-badge {
+    left: 10px;
+    top: 136px;
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+
+  .stage[data-testid='stage'] .board-widget,
+  .stage[data-testid='stage'] .shelf-widget {
+    right: 10px;
+    top: 106px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .stage[data-testid='stage'] .shelf-widget {
+    top: 156px;
+  }
+
+  .summary-notice {
+    top: 146px;
+    font-size: 11.5px;
+    padding: 7px 11px;
+  }
+
+  .offline-banner {
+    top: 106px;
+  }
+
+  .toast {
+    top: 142px;
+  }
+
+  .window-tint {
+    right: 4%;
+    width: 40%;
+    top: 14%;
+    height: 30%;
+  }
+
+  .scene-bedroom .window-tint {
+    left: auto;
+    right: 8%;
+    width: 38%;
+    top: 14%;
+    height: 30%;
+  }
+
+  .character-layer {
+    z-index: 12;
+  }
+
+  .scene-living .character-layer,
+  .scene-bedroom .character-layer,
+  .scene-kitchen .character-layer {
+    height: 42% !important;
+    top: 78% !important;
+  }
+
+  .scene-living .char-male,
+  .scene-bedroom .char-male,
+  .scene-kitchen .char-male {
+    left: 28% !important;
+  }
+
+  .scene-living .char-female,
+  .scene-bedroom .char-female,
+  .scene-kitchen .char-female {
+    left: 70% !important;
+  }
+
+  .scene-courtyard .char-male {
+    left: 27% !important;
+    top: 44% !important;
+    height: 21% !important;
+  }
+
+  .scene-courtyard .char-female {
+    left: 73% !important;
+    top: 44% !important;
+    height: 20% !important;
+  }
+
+  .pet-layer {
+    width: 76px !important;
+    min-width: 64px;
+  }
+
+  .scene-courtyard .pet-layer {
+    width: 62px !important;
+    min-width: 56px;
+  }
+
+  .scene-living .pet-cat,
+  .scene-bedroom .pet-cat {
+    left: 14% !important;
+    top: 80% !important;
+  }
+
+  .scene-living .pet-dog,
+  .scene-bedroom .pet-dog {
+    left: 86% !important;
+    top: 80% !important;
+  }
+
+  .scene-courtyard .pet-cat {
+    left: 16% !important;
+    top: 49% !important;
+  }
+
+  .scene-courtyard .pet-dog {
+    left: 84% !important;
+    top: 49% !important;
+  }
+
+  .char-bubble,
+  .pet-bubble {
+    max-width: 62vw;
+    font-size: 11.5px;
+    padding: 7px 10px;
+  }
+
+  .plant-hotspot {
+    left: 10px !important;
+    top: auto !important;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .garden-zone {
+    left: 10px;
+    top: 51%;
+    width: calc(50% - 15px);
+    height: 22%;
+  }
+
+  .zone-title {
+    font-size: 10.5px;
+  }
+
+  .garden-plot-label {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+
+  .garden-empty-text {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .pond-zone {
+    left: auto;
+    right: 10px;
+    top: 51%;
+    width: calc(50% - 15px);
+    height: 22%;
+  }
+
+  .pond-btn {
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+
+  .pond-water {
+    height: 52%;
+  }
+
+  .pond-zone .zone-message {
+    position: fixed;
+    left: 50%;
+    top: auto;
+    bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(320px, calc(100vw - 24px));
+    z-index: 60;
+  }
+
+  .pavilion-zone {
+    left: 50%;
+    right: auto;
+    top: 74%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 20px);
+  }
+
+  .pavilion-btn {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .pavilion-zone .zone-message {
+    position: fixed;
+    left: 50%;
+    bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(320px, calc(100vw - 24px));
+    z-index: 60;
+  }
+
+  .festival-banner {
+    top: 142px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    font-size: 11.5px;
+    padding: 4px 6px 4px 10px;
+  }
+
+  .festival-btn {
+    min-height: 44px;
+    font-size: 11.5px;
+    padding: 4px 9px;
+  }
+
+  .festival-message {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(320px, calc(100vw - 24px));
+    z-index: 60;
+    font-size: 11.5px;
+  }
+
+  .seed-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .seed-card {
+    min-height: 92px;
+  }
+
+  .plant-card-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plant-card-art {
+    width: 100%;
+    height: 104px;
+  }
+
+  .plant-facts dd {
+    font-size: 12px;
+  }
+
+  .call-btn {
+    padding: 0 8px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+
+  .target-chip {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+    padding: 5px 7px 5px 11px;
+  }
+
+  .interaction-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .interaction-grid-3 .interaction-btn {
+    min-height: 74px;
+    padding: 7px 6px;
+  }
+
+  .interaction-grid-3 .interaction-label {
+    font-size: 12px;
+  }
+
+  .interaction-grid-3 .interaction-desc {
+    font-size: 9.5px;
+  }
+}
+
+/* Stage 3：所有關閉按鈕統一至少 44px 觸控目標 */
+.icon-close {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+}

@@ -1,0 +1,17 @@
+=== 嘴型動畫與模組化審計（自動產生）===
+
+## 1. 嘴巴會不會動？
+- 原始碼（src/**.ts/tsx/css）搜尋 mouth / lipSync / viseme / 嘴型 / 口型：0 筆
+- CSS 搜尋嘴型／說話嘴部 keyframes：0 筆
+- 人物素材：char-male.webp（單張靜態圖）、char-female.webp（單張靜態圖）；沒有分層嘴巴或嘴型序列圖
+- 小精靈素材：sprite.webp（單張靜態圖，僅以整體縮放、點頭、彈跳呈現說話）
+- 結論：**人物與小精靈說話時嘴巴都不會動（未實作嘴型同步／分層嘴部動畫）**。目前說話回饋是：小精靈飛到中央放大＋點頭／彈跳＋對話泡泡；人物起身轉正面（2D 上移＋微轉）＋對話泡泡；貓狗叫聲＋文字。
+
+## 2. 目前是否模組化？
+- 邏輯模組（src/lib/）：12 個檔案 — audio.ts, characters.ts, dlp.ts, festival.ts, garden.ts, i18n.ts, intent.ts, life.ts, openrouter.ts, pets.ts, scenes.ts, storage.ts
+- UI 元件 src/components/KukuwowHome.tsx：2980 行
+- UI 元件 src/components/GameWorld.tsx：968 行
+- UI 元件 src/components/ServiceWorkerRegister.tsx：24 行
+- 結論：**部分模組化**。純邏輯（意圖分類、節日、種植、寵物、角色、場景資料、AI OAuth、DLP、音效、i18n、儲存）已拆成 src/lib 模組；五場景互動 UI 已拆為 GameWorld.tsx。但主要控制器 KukuwowHome.tsx 仍集中任務流程、控制卡、模型卡、個人化、AI 帳號、對話路由與隱私資料狀態，尚未完全拆成場景／角色／任務各自獨立元件（尚未達到完整模組化，列後續重構）。
+
+素材清單（public/assets/stage3/）：bathroom.webp, bedroom.webp, char-female.webp, char-male.webp, courtyard.webp, kitchen.webp, living.webp, pet-cat.webp, pet-dog.webp

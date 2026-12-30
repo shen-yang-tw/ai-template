@@ -125,6 +125,116 @@ def prepare_sprite() -> None:
         print(f"{name} -> {icon_path.stat().st_size} bytes")
 
 
+def chroma_green(im_in: Image.Image, out_size: tuple[int, int], out_path: Path, pad: int = 22) -> None:
+    """純綠底去背（characters / pets）：只保留最大連通主體、去綠邊、內縮柔化，輸出透明 WebP。"""
+    from collections import deque as _deque
+    from PIL import ImageFilter
+
+    im = im_in.convert("RGB")
+    w, h = im.size
+    px = im.load()
+    # 1) 以綠色強度標記背景（綠明顯高於紅藍）
+    is_bg = [[False] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if g > 110 and g - max(r, b) > 22:
+                is_bg[y][x] = True
+    # 2) 從四邊 flood fill 背景
+    outside = [[False] * w for _ in range(h)]
+    dq = _deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if is_bg[y][x] and not outside[y][x]:
+                outside[y][x] = True
+                dq.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            if is_bg[y][x] and not outside[y][x]:
+                outside[y][x] = True
+                dq.append((x, y))
+    while dq:
+        x, y = dq.popleft()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h and is_bg[ny][nx] and not outside[ny][nx]:
+                outside[ny][nx] = True
+                dq.append((nx, ny))
+    # 3) 前景（非 outside、非封閉綠塊）只留最大連通主體
+    fg = [[(not outside[y][x]) and (not is_bg[y][x]) for x in range(w)] for y in range(h)]
+    # 封閉的綠色小區塊（眼睛/飾品）視為前景：把沒被 outside 走到的 is_bg 也當前景
+    for y in range(h):
+        for x in range(w):
+            if is_bg[y][x] and not outside[y][x]:
+                fg[y][x] = True
+    seen = [[False] * w for _ in range(h)]
+    best: list[tuple[int, int]] = []
+    for sy in range(h):
+        for sx in range(w):
+            if not fg[sy][sx] or seen[sy][sx]:
+                continue
+            comp = []
+            q = _deque([(sx, sy)])
+            seen[sy][sx] = True
+            while q:
+                cx, cy = q.popleft()
+                comp.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and fg[ny][nx] and not seen[ny][nx]:
+                        seen[ny][nx] = True
+                        q.append((nx, ny))
+            if len(comp) > len(best):
+                best = comp
+    alpha = Image.new("L", (w, h), 0)
+    ap = alpha.load()
+    for x, y in best:
+        ap[x, y] = 255
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.9))
+    # 4) 去綠邊（despill）：邊緣綠色過高時壓低
+    out = im.convert("RGBA")
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = op[x, y]
+            if a > 0 and g > max(r, b) + 8:
+                g = max(r, b) + 8
+            op[x, y] = (r, g, b, a)
+    out.putalpha(alpha)
+    bbox = out.getbbox()
+    if bbox:
+        x0 = max(0, bbox[0] - pad)
+        y0 = max(0, bbox[1] - pad)
+        x1 = min(w, bbox[2] + pad)
+        y1 = min(h, bbox[3] + pad)
+        out = out.crop((x0, y0, x1, y1))
+    out.thumbnail(out_size, Image.LANCZOS)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out.save(out_path, "WEBP", quality=86, method=6)
+    print(f"{out_path.name} -> {out_path.stat().st_size} bytes, {out.size}")
+
+
+def prepare_stage3() -> None:
+    src3 = SRC / "stage3"
+    if not src3.exists():
+        return
+    pub3 = ROOT / "public" / "assets" / "stage3"
+    pub3.mkdir(parents=True, exist_ok=True)
+    # 房間背景：AI 生成圖壓縮成 1600x900 ≤300KB
+    for name in ("living", "kitchen"):
+        f = src3 / f"{name}.webp"
+        if not f.exists():
+            continue
+        im = Image.open(f).convert("RGB").resize((1600, 900), Image.LANCZOS)
+        out = pub3 / f"{name}.webp"
+        im.save(out, "WEBP", quality=76, method=6)
+        print(f"stage3 {name}.webp -> {out.stat().st_size} bytes")
+    # 角色與寵物去背
+    for name, size in (("char-male", (720, 1080)), ("char-female", (720, 1080)), ("pet-cat", (420, 420)), ("pet-dog", (420, 420))):
+        f = src3 / f"{name}.webp"
+        if f.exists():
+            chroma_green(Image.open(f), size, pub3 / f"{name}.webp")
+
+
 if __name__ == "__main__":
     prepare_room()
     prepare_sprite()
+    prepare_stage3()

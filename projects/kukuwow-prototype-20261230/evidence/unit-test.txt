@@ -1,36 +1,100 @@
-(node:3401769) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/dlp.test.ts is not specified and it doesn't parse as CommonJS.
+(node:3921415) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/dlp.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ luhnValid：有效／無效卡號與非數字輸入 (1.367593ms)
-✔ detectSensitive：台灣身分證（前後不接英數字） (1.746022ms)
-✔ detectSensitive：信用卡號需空格/連字符可選且通過 Luhn (0.693927ms)
-✔ detectSensitive：密碼 keyword + 分隔符 + 值 (0.296817ms)
-✔ detectSensitive：API key（sk- 前綴或 api_key= 形式） (0.290348ms)
-✔ detectSensitive：私鑰片段 (1.708384ms)
-✔ detectSensitive：一般句子不誤報 (0.169293ms)
-✔ detectSensitive：多種類型同時命中且依類型去重 (0.232896ms)
-(node:3401770) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/life.test.ts is not specified and it doesn't parse as CommonJS.
+✔ luhnValid：有效／無效卡號與非數字輸入 (1.591788ms)
+✔ detectSensitive：台灣身分證（前後不接英數字） (1.790131ms)
+✔ detectSensitive：信用卡號需空格/連字符可選且通過 Luhn (0.581944ms)
+✔ detectSensitive：密碼 keyword + 分隔符 + 值 (0.306101ms)
+✔ detectSensitive：API key（sk- 前綴或 api_key= 形式） (0.258749ms)
+✔ detectSensitive：私鑰片段 (0.196567ms)
+✔ detectSensitive：一般句子不誤報 (0.273128ms)
+✔ detectSensitive：多種類型同時命中且依類型去重 (0.266988ms)
+(node:3921416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/festival.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ getPeriod：四時段邊界（早晨 6–10／午後 11–16／傍晚 17–21／夜晚 22–5） (1.438885ms)
-✔ getPeriod：hour 對 24 取模並整數化（含負數與小數） (1.167267ms)
-✔ getClockOverride：合法 0–23 整數；非法/缺回 null (0.611008ms)
-✔ getDayOverride：合法 1–3650 整數；非法/缺回 null (0.260376ms)
-✔ periodActivityKey：四時段對應文案 key (0.2013ms)
-✔ computeDaysTogether：override 合法優先，不改寫真實資料 (0.231155ms)
-✔ computeDaysTogether：首次拜訪起算（不足一天算第 1 天；無效回 1） (0.211249ms)
-✔ plantStage：1–2 小芽、3–6 小盆、>=7 開花（含 i18nKey） (1.104784ms)
-✔ petStage：1–13 幼貓、14–59 成貓、>=60 穩重貓（含 i18nKey） (0.364238ms)
-✔ affinityLevel：0–9／10–29／30–59／60+ 四級與 key (0.361401ms)
-✔ nextAffinity：+1 並夾在 0–100 (0.201752ms)
-✔ describeAway：>=30 分鐘才摘要；29 分鐘與未來時間回 false/0/0 (0.262774ms)
-ℹ tests 20
+✔ getLunarMonthDay：2026 農曆節日日期換算 (24.196424ms)
+✔ getLunarMonthDay：無效日期回 { month: 0, day: 0 } (0.226481ms)
+✔ getFestival：2026 中秋節（2026-09-25）→ mid_autumn (0.646553ms)
+✔ getFestival：2026 春節（2026-02-17）→ cny (0.481581ms)
+✔ getFestival：2026 元宵（2026-03-03）→ lantern (0.575206ms)
+✔ getFestival：2026 端午（2026-06-19）→ dragon_boat (0.43809ms)
+✔ getFestival：2026 七夕（先用 Intl 驗證農曆 7/7 日期）→ qixi (8.090537ms)
+✔ getFestival：2026 聖誕（2026-12-25）→ christmas (0.274244ms)
+✔ getFestival：2027 元旦（2027-01-01）→ new_year (0.316813ms)
+✔ getFestival：平日 2026-12-30 → none（空字串欄位） (0.716058ms)
+✔ getFestival：無效日期 → none (0.299359ms)
+✔ FESTIVALS：7 個節日 key、activityKey、messageKey 與 emoji 完整 (0.318392ms)
+(node:3921417) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/garden.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SEED_KINDS：五種種子與 kindKey 對應 (2.273845ms)
+✔ stageKey：四階段對應 i18n key (0.261919ms)
+✔ getPlantStage：邊界 0／0.99／1／2.99／3／4.99／5 (1.775117ms)
+✔ getPlantStage：非有限或負數當 0（seed） (0.24145ms)
+✔ getDaysSince：floor 天數、未來時間與無效輸入回 0 (0.267673ms)
+✔ getDaysToNextStage：下一門檻 1／3／5 天，開花回 0 (0.214641ms)
+✔ getGardenOverride：?gardenDay=N 只接受 0–3650 整數 (0.494644ms)
+✔ effectiveElapsedDays：合法 override 優先，否則依真實時間（最低 0） (0.261031ms)
+✔ effectiveElapsedDays：override 不影響真實階段資料，只改呈現天數 (0.246751ms)
+✔ sowPlot：建立新種植槽（wateredAt 為 null） (0.425699ms)
+✔ waterPlot：回傳新物件、更新 wateredAt，不改原物件 (0.271745ms)
+✔ 真實時間成長：播種後 0／2／3／5 天對應 seed／sprout／bud／bloom (0.162041ms)
+(node:3921436) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/intent.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 空白與純空白字串 → chat，且不是 identity／task (1.734882ms)
+✔ 中文身份問題 → chat（identity 優先） (0.41508ms)
+✔ 英文身份問題 → chat（identity 優先） (2.439092ms)
+✔ 中文聊天／情緒句 → chat，不可誤判 task (1.653023ms)
+✔ 英文聊天／情緒句 → chat，不可誤判 task (1.166974ms)
+✔ what are you doing 是聊天不是 identity 問題；what are you 才是 identity (0.209965ms)
+✔ 中文任務句 → task（isTaskRequest 為 true） (2.117722ms)
+✔ 英文任務句 → task（isTaskRequest 為 true） (0.511639ms)
+✔ 中文模糊請求 → clarify；isTaskRequest 為 false (0.308905ms)
+✔ 英文模糊請求 → clarify (0.490017ms)
+✔ 混合句：聊天招呼＋具體任務 → task (0.392946ms)
+✔ 混合句：身份問題優先於任務（identity 優先 → chat） (0.169351ms)
+✔ 一般句子（無關鍵字）預設 → chat (1.067839ms)
+✔ 意圖案例總數 ≥ 18（實際覆蓋中英 identity／chat／task／clarify／混合） (0.399573ms)
+(node:3921442) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/life.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ getPeriod：四時段邊界（早晨 6–10／午後 11–16／傍晚 17–21／夜晚 22–5） (1.633115ms)
+✔ getPeriod：hour 對 24 取模並整數化（含負數與小數） (1.279695ms)
+✔ getClockOverride：合法 0–23 整數；非法/缺回 null (0.662025ms)
+✔ getDayOverride：合法 1–3650 整數；非法/缺回 null (0.272694ms)
+✔ periodActivityKey：四時段對應文案 key (0.21708ms)
+✔ computeDaysTogether：override 合法優先，不改寫真實資料 (0.245371ms)
+✔ computeDaysTogether：首次拜訪起算（不足一天算第 1 天；無效回 1） (0.301668ms)
+✔ plantStage：1–2 小芽、3–6 小盆、>=7 開花（含 i18nKey） (1.239889ms)
+✔ petStage：1–13 幼貓、14–59 成貓、>=60 穩重貓（含 i18nKey） (0.336309ms)
+✔ affinityLevel：0–9／10–29／30–59／60+ 四級與 key (0.649421ms)
+✔ nextAffinity：+1 並夾在 0–100 (0.319156ms)
+✔ describeAway：>=30 分鐘才摘要；29 分鐘與未來時間回 false/0/0 (0.278846ms)
+(node:3921448) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/scripts/unit/pets.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ petSoundKind：貓 meow、狗 bark (1.480728ms)
+✔ 貓中文回覆：吃／摸／你好／玩／預設皆含「喵」 (1.998615ms)
+✔ 狗中文回覆：吃／摸／你好／玩／預設皆含「汪」 (0.440728ms)
+✔ 貓英文回覆：各類關鍵字皆含 Meow (0.681301ms)
+✔ 狗英文回覆：各類關鍵字皆含 Woof (1.944021ms)
+✔ 關鍵字分類：不同類別回覆不同（貓中文） (0.29723ms)
+✔ variant 選擇陣列項目：0／1 不同，未指定等於 0，超出會循環 (0.257646ms)
+✔ variant：英文、狗與負數 variant 皆可運作 (0.18101ms)
+✔ 回覆不提及 AI 或模型 (0.703144ms)
+✔ 使用者輸入為空或非字串時仍回覆預設動物叫聲文字 (0.322121ms)
+ℹ tests 68
 ℹ suites 0
-ℹ pass 20
+ℹ pass 68
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 151.1667
+ℹ duration_ms 370.146353

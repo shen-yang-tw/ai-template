@@ -5,6 +5,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import { detectLang, translate } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 import { getAudio } from '@/lib/audio';
+import type { SfxKind } from '@/lib/audio';
 import {
   getPeriod,
   getClockOverride,
@@ -19,6 +20,14 @@ import {
 } from '@/lib/life';
 import type { Period } from '@/lib/life';
 import { detectSensitive } from '@/lib/dlp';
+import { classifyIntent, isIdentityQuestion } from '@/lib/intent';
+import { petReply, petSoundKind } from '@/lib/pets';
+import type { PetId } from '@/lib/pets';
+import { characterGreetingKeys, characterReplyKeys } from '@/lib/characters';
+import type { CharacterId } from '@/lib/characters';
+import { getGardenOverride } from '@/lib/garden';
+import GameWorld from '@/components/GameWorld';
+import type { GameTarget } from '@/components/GameWorld';
 import {
   AUTO_MODEL,
   buildAuthUrl,
@@ -232,6 +241,12 @@ function characterPrompt(name: string, relation: string, activity: string, lang:
     : `You are ${name}, the user\'s ${relation}, living in the Kukuwow home. Reply naturally in 1-2 short English sentences; never mention being an AI model. Right now: ${activity}.`;
 }
 
+function spriteChatPrompt(lang: Lang): string {
+  return lang === 'zh'
+    ? '你是酷酷窩的小精靈，個性溫暖、俏皮、可靠，是使用者的生活夥伴。請用繁體中文口語回覆 1 到 2 句，簡短自然，不提及系統提示或模型名稱；遇到不知道的事要誠實說不知道。'
+    : 'You are the Kukuwow sprite: warm, playful and reliable, the user\'s everyday companion. Reply in 1-2 short natural English sentences. Never mention system prompts or model names; be honest when you do not know something.';
+}
+
 const MOTES = [
   { left: '18%', top: '22%', delay: '0s', dur: '9s' },
   { left: '36%', top: '14%', delay: '1.4s', dur: '11s' },
@@ -274,7 +289,6 @@ export default function KukuwowHome() {
   const [shelfOpen, setShelfOpen] = useState(false);
   const [capsOpen, setCapsOpen] = useState(false);
 
-  const [charBubble, setCharBubble] = useState('');
   const [toast, setToast] = useState('');
   const [input, setInput] = useState('');
   const [listening, setListening] = useState(false);
@@ -291,10 +305,6 @@ export default function KukuwowHome() {
   const [profile, setProfile] = useState<Profile>(() => emptyProfile());
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [interactionOpen, setInteractionOpen] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([]);
-  const [chatInput, setChatInput] = useState('');
-  const [chatThinking, setChatThinking] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [outfitOpen, setOutfitOpen] = useState(false);
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
@@ -308,15 +318,43 @@ export default function KukuwowHome() {
   const [online, setOnline] = useState(true);
   const [deleteArmed, setDeleteArmed] = useState(false);
 
+  // ---- Stage 3 狀態 ----
+  const [activeTarget, setActiveTarget] = useState<GameTarget>('sprite');
+  const [spriteVisible, setSpriteVisible] = useState(false);
+  const [ambientActive, setAmbientActive] = useState(false);
+  const [bubbles, setBubbles] = useState<{ male: string; female: string; cat: string; dog: string }>({
+    male: '',
+    female: '',
+    cat: '',
+    dog: '',
+  });
+  const [intentOptions, setIntentOptions] = useState(false);
+  const [clarifyText, setClarifyText] = useState('');
+  const [audioState, setAudioState] = useState<'off' | 'paused' | 'playing'>('off');
+  const [audioContextState, setAudioContextState] = useState('none');
+  const [audioEvent, setAudioEvent] = useState<{ kind: string; seq: number }>({ kind: '', seq: 0 });
+  const [audioEventLog, setAudioEventLog] = useState<{ seq: number; kind: string; time: string }[]>([]);
+  const [summaryNotice, setSummaryNotice] = useState('');
+  const [gardenDayOverride, setGardenDayOverride] = useState<number | null>(null);
+
   const timersRef = useRef<number[]>([]);
-  const charTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const deleteTimerRef = useRef<number | null>(null);
   const progressIntervalRef = useRef<number | null>(null);
   const finishedTaskRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const charIdxRef = useRef(0);
   const profileRef = useRef<Profile>(emptyProfile());
+  const activeTargetRef = useRef<GameTarget>('sprite');
+  const spriteHideTimerRef = useRef<number | null>(null);
+  const replyHideMsRef = useRef(4000);
+  const callHideMsRef = useRef(8000);
+  const ambientIntervalRef = useRef<number | null>(null);
+  const ambientHideTimerRef = useRef<number | null>(null);
+  const bubbleTimersRef = useRef<Record<string, number | null>>({});
+  const summaryTimerRef = useRef<number | null>(null);
+  const rescheduleAmbientRef = useRef(0);
+  const phaseRef = useRef<Phase>('idle');
+  const audioSeqRef = useRef(0);
   const currentIdRef = useRef<number | null>(null);
   const aiKeyRef = useRef<string | null>(null);
   const aiModelSlugRef = useRef('');
@@ -325,7 +363,8 @@ export default function KukuwowHome() {
   const pendingSummaryRef = useRef('');
   const inviteShownRef = useRef(false);
   const oauthProcessingRef = useRef(false);
-  const handleSubmitTextRef = useRef<(text: string) => void>(() => {});
+  const handleSubmitTextRef = useRef<(text: string, opts?: { asSprite?: boolean }) => void>(() => {});
+  const startTaskRef = useRef<(text: string) => void>(() => {});
   const profileRefSet = (next: Profile) => {
     profileRef.current = next;
     setProfile(next);
@@ -334,11 +373,17 @@ export default function KukuwowHome() {
   currentIdRef.current = currentId;
   aiKeyRef.current = aiKey;
   aiModelSlugRef.current = aiModelSlug;
+  activeTargetRef.current = activeTarget;
+  phaseRef.current = phase;
 
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
     [lang]
   );
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  }, [lang]);
 
   const addTimer = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -410,44 +455,137 @@ export default function KukuwowHome() {
   const aiConnected = Boolean(aiKey);
   const aiModelRef = aiModelSlug || AUTO_MODEL;
 
+  /* ------------------------- Stage 3：小精靈顯隱／音效事件／對話對象 ------------------------- */
+  const clearSpriteHideTimer = useCallback(() => {
+    if (spriteHideTimerRef.current !== null) {
+      window.clearTimeout(spriteHideTimerRef.current);
+      spriteHideTimerRef.current = null;
+    }
+  }, []);
+
+  const hideSpriteNow = useCallback(() => {
+    clearSpriteHideTimer();
+    setSpriteVisible(false);
+    setAmbientActive(false);
+    setPhase('idle');
+    setBubble('');
+    setOptionsVisible(false);
+    setIntentOptions(false);
+  }, [clearSpriteHideTimer]);
+
+  const ensureSpriteVisible = useCallback(() => {
+    clearSpriteHideTimer();
+    setAmbientActive(false);
+    setSpriteVisible(true);
+  }, [clearSpriteHideTimer]);
+
+  const scheduleSpriteHide = useCallback(
+    (ms: number) => {
+      clearSpriteHideTimer();
+      spriteHideTimerRef.current = window.setTimeout(() => {
+        if (currentIdRef.current !== null && ['toFront', 'respond', 'toWork', 'working'].includes(phaseRef.current)) {
+          return;
+        }
+        if (personalizeOpen) return;
+        setSpriteVisible(false);
+        setPhase('idle');
+        setBubble('');
+        setOptionsVisible(false);
+        setIntentOptions(false);
+        rescheduleAmbientRef.current += 1;
+      }, ms);
+    },
+    [clearSpriteHideTimer, personalizeOpen]
+  );
+
+  const refreshAudioState = useCallback(() => {
+    const a = getAudio();
+    setAudioState(a.getState());
+    setAudioContextState(a.getContextState());
+  }, []);
+
+  const recordAudioEvent = useCallback((kind: SfxKind | string) => {
+    const force = kind === 'meow' || kind === 'bark' || kind === 'splash';
+    getAudio().sfx(kind as SfxKind, force);
+    audioSeqRef.current += 1;
+    const seq = audioSeqRef.current;
+    setAudioEvent({ kind, seq });
+    setAudioEventLog((prev) =>
+      [
+        {
+          seq,
+          kind,
+          time: new Date().toLocaleTimeString(langRef.current === 'zh' ? 'zh-TW' : 'en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }),
+        },
+        ...prev,
+      ].slice(0, 10)
+    );
+  }, []);
+
+  const setTargetBubble = useCallback(
+    (target: 'male' | 'female' | 'cat' | 'dog', text: string, ms = 6500) => {
+      setBubbles((prev) => ({ ...prev, [target]: text }));
+      const prevTimer = bubbleTimersRef.current[target];
+      if (prevTimer) window.clearTimeout(prevTimer);
+      bubbleTimersRef.current[target] = window.setTimeout(() => {
+        setBubbles((prev) => ({ ...prev, [target]: '' }));
+      }, ms);
+    },
+    []
+  );
+
+  const resetTarget = useCallback(() => {
+    setActiveTarget('sprite');
+    activeTargetRef.current = 'sprite';
+    setInteractionOpen(false);
+  }, []);
+
   /* ------------------------- 初始載入與新手短劇 ------------------------- */
   const startDemo = useCallback(() => {
     clearTimers();
+    clearSpriteHideTimer();
     setControlOpen(false);
     setModelsOpen(false);
     setOptionsVisible(false);
+    setIntentOptions(false);
     setPaused(false);
     setBubble('');
     setInteractionOpen(false);
-    setChatOpen(false);
     setStatusOpen(false);
     setOutfitOpen(false);
     setPersonalizeOpen(false);
     setAiAccountOpen(false);
+    setSpriteVisible(true);
+    setAmbientActive(false);
     setDemoScene(0);
     setDemoActive(true);
-  }, [clearTimers]);
+  }, [clearSpriteHideTimer, clearTimers]);
 
   const finishDemo = useCallback(
     (markSeen: boolean) => {
       setDemoActive(false);
       if (markSeen) {
         try {
-          window.localStorage.setItem('kw_demo_seen', '1');
+          window.localStorage.setItem(KEYS.demoSeen, '1');
         } catch {
           /* 私密瀏覽忽略 */
         }
         setDemoSeen(true);
       }
-      setPhase('toFront');
-      addTimer(() => {
-        setPhase('respond');
-        setBubble(pendingSummaryRef.current || translate(langRef.current, 'inviteBubble'));
-        pendingSummaryRef.current = '';
-        inputRef.current?.focus();
-      }, 950);
+      // 短劇結束：小精靈自動隱藏，底部只留單一輸入框與呼叫按鈕
+      clearSpriteHideTimer();
+      setSpriteVisible(false);
+      setAmbientActive(false);
+      setPhase('idle');
+      setBubble('');
+      pendingSummaryRef.current = '';
+      inputRef.current?.focus();
     },
-    [addTimer]
+    [clearSpriteHideTimer]
   );
 
   useEffect(() => {
@@ -457,9 +595,21 @@ export default function KukuwowHome() {
     const search = window.location.search;
     const ck = getClockOverride(search);
     const dy = getDayOverride(search);
+    const gd = getGardenOverride(search);
     setClockOverride(ck);
     setDayOverride(dy);
+    setGardenDayOverride(gd);
     setNowMs(now);
+    const params = new URLSearchParams(search);
+    const hideParam = Number(params.get('spriteHide'));
+    if (Number.isFinite(hideParam) && hideParam >= 100 && hideParam <= 20000) {
+      replyHideMsRef.current = hideParam;
+      callHideMsRef.current = Math.min(20000, hideParam * 1.5);
+    }
+    const ambientParam = Number(params.get('ambient'));
+    if (Number.isFinite(ambientParam) && ambientParam >= 1 && ambientParam <= 60) {
+      ambientIntervalRef.current = ambientParam * 1000;
+    }
 
     const storedLang = readString(KEYS.lang);
     if (storedLang === 'zh' || storedLang === 'en') {
@@ -520,17 +670,19 @@ export default function KukuwowHome() {
     }
 
     if (!seen) {
+      setSpriteVisible(true);
       setDemoScene(0);
       setDemoActive(true);
     } else {
-      setPhase('toFront');
-      const id = window.setTimeout(() => {
-        setPhase('respond');
-        setBubble(pendingSummaryRef.current || translate(langRef.current, 'inviteBubble'));
+      // 再次開啟：小精靈保持隱藏，只有離開摘要用不擋畫面的提示卡呈現
+      setSpriteVisible(false);
+      setPhase('idle');
+      if (pendingSummaryRef.current) {
+        setSummaryNotice(pendingSummaryRef.current);
         pendingSummaryRef.current = '';
-        inputRef.current?.focus();
-      }, 800);
-      return () => window.clearTimeout(id);
+        if (summaryTimerRef.current !== null) window.clearTimeout(summaryTimerRef.current);
+        summaryTimerRef.current = window.setTimeout(() => setSummaryNotice(''), 9000);
+      }
     }
   }, []);
 
@@ -645,8 +797,13 @@ export default function KukuwowHome() {
   useEffect(() => {
     return () => {
       clearTimers();
-      if (charTimerRef.current !== null) window.clearTimeout(charTimerRef.current);
+      if (spriteHideTimerRef.current !== null) window.clearTimeout(spriteHideTimerRef.current);
+      if (ambientHideTimerRef.current !== null) window.clearTimeout(ambientHideTimerRef.current);
+      if (summaryTimerRef.current !== null) window.clearTimeout(summaryTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      Object.values(bubbleTimersRef.current).forEach((id) => {
+        if (id) window.clearTimeout(id);
+      });
       getAudio().disable();
     };
   }, [clearTimers]);
@@ -669,18 +826,21 @@ export default function KukuwowHome() {
     setControlOpen(false);
     setPersonalizeName(profileRef.current.name);
     setPersonalizeOpen(true);
+    ensureSpriteVisible();
     setPhase('respond');
     setBubble(translate(langRef.current, 'personalizeInvite'));
     getAudio().magic();
-  }, []);
+  }, [ensureSpriteVisible]);
 
   const closePersonalize = useCallback(() => {
     setPersonalizeOpen(false);
     updateProfile({ invited: true });
+    clearSpriteHideTimer();
+    setSpriteVisible(false);
     setPhase('idle');
     setBubble('');
     getAudio().click();
-  }, [updateProfile]);
+  }, [clearSpriteHideTimer, updateProfile]);
 
   const savePersonaName = useCallback(
     (raw: string) => {
@@ -740,82 +900,126 @@ export default function KukuwowHome() {
     [addLog, showToast, updateProfile]
   );
 
-  const openChat = useCallback(() => {
-    setInteractionOpen(false);
-    setChatOpen(true);
-    setChatMsgs((prev) => {
-      if (prev.length > 0) return prev;
-      const greetingKey =
-        period === 'morning'
-          ? 'chatGreetingMorning'
-          : period === 'evening'
-            ? 'chatGreetingEvening'
-            : period === 'night'
-              ? 'chatGreetingNight'
-              : 'chatGreetingAfternoon';
-      return [{ id: Date.now(), from: 'char' as const, text: translate(langRef.current, greetingKey) }];
-    });
-    getAudio().click();
-  }, [period]);
+  const charNameFor = useCallback((id: CharacterId) => {
+    return id === 'male'
+      ? profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName')
+      : translate(langRef.current, 'characterFemaleName');
+  }, []);
 
-  const sendChat = useCallback(async () => {
-    const text = chatInput.trim();
-    if (!text || chatThinking) return;
-    setChatInput('');
-    const myMsg: ChatMsg = { id: Date.now(), from: 'me', text };
-    setChatMsgs((prev) => [...prev, myMsg].slice(-30));
-    updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
-    addLog('recordChat');
-    const keyNow = aiKeyRef.current;
-    const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
-    const name = profileRef.current.name.trim() || translate(langRef.current, 'personalizeDefaultName');
-    if (keyNow && !offlineNow) {
-      setChatThinking(true);
-      const relationLabel = translate(langRef.current, RELATION_KEY[profileRef.current.relation]);
-      const messages: ChatMessage[] = [
-        {
-          role: 'system',
-          content: characterPrompt(name, relationLabel, translate(langRef.current, periodActivityKey(period)), langRef.current),
-        },
-        { role: 'user', content: text },
-      ];
-      const res = await runChatCompletion({
-        apiKey: keyNow,
-        model: aiModelSlugRef.current || AUTO_MODEL,
-        messages,
-        maxTokens: 220,
-      });
-      setChatThinking(false);
-      if (res.ok && res.text) {
-        setChatMsgs((prev) => [...prev, { id: Date.now() + 1, from: 'char' as const, text: res.text as string, isAi: true }].slice(-30));
+  const selectCharacter = useCallback(
+    (id: CharacterId) => {
+      const name = charNameFor(id);
+      const keys = characterGreetingKeys(id, period);
+      const line = translate(langRef.current, keys[0]).replace('{name}', name);
+      setActiveTarget(id);
+      activeTargetRef.current = id;
+      setTargetBubble(id, line);
+      setInteractionOpen(true);
+      setStatusOpen(false);
+      setOutfitOpen(false);
+      updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+      addLog('recordCharacterChat');
+      getAudio().click();
+    },
+    [addLog, charNameFor, period, setTargetBubble, updateProfile]
+  );
+
+  const selectPet = useCallback(
+    (id: PetId) => {
+      setActiveTarget(id);
+      activeTargetRef.current = id;
+      recordAudioEvent(petSoundKind(id));
+      const helloKey = id === 'cat' ? 'petHelloCat' : 'petHelloDog';
+      setTargetBubble(id, translate(langRef.current, helloKey));
+      setInteractionOpen(false);
+      setStatusOpen(false);
+      setOutfitOpen(false);
+      updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+      addLog('recordPetChat');
+    },
+    [addLog, recordAudioEvent, setTargetBubble, updateProfile]
+  );
+
+  const respondCharacterMessage = useCallback(
+    async (id: CharacterId, text: string) => {
+      const name = charNameFor(id);
+      const level = affinityLevel(profileRef.current.affinity).level;
+      const replyKeys = characterReplyKeys(level);
+      const localLine = translate(langRef.current, replyKeys[0]).replace('{name}', name);
+      addLog('recordCharacterChat');
+      updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+      const keyNow = aiKeyRef.current;
+      const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (keyNow && !offlineNow) {
+        setTargetBubble(id, translate(langRef.current, 'spriteThinking'), 25000);
+        const relationLabel = translate(langRef.current, RELATION_KEY[profileRef.current.relation]);
+        const messages: ChatMessage[] = [
+          {
+            role: 'system',
+            content: characterPrompt(
+              name,
+              relationLabel,
+              translate(langRef.current, periodActivityKey(period)),
+              langRef.current
+            ),
+          },
+          { role: 'user', content: text },
+        ];
+        const res = await runChatCompletion({
+          apiKey: keyNow,
+          model: aiModelSlugRef.current || AUTO_MODEL,
+          messages,
+          maxTokens: 220,
+        });
+        if (res.ok && res.text) {
+          setTargetBubble(id, `${translate(langRef.current, 'chatAiLabel')}：${res.text}`);
+          return;
+        }
+        if (res.kind === 'auth') {
+          clearApiKey();
+          setAiKey(null);
+          aiKeyRef.current = null;
+          showToast(translate(langRef.current, 'aiErrorAuth'));
+        }
+        setTargetBubble(id, translate(langRef.current, 'chatFallback'));
         return;
       }
-      if (res.kind === 'auth') {
-        clearApiKey();
-        setAiKey(null);
-        aiKeyRef.current = null;
-        showToast(translate(langRef.current, 'aiErrorAuth'));
+      setTargetBubble(id, localLine);
+      getAudio().click();
+    },
+    [addLog, charNameFor, period, setTargetBubble, showToast, updateProfile]
+  );
+
+  const respondPetMessage = useCallback(
+    (id: PetId, text: string) => {
+      recordAudioEvent(petSoundKind(id));
+      const variant = Math.max(0, profileRef.current.affinity) % 3;
+      const reply = petReply(id, text, langRef.current, variant);
+      setTargetBubble(id, reply);
+      addLog('recordPetChat');
+      updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
+    },
+    [addLog, recordAudioEvent, setTargetBubble, updateProfile]
+  );
+
+  const handleTargetMessage = useCallback(
+    (target: GameTarget, text: string) => {
+      if (target === 'male' || target === 'female') {
+        void respondCharacterMessage(target, text);
+      } else if (target === 'cat' || target === 'dog') {
+        respondPetMessage(target, text);
       }
-      setChatMsgs((prev) => [
-        ...prev,
-        { id: Date.now() + 2, from: 'char' as const, text: translate(langRef.current, 'chatFallback') },
-      ].slice(-30));
-      return;
-    }
-    const pool = ['chatLocal2', 'chatLocal3', 'chatLocal4'];
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    setChatMsgs((prev) => [
-      ...prev,
-      { id: Date.now() + 3, from: 'char' as const, text: translate(langRef.current, pick) },
-    ].slice(-30));
-  }, [addLog, chatInput, chatThinking, period, showToast, updateProfile]);
+    },
+    [respondCharacterMessage, respondPetMessage]
+  );
 
   const handleDoTogether = useCallback(() => {
     setInteractionOpen(false);
+    resetTarget();
     updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
     addLog('recordInteraction');
-    handleSubmitTextRef.current(translate(langRef.current, 'doTogetherTask'));
-  }, [addLog, updateProfile]);
+    startTaskRef.current(translate(langRef.current, 'doTogetherTask'));
+  }, [addLog, resetTarget, updateProfile]);
 
   /* ------------------------- Stage 2：自有 AI 帳號 ------------------------- */
   const startConnectAI = useCallback(async () => {
@@ -910,8 +1114,6 @@ export default function KukuwowHome() {
     setAiModelInput('');
     setAiAccountOpen(false);
     setInteractionOpen(false);
-    setChatOpen(false);
-    setChatMsgs([]);
     setStatusOpen(false);
     setOutfitOpen(false);
     setPersonalizeOpen(false);
@@ -922,15 +1124,141 @@ export default function KukuwowHome() {
     setShelfOpen(false);
     setOauthPendingUrl(null);
     setOauthMsg('');
+    setActiveTarget('sprite');
+    activeTargetRef.current = 'sprite';
+    setBubbles({ male: '', female: '', cat: '', dog: '' });
+    clearSpriteHideTimer();
+    setSpriteVisible(false);
+    setAmbientActive(false);
+    setIntentOptions(false);
+    setClarifyText('');
+    setSummaryNotice('');
+    setAudioEventLog([]);
     setPhase('idle');
     setBubble('');
     setOptionsVisible(false);
     setPaused(false);
+    try {
+      window.dispatchEvent(new Event('kw-data-cleared'));
+    } catch {
+      /* ignore */
+    }
     showToast(translate(langRef.current, 'dataDeleted'));
-  }, [clearTimers, deleteArmed, showToast]);
+  }, [clearSpriteHideTimer, clearTimers, deleteArmed, showToast]);
+
+  const startSpriteTask = useCallback(
+    (text: string) => {
+      const busy = phase !== 'idle' && phase !== 'done';
+      if (busy && currentId !== null) {
+        ensureSpriteVisible();
+        setPhase('respond');
+        setBubble(t('busyBubble'));
+        scheduleSpriteHide(replyHideMsRef.current);
+        return;
+      }
+      clearTimers();
+      setPaused(false);
+      setOptionsVisible(false);
+      setIntentOptions(false);
+      setClarifyText('');
+      setControlOpen(false);
+      setModelsOpen(false);
+      setShelfOpen(false);
+      setInteractionOpen(false);
+      setStatusOpen(false);
+      setOutfitOpen(false);
+      setPersonalizeOpen(false);
+      setAiAccountOpen(false);
+      ensureSpriteVisible();
+      setActiveTarget('sprite');
+      activeTargetRef.current = 'sprite';
+
+      const id = Date.now();
+      const newTask: TaskItem = { id, text, progress: 0, status: 'working' };
+      setTasks((prev) => [newTask, ...prev].slice(0, 20));
+      setCurrentId(id);
+      finishedTaskRef.current = null;
+      setBubble('');
+      setPhase('toFront');
+      addLog('recordTaskStart');
+      getAudio().fly();
+
+      addTimer(() => {
+        setPhase('respond');
+        setBubble(translate(langRef.current, 'respondRepeat', { text }));
+        setOptionsVisible(true);
+        addLog('recordFront');
+        getAudio().magic();
+      }, 1000);
+    },
+    [addLog, addTimer, clearTimers, currentId, ensureSpriteVisible, phase, scheduleSpriteHide, t]
+  );
+
+  const spriteLocalChat = useCallback(
+    (text: string) => {
+      const lower = text.toLowerCase();
+      if (/謝謝|感謝|thank/.test(lower)) return t('spriteChatThanks');
+      if (/累|辛苦|難過|不開心|tired|sad/.test(lower)) return t('spriteChatTired');
+      if (/開心|高興|太好了|happy|great/.test(lower)) return t('spriteChatHappy');
+      if (/你在做什麼|你在幹嘛|好嗎|how are you|what are you doing/.test(lower)) return t('spriteChatHowAreYou');
+      if (/你好|嗨|哈囉|早安|午安|晚安|hello|hi|hey|good morning|good evening|good night/.test(lower)) {
+        return t('spriteChatGreeting');
+      }
+      return t('spriteChatFallback');
+    },
+    [t]
+  );
+
+  const respondSpriteChat = useCallback(
+    (text: string) => {
+      ensureSpriteVisible();
+      setOptionsVisible(false);
+      setIntentOptions(false);
+      setPhase('respond');
+      addLog('recordSpriteChat');
+      const hideMs = replyHideMsRef.current;
+      if (isIdentityQuestion(text)) {
+        setBubble(t('spriteIdentity'));
+        getAudio().magic();
+        scheduleSpriteHide(hideMs);
+        return;
+      }
+      const keyNow = aiKeyRef.current;
+      const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (keyNow && !offlineNow) {
+        setBubble(t('spriteThinking'));
+        const messages: ChatMessage[] = [
+          { role: 'system', content: spriteChatPrompt(langRef.current) },
+          { role: 'user', content: text },
+        ];
+        const model = aiModelSlugRef.current || AUTO_MODEL;
+        void (async () => {
+          const res = await runChatCompletion({ apiKey: keyNow, model, messages, maxTokens: 220 });
+          if (res.ok && res.text) {
+            setBubble(`${translate(langRef.current, 'spriteChatAiBadge')}：${res.text}`);
+            scheduleSpriteHide(replyHideMsRef.current);
+          } else {
+            if (res.kind === 'auth') {
+              clearApiKey();
+              setAiKey(null);
+              aiKeyRef.current = null;
+              showToast(translate(langRef.current, 'aiErrorAuth'));
+            }
+            setBubble(translate(langRef.current, 'spriteChatFallback'));
+            scheduleSpriteHide(replyHideMsRef.current);
+          }
+        })();
+        return;
+      }
+      setBubble(spriteLocalChat(text));
+      getAudio().click();
+      scheduleSpriteHide(hideMs);
+    },
+    [addLog, ensureSpriteVisible, scheduleSpriteHide, showToast, spriteLocalChat, t]
+  );
 
   const handleSubmitText = useCallback(
-    (raw: string) => {
+    (raw: string, opts?: { asSprite?: boolean }) => {
       const text = raw.trim();
       if (!text) return;
       setInput('');
@@ -942,7 +1270,7 @@ export default function KukuwowHome() {
         setLang('en');
         langRef.current = 'en';
         try {
-          window.localStorage.setItem('kw_lang', 'en');
+          window.localStorage.setItem(KEYS.lang, 'en');
         } catch {
           /* ignore */
         }
@@ -953,7 +1281,7 @@ export default function KukuwowHome() {
         setLang('zh');
         langRef.current = 'zh';
         try {
-          window.localStorage.setItem('kw_lang', 'zh');
+          window.localStorage.setItem(KEYS.lang, 'zh');
         } catch {
           /* ignore */
         }
@@ -965,11 +1293,7 @@ export default function KukuwowHome() {
         openModels();
         return;
       }
-      if (
-        text.includes('我會什麼') ||
-        text.includes('你會什麼') ||
-        lower.includes('what can you do')
-      ) {
+      if (text.includes('我會什麼') || text.includes('你會什麼') || lower.includes('what can you do')) {
         setCapsOpen(true);
         return;
       }
@@ -1002,6 +1326,11 @@ export default function KukuwowHome() {
       if (findings.length > 0) {
         addLog('recordSensitiveBlocked');
         showToast(t('sensitiveToast'));
+        if (!opts?.asSprite && activeTargetRef.current !== 'sprite') {
+          const cur = activeTargetRef.current;
+          setTargetBubble(cur, t('sensitiveBlocked'), 5000);
+          return;
+        }
         const busyDlp = phase !== 'idle' && phase !== 'done' && currentId !== null;
         if (busyDlp) {
           setBubble(t('sensitiveBlocked'));
@@ -1009,58 +1338,60 @@ export default function KukuwowHome() {
         }
         clearTimers();
         setOptionsVisible(false);
+        setIntentOptions(false);
         setControlOpen(false);
         setModelsOpen(false);
         setInteractionOpen(false);
+        ensureSpriteVisible();
         setPhase('respond');
         setBubble(t('sensitiveBlocked'));
-        addTimer(() => {
-          setPhase('idle');
-          setBubble('');
-        }, 4200);
+        scheduleSpriteHide(4200);
         return;
       }
 
-      const busy = phase !== 'idle' && phase !== 'done';
-      if (busy && currentId !== null) {
-        setBubble(t('busyBubble'));
+      // 目前對話對象不是小精靈時，所有訊息都交給人物／寵物，使用同一個底部輸入框
+      if (!opts?.asSprite && activeTargetRef.current !== 'sprite') {
+        handleTargetMessage(activeTargetRef.current, text);
         return;
       }
 
-      clearTimers();
-      setPaused(false);
-      setOptionsVisible(false);
-      setControlOpen(false);
-      setModelsOpen(false);
-      setShelfOpen(false);
-      setInteractionOpen(false);
-      setChatOpen(false);
-      setStatusOpen(false);
-      setOutfitOpen(false);
-      setPersonalizeOpen(false);
-      setAiAccountOpen(false);
-
-      const id = Date.now();
-      const newTask: TaskItem = { id, text, progress: 0, status: 'working' };
-      setTasks((prev) => [newTask, ...prev].slice(0, 20));
-      setCurrentId(id);
-      finishedTaskRef.current = null;
-      setBubble('');
-      setPhase('toFront');
-      addLog('recordTaskStart');
-      getAudio().fly();
-
-      addTimer(() => {
+      // 小精靈：先分辨聊天或交辦任務，避免把聊天做成成品
+      const intent = classifyIntent(text);
+      if (intent === 'clarify') {
+        ensureSpriteVisible();
         setPhase('respond');
-        setBubble(translate(langRef.current, 'respondRepeat', { text }));
-        setOptionsVisible(true);
-        addLog('recordFront');
-        getAudio().magic();
-      }, 1000);
+        setOptionsVisible(false);
+        setIntentOptions(true);
+        setClarifyText(text);
+        setBubble(t('intentClarify'));
+        addLog('recordIntentClarify');
+        return;
+      }
+      if (intent === 'chat') {
+        respondSpriteChat(text);
+        return;
+      }
+      startSpriteTask(text);
     },
-    [addLog, addTimer, clearTimers, currentId, demoActive, openModels, openPersonalize, phase, showToast, t]
+    [
+      addLog,
+      clearTimers,
+      demoActive,
+      ensureSpriteVisible,
+      handleTargetMessage,
+      openModels,
+      openPersonalize,
+      phase,
+      respondSpriteChat,
+      scheduleSpriteHide,
+      setTargetBubble,
+      showToast,
+      startSpriteTask,
+      t,
+    ]
   );
   handleSubmitTextRef.current = handleSubmitText;
+  startTaskRef.current = startSpriteTask;
 
   const runAiTask = useCallback(
     async (taskId: number, text: string, langNow: Lang) => {
@@ -1147,8 +1478,10 @@ export default function KukuwowHome() {
         setBubble(t('cancelBubble'));
         setPhase('toWork');
         addTimer(() => {
+          setSpriteVisible(false);
           setPhase('idle');
           setBubble('');
+          rescheduleAmbientRef.current += 1;
         }, 900);
         return;
       }
@@ -1248,8 +1581,12 @@ export default function KukuwowHome() {
         setPersonalizeOpen(true);
         getAudio().magic();
       } else {
+        setSpriteVisible(false);
         setPhase('idle');
         setBubble('');
+        setOptionsVisible(false);
+        setIntentOptions(false);
+        rescheduleAmbientRef.current += 1;
       }
     }, 2600);
   }, [addLog, addTimer, currentTask, phase, updateProfile]);
@@ -1279,8 +1616,10 @@ export default function KukuwowHome() {
     getAudio().click();
     setPhase('toWork');
     addTimer(() => {
+      setSpriteVisible(false);
       setPhase('idle');
       setBubble('');
+      rescheduleAmbientRef.current += 1;
     }, 950);
   }, [addLog, addTimer, clearTimers, currentId, t]);
 
@@ -1341,28 +1680,85 @@ export default function KukuwowHome() {
     addLog('recordSwitch');
   }, [addLog, modelSearchText, pickModel, showToast]);
 
-  /* ------------------------------ 角色互動 ------------------------------ */
-  const onCharacterClick = useCallback(() => {
-    charIdxRef.current += 1;
-    const pick = (charIdxRef.current - 1) % 3;
-    const lines =
-      period === 'morning'
-        ? ['characterMorning1', 'characterMorning2', 'characterMorning3']
-        : period === 'evening'
-          ? ['characterEvening1', 'characterEvening2', 'characterEvening3']
-          : period === 'night'
-            ? ['characterNight1', 'characterNight2', 'characterNight3']
-            : ['characterBubble1', 'characterBubble2', 'characterBubble3'];
-    setCharBubble(t(lines[pick]));
-    setInteractionOpen(true);
-    setChatOpen(false);
-    setStatusOpen(false);
-    setOutfitOpen(false);
-    updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
-    getAudio().click();
-    if (charTimerRef.current !== null) window.clearTimeout(charTimerRef.current);
-    charTimerRef.current = window.setTimeout(() => setCharBubble(''), 5000);
-  }, [period, t, updateProfile]);
+  /* ------------------------------ 呼叫小精靈 ------------------------------ */
+  const callSprite = useCallback(() => {
+    if (phase === 'working' && currentIdRef.current !== null) {
+      showToast(t('busyBubble'));
+      return;
+    }
+    setOptionsVisible(false);
+    setIntentOptions(false);
+    setClarifyText('');
+    ensureSpriteVisible();
+    setPhase('respond');
+    setBubble(t('spriteCalledBubble'));
+    getAudio().fly();
+    getAudio().magic();
+    scheduleSpriteHide(callHideMsRef.current);
+  }, [ensureSpriteVisible, phase, scheduleSpriteHide, showToast, t]);
+
+  // 小精靈偶爾（預設 22–40 秒）短暫飛過場景上方，不擋主角；結束立刻隱藏
+  useEffect(() => {
+    if (demoActive || spriteVisible || ambientActive) return;
+    if (phase !== 'idle' || personalizeOpen) return;
+    const override = ambientIntervalRef.current;
+    const delay = override ?? 22000 + Math.random() * 18000;
+    const id = window.setTimeout(() => {
+      if (phaseRef.current !== 'idle' || activeTargetRef.current !== 'sprite') return;
+      if (currentIdRef.current !== null && ['toFront', 'respond', 'toWork', 'working'].includes(phaseRef.current)) return;
+      setAmbientActive(true);
+      setSpriteVisible(true);
+      setPhase('respond');
+      setBubble(translate(langRef.current, 'spriteAmbientBubble'));
+      if (ambientHideTimerRef.current !== null) window.clearTimeout(ambientHideTimerRef.current);
+      ambientHideTimerRef.current = window.setTimeout(() => {
+        setAmbientActive(false);
+        setSpriteVisible(false);
+        setPhase('idle');
+        setBubble('');
+        rescheduleAmbientRef.current += 1;
+      }, 2800);
+    }, delay);
+    return () => window.clearTimeout(id);
+  }, [ambientActive, demoActive, personalizeOpen, phase, spriteVisible]);
+
+  // 切到背景／離開頁面：背景音效暫停；回來才恢復
+  useEffect(() => {
+    const onVisibility = () => {
+      const a = getAudio();
+      if (document.hidden) a.pauseForHide();
+      else a.resumeFromHide();
+      window.setTimeout(() => {
+        const aa = getAudio();
+        setAudioState(aa.getState());
+        setAudioContextState(aa.getContextState());
+      }, 80);
+    };
+    const onPageHide = () => {
+      getAudio().pauseForHide();
+      window.setTimeout(() => {
+        const aa = getAudio();
+        setAudioState(aa.getState());
+        setAudioContextState(aa.getContextState());
+      }, 80);
+    };
+    const onPageShow = () => {
+      getAudio().resumeFromHide();
+      window.setTimeout(() => {
+        const aa = getAudio();
+        setAudioState(aa.getState());
+        setAudioContextState(aa.getContextState());
+      }, 80);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, []);
 
   /* ------------------------------ 聲音開關 ------------------------------ */
   const toggleSound = useCallback(async () => {
@@ -1370,12 +1766,15 @@ export default function KukuwowHome() {
     if (soundOn) {
       audio.disable();
       setSoundOn(false);
+      refreshAudioState();
     } else {
       await audio.enable();
       audio.click();
       setSoundOn(true);
+      refreshAudioState();
+      window.setTimeout(refreshAudioState, 120);
     }
-  }, [soundOn]);
+  }, [refreshAudioState, soundOn]);
 
   /* ------------------------------ 語音輸入 ------------------------------ */
   const startVoice = useCallback(() => {
@@ -1504,6 +1903,25 @@ export default function KukuwowHome() {
     []
   );
 
+  const targetPetName = activeTarget === 'cat' ? t('petCatName') : t('petDogName');
+  const targetCharName =
+    activeTarget === 'male'
+      ? profile.name.trim() || t('characterMaleName')
+      : t('characterFemaleName');
+  const activeTargetName =
+    activeTarget === 'cat' || activeTarget === 'dog'
+      ? targetPetName
+      : activeTarget === 'male' || activeTarget === 'female'
+        ? targetCharName
+        : t('brand');
+  const inputPlaceholder =
+    activeTarget === 'cat' || activeTarget === 'dog'
+      ? t('dockPlaceholderPet', { pet: targetPetName })
+      : activeTarget === 'male' || activeTarget === 'female'
+        ? t('dockPlaceholderCharacter', { name: targetCharName })
+        : t('inputPlaceholder');
+  const spriteShown = spriteVisible || demoActive || ambientActive;
+
   return (
     <main
       className="stage"
@@ -1512,30 +1930,31 @@ export default function KukuwowHome() {
       data-style={profile.style}
       data-ai={aiConnected ? 'connected' : 'demo'}
       data-online={online ? '1' : '0'}
+      data-audio-state={audioState}
+      data-audio-context={audioContextState}
+      data-audio-event={audioEvent.kind}
+      data-audio-event-seq={audioEvent.seq}
+      data-sprite-visible={spriteShown ? '1' : '0'}
+      data-target={activeTarget}
     >
-      {/* 房間場景 */}
-      <div className="room-layer" aria-hidden="true">
-        <img className="room-img" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/assets/room.webp`} alt="" draggable={false} />
-        <div className="period-overlay" />
-        <div className="style-overlay" />
-        <div className="festival-lights">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <span key={i} style={{ left: `${8 + i * 12}%`, animationDelay: `${i * 0.3}s` }} />
-          ))}
-        </div>
-        <div className="room-sun" />
-        <div className="room-vignette" />
-        <div className="motes">
-          {MOTES.map((m, i) => (
-            <span
-              key={i}
-              className="mote"
-              style={{ left: m.left, top: m.top, animationDelay: m.delay, animationDuration: m.dur }}
-            />
-          ))}
-        </div>
-        <div className="steam" />
-      </div>
+      {/* 五場景＋360° 環視＋人物／寵物／庭院互動 */}
+      <GameWorld
+        lang={lang}
+        period={period}
+        nowMs={nowMs}
+        daysTogether={daysTogether}
+        profileName={profile.name}
+        homeStyle={profile.style}
+        activeTarget={activeTarget}
+        bubbles={bubbles}
+        onCharacterClick={selectCharacter}
+        onPetClick={selectPet}
+        onAffinityPlus={(n) => updateProfile({ affinity: Math.min(100, profileRef.current.affinity + n) })}
+        onAudioEvent={recordAudioEvent}
+        onLog={addLog}
+        onToast={showToast}
+        gardenDayOverride={gardenDayOverride}
+      />
 
       {/* 頂部列 */}
       <header className="topbar">
@@ -1587,27 +2006,19 @@ export default function KukuwowHome() {
         </div>
       )}
 
-      {/* 角色互動熱區 */}
-      <button
-        type="button"
-        className="character-hotspot"
-        data-testid="character-hotspot"
-        aria-label={t('characterLabel')}
-        onClick={onCharacterClick}
-      />
-      {charBubble && (
-        <div className="character-bubble" data-testid="character-bubble" role="status">
-          {charBubble}
+      {summaryNotice && (
+        <div className="summary-notice" data-testid="offline-summary" role="status">
+          ✨ {summaryNotice}
         </div>
       )}
 
-      {!interactionOpen && !chatOpen && !statusOpen && !outfitOpen && !personalizeOpen && !aiAccountOpen && !capsOpen && !modelsOpen && !controlOpen && (
+      {!interactionOpen && !statusOpen && !outfitOpen && !personalizeOpen && !aiAccountOpen && !capsOpen && !modelsOpen && !controlOpen && (
         <button
           type="button"
           className="life-status"
           data-testid="life-status"
           aria-label={t('lifeStatusLabel')}
-          onClick={onCharacterClick}
+          onClick={() => selectCharacter('male')}
         >
           <span className="life-status-icon" aria-hidden="true">{periodIcon}</span>
           <span className="life-status-text">{activityText}</span>
@@ -1681,10 +2092,13 @@ export default function KukuwowHome() {
       {/* 小精靈 */}
       <div className="sprite-layer">
         <div
-          className={`sprite-anchor${paused && effectivePhase === 'working' ? ' is-paused' : ''}`}
+          className={`sprite-anchor${paused && effectivePhase === 'working' ? ' is-paused' : ''}${ambientActive ? ' is-ambient' : ''}`}
           data-testid="sprite"
           data-phase={effectivePhase}
           data-model={selectedModel.id}
+          data-visible={spriteShown ? 'true' : 'false'}
+          data-ambient={ambientActive ? 'true' : 'false'}
+          data-facing="front"
           style={{ '--sprite-hue': spriteHue } as CSSProperties}
         >
           <span className="sprite-plaque" data-testid="sprite-plaque">
@@ -1758,6 +2172,35 @@ export default function KukuwowHome() {
               <span className="option-icon" aria-hidden="true">🌙</span>
               <span className="option-title">{t('optionLater')}</span>
               <span className="option-desc">{t('optionLaterDesc')}</span>
+            </button>
+          </div>
+        )}
+
+        {intentOptions && (
+          <div className="options" data-testid="intent-options" role="group" aria-label={t('intentClarify')}>
+            <button
+              type="button"
+              className="option-card option-primary"
+              data-testid="intent-chat-btn"
+              onClick={() => {
+                setIntentOptions(false);
+                respondSpriteChat(clarifyText);
+              }}
+            >
+              <span className="option-icon" aria-hidden="true">💬</span>
+              <span className="option-title">{t('intentChatBtn')}</span>
+            </button>
+            <button
+              type="button"
+              className="option-card"
+              data-testid="intent-task-btn"
+              onClick={() => {
+                setIntentOptions(false);
+                startSpriteTask(clarifyText);
+              }}
+            >
+              <span className="option-icon" aria-hidden="true">🛠️</span>
+              <span className="option-title">{t('intentTaskBtn')}</span>
             </button>
           </div>
         )}
@@ -1863,7 +2306,7 @@ export default function KukuwowHome() {
       )}
 
       {/* 角色互動選項卡 */}
-      {interactionOpen && !personalizeOpen && !chatOpen && !statusOpen && !outfitOpen && (
+      {interactionOpen && !personalizeOpen && !statusOpen && !outfitOpen && (
         <section className="interaction-card" data-testid="interaction-card" aria-label={t('interactionTitle')}>
           <div className="card-head">
             <span className="card-head-title">💬 {t('interactionTitle')}</span>
@@ -1877,12 +2320,8 @@ export default function KukuwowHome() {
               ✕
             </button>
           </div>
-          <div className="interaction-grid">
-            <button type="button" className="interaction-btn" data-testid="interaction-chat" onClick={openChat}>
-              <span className="interaction-icon" aria-hidden="true">💬</span>
-              <span className="interaction-label">{t('interactionChat')}</span>
-              <span className="interaction-desc">{t('interactionChatDesc')}</span>
-            </button>
+          <p className="muted interaction-hint">💬 {t('interactionHint')}</p>
+          <div className="interaction-grid interaction-grid-3">
             <button type="button" className="interaction-btn" data-testid="interaction-do" onClick={handleDoTogether}>
               <span className="interaction-icon" aria-hidden="true">☕</span>
               <span className="interaction-label">{t('interactionDo')}</span>
@@ -1915,55 +2354,6 @@ export default function KukuwowHome() {
               <span className="interaction-desc">{t('interactionOutfitDesc')}</span>
             </button>
           </div>
-        </section>
-      )}
-
-      {/* 聊天面板 */}
-      {chatOpen && (
-        <section className="side-panel chat-panel" data-testid="chat-panel" aria-label={t('chatTitle', { name: displayName })}>
-          <div className="card-head">
-            <span className="card-head-title">💬 {t('chatTitle', { name: displayName })}</span>
-            <button
-              type="button"
-              className="icon-close"
-              data-testid="chat-close"
-              aria-label={t('chatClose')}
-              onClick={() => setChatOpen(false)}
-            >
-              ✕
-            </button>
-          </div>
-          <div className="chat-list" data-testid="chat-list">
-            {chatMsgs.map((m) => (
-              <div key={m.id} className={`chat-msg ${m.from === 'me' ? 'chat-me' : 'chat-char'}`}>
-                <span>{m.text}</span>
-                {m.from === 'char' && m.isAi && (
-                  <span className="ai-badge" data-testid="chat-ai-badge">{t('chatAiLabel')}</span>
-                )}
-              </div>
-            ))}
-            {chatThinking && <div className="chat-msg chat-char chat-thinking">{t('chatThinking')}</div>}
-          </div>
-          {aiConnected && <div className="muted chat-ai-note">{t('chatAiBadge')}</div>}
-          <form
-            className="chat-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendChat();
-            }}
-          >
-            <input
-              className="text-input"
-              data-testid="chat-input"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder={t('chatInputPlaceholder')}
-              aria-label={t('chatInputPlaceholder')}
-            />
-            <button type="submit" className="chip-btn chip-primary" data-testid="chat-send">
-              {t('chatSend')}
-            </button>
-          </form>
         </section>
       )}
 
@@ -2441,7 +2831,7 @@ export default function KukuwowHome() {
                     } else if (card.action === 'demo') {
                       startDemo();
                     } else if (card.action === 'character') {
-                      onCharacterClick();
+                      selectCharacter('male');
                     } else if (card.action === 'personalize') {
                       openPersonalize();
                     } else if (card.action === 'ai') {
@@ -2516,7 +2906,23 @@ export default function KukuwowHome() {
         </div>
       )}
 
-      {/* 底部說話入口 */}
+      {/* 目前對話對象 */}
+      {activeTarget !== 'sprite' && (
+        <div className="target-chip" data-testid="target-chip" role="status">
+          <span>{t('targetTalkingTo', { name: activeTargetName })}</span>
+          <button
+            type="button"
+            className="target-chip-clear"
+            data-testid="target-chip-clear"
+            aria-label={t('targetBackSprite')}
+            onClick={resetTarget}
+          >
+            {t('targetBackSprite')} ✕
+          </button>
+        </div>
+      )}
+
+      {/* 底部唯一說話入口＋呼叫小精靈按鈕 */}
       <form className="dock" data-testid="dock" onSubmit={onSubmit}>
         <button
           type="button"
@@ -2534,8 +2940,8 @@ export default function KukuwowHome() {
           data-testid="input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('inputPlaceholder')}
-          aria-label={t('inputLabel')}
+          placeholder={inputPlaceholder}
+          aria-label={inputPlaceholder}
           autoComplete="off"
           enterKeyHint="send"
         />
@@ -2548,11 +2954,26 @@ export default function KukuwowHome() {
         >
           <span aria-hidden="true">➤</span>
         </button>
+        <button
+          type="button"
+          className="dock-btn call-btn"
+          data-testid="call-sprite-btn"
+          aria-label={t('callSprite')}
+          title={t('callSprite')}
+          onClick={callSprite}
+        >
+          <span aria-hidden="true">🧚</span>
+          <span className="call-btn-label">{t('callSprite')}</span>
+        </button>
       </form>
 
       <span className="sr-only" data-testid="demo-seen-flag">{demoSeen ? '1' : '0'}</span>
       <span className="sr-only" data-testid="phase-readout">{effectivePhase}</span>
       <span className="sr-only" data-testid="progress-readout">{Math.round(effectiveProgress)}</span>
+      <span className="sr-only" data-testid="active-target">{activeTarget}</span>
+      <span className="sr-only" data-testid="audio-state">{audioState}</span>
+      <span className="sr-only" data-testid="audio-context">{audioContextState}</span>
+      <span className="sr-only" data-testid="audio-event-log">{JSON.stringify(audioEventLog)}</span>
     </main>
   );
 }

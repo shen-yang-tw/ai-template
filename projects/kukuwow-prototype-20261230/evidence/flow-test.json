@@ -1,284 +1,317 @@
 {
-  "time": "2026-12-29T17:27:49.080Z",
+  "time": "2026-12-30T01:57:15.109Z",
   "base": "http://127.0.0.1:8931/",
   "desktop": {
-    "respondMs": 1051
-  },
-  "stage2": {
-    "summary": "你離開了約 3 小時 12 分鐘，小晨剛剛在夜晚・把燈調柔，準備休息，開花（開得正好），幼貓（愛撒嬌）。"
+    "prodAfterTask": 1
   },
   "mobile": {
-    "respondMs": 1007,
-    "consoleErrorsBeforeMobile": 0
-  },
-  "perf": {
-    "interactive4gMs": 2186,
-    "budgetMs": 3000,
-    "navTiming": {
-      "dcl": 588,
-      "load": 2176,
-      "transfer": 4183
-    },
-    "respondMs": 1021,
-    "respondBudgetMs": 4000,
-    "avgFps": 60.3,
-    "fpsTarget": 50,
-    "consoleErrors": [],
-    "networkHosts": [
-      "127.0.0.1:8931",
-      "openrouter.ai"
-    ]
+    "dragFps": 60.1
   },
   "results": [
     {
-      "name": "首次開啟自動播放短劇（可跳過）",
+      "name": "首次開啟短劇播放、小精靈現身",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "DOM desktop 無裁切/溢出/遮擋、按鈕尺寸合格",
+      "name": "Demo 結束小精靈自動隱藏、回到待機",
+      "ok": true,
+      "detail": "{\"vis\":\"false\",\"phase\":\"idle\",\"call\":true,\"inputCount\":1,\"chatInput\":false,\"spriteCount\":1,\"mainPlaceholder\":\"說一句話，例如：幫我整理昨天的檔案\"}"
+    },
+    {
+      "name": "畫面只有唯一訊息輸入框＋呼叫小精靈按鈕、無 chat-input",
+      "ok": true,
+      "detail": "inputs=1"
+    },
+    {
+      "name": "開場客廳同時有一男一女兩位人物且可點",
+      "ok": true,
+      "detail": "[{\"id\":\"character-male\",\"ok\":true},{\"id\":\"character-female\",\"ok\":true}]"
+    },
+    {
+      "name": "小精靈正面朝前（data-facing=front、無負 scaleX）",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "小精靈飛到正前方 respond ≤ 4000ms",
+      "name": "按呼叫後小精靈飛到畫面中央放大對著使用者說話",
       "ok": true,
-      "detail": "1051ms"
+      "detail": "bubble=我在！想跟我說什麼？ w=300"
     },
     {
-      "name": "小精靈複述使用者重點",
+      "name": "問「你是誰」直接回答自我介紹、不成為成品也不出任務選項卡",
       "ok": true,
-      "detail": ""
+      "detail": "我是酷酷窩的小精靈，負責陪你生活、聊天，也可以幫你完成大小事。你可以叫我"
     },
     {
-      "name": "暫停時任務進度停止",
-      "ok": true,
-      "detail": "20 -> 20"
-    },
-    {
-      "name": "繼續後任務進度前進",
-      "ok": true,
-      "detail": "20 -> 35"
-    },
-    {
-      "name": "模型卡含四張模型＋找不到想要的",
-      "ok": true,
-      "detail": "count=5"
-    },
-    {
-      "name": "點模型卡即切換、小精靈外觀模型變更",
-      "ok": true,
-      "detail": "model=fast"
-    },
-    {
-      "name": "切換模型後模型卡關閉、任務未中斷",
+      "name": "再次開啟小精靈保持隱藏",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "控制卡看紀錄有內容",
-      "ok": true,
-      "detail": "items=7"
-    },
-    {
-      "name": "進階資訊顯示模型名稱與額度",
-      "ok": true,
-      "detail": "模型：Gemini Flash（免費（每週剩 72%））"
-    },
-    {
-      "name": "任務完成、進度 100%",
-      "ok": true,
-      "detail": "100%"
-    },
-    {
-      "name": "成品架全螢幕顯示完成品",
+      "name": "小精靈回覆後自動再隱藏（?spriteHide=600 實測）",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "成品架返回房間",
+      "name": "模糊請求（「幫我」）以白話選項卡詢問想聊天還是交辦",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "任務板全螢幕顯示已完成狀態",
+      "name": "clarify 選「聊聊天」不會建立任務",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "首次任務完成後出現個人化邀請、可幫角色取名",
+      "name": "交辦工作「幫我整理昨天的檔案」走任務流程並複述重點",
       "ok": true,
-      "detail": "好，以後他就叫「阿晨」。"
+      "detail": "好，我聽到「幫我整理昨天的檔案」，對吧？"
     },
     {
-      "name": "個人化可選關係與家的風格（暖夜燈）",
+      "name": "控制卡暫停／繼續有效",
       "ok": true,
-      "detail": "style=night"
+      "detail": "0->0->13"
     },
     {
-      "name": "點角色有生活化對話回應",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "我會什麼能力清單可開",
+      "name": "模型卡可切換（外觀模型變更）",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "口語「換英文」切換英文介面",
+      "name": "任務完成、成品上架且為本機示範結果",
       "ok": true,
-      "detail": "Say something, e.g. tidy up yesterday’s files"
+      "detail": "products=1"
     },
     {
-      "name": "口語「換中文」切回中文介面",
-      "ok": true,
-      "detail": "說一句話，例如：幫我整理昨天的檔案"
-    },
-    {
-      "name": "選「先不用」取消任務並白話回報",
-      "ok": true,
-      "detail": "好，先取消這個任務，需要再叫我。"
-    },
-    {
-      "name": "模型卡最後一張「找不到想要的？」可開搜尋卡",
+      "name": "任務完成後才邀請個人化，可改名／關係／家風格",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "重看短劇可重新播放",
+      "name": "關閉個人化後小精靈回到隱藏",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "離線返回：小精靈飛到正面白話摘要離開期間變化",
+      "name": "點人物起身面向使用者回應（狀態 responding、transform 改變、說話）",
       "ok": true,
-      "detail": "你離開了約 3 小時 12 分鐘，小晨剛剛在夜晚・把燈調柔，準備休息，開花（開得正好），幼貓（愛撒嬌）。"
+      "detail": "bubble=午後的房間暖洋洋的，很適合看書。"
     },
     {
-      "name": "真實時間時段：早晨（?clock=08）狀態牌顯示早晨活動",
+      "name": "人物卡片沒有第二個輸入框、底部仍是唯一對話框",
       "ok": true,
-      "detail": "🌅早晨・慢慢醒來，準備早餐在一起第 1 天"
+      "detail": "inputs=1"
     },
     {
-      "name": "真實時間時段：夜晚（?clock=23）狀態牌顯示夜晚活動",
+      "name": "用底部同一個對話框跟人物聊天有回覆、不產生成品",
       "ok": true,
-      "detail": "🌙夜晚・把燈調柔，準備休息在一起第 20 天"
+      "detail": "你好，我是阿晨，很高興認識你。"
     },
     {
-      "name": "點角色出現四項互動選項（聊天／一起做事／看狀態／換衣服）",
+      "name": "點女性人物（小晴）也有起身回應與對話泡泡",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "看狀態面板：成長（?day=20 開花／成貓）、天數、親密度、AI 模式",
+      "name": "人物卡片「看狀態」可開",
       "ok": true,
-      "detail": "{\"plant\":\"開花（開得正好）\",\"pet\":\"成貓（穩穩陪著你）\",\"days\":\"20\",\"ai\":\"本機示範（尚未連結 AI 帳號）\",\"affinity\":\"初識（1 / 100）\"}"
+      "detail": ""
     },
     {
-      "name": "和角色聊天（本機示範）有回覆且親密度增加",
+      "name": "人物卡片「換衣服」有效並記住",
       "ok": true,
-      "detail": "aff 1->3"
+      "detail": ""
     },
     {
-      "name": "換衣服選項卡生效並記住穿搭",
-      "ok": true,
-      "detail": "outfit=tee"
-    },
-    {
-      "name": "「一起做事」觸發小精靈完整任務流程",
+      "name": "人物卡片「一起做事」觸發任務流程",
       "ok": true,
       "detail": "一起準備下午茶"
     },
     {
-      "name": "離線提示條出現且白話說明",
+      "name": "點貓有喵叫聲事件＋文字回應並切換同一對話對象",
       "ok": true,
-      "detail": "📴 目前離線：可看快取房間，AI 任務與同步需連線"
+      "detail": "ev=meow bubble=喵～（小橘貓抬起頭看著你）"
     },
     {
-      "name": "恢復連線提示條消失",
+      "name": "對貓輸入文字有動物語言文字回覆並再次叫一聲",
+      "ok": true,
+      "detail": "喵嗚～肚子餓了，魚或肉都可以！"
+    },
+    {
+      "name": "點狗有汪叫聲事件＋文字回應",
+      "ok": true,
+      "detail": "汪！（旺財搖著尾巴看你）"
+    },
+    {
+      "name": "對狗輸入文字有回覆",
+      "ok": true,
+      "detail": "汪！帶我出去散步嘛～"
+    },
+    {
+      "name": "可切回小精靈對話對象（只有一個輸入框）",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "口語「改造我的家」可開個人化並切換節慶風格、改名",
+      "name": "碰室內植物顯示生長狀況卡片（種類／階段／天數）",
       "ok": true,
-      "detail": "style=festival"
+      "detail": "發芽"
     },
     {
-      "name": "敏感資料（身分證）被阻擋不送出、不記原文",
+      "name": "DLP 敏感資料被擋、不送出、不記原文、不成品",
       "ok": true,
-      "detail": "這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。請移除後再試，或改用"
+      "detail": "這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不"
     },
     {
-      "name": "敏感資料（信用卡）被阻擋不送出",
-      "ok": true,
-      "detail": "這段看起來是私人敏感資料（像是證件、卡號、密碼或金鑰），我不會把它送到外部模型。"
-    },
-    {
-      "name": "AI 帳號面板：未連結時為本機示範模式、無外部請求",
-      "ok": true,
-      "detail": "本機示範模式（未連結 AI 帳號）"
-    },
-    {
-      "name": "OAuth 連結產生 PKCE S256 授權網址、verifier 存 sessionStorage 與中文說明",
-      "ok": true,
-      "detail": "state=kIeajm…"
-    },
-    {
-      "name": "取消授權會清除 verifier",
+      "name": "AI 帳號連結產生 PKCE S256 授權網址",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "OAuth 回跳：state 驗證、換金鑰、verifier 用後即刪、URL 清理",
+      "name": "OAuth 回跳換金鑰、verifier 用後即刪、URL 清理、金鑰不顯示",
       "ok": true,
-      "detail": "status=已連結 OpenRouter（你的帳號・"
+      "detail": "?spriteHide=600&clock=14"
     },
     {
-      "name": "金鑰只存本機、不出現在畫面",
+      "name": "已連結時小精靈一般聊天真的呼叫 OpenRouter 並標示 AI 回覆、不成品",
+      "ok": true,
+      "detail": "AI 回覆：辛苦你了，先喝口水休息一下。"
+    },
+    {
+      "name": "AI 聊天後小精靈也會自動隱藏",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "已連結時用使用者金鑰呼叫 OpenRouter 完成真實任務",
+      "name": "已連結時「你是誰」仍直接回答（不呼叫模型、不成品）",
       "ok": true,
-      "detail": "model=openrouter/auto"
+      "detail": ""
     },
     {
-      "name": "AI 成品含模型回覆與「AI 回覆」標示",
+      "name": "已連結時真實 AI 任務完成成品含 AI 回覆內容",
       "ok": true,
-      "detail": "AI 回覆 / AI 整理完成：3 個資料夾、12 個檔案，重要檔案放最前面"
+      "detail": "AI 整理完成：3 個資料夾、12 個檔案，重要檔案"
     },
     {
-      "name": "匯出本機資料且不含 AI 金鑰",
+      "name": "音效切背景／pagehide 自動暫停（suspended），回來才恢復",
       "ok": true,
-      "detail": "bytes=2200"
+      "detail": "{\"audioOn\":{\"s\":\"playing\",\"c\":\"running\"},\"audioHidden\":{\"s\":\"paused\",\"c\":\"suspended\"},\"audioBack\":{\"s\":\"playing\",\"c\":\"running\"},\"audioHide2\":\"paused\",\"audioShow2\":\"playing\"}"
     },
     {
-      "name": "429 額度時自動改用備援模型重試成功",
+      "name": "夜晚只用窗戶暮光＋燈光細節、無全螢幕深色遮罩",
       "ok": true,
-      "detail": "acme/model-x -> openrouter/auto"
+      "detail": "{\"tint\":\"1\",\"lamp\":\"1\",\"bg\":\"0\",\"periodOverlay\":false}"
     },
     {
-      "name": "401 授權失效：白話說明、清除金鑰、改用示範結果完成",
+      "name": "夜景與日景平均亮度差 ≤12%（主場景清楚可互動）",
       "ok": true,
-      "detail": "你的 OpenRouter 授權失效了，請重新連結；這次先用示範"
+      "detail": "RESULT: PASS — 夜景僅局部窗戶/燈光細節，主場景仍清楚可互動"
     },
     {
-      "name": "中斷連結清除本機金鑰並回到示範模式",
+      "name": "五場景齊全（客廳／臥室／廚房／浴室／庭院），背景皆正常載入且有植物互動",
       "ok": true,
-      "detail": "本機示範模式（未連結 AI 帳號）"
+      "detail": "[\"bedroom:true\",\"kitchen:true\",\"bathroom:true\",\"courtyard:true\"]"
+    },
+    {
+      "name": "場景列左右箭頭可循環切換（庭院→客廳）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "中秋節（?date=2026-09-25）庭院顯示節日旗幟與烤肉活動",
+      "ok": true,
+      "detail": "🥮 今天是中秋節庭院烤肉"
+    },
+    {
+      "name": "花圃初始植物在 ?gardenDay=0 為種子階段",
+      "ok": true,
+      "detail": "seed"
+    },
+    {
+      "name": "庭院可播種（向日葵）並顯示生長卡、資料存 localStorage",
+      "ok": true,
+      "detail": "{\"kind\":\"向日葵\",\"stage\":\"種子\"}"
+    },
+    {
+      "name": "植物依真實時間天數成長：種下 6 天後重載自動變成開花",
+      "ok": true,
+      "detail": "stage=bloom"
+    },
+    {
+      "name": "植物卡顯示階段與天數，按澆水會更新時間並保存",
+      "ok": true,
+      "detail": "watered=最近澆水：上午09:56"
+    },
+    {
+      "name": "室內植物卡也可從庭院植物熱點開啟",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "投入小石子到池塘：魚群受驚快速游開、烏龜縮頭、水波紋與文字",
+      "ok": true,
+      "detail": "koi=2"
+    },
+    {
+      "name": "餵魚時魚群聚集（feeding 狀態與文字）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "涼亭喝茶有熱茶文字回應與親密度 +1",
+      "ok": true,
+      "detail": "aff 0->1"
+    },
+    {
+      "name": "中秋節活動「庭院烤肉」可點並有節日文字與親密度 +2",
+      "ok": true,
+      "detail": "中秋夜的庭院升起炭火，大家圍著烤棉花糖和玉米，月餅香氣飄了過"
+    },
+    {
+      "name": "聖誕節（?date=2026-12-25）有對應節日活動與訊息",
+      "ok": true,
+      "detail": "🎄 今天是聖誕節聖誕交換禮物"
+    },
+    {
+      "name": "平日（?date=2026-12-30）沒有節日旗幟",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "拖曳背景可 360° 旋轉（角度變 90°、transform 改變）",
+      "ok": true,
+      "detail": "angle=90"
+    },
+    {
+      "name": "角度可連續循環回到 0°（359° → 0°）",
+      "ok": true,
+      "detail": "359->0"
+    },
+    {
+      "name": "鏡像接續無黑邊、359° 與 0° 相似度 ≥95%（seam-check.py）",
+      "ok": true,
+      "detail": "RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）"
     },
     {
       "name": "PWA manifest 與 Service Worker 註冊成功",
       "ok": true,
-      "detail": "{\"manifestName\":\"酷酷窩 kukuwow\",\"swInfo\":{\"scope\":\"http://127.0.0.1:8931/\",\"active\":true}}"
+      "detail": "[{\"active\":true,\"scope\":\"http://127.0.0.1:8931/\"},\"酷酷窩 kukuwow\"]"
     },
     {
-      "name": "刪除全部資料需兩段確認、清空本機 kw_* 鍵並重置",
+      "name": "離線提示條出現與消失",
       "ok": true,
-      "detail": "4->0"
+      "detail": "📴 目前離線：可看快取房間，AI 任務與同步需連線"
+    },
+    {
+      "name": "匯出本機資料含花圃/設定且不含 AI 金鑰",
+      "ok": true,
+      "detail": "bytes=1594"
+    },
+    {
+      "name": "刪除全部資料需兩段確認、清空 kw_* 並重置場景/對話",
+      "ok": true,
+      "detail": "4->0 {\"ai\":\"demo\",\"target\":\"sprite\",\"scene\":\"living\"}"
     },
     {
       "name": "手機首次開啟短劇可跳過",
@@ -286,52 +319,62 @@
       "detail": ""
     },
     {
-      "name": "DOM mobile 無裁切/溢出/遮擋、按鈕尺寸合格",
+      "name": "手機主畫面：唯一輸入框、小精靈隱藏、所有主要元件在視窗內且無溢出",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "手機選項卡/氣泡/小精靈在視窗內",
+      "name": "手機庭院：人物／寵物／花圃／池塘／涼亭全在視窗內、按鈕 ≥44px",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "手機完整流程可完成",
+      "name": "手機觸控左右滑動可 360° 旋轉場景（角度 >0）",
       "ok": true,
-      "detail": "respond=1007ms"
+      "detail": "angle=29"
     },
     {
-      "name": "手機個人化面板在視窗內、無溢出、按鈕≥44px",
+      "name": "手機拖曳旋轉 FPS ≥45",
+      "ok": true,
+      "detail": "60.1 fps"
+    },
+    {
+      "name": "手機呼叫小精靈後用底部輸入框聊天有回應",
+      "ok": true,
+      "detail": "嗨，我在這裡陪你！"
+    },
+    {
+      "name": "手機意圖澄清選項卡在視窗內且可按",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "手機角色互動卡在視窗內、四選項按鈕≥44px",
+      "name": "手機點貓也有喵叫聲事件與文字回應",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "手機角色狀態面板在視窗內、無溢出",
+      "name": "手機點人物起身回應，卡片沒有第二個輸入框且按鈕 ≥44px",
+      "ok": true,
+      "detail": "{\"state\":\"responding\",\"inputs\":0,\"minBtn\":44,\"bubble\":\"早安，今天的光線好舒服。\"}"
+    },
+    {
+      "name": "手機種子選擇卡 5 種種子皆在視窗內且可按",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "4G 等效首屏可互動 ≤ 3000ms",
+      "name": "手機植物生長卡在視窗內且顯示種類／階段",
       "ok": true,
-      "detail": "2186ms (DCL 588ms)"
+      "detail": ""
     },
     {
-      "name": "飛行段平均 FPS ≥ 50",
+      "name": "小精靈閒置時偶爾短暫飛過（?ambient=2 實測），不擋中央、結束立刻隱藏",
       "ok": true,
-      "detail": "60.3 fps"
+      "detail": "{\"top\":152,\"vh\":900,\"bubble\":\"偷偷去看看他們在做什麼～\"}"
     },
     {
-      "name": "飛到正面 respond ≤ 4000ms（效能重測）",
-      "ok": true,
-      "detail": "1021ms"
-    },
-    {
-      "name": "無第三方網路請求（僅允許使用者主動連結的 OpenRouter；無 CDN／追蹤）",
+      "name": "無第三方網路請求（僅允許主動連結的 OpenRouter，無 CDN／追蹤）",
       "ok": true,
       "detail": ""
     },
@@ -342,7 +385,7 @@
     }
   ],
   "consoleErrors": [],
-  "externalRequests": [],
   "httpErrors": [],
+  "externalRequests": [],
   "pass": true
 }

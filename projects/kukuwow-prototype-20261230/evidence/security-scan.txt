@@ -1,4 +1,4 @@
-=== 弱掃 Stage 2 最終 2026-12-30T01:34:35+08:00 ===
+=== 弱掃 Stage 3 2026-12-30T09:58:19+08:00 ===
 --- 1) npm audit ---
 found 0 vulnerabilities
 --- 2) 靜態掃描 ---
@@ -11,4 +11,3 @@ trackers: 0
 forbidden terms in index.html: 0
 <html lang="zh-Hant">
 CSP meta: 1
-manifest: rel="manifest" href="/manifest.webmanifest"/
