@@ -1,0 +1,12 @@
+=== 第十六階段花費證據 evidence/stage16-cost-evidence.txt ===
+政策：工人只能使用三個指定免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者（工廠 DeepSeek V4.1 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214），不用 Qwen。
+| 項目 | 模型/角色 | 會話 ID | cost(USD) | 證據 |
+|---|---|---|---|---|
+| 工廠監督者 smoke | openrouter/deepseek/deepseek-v4.1-flash | ses_d3719d9a3ffeDqyNLU0GSlZUWq | 0.0010432464 | stage16-factory-smoke.json |
+| 規格閘門（97 PASS） | 同上 | ses_d3718dc1bffeyEYaPkdEI7Jf2B | 0.001193652 | stage16-spec-score-deepseek.json |
+| 驗收評分（96 PASS） | 同上 | ses_d370677bfffecYV2y5fVcMjlaG | 0.027259336 | stage16-acceptance-score-deepseek.json |
+| 交付評分（95 PASS） | 同上 | ses_d37052694ffe6bpTyUmZTFpuEO | 0.014611506 | stage16-delivery-score-deepseek.json |
+| 工人 iceman（主，逾時）+ hy4（備援） | opencode/iceman-free / opencode/hy4-flash-free（免費） | ses_d37184deeffedVJAJGnvv29a7q / ses_d370fa3f5ffeJElofy6MLuD7Li | 0 | stage16-worker-ui.json / stage16-worker-css.json |
+| 工人 smoke x3 | iceman / hy4 / glm-5.3:free（免費） | ses_d3719ce38ffeKvIenkvULKCS1i / ses_d3719b945ffeEX4eML7elFdiz3 / ses_d3719a6b5ffe0SQSNFVt66UMgg | 0 | stage16-smoke-*.json |
+| 專案監督者主會話（第十六階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214 | ses_d38a8c18dffe8jQZ60DXPbZ8xR | 0.095438385（截至 2026-12-30T22:04:41.549291+00:00） | SQLite 唯讀查詢 |
+DeepSeek V4.1 工廠監督者 4 次合計 = 0.04410774 USD（smoke 0.0010432464＋規格 0.001193652＋驗收 0.027259336＋交付 0.014611506）；專案監督者第十六階段段 0.095438385 USD；小計約 0.139546125 USD；工人全部 cost 0；無付費工人、無名單外模型；未使用 Qwen；無編造。

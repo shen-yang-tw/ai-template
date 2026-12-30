@@ -587,3 +587,22 @@
 
 ## 四十五、第十五階段備份與回滾
 - 開工前備份 `/tmp/opencode/backup-stage15/src`；基準 commit `1044441`；本階段 commit 可 `git revert`；GitHub Pages 可回滾上一版部署。
+
+---
+
+# 第十六階段（assets 指定頭部圖、購買/刪除先確認、繁中↔English 真切換、聊天產生任務、CC0 免費療癒曲庫音樂不合成；公開獨立路徑預覽不覆蓋正式站）— 總帳更新（2026-12-31）
+
+## 四十六、第十六階段開工前硬閘門與角色（不用 Qwen）
+- [x] 四項硬閘門 PASS（`evidence/stage16-preflight.txt`）；專案監督者本會話 `ses_d38a8c18dffe8jQZ60DXPbZ8xR`（`openrouter/deepseek/deepseek-v4.1-flash-1214`，strong）；工廠監督者 `openrouter/deepseek/deepseek-v4.1-flash`（strong，smoke 會話 `ses_d3719d9a3ffeDqyNLU0GSlZUWq`，cost US$0.0010432464）。
+- 工人白名單僅 `opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；嚴禁監督者兼任工人。
+- SDD `SDD-STAGE16-UI.md`；規格 **97 PASS**（`ses_d3718dc1bffeyEYaPkdEI7Jf2B`，US$0.001193652；`evidence/stage16-spec-score-deepseek.json`）；可派工：是。
+- 派工：主工人 `opencode/iceman-free` 會話 `ses_d37184deeffedVJAJGnvv29a7q` cost0 修改 page.tsx/bgm.ts 後 540s 逾時（原始輸出 `evidence/stage16-worker-ui.json`）；依白名單切換備援工人 `opencode/hy4-flash-free` 會話 `ses_d370fa3f5ffeJElofy6MLuD7Li` cost0 完成 bgm.ts 型別修正與 globals.css（`evidence/stage16-worker-css.json`）；三模型 smoke 全 PASS cost0（`evidence/stage16-smoke-*.json`）；`evidence/stage16-worker-model.txt`。
+- 素材：監督者自使用者 assets 頭部表情表裁切 `elf-head-brand.webp`（row1col1）與 `elf-head-intro.webp`（row2col4）；下載 CC0 曲目 Relaxing/Calm Loop（wipics）至 `public/assets/audio/relaxing-calm-loop.mp3`；授權證據 `evidence/stage16-music-license.txt`。
+
+## 四十七、第十六階段執行結果
+- 公開預覽（不同路徑，不覆蓋正式站）：**https://shen-yang-tw.github.io/ai-template/ui-stage1/**（GitHub Actions run `52848055063` success，commit `d4b1022`，HTTP 200）；正式站未覆蓋（root bytes 25745 前後相同、特徵一致、差分僅 build id/chunk、不含 ui-stage1；`evidence/stage16-official-unchanged.txt`）。
+- 六項修正：①品牌頭部圖 row1col1、intro 頭部圖 row2col4（無圓框、透明底、object-fit contain、sha256 留證）；②購買/刪除先確認（取消不改、確認才扣款/清除、確認框與 chat-bar 零重疊）；③繁中↔English 真切換（html lang、主要 UI 英文、localStorage 保留、可切回）；④聊天產生任務（badge、任務卡、任務面板、持久化、刪除清空）；⑤免費療癒曲庫音樂（HTMLAudioElement 播放 CC0 MP3，不合成；預設開啟、首次手勢播放、currentTime 遞增實測）；⑥回歸（intro、面板+對話框、底部安全間距等）。
+- 稽核：本機 **70/70 PASS**（`evidence/stage16-ui-audit.json`）、公開站 **70/70 PASS**（`evidence/stage16-deploy-audit.json`）；typecheck/build exit0（`evidence/stage16-typecheck.txt`、`stage16-build-local.txt`）。
+- 閘門：`full_factory_gate.py` PASS、入口總閘門 11/11 PASS、手機通知已送 id=oPgjjBuud1Sh、完成旗標 `evidence/stage16-ui-preview.flag`、免費先用完再付費 PASS。
+- 評分：規格 97 PASS；驗收 **96 PASS**（`ses_d370677bfffecYV2y5fVcMjlaG`，US$0.027259336）、交付 **95 PASS**（`ses_d37052694ffe6bpTyUmZTFpuEO`，US$0.014611506）；未使用 Qwen。
+- 回滾：開工前備份 `/tmp/opencode/backup-stage16/src`；基準 commit `cb558d8`。

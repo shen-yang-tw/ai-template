@@ -1,0 +1,9 @@
+=== 第十六階段公開預覽部署檢查 evidence/stage16-deploy-check.txt ===
+時間：2026-12-31 (Asia/Taipei)
+GitHub Actions run：52848055063 conclusion=success commit=d4b102228276f1b77707131d0e7c6c920e6202d3
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+資源：assets/elves/elf-head-{brand,intro}.webp、assets/audio/relaxing-calm-loop.mp3、room/sprite/scenes 皆 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage16-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage16-deploy UI_AUDIT_NAME=stage16-deploy-audit.json node scripts/stage16-ui-audit.mjs → STAGE16 UI AUDIT PASS (70/70)
+公開站音樂實測：evidence/stage16-bgm-runtime.txt（paused=false、currentTime 0.45→0.89 遞增、duration 19.31、readyState 4、volume 0.7；桌機與手機皆通過）
+公開站截圖：screenshots/stage16-deploy-*.png

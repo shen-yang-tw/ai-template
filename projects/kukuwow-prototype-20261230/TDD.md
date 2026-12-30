@@ -250,3 +250,13 @@
 - 公開部署：GitHub Actions run `52833837779` success，commit `f3539f5`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage15-official-unchanged.txt`）。
 - 評分：規格 96 PASS；驗收第1次 87 FAIL（缺交付文件）→ 補齊重評 90 PASS；交付獨立評分 94 PASS（`evidence/stage15-acceptance-score-deepseek-v2.json`、`stage15-delivery-score-deepseek.json`）。
 - 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage15-run-all-gates.txt`、`evidence/stage15-notify.txt`）。
+
+---
+
+## 第十六階段（assets 指定頭部圖、購買/刪除先確認、語言真切換、聊天產生任務、CC0 療癒曲庫音樂）測試與驗收紀錄（2026-12-31）
+- 範圍：`ui-stage1/src/app/page.tsx`、`globals.css`、`src/lib/bgm.ts`；監督者提供 `public/assets/elves/elf-head-{brand,intro}.webp` 與 `public/assets/audio/relaxing-calm-loop.mp3`；正式站 app 不變。
+- 型別／建置：root 與 ui-stage1 tsc exit0（`evidence/stage16-typecheck.txt`）；build exit0（`evidence/stage16-build-local.txt`）。
+- 稽核：`scripts/stage16-ui-audit.mjs` 本機 70/70 PASS、公開站 70/70 PASS；涵蓋頭部圖 sha256/無圓框/尺寸、intro 居中/齊左/等 3.5 秒/無重看文字、確認框取消/確認/餘額、語言切換/重整保留、聊天任務/持久化/刪除清空、音樂載入/播放 currentTime 遞增/聲音開關/重整後手勢、多視窗回歸。
+- 音樂實測：`evidence/stage16-bgm-runtime.txt`（paused=false、currentTime 0.44→0.89、duration 19.31、readyState 4、volume 0.7）。
+- 部署：run `52848055063` success、commit `d4b1022`、HTTP 200；正式站未覆蓋（`evidence/stage16-official-unchanged.txt`）。
+- 評分：規格 97 PASS；驗收 96 PASS、交付 95 PASS（`evidence/stage16-acceptance-score-deepseek.json`、`stage16-delivery-score-deepseek.json`）；閘門 PASS（`stage16-run-all-gates.txt`）。

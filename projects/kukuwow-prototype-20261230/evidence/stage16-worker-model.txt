@@ -1,0 +1,6 @@
+=== 第十六階段工人模型與整合紀錄 ===
+主工人：opencode/iceman-free（providerID=opencode, modelID=iceman-free），會話 ses_d37184deeffedVJAJGnvv29a7q，cost 0；完成 page.tsx（assets 頭部圖、確認框、語言切換、聊天任務、audio 整合）與 bgm.ts 大部分，但 540 秒逾時未完成 CSS/型別修正（原始輸出 evidence/stage16-worker-ui.json）。
+備援工人：opencode/hy4-flash-free（白名單免費備援），會話 ses_d370fa3f5ffeJElofy6MLuD7Li，cost 0；修正 bgm.ts TS18047 null 檢查與 globals.css（chat-bar z-index 90、brand/intro head img object-fit、intro-head 尺寸、confirm-overlay/card/actions、task-list/item），tsc exit0、build exit0（evidence/stage16-worker-css.json）。
+工人 smoke 全數通過：opencode/iceman-free PASS cost0（ses_d3719ce38ffeKvIenkvULKCS1i）、opencode/hy4-flash-free PASS cost0（ses_d3719b945ffeEX4eML7elFdiz3）、openrouter/z-ai/glm-5.3:free PASS cost0（ses_d3719a6b5ffe0SQSNFVt66UMgg）。
+素材（監督者提供，非工人生成）：頭部圖自使用者 assets 頭部表情表裁切（row1col1→elf-head-brand.webp 304×304 sha256 dfeccbef…；row2col4→elf-head-intro.webp 313×343 sha256 de0c42eb…）；音樂 Relaxing/Calm Loop（wipics, CC0）sha256 1d7e386c…；授權 evidence/stage16-music-license.txt。
+無付費工人、無名單外模型；付費只給兩位監督者，未使用 Qwen。

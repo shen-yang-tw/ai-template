@@ -1,0 +1,8 @@
+=== 第十六階段正式站未被覆蓋證據 evidence/stage16-official-unchanged.txt ===
+時間：2026-12-31 (Asia/Taipei)
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（部署前後皆 200）
+部署前 root HTML：HTTP bytes 25745；sha256 前16碼 b390e19bd5cf8ba5；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+部署後 root HTML：HTTP bytes 25745；sha256 前16碼 2910dddd70c46f54；shop-btn=1、panorama=7、top-btn=11、酷酷窩=7；含 ui-stage1=false
+bytes 長度與特徵計數前後完全相同；difflib 差分 3 處皆 build id/chunk 識別字串；root 不含 ui-stage1。
+正式站 app 凍結 5b1fdda（fix(stage6)）：git diff 5b1fdda..HEAD -- src public package.json next.config.mjs 為空；回滾基準 cb558d8。
+結論：正式站未被 ui-stage1 覆蓋；公開預覽在不同路徑 /ai-template/ui-stage1/。
