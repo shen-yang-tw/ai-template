@@ -625,11 +625,6 @@ export default function GameWorld({
             <img src={`${base}/${characterAsset('male')}`} alt="" draggable={false} />
           </span>
           <span className="char-name-tag">{maleName}</span>
-          {bubbles.male && (
-            <span className="char-bubble" data-testid="character-bubble-male" role="status">
-              {bubbles.male}
-            </span>
-          )}
         </button>
       )}
       {def.showCharacters && layout.female && (
@@ -649,11 +644,6 @@ export default function GameWorld({
             <img src={`${base}/${characterAsset('female')}`} alt="" draggable={false} />
           </span>
           <span className="char-name-tag">{femaleName}</span>
-          {bubbles.female && (
-            <span className="char-bubble" data-testid="character-bubble-female" role="status">
-              {bubbles.female}
-            </span>
-          )}
         </button>
       )}
 
@@ -673,11 +663,6 @@ export default function GameWorld({
         >
           <img src={`${base}/assets/stage3/pet-cat.webp`} alt="" draggable={false} />
           <span className="pet-name-tag">{t('petCatName')}</span>
-          {bubbles.cat && (
-            <span className="pet-bubble" data-testid="pet-bubble-cat" role="status">
-              {bubbles.cat}
-            </span>
-          )}
         </button>
       )}
       {def.showPets && layout.dog && (
@@ -695,11 +680,6 @@ export default function GameWorld({
         >
           <img src={`${base}/assets/stage3/pet-dog.webp`} alt="" draggable={false} />
           <span className="pet-name-tag">{t('petDogName')}</span>
-          {bubbles.dog && (
-            <span className="pet-bubble" data-testid="pet-bubble-dog" role="status">
-              {bubbles.dog}
-            </span>
-          )}
         </button>
       )}
 
@@ -830,6 +810,28 @@ export default function GameWorld({
             </div>
           )}
         </section>
+      )}
+
+      {/* 人物／寵物對話泡泡（固定於畫面上方，不因靠近邊緣被裁切） */}
+      {bubbles.male && (
+        <div className="fab-bubble" data-testid="character-bubble-male" role="status">
+          {bubbles.male}
+        </div>
+      )}
+      {bubbles.female && (
+        <div className="fab-bubble" data-testid="character-bubble-female" role="status">
+          {bubbles.female}
+        </div>
+      )}
+      {bubbles.cat && (
+        <div className="fab-bubble" data-testid="pet-bubble-cat" role="status">
+          {bubbles.cat}
+        </div>
+      )}
+      {bubbles.dog && (
+        <div className="fab-bubble" data-testid="pet-bubble-dog" role="status">
+          {bubbles.dog}
+        </div>
       )}
 
       {/* 種子選擇卡 */}

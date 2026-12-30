@@ -1,5 +1,5 @@
 === 酷酷窩第三階段 e2e 實跑結果 ===
-時間：2026-12-30T02:06:59.487Z
+時間：2026-12-30T02:19:57.686Z
 網址：http://127.0.0.1:8931/
 [PASS] 首次開啟短劇播放、小精靈現身
 [PASS] Demo 結束小精靈自動隱藏、回到待機 — {"vis":"false","phase":"idle","call":true,"inputCount":1,"chatInput":false,"spriteCount":1,"mainPlaceholder":"說一句話，例如：幫我整理昨天的檔案"}
@@ -47,7 +47,7 @@
 [PASS] 花圃初始植物在 ?gardenDay=0 為種子階段 — seed
 [PASS] 庭院可播種（向日葵）並顯示生長卡、資料存 localStorage — {"kind":"向日葵","stage":"種子"}
 [PASS] 植物依真實時間天數成長：種下 6 天後重載自動變成開花 — stage=bloom
-[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：上午10:06
+[PASS] 植物卡顯示階段與天數，按澆水會更新時間並保存 — watered=最近澆水：上午10:19
 [PASS] 室內植物卡也可從庭院植物熱點開啟
 [PASS] 投入小石子到池塘：魚群受驚快速游開、烏龜縮頭、水波紋與文字 — koi=2
 [PASS] 餵魚時魚群聚集（feeding 狀態與文字）

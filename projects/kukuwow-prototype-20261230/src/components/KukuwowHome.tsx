@@ -913,7 +913,21 @@ export default function KukuwowHome() {
       const line = translate(langRef.current, keys[0]).replace('{name}', name);
       setActiveTarget(id);
       activeTargetRef.current = id;
-      setTargetBubble(id, line);
+      setBubble('');
+      setOptionsVisible(false);
+      setIntentOptions(false);
+      if (currentIdRef.current === null || !['toFront', 'respond', 'toWork', 'working'].includes(phaseRef.current)) {
+        clearSpriteHideTimer();
+        setSpriteVisible(false);
+        setAmbientActive(false);
+        setPhase('idle');
+      }
+      setBubbles({ male: '', female: '', cat: '', dog: '', [id]: line });
+      const prevTimer = bubbleTimersRef.current[id];
+      if (prevTimer) window.clearTimeout(prevTimer);
+      bubbleTimersRef.current[id] = window.setTimeout(() => {
+        setBubbles((prev) => ({ ...prev, [id]: '' }));
+      }, 6500);
       setInteractionOpen(true);
       setStatusOpen(false);
       setOutfitOpen(false);
@@ -921,23 +935,38 @@ export default function KukuwowHome() {
       addLog('recordCharacterChat');
       getAudio().click();
     },
-    [addLog, charNameFor, period, setTargetBubble, updateProfile]
+    [addLog, charNameFor, clearSpriteHideTimer, period, updateProfile]
   );
 
   const selectPet = useCallback(
     (id: PetId) => {
       setActiveTarget(id);
       activeTargetRef.current = id;
+      setBubble('');
+      setOptionsVisible(false);
+      setIntentOptions(false);
+      if (currentIdRef.current === null || !['toFront', 'respond', 'toWork', 'working'].includes(phaseRef.current)) {
+        clearSpriteHideTimer();
+        setSpriteVisible(false);
+        setAmbientActive(false);
+        setPhase('idle');
+      }
       recordAudioEvent(petSoundKind(id));
       const helloKey = id === 'cat' ? 'petHelloCat' : 'petHelloDog';
-      setTargetBubble(id, translate(langRef.current, helloKey));
+      const line = translate(langRef.current, helloKey);
+      setBubbles({ male: '', female: '', cat: '', dog: '', [id]: line });
+      const prevTimer = bubbleTimersRef.current[id];
+      if (prevTimer) window.clearTimeout(prevTimer);
+      bubbleTimersRef.current[id] = window.setTimeout(() => {
+        setBubbles((prev) => ({ ...prev, [id]: '' }));
+      }, 6500);
       setInteractionOpen(false);
       setStatusOpen(false);
       setOutfitOpen(false);
       updateProfile({ affinity: nextAffinity(profileRef.current.affinity) });
       addLog('recordPetChat');
     },
-    [addLog, recordAudioEvent, setTargetBubble, updateProfile]
+    [addLog, clearSpriteHideTimer, recordAudioEvent, updateProfile]
   );
 
   const respondCharacterMessage = useCallback(
@@ -1936,6 +1965,7 @@ export default function KukuwowHome() {
       data-audio-event-seq={audioEvent.seq}
       data-sprite-visible={spriteShown ? '1' : '0'}
       data-target={activeTarget}
+      data-demo={demoActive ? 'true' : 'false'}
     >
       {/* 五場景＋360° 環視＋人物／寵物／庭院互動 */}
       <GameWorld

@@ -1,14 +1,20 @@
-=== Deploy check Stage 2 2026-12-30T01:22:21+08:00 ===
-200 13310 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
-200 178260 image/webp  https://shen-yang-tw.github.io/ai-template/assets/room.webp
-200 24292 image/webp  https://shen-yang-tw.github.io/ai-template/assets/sprite.webp
-200 22108 image/png  https://shen-yang-tw.github.io/ai-template/icon-192.png
+=== Deploy check Stage 3 2026-12-30T10:10:49+08:00 ===
+200 18178 text/html; charset=utf-8  https://shen-yang-tw.github.io/ai-template/
+200 91834 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/living.webp
+200 82780 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/kitchen.webp
+200 42742 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/bedroom.webp
+200 49840 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/bathroom.webp
+200 45744 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/courtyard.webp
+200 21110 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/char-male.webp
+200 18734 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/char-female.webp
+200 13424 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/pet-cat.webp
+200 11114 image/webp  https://shen-yang-tw.github.io/ai-template/assets/stage3/pet-dog.webp
+200 19610 image/webp  https://shen-yang-tw.github.io/ai-template/assets/sprite.webp
 200 638 application/manifest+json; charset=utf-8  https://shen-yang-tw.github.io/ai-template/manifest.webmanifest
 200 3322 application/javascript; charset=utf-8  https://shen-yang-tw.github.io/ai-template/sw.js
-css=/ai-template/_next/static/chunks/05g_w5p3ky4pd.css
-css 200 34152 text/css; charset=utf-8
+css=/ai-template/_next/static/chunks/2d29rko48jhof.css
+css 200 52786 text/css; charset=utf-8
 js=/ai-template/_next/static/chunks/0uyl-6artxdov.js
 js 200 16905 application/javascript; charset=utf-8
 <title>酷酷窩 kukuwow｜動畫小樣原型
-<html lang="zh-Hant">
 CSP meta: 1

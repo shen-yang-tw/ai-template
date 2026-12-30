@@ -4,5 +4,5 @@ angle  90: left_edge_luma=133.7 right_edge_luma=133.5
 angle 180: left_edge_luma=137.6 right_edge_luma=97.7
 angle 270: left_edge_luma=148.0 right_edge_luma=147.7
 angle 359: left_edge_luma=95.1 right_edge_luma=140.8
-359° vs 0° downscaled(96x54) mean_abs_diff=8.46 similarity=0.9668 (門檻 >=0.95)
+359° vs 0° downscaled(96x54) mean_abs_diff=8.23 similarity=0.9677 (門檻 >=0.95)
 RESULT: PASS — 五角度皆無黑邊，359° 與 0° 高度相似（鏡像循環接續）
