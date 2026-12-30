@@ -61,6 +61,18 @@ img {
   display: block;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Scene root */
 .scene-root {
   position: relative;
@@ -282,6 +294,8 @@ img {
   top: 15%;
   right: 24px;
   width: 270px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
   background: rgba(255, 250, 241, 0.94);
   border: 1px solid rgba(232, 207, 168, 0.8);
   border-radius: 24px;
@@ -363,6 +377,8 @@ img {
   left: 24px;
   bottom: 128px;
   width: 250px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
   background: rgba(255, 250, 241, 0.94);
   border: 1px solid rgba(232, 207, 168, 0.8);
   border-radius: 24px;
@@ -535,10 +551,13 @@ img {
 .hint-bar {
   position: absolute;
   top: 104px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 220px;
+  right: 310px;
+  width: auto;
+  max-width: 420px;
+  margin-inline: auto;
   height: 38px;
-  width: min(420px, calc(100vw - 700px));
+  transform: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -563,13 +582,13 @@ img {
   left: 50%;
   bottom: 160px;
   transform: translateX(-50%);
-  width: min(720px, calc(100vw - 48px));
-  max-height: 190px;
+  width: min(720px, calc(100vw - 620px));
+  max-height: min(190px, calc(100vh - 430px));
   overflow-y: auto;
+  gap: 8px;
   z-index: 19;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   pointer-events: none;
 }
 
@@ -1267,20 +1286,74 @@ img {
 }
 
 /* Responsive */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(60, 40, 20, .42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.intro-card {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #fff9f0;
+  border: 1px solid rgba(232, 207, 168, .85);
+  border-radius: 28px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(91, 52, 23, .25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.intro-card h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.intro-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #7a5a3a;
+}
+
+.intro-done {
+  min-height: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3a24f, #e8842c);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  border: none;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
 @media (max-width: 767px) {
   .brand-pill {
     top: 10px;
     left: 6px;
-    padding: 5px 8px 5px 6px;
-    gap: 4px;
+    padding: 4px 7px 4px 5px;
+    gap: 3px;
   }
   .brand-star {
-    width: 22px;
-    height: 22px;
-    font-size: 13px;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
   }
   .brand-name {
-    font-size: 14px;
+    font-size: 13px;
   }
   .brand-sub {
     display: none;
@@ -1289,7 +1362,7 @@ img {
   .top-buttons {
     top: 10px;
     right: 6px;
-    gap: 5px;
+    gap: 6px;
   }
   .top-round {
     width: 44px;
@@ -1346,6 +1419,7 @@ img {
     transform: none;
     padding: 6px 12px;
     font-size: 13px;
+    margin-inline: 0;
   }
 
   .chat-reply {
@@ -1354,7 +1428,7 @@ img {
     width: auto;
     transform: none;
     bottom: 150px;
-    max-height: 190px;
+    max-height: min(190px, calc(100vh - 560px));
     overflow-y: auto;
     gap: 6px;
   }
@@ -1413,8 +1487,8 @@ img {
   }
   .task-card .badge {
     position: absolute;
-    top: -6px;
-    right: -6px;
+    top: 6px;
+    right: 6px;
     min-width: 24px;
     height: 24px;
     font-size: 12px;
@@ -1468,8 +1542,8 @@ img {
   }
   .shelf-card .badge {
     position: absolute;
-    top: -6px;
-    right: -6px;
+    top: 6px;
+    right: 6px;
     min-width: 24px;
     height: 24px;
     font-size: 12px;
@@ -1524,8 +1598,9 @@ img {
     width: auto;
     transform: none;
     bottom: 150px;
-    max-height: 190px;
+    max-height: min(190px, calc(100vh - 560px));
     overflow-y: auto;
+    gap: 6px;
   }
 
   .panel-overlay {
@@ -1635,11 +1710,68 @@ img {
     letter-spacing: -0.2px;
   }
   .top-buttons {
-    gap: 5px;
-    right: 6px;
+    gap: 6px;
+    right: 4px;
   }
   .shop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+    border: 0;
+  }
+  .brand-pill {
+    padding: 5px;
+    gap: 0;
+    left: 4px;
+    top: 10px;
+  }
+  .brand-star {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .top-buttons {
+    gap: 6px;
+    right: 4px;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand-pill {
+    padding: 4px;
+    left: 3px;
+  }
+  .brand-star {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+  .top-buttons {
+    gap: 3px;
+    right: 3px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shelf-card {
+    bottom: 172px;
+  }
+  .sprite-wrap {
+    left: 42%;
+  }
+  .sprite-bubbles {
+    width: min(240px, 36vw);
   }
 }

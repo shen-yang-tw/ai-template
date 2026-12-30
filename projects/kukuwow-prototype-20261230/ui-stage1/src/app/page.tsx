@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createBgmController } from '../lib/bgm';
 
 type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf';
 
@@ -93,6 +94,17 @@ function IconGear() {
   );
 }
 
+function IconTerminal() {
+  return (
+    <svg data-icon="terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M2 8h20" />
+      <path d="m7 12 2 2-2 2" />
+      <path d="M12 16h3" />
+    </svg>
+  );
+}
+
 function IconClipboard() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -157,6 +169,7 @@ export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState<(typeof SCENES)[number]>('客廳');
   const [volume, setVolume] = useState(70);
@@ -175,7 +188,10 @@ export default function Home() {
   const [linked, setLinked] = useState(false);
   const [language, setLanguage] = useState('繁體中文');
   const [settingsFeedback, setSettingsFeedback] = useState('');
+  const [introOpen, setIntroOpen] = useState(false);
+  const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
 
   const showHint = (text: string) => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -191,6 +207,67 @@ export default function Home() {
       if (hintTimer.current) clearTimeout(hintTimer.current);
     };
   }, []);
+
+  const startMusic = () => {
+    try {
+      if (!bgmRef.current) bgmRef.current = createBgmController();
+      bgmRef.current.setVolume(volume / 100);
+      bgmRef.current.start();
+      setMusicOn(true);
+    } catch {
+      // silent
+    }
+  };
+
+  const stopMusic = () => {
+    try {
+      bgmRef.current?.stop();
+      setMusicOn(false);
+    } catch {
+      // silent
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      try {
+        bgmRef.current?.stop();
+      } catch {
+        // silent
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      bgmRef.current?.setVolume(volume / 100);
+    } catch {
+      // silent
+    }
+  }, [volume]);
+
+  useEffect(() => {
+    try {
+      const seen = localStorage.getItem('kw_stage1_intro_seen_v1');
+      if (seen !== '1') {
+        setIntroMode('intro');
+        setIntroOpen(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleIntroDone = () => {
+    try {
+      if (introMode === 'intro') {
+        localStorage.setItem('kw_stage1_intro_seen_v1', '1');
+      }
+    } catch {
+      // ignore
+    }
+    setIntroOpen(false);
+  };
 
   useEffect(() => {
     ['bedroom', 'kitchen', 'bathroom', 'courtyard'].forEach((name) => {
@@ -320,7 +397,22 @@ export default function Home() {
   };
 
   return (
-    <main className="scene-root">
+    <main className="scene-root" data-music={musicOn ? 'on' : 'off'} onPointerDownCapture={() => { if (!muted) startMusic(); }}>
+      <span data-testid="bgm-status" className="sr-only">{musicOn ? '背景音樂播放中' : '背景音樂已關閉'}</span>
+      {introOpen && (
+        <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label="開場文字">
+          <div className="intro-card">
+            <h2>酷酷窩</h2>
+            {introMode === 'replay' && <p>正在重看短劇…</p>}
+            <p>我是住在這裡的小精靈，會陪你聊天、整理任務，也會幫你把小窩變得更溫暖。</p>
+            <p>想說什麼就對我說一句話；不知道從哪裡開始，就先看看房間，再慢慢探索。</p>
+            <p>看完了再開始，不用著急。</p>
+            <button type="button" className="intro-done" data-testid="intro-done" onClick={handleIntroDone}>
+              {introMode === 'replay' ? '看完了' : '看完了，開始吧'}
+            </button>
+          </div>
+        </div>
+      )}
       <div
         data-testid="scene-bg"
         className="scene-bg"
@@ -363,7 +455,15 @@ export default function Home() {
           data-testid="sound-btn"
           aria-pressed={muted}
           aria-label={muted ? '已靜音' : '開啟聲音'}
-          onClick={() => setMuted((v) => !v)}
+          onClick={() => {
+            if (!muted) {
+              stopMusic();
+              setMuted(true);
+            } else {
+              startMusic();
+              setMuted(false);
+            }
+          }}
         >
           <span className="icon"><IconSpeaker muted={muted} /></span>
           <span className="label">{muted ? '已靜音' : '開啟聲音'}</span>
@@ -375,7 +475,8 @@ export default function Home() {
           data-testid="replay-btn"
           aria-label="重看短劇"
           onClick={() => {
-            showHint('正在重看短劇…');
+            setIntroMode('replay');
+            setIntroOpen(true);
           }}
         >
           <span className="icon"><IconReplay /></span>
@@ -411,7 +512,8 @@ export default function Home() {
           aria-label="工程師"
           onClick={() => openPanel('engineer')}
         >
-          <span className="icon-text" aria-hidden="true">&lt;/&gt;</span>
+          <span className="icon"><IconTerminal /></span>
+          <span className="sr-only">&lt;/&gt;</span>
           <span className="label">工程師</span>
         </button>
 
@@ -557,7 +659,7 @@ export default function Home() {
               <div className="panel-title-wrap">
                 {panel === 'engineer' && (
                   <div className="panel-title-icon" aria-hidden="true">
-                    <span style={{ fontSize: 28, fontWeight: 800, lineHeight: '36px', color: '#7a5a3a' }}>&lt;/&gt;</span>
+                    <IconTerminal />
                   </div>
                 )}
                 {panel === 'shop' && (
