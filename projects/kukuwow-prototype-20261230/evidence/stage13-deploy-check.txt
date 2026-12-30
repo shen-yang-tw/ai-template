@@ -1,0 +1,9 @@
+=== 第十三階段公開預覽部署檢查 evidence/stage13-deploy-check.txt ===
+時間：2026-12-31 (Asia/Taipei)
+GitHub Actions run：52806937803 conclusion=success commit=efd04197c3477251de7c8d32fb79c6c7ae2629e4
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200
+預覽資源：assets/room.webp、assets/sprite.webp、assets/scenes/*.webp 皆 200
+正式站：https://shen-yang-tw.github.io/ai-template/ HTTP 200（未覆蓋，詳 evidence/stage13-official-unchanged.txt）
+公開站稽核：UI_BASE=https://shen-yang-tw.github.io/ai-template/ui-stage1/ UI_PREFIX=stage13-deploy UI_AUDIT_NAME=stage13-deploy-audit.json node scripts/stage13-ui-audit.mjs → STAGE13 UI AUDIT PASS (229/229)，evidence/stage13-deploy-audit.json pass=true
+公開站背景音樂實測：evidence/stage13-bgm-runtime.txt（ctxState=running、masterGain=0.154、level≈0.0043 >0.0001，桌面與手機皆有波形能量）
+公開站截圖：screenshots/stage13-deploy-{desktop,mobile,intro-desktop,intro-mobile,intro-360x640,mobile-390x844,mobile-360x640,mobile-320x568,shop-desktop,shop-mobile,settings-desktop,settings-mobile,help-desktop,help-mobile,engineer-desktop,engineer-mobile,compare-desktop,compare-mobile}.png 與操作後截圖。

@@ -217,3 +217,14 @@
 - 公開部署：GitHub Actions run `52788337407` success，commit `e8263f6`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage12-official-unchanged.txt`）。
 - 評分：規格 96 PASS、驗收 93 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 94 PASS（`evidence/stage12-delivery-score-deepseek.json`）。
 - 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage12-run-all-gates.txt`、`evidence/stage12-notify.txt`）。
+
+---
+
+## 第十三階段（底部膠囊安全間距、開場指定台詞全文等看完、Logo 小精靈、背景音樂真有聲）測試與驗收紀錄（2026-12-31）
+- 範圍：`ui-stage1/src/app/page.tsx`、`globals.css`、`src/lib/bgm.ts`；正式站 app 原始碼不變、未新增素材。
+- 型別／建置：root 與 ui-stage1 `npx tsc --noEmit` exit 0（`evidence/stage13-typecheck.txt`）；`NEXT_PUBLIC_BASE_PATH=/ai-template/ui-stage1 npm run build` exit 0（`evidence/stage13-build-local.txt`）。
+- 稽核：`scripts/stage13-ui-audit.mjs` 本機 229/229 PASS（`evidence/stage13-ui-audit.json`）、公開站 229/229 PASS（`evidence/stage13-deploy-audit.json`）；涵蓋四種手機視窗底部對話框安全間距、intro 指定台詞全文逐字＋等待 3.5 秒＋小視窗可捲動、Logo 八視窗零交集、背景音樂 AudioContext running＋Analyser level>0.0001＋音量同步＋三次按鈕切換。
+- 背景音樂實測：`evidence/stage13-bgm-runtime.txt`（桌面 on level≈0.005、手機 on level≈0.0011、音量 80% masterGain=0.176）。
+- 公開部署：GitHub Actions run `52806937803` success，commit `efd0419`；https://shen-yang-tw.github.io/ai-template/ui-stage1/ HTTP 200；正式站 root 未覆蓋（`evidence/stage13-official-unchanged.txt`）。
+- 評分：規格 FAIL→95 PASS；驗收 92 PASS（工廠監督者 DeepSeek V4.1 獨立評分）；交付獨立評分 95 PASS（`evidence/stage13-delivery-score-deepseek.json`）。
+- 閘門：`full_factory_gate.py` PASS、`run_all_gates.py` 11/11 PASS、手機通知已送（`evidence/stage13-run-all-gates.txt`、`evidence/stage13-notify.txt`）。

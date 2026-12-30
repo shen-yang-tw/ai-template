@@ -1,0 +1,10 @@
+STAGE13_UI_FIXES_DELIVERED
+時間：2026-12-31 (Asia/Taipei)
+公開預覽（不同路徑）：https://shen-yang-tw.github.io/ai-template/ui-stage1/
+正式站（未覆蓋）：https://shen-yang-tw.github.io/ai-template/
+四項修正：底部膠囊對話框 100dvh+safe-area 安全間距（320×568/360×640/390×844/412×915 實測）／開場指定小精靈台詞全文逐字等看完（無自動關、3.5秒仍在、按下才關）／Logo小精靈八視窗零交集／Web Audio背景音樂真有聲（ctxState running、masterGain 0.154、Analyser level 0.0043）
+截圖：stage13-deploy-intro-{desktop,mobile,360x640}.png、stage13-deploy-mobile-{390x844,360x640,320x568}.png、stage13-deploy-compare-{desktop,mobile}.png
+監督者：工廠 DeepSeek V4.1 openrouter/deepseek/deepseek-v4.1-flash、專案 openrouter/deepseek/deepseek-v4.1-flash-1214（不用 Qwen）
+工人：僅三指定免費模型；實作 opencode/iceman-free cost0；smoke iceman/hy4/glm-5.3:free 皆 PASS cost0；無付費工人
+評分：規格 FAIL→95 PASS／驗收92 PASS／交付 95 PASS（stage13-delivery-score-deepseek.json）
+閘門：preflight PASS、full_factory_gate PASS、run_all_gates 11/11 PASS、公開站稽核229/229 PASS、通知已送 id=WszxtnpQmXII

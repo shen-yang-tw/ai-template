@@ -1,0 +1,7 @@
+=== 第十三階段專案監督者主會話花費查證 evidence/stage13-cost-query.txt ===
+查證時間（UTC）：2026-12-30T18:00:20.847679+00:00
+來源：本機 OpenCode SQLite ~/.local/share/opencode/opencode.db（唯讀）
+- 工作會話 ses_d38a8c18dffe8jQZ60DXPbZ8xR 整會話 cost=0.28764903446000006 USD（含先前階段與第十三階段）
+- 第十三階段起算點：使用者第十三階段指令訊息時間 2026-12-30T17:42:53.637000+00:00（UTC），其後 assistant 訊息 22 筆
+- 第十三階段逐筆 cost 合計 = 0.095795499 USD（金額隨本會話持續累加，以查證時間為準）
+方法：SELECT data FROM session_message (assistant) 解析 cost 加總。無編造。

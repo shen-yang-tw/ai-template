@@ -1,6 +1,6 @@
 === 第十三階段背景音樂執行期實測 evidence/stage13-bgm-runtime.txt ===
-time=2026-12-30T17:52:32.133Z
-#1 {"phase":"desktop_on","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.005057831635745057}
-#2 {"phase":"desktop_on_2","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.0018316691672348355}
-#3 {"phase":"desktop_volume80","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.8,"masterGain":0.17599999904632568,"level":0.002410306491005163}
-#4 {"phase":"mobile_on","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.0011407990757054873}
+time=2026-12-30T17:55:34.083Z
+#1 {"phase":"desktop_on","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.004285001809728109}
+#2 {"phase":"desktop_on_2","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.0010769740632490573}
+#3 {"phase":"desktop_volume80","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.8,"masterGain":0.17599999904632568,"level":0.0018261069975343154}
+#4 {"phase":"mobile_on","soundOn":true,"musicOn":true,"ctxState":"running","running":true,"volume":0.7,"masterGain":0.15399999916553497,"level":0.0017866661631054815}
