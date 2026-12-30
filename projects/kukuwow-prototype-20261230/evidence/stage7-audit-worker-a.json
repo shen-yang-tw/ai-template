@@ -1,0 +1,108 @@
+{
+  "label": "worker-a",
+  "url": "http://127.0.0.1:8932/?clock=14&scene=living",
+  "time": "2026-12-30T12:16:31.781Z",
+  "pass": true,
+  "checks": {
+    "sizeChecks": {
+      "male": true,
+      "female": true,
+      "cat": true,
+      "dog": true,
+      "pot": true,
+      "sofa": true,
+      "floorlamp": true,
+      "guitar": true
+    },
+    "propChecks": {
+      "sofa": true,
+      "floorlamp": true,
+      "guitar": true,
+      "pot-house": true
+    },
+    "groundChecks": {
+      "male": true,
+      "female": true,
+      "cat": true,
+      "dog": true
+    },
+    "propsGround": true,
+    "shadowsOk": true,
+    "footErr": 0,
+    "parallaxOk": true,
+    "moves": {
+      "furniture": 108,
+      "actors": 216,
+      "foreground": 351
+    },
+    "rotationMoves": true,
+    "zOk": true,
+    "zb": {
+      "furniture": 5,
+      "actors": 13,
+      "foreground": 17
+    },
+    "overlaps": [],
+    "actorCenters": {
+      "male": {
+        "testid": "pixi-male",
+        "cls": "pixi-spine-actor "
+      },
+      "female": {
+        "testid": "pixi-female",
+        "cls": "pixi-spine-actor "
+      },
+      "cat": {
+        "testid": "pixi-cat",
+        "cls": "pixi-spine-actor "
+      },
+      "dog": {
+        "testid": "pixi-dog",
+        "cls": "pixi-spine-actor "
+      }
+    },
+    "clickable": true,
+    "panoOk": true,
+    "pano": {
+      "variant": "clean",
+      "seamBlend": "0.12",
+      "yaw": 5.567600313861911,
+      "canvas": true
+    },
+    "yawDelta": 0.861
+  },
+  "mobile": {
+    "actors": [
+      {
+        "id": "male",
+        "left": 311,
+        "right": 417,
+        "bottomPct": 88
+      },
+      {
+        "id": "female",
+        "left": 376,
+        "right": 477,
+        "bottomPct": 88
+      },
+      {
+        "id": "cat",
+        "left": 267,
+        "right": 321,
+        "bottomPct": 92
+      },
+      {
+        "id": "dog",
+        "left": 454,
+        "right": 508,
+        "bottomPct": 92
+      }
+    ],
+    "overflowX": false
+  },
+  "screenshots": [
+    "stage7-worker-a-living-desktop.png",
+    "stage7-worker-a-living-mobile.png",
+    "stage7-worker-a-rotated.png"
+  ]
+}

@@ -394,3 +394,16 @@
 - 全景採 4 方向投影非單張 360 實拍；HF 免費生成 5 張平面 2:1 全景無法作 360 環視已列 `evidence/stage6-image-gen-log.txt`。
 - 臉部/服裝為程式重建（hoodie/dress 程式重製）；家具仍為插畫圖示風格場景物件。
 - 語音實機與跨裝置雲端同步沿用第五階段 SDD v5 仍標未完成；無實機手機（headless 模擬）；OAuth 真人 Authorize 環境限制。
+
+---
+
+# 第七階段（三指定免費工人並行修正客廳場景模組預覽版，未合併）— 總帳更新（2026-12-30）
+
+- 規格 `SDD-STAGE7-PREVIEW.md`：工廠監督者 Qwen **98 PASS**（會話 `ses_d3925fd7effe8N3ZdBqjPowFG0`，US$0.00517547；`evidence/stage7-preflight.txt` 四項閘門 PASS）。
+- 工人白名單：`opencode/iceman-free`、`openrouter/z-ai/glm-5.3:free`、`opencode/hy4-flash-free`；無付費工人、無名單外模型；付費只給兩位監督者。
+- 派工：同一模組 `src/lib/livingScene.ts` 三份隔離副本；A `opencode/iceman-free` `ses_d3921f5d8ffewYWFwJfU4SFAVH` cost 0 PASS；C `opencode/hy4-flash-free` `ses_d3920fea6ffeUli8NuUwL3GM6o` cost 0 PASS；B 指定 `glm-5.3:free` 連續 429（`ses_d3920ff6dffeOGDVJGAVWnqYSQ`、`ses_d391f41c3ffeEHsjlhCHUSf7Sg`、`ses_d391bf404ffe5H0tfH0IuRoldo`、retry4；原始錯誤保存），依白名單內備援 `opencode/hy4-flash-free` `ses_d3918f64cffeayC7SE3Kufcl7B` cost 0 PASS；三份皆只改 `livingScene.ts`、unit 5/5 PASS、`evidence/stage7-audit-worker-{a,b,c}.json` pass=true；baseline pass=false（`evidence/stage7-audit-baseline.json`）。
+- 預覽連結：A http://192.168.72.119:8932/（PID 451581）、B http://192.168.72.119:8933/（PID 460832）、C http://192.168.72.119:8934/（PID 451582）、baseline 8935（PID 446363），皆 setsid nohup 常駐；**正式站 app commit `5b1fdda` 未變更、未合併**。
+- 截圖/GIF：`screenshots/stage7-{baseline,worker-a,worker-b,worker-c}-living-{desktop,mobile}.png`、`-rotated.png`、`-rotation.gif`、`stage7-compare-{a,b,c}.png`、`stage7-compare-mobile.png`、`stage7-compare.gif`。
+- 獨立評分（Qwen，會話 `ses_d39177369ffeqZ7MrtipAmNqrQ`，US$0.00462464）：**A 94（第1）／B 93（第2）／C 92（第3）**，皆 PASS；建議首選 A，等使用者點選後才合併（`evidence/stage7-independent-score-qwen.json`）。
+- 花費 `evidence/cost-evidence-stage7.txt`：Qwen 規格+獨立評分 US$0.00980011＋專案監督者主會話第七階段段 US$0.121737（`evidence/stage7-cost-query.txt`）＝約 US$0.131537；工人全部 0；無付費工人。
+- 狀態旗標 `evidence/stage7-preview.flag`：**STAGE7_PREVIEW_READY_WAITING_USER_CHOICE**，等待使用者選擇最佳一份後再合併正式站。

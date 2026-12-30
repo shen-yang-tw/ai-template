@@ -1,0 +1,33 @@
+=== 第七階段派工紀錄 evidence/stage7-dispatch.txt ===
+時間：2026-12-30
+政策：工人只能使用指定三個免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者；花費逐項附證據。
+同一個模組：src/lib/livingScene.ts（隔離副本骨架相同；正式站 app commit 5b1fdda 完全不變；三人工人 diff 皆只有 livingScene.ts）。
+煙霧測試（只回 SMOKE_OK 6*7=42）：
+- opencode/iceman-free：PASS，會話 ses_d392973e9ffeANKCV9q2M9vnAj，cost 0，`SMOKE_OK 6*7=42`（evidence/stage7-smoke-opencode_iceman-free.json）
+- opencode/hy4-flash-free：PASS，會話 ses_d3928a280ffehYRkNkc3w1CusL，cost 0，`SMOKE_OK 6*7=42`（evidence/stage7-smoke-opencode_hy4-flash-free.json）
+- openrouter/z-ai/glm-5.3:free：FAIL（原始錯誤：429 provider.rate-limit，z-ai/glm-5.3:free is temporarily rate-limited upstream / Decart overloaded）；會話 ses_d39292bb1ffe2ALcTOAl53I4F6（timeout 35s）與 ses_d39286fcaffeYytQNLEIsMqLN8（重試，cost 0，429）；evidence/stage7-smoke-openrouter_z-ai_glm-5.3_free.json、stage7-smoke-glm-retry.json
+
+Worker A（主指定模型 opencode/iceman-free）：
+- 會話 ses_d3921f5d8ffewYWFwJfU4SFAVH；cost 0；單元 scripts/unit/livingScene.test.ts 5/5 PASS；只改 src/lib/livingScene.ts。
+- 修改值：male(42,88,size25)、female(58,88,24)、cat(24,92,8)、dog(72,92,8)；sofa(12,82,12)、floorlamp(88,80,10)、guitar(82,84,10)、pot-house(7,82,11)；z 5/13/17；parallax 0.40/0.80/1.30；seamBlend 0.12、defaultYawDeg -41。
+- 預覽：http://192.168.72.119:8932/ （worker-a/out，nohup PID 451581）
+- 稽核 evidence/stage7-audit-worker-a.json pass=true；moves 108/216/351；overlaps=[]；pano clean；yawDelta 0.861。
+
+Worker B（主指定模型 openrouter/z-ai/glm-5.3:free；上游 429 連續失敗，白名單內備援 opencode/hy4-flash-free）：
+- glm 嘗試 1：會話 ses_d3920ff6dffeOGDVJGAVWnqYSQ cost 0，429（evidence/worker-stage7-b.json）
+- glm 嘗試 2（retry2）：會話 ses_d391f41c3ffeEHsjlhCHUSf7Sg cost 0，429（evidence/worker-stage7-b-retry2.json）
+- glm 嘗試 3（retry3）：會話 ses_d391bf404ffe5H0tfH0IuRoldo cost 0，429（evidence/worker-stage7-b-retry3.json）
+- glm 嘗試 4（retry4）：會話見 evidence/worker-stage7-b-retry4.json，cost 0，429（原始錯誤皆為 provider.rate-limit 429 z-ai/glm-5.3:free upstream overloaded；未使用名單外模型或付費模型）
+- 白名單內備援：opencode/hy4-flash-free，會話 ses_d3918f64cffeayC7SE3Kufcl7B，cost 0；evidence/worker-stage7-b-fallback.json；單元 5/5 PASS；只改 src/lib/livingScene.ts（diff 通過）。
+- 修改值：male(42,88,25)、female(58,88,24)、cat(28,92,8)、dog(74,92,9)；sofa(12,84,12)、floorlamp(90,82,10)、guitar(84,83,10)、pot-house(6,85,11)；z 5/13/17；parallax 0.42/0.80/1.35；seamBlend 0.15、defaultYawDeg -41。
+- 預覽：http://192.168.72.119:8933/ （worker-b/out，nohup PID 460832）
+- 稽核 evidence/stage7-audit-worker-b.json pass=true；moves 114.24/217.6/367.2；overlaps=[]；pano clean；yawDelta 0.816。
+
+Worker C（主指定模型 opencode/hy4-flash-free）：
+- 會話 ses_d3920fea6ffeUli8NuUwL3GM6o；cost 0；單元 5/5 PASS；只改 src/lib/livingScene.ts。
+- 修改值：male(42,88,25)、female(58,88,24)、cat(22,92,8)、dog(80,92,9)；sofa(12,84,12)、floorlamp(90,82,11)、guitar(72,83,10)、pot-house(6,85,11)；z 6/13/17；parallax 0.42/0.80/1.35；seamBlend 0.12、defaultYawDeg -41。
+- 預覽：http://192.168.72.119:8934/ （worker-c/out，nohup PID 451582）
+- 稽核 evidence/stage7-audit-worker-c.json pass=true；moves 114.24/217.6/367.2；overlaps=[]；pano clean；yawDelta 0.816。
+
+Baseline（修正前，隔離模板，非正式站）：http://192.168.72.119:8935/ （PID 446363）；evidence/stage7-audit-baseline.json pass=false（sizes 全 false、overlaps male/guitar, female/guitar, cat/sofa、z 20/12/18、moves 0/0/0、pano seam seamBlend 0）。
+正式站（未更動、未合併）：https://shen-yang-tw.github.io/ai-template/ ；正式站 app commit 5b1fdda 不變；等使用者選最佳一份才合併。

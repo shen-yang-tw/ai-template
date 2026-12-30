@@ -1,0 +1,16 @@
+=== 第七階段花費證據 evidence/cost-evidence-stage7.txt ===
+政策：工人只能使用指定三個免費模型（opencode/iceman-free、openrouter/z-ai/glm-5.3:free、opencode/hy4-flash-free）；不准付費工人；付費只給兩位監督者；花費逐項附證據。
+| 項目 | 模型/角色 | 會話 ID | step_finish cost 合計(USD) | 結果/證據 |
+|---|---|---|---|---|
+| 規格閘門評分 | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d3925fd7effe8N3ZdBqjPowFG0 | 0.00517547 | 98 PASS evidence/stage7-spec-score-qwen.json |
+| 獨立評分（三預覽） | 工廠監督者 openrouter/qwen/qwen3.8-flash（付費） | ses_d39177369ffeqZ7MrtipAmNqrQ | 0.00462464 | A 94 / B 93 / C 92 PASS；排名 A>B>C；evidence/stage7-independent-score-qwen.json |
+| Worker A | opencode/iceman-free（免費工人） | ses_d3921f5d8ffewYWFwJfU4SFAVH | 0 | evidence/worker-stage7-a.json、stage7-audit-worker-a.json |
+| Worker B（glm 嘗試 1） | openrouter/z-ai/glm-5.3:free（免費工人） | ses_d3920ff6dffeOGDVJGAVWnqYSQ | 0 | 429 upstream；evidence/worker-stage7-b.json |
+| Worker B（glm 嘗試 2） | 同上 | ses_d391f41c3ffeEHsjlhCHUSf7Sg | 0 | 429 upstream；evidence/worker-stage7-b-retry2.json |
+| Worker B（glm 嘗試 3） | 同上 | ses_d391bf404ffe5H0tfH0IuRoldo | 0 | 429 upstream；evidence/worker-stage7-b-retry3.json |
+| Worker B（glm 嘗試 4） | 同上 | 見 evidence/worker-stage7-b-retry4.json | 0 | 429 upstream；原始錯誤已保存 |
+| Worker B（白名單備援） | opencode/hy4-flash-free（免費工人） | ses_d3918f64cffeayC7SE3Kufcl7B | 0 | evidence/worker-stage7-b-fallback.json、stage7-audit-worker-b.json |
+| Worker C | opencode/hy4-flash-free（免費工人） | ses_d3920fea6ffeUli8NuUwL3GM6o | 0 | evidence/worker-stage7-c.json、stage7-audit-worker-c.json |
+| 專案監督者主會話（第七階段段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d3af020bdffed7itQ0JvD2vrry | 0.121737（12:03:52Z 指令起算，持續累加） | 唯讀 SQLite evidence/stage7-cost-query.txt；整會話 1.613091 含 Stage4–7 |
+| 工人 smoke | 三個指定模型 | 見 evidence/stage7-smoke.txt | 0 | iceman/hy4 SMOKE_OK；glm 429 |
+第七階段可查小計：Qwen 規格+獨立評分 0.00980011 ＋ 專案監督者主會話第七階段段 0.121737 = 約 0.131537 USD；工人全部 cost 0（無付費工人；白名單內備援，無名單外模型）；無編造。

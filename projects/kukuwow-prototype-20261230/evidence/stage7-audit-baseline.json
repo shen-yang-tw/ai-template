@@ -1,0 +1,112 @@
+{
+  "label": "baseline",
+  "url": "http://127.0.0.1:8935/?clock=14&scene=living",
+  "time": "2026-12-30T12:17:54.286Z",
+  "pass": false,
+  "checks": {
+    "sizeChecks": {
+      "male": false,
+      "female": false,
+      "cat": false,
+      "dog": false,
+      "pot": false,
+      "sofa": false,
+      "floorlamp": false,
+      "guitar": false
+    },
+    "propChecks": {
+      "sofa": true,
+      "floorlamp": true,
+      "guitar": true,
+      "pot-house": true
+    },
+    "groundChecks": {
+      "male": false,
+      "female": false,
+      "cat": false,
+      "dog": false
+    },
+    "propsGround": false,
+    "shadowsOk": true,
+    "footErr": 0,
+    "parallaxOk": false,
+    "moves": {
+      "furniture": 0,
+      "actors": 0,
+      "foreground": 0
+    },
+    "rotationMoves": false,
+    "zOk": false,
+    "zb": {
+      "furniture": 20,
+      "actors": 12,
+      "foreground": 18
+    },
+    "overlaps": [
+      "male/guitar",
+      "female/guitar",
+      "cat/sofa"
+    ],
+    "actorCenters": {
+      "male": {
+        "testid": "object-guitar",
+        "cls": "object-img-wrap"
+      },
+      "female": {
+        "testid": "pixi-female",
+        "cls": "pixi-spine-actor "
+      },
+      "cat": {
+        "testid": "pixi-cat",
+        "cls": "pixi-spine-actor "
+      },
+      "dog": {
+        "testid": "pixi-dog",
+        "cls": "pixi-spine-actor "
+      }
+    },
+    "clickable": false,
+    "panoOk": false,
+    "pano": {
+      "variant": "seam",
+      "seamBlend": "0",
+      "yaw": 5.567600313861911,
+      "canvas": true
+    },
+    "yawDelta": 0.816
+  },
+  "mobile": {
+    "actors": [
+      {
+        "id": "male",
+        "left": 85,
+        "right": 250,
+        "bottomPct": 73
+      },
+      {
+        "id": "female",
+        "left": 148,
+        "right": 304,
+        "bottomPct": 73
+      },
+      {
+        "id": "cat",
+        "left": 54,
+        "right": 117,
+        "bottomPct": 77
+      },
+      {
+        "id": "dog",
+        "left": 280,
+        "right": 344,
+        "bottomPct": 77
+      }
+    ],
+    "overflowX": false
+  },
+  "screenshots": [
+    "stage7-baseline-living-desktop.png",
+    "stage7-baseline-living-mobile.png",
+    "stage7-baseline-rotated.png"
+  ]
+}

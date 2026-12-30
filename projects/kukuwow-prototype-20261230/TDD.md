@@ -168,3 +168,9 @@
 - **e2e**：`scripts/e2e-stage6.mjs` **52/52 PASS**（涵蓋 12 項：全景 SHA/無矩形/無空帶/浴室提示、腳底/陰影/家具不重疊、臉部圖層與 speak/blink、貓狗卡片/命中區/動畫、盆栽綠葉/360 置中/澆水、自訂預覽/套用/保存、人設 4 變化/記憶/共同動作、召喚切換/隱藏一致、夜間濾鏡與亮度一致、膠囊 4 寬度/卡片不遮/z-index、商店縮圖/價格/術語掃描、英文 8 面板 CJK clean、手機五場景）。
 - **單元**：`scripts/unit/stage6.test.ts` 7 tests（服裝 5、獨立名字/en、舊資料相容、人設 4 變化、personaInfo、553 鍵對齊、新字串）；全部 `scripts/unit/*.test.ts` **182/182 PASS**。
 - **稽核**：`stage6-i18n.mjs` PASS（zh/en 553 keys、en 8 面板 clean）；`stage6-media-audit.py` PASS；`perf-check.mjs` 2934ms/60.1fps；`lang-e2e.mjs` PASS。
+
+## 12. 第七階段（三工人客廳場景模組預覽版）測試與流程
+- 隔離模板 `/tmp/opencode/s7-template`：`src/lib/livingScene.ts` 模組 + 骨架整合（GameWorld 讀 characters/props/z/parallax；PanoramaScene 讀 seamBlend/defaultYaw；baseline 使用重現接縫的 `public/assets/stage7/living-seam.webp`）；`scripts/unit/livingScene.test.ts` 5 項（比例/落地/視差/z 與不重疊/全景）供工人自檢。
+- 稽核 `scripts/stage7-preview-audit.mjs`：對 URL 以 CDP 量 DOM 比例、anchor y、contact-shadow、PSV drag 240px 後三層 transform 位移、z-index、人物×家具重疊、elementFromPoint、pano variant/seamBlend/yawDelta，輸出 `evidence/stage7-audit-{label}.json` 與 desktop/mobile/rotated 截圖。
+- 三工人預覽：`/tmp/opencode/s7-workers/worker-{a,b,c}`；A iceman-free、C hy4-flash-free、B 指定 glm 429 後白名單內 hy4 備援；三者僅改 `livingScene.ts`、unit 5/5 PASS、audit PASS；baseline FAIL。
+- 比較圖/GIF：`screenshots/stage7-compare-{a,b,c}.png`、`stage7-compare.gif`、`stage7-*-rotation.gif`；獨立評分 Qwen A 94/B 93/C 92；正式站未合併。

@@ -1,0 +1,9 @@
+STAGE7_PREVIEW_READY_WAITING_USER_CHOICE
+時間：2026-12-30 (Asia/Taipei)
+狀態：三份預覽已完成並常駐，正式站未合併、app 未變更，等待使用者選擇最佳一份後才合併。
+預覽：A http://192.168.72.119:8932/ (opencode/iceman-free, audit PASS, Qwen 94 第1)
+      B http://192.168.72.119:8933/ (指定 glm-5.3:free 4 次 429；白名單內 hy4-flash-free 備援, audit PASS, Qwen 93 第2)
+      C http://192.168.72.119:8934/ (opencode/hy4-flash-free, audit PASS, Qwen 92 第3)
+Baseline(前)：http://192.168.72.119:8935/
+正式站(未動)：https://shen-yang-tw.github.io/ai-template/
+工人：A iceman-free ses_d3921f5d8ffewYWFwJfU4SFAVH cost0；B hy4 fallback ses_d3918f64cffeayC7SE3Kufcl7B cost0；C hy4-flash-free ses_d3920fea6ffeUli8NuUwL3GM6o cost0；無付費工人/名單外模型。

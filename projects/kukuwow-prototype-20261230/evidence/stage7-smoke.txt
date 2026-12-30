@@ -1,0 +1,6 @@
+=== 第七階段工人模型煙霧測試原始證據 ===
+stage7-smoke-glm-retry.json: session=ses_d39286fcaffeYytQNLEIsMqLN8 cost=0 text='' error={'type': 'provider.rate-limit', 'message': 'Provider returned error', 'status': 429, 'response': {'body': '{"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok","provider_name":"Decart","is_byok":fals
+stage7-smoke-glm2.json: session=ses_d39286fcaffeYytQNLEIsMqLN8 cost=0 text='' error={'type': 'provider.rate-limit', 'message': 'Provider returned error', 'status': 429, 'response': {'body': '{"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok","provider_name":"Decart","is_byok":fals
+stage7-smoke-opencode_hy4-flash-free.json: session=ses_d3928a280ffehYRkNkc3w1CusL cost=0 text='SMOKE_OK 6*7=42' error=none
+stage7-smoke-opencode_iceman-free.json: session=ses_d392973e9ffeANKCV9q2M9vnAj cost=0 text='SMOKE_OK 6*7=42' error=none
+stage7-smoke-openrouter_z-ai_glm-5.3_free.json: session=ses_d39292bb1ffe2ALcTOAl53I4F6 cost=0 text='' error=none
