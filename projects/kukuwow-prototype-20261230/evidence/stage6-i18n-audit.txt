@@ -1,5 +1,5 @@
 === 第六階段國際化稽核 evidence/stage6-i18n-audit.txt ===
-時間：2026-12-30T11:08:30.216Z
+時間：2026-12-30T11:14:13.191Z
 zh keys=553 / en keys=553 / 僅 zh=[] / 僅 en=[]
 字典鍵完全對齊：PASS
 英文模式各面板 CJK 掃描（e2e-stage6）：8/8 PASS

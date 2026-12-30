@@ -5,25 +5,25 @@
 [PASS] 臉部無黑條/黑洞（stage6-face-open.png 臉部 ROI 純黑像素 <1%） — dark=0.00%
 [PASS] 臉部無黑條/黑洞（stage6-face-speak-0.png 臉部 ROI 純黑像素 <1%） — dark=0.00%
 [PASS] 臉部無黑條/黑洞（stage6-face-speak-1.png 臉部 ROI 純黑像素 <1%） — dark=0.00%
-[PASS] 眨眼閉/開截圖有像素差 (>0.1) — diff=5.541
-[PASS] 嘴型說話連續截圖像素差 (max >0.05) — diffs=[4.287, 2.554, 1.115]
-[PASS] 貓餵食動畫連續截圖像素差 (max>0.05) — diffs=[0.133, 0.137, 0.316, 0.078] avg=0.166
-[PASS] 狗撫摸動畫連續截圖像素差 (max>0.05) — diffs=[0.237, 0.137, 0.173]
-[PASS] 一起做事共同動作連續截圖像素差 (max>0.05、avg>0.05) — diffs=[0.6, 0.482, 0.906, 0.249, 0.231] avg=0.494
-[PASS] 換衣服/髮色/膚色前後角色 ROI 像素差 (>=8) — diff=9.81
-[PASS] 植物 360 拖曳 4 張截圖像素差 (max>0.05) — diffs=[0.096, 0.243, 0.098]
+[PASS] 眨眼閉/開截圖有像素差 (>0.1) — diff=6.536
+[PASS] 嘴型說話連續截圖像素差 (max >0.05) — diffs=[3.816, 4.363, 1.41]
+[PASS] 貓餵食動畫連續截圖像素差 (max>0.05) — diffs=[0.167, 0.194, 0.303, 0.599] avg=0.316
+[PASS] 狗撫摸動畫連續截圖像素差 (max>0.05) — diffs=[0.168, 0.109, 0.193]
+[PASS] 一起做事共同動作連續截圖像素差 (max>0.05、avg>0.05) — diffs=[0.647, 0.767, 0.473, 0.259, 0.179] avg=0.465
+[PASS] 換衣服/髮色/膚色前後角色 ROI 像素差 (>=8) — diff=9.13
+[PASS] 植物 360 拖曳 4 張截圖像素差 (max>0.05) — diffs=[0.089, 0.256, 0.107]
 [PASS] 盆栽綠葉比例 >=8%（rose-sprout-terracotta.webp） — green=18.3%
 [PASS] 盆栽綠葉比例 >=8%（rose-bloom-blue.webp） — green=34.7%
 [PASS] 盆栽綠葉比例 >=8%（sunflower-bloom-terracotta.webp） — green=41.3%
 [PASS] 夜間全景與人物圖層亮度比一致（差異 <8%） — scene=0.648 actor=0.611 full=0.662 delta=0.037
-GIF 產出：stage6-face.gif (460259 bytes, 6 frames)
-GIF 產出：stage6-pet-feed.gif (241860 bytes, 5 frames)
-GIF 產出：stage6-pet-pet.gif (211246 bytes, 4 frames)
-GIF 產出：stage6-together.gif (619859 bytes, 6 frames)
-GIF 產出：stage6-plant-360.gif (203731 bytes, 4 frames)
-GIF 產出：stage6-customize.gif (163607 bytes, 2 frames)
-GIF 產出：stage6-day-night.gif (208077 bytes, 2 frames)
-GIF 產出：stage6-sprite-show-hide.gif (184621 bytes, 2 frames)
-GIF 產出：stage6-mobile-scenes.gif (283372 bytes, 5 frames)
+GIF 產出：stage6-face.gif (460899 bytes, 6 frames)
+GIF 產出：stage6-pet-feed.gif (241612 bytes, 5 frames)
+GIF 產出：stage6-pet-pet.gif (211485 bytes, 4 frames)
+GIF 產出：stage6-together.gif (621718 bytes, 6 frames)
+GIF 產出：stage6-plant-360.gif (203787 bytes, 4 frames)
+GIF 產出：stage6-customize.gif (163781 bytes, 2 frames)
+GIF 產出：stage6-day-night.gif (207608 bytes, 2 frames)
+GIF 產出：stage6-sprite-show-hide.gif (184418 bytes, 2 frames)
+GIF 產出：stage6-mobile-scenes.gif (283625 bytes, 5 frames)
 
 RESULT: PASS — 第六階段媒體/動畫/臉部/夜景/植物/自訂證據全部通過

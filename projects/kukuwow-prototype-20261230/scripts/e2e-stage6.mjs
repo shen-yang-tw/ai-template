@@ -349,6 +349,7 @@ async function main() {
   record('10a 桌面狀態膠囊不溢出/不截斷且在視窗內', capDesktop.left >= 0 && capDesktop.right <= capDesktop.vw && capDesktop.scrollW <= capDesktop.clientW + 1 && capDesktop.textOverflow !== 'ellipsis', JSON.stringify(capDesktop));
   // open shop to measure modal z
   await clickTestId('shop-btn'); await sleep(250);
+  await waitFor(`[...document.querySelectorAll('[data-testid="shop-modal"] img')].every(i => i.complete && i.naturalWidth > 0)`, 8000).catch(() => {});
   const modalZ = await evaluate(`({ modal: parseInt(getComputedStyle(document.querySelector('.modal-backdrop')).zIndex || '0', 10), topbar: parseInt(getComputedStyle(document.querySelector('.topbar')).zIndex || '0', 10), overlay: document.querySelector('[data-testid="stage"]')?.dataset.overlayOpen, topPE: getComputedStyle(document.querySelector('.top-actions')).pointerEvents })`);
   record('10b 圖層統一：modal z-index ≥120 > HUD ≤60，開啟時固定按鈕不可點', modalZ.modal >= 120 && modalZ.topbar <= 60 && modalZ.overlay === 'true' && modalZ.topPE === 'none', JSON.stringify(modalZ));
 

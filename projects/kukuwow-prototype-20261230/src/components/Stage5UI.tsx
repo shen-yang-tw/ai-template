@@ -70,7 +70,7 @@ export function ShopModal({
               <article key={o.id} className="shop-card" data-testid={`shop-official-${o.id}`}>
                 <div className="shop-card-row">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="shop-thumb" src={o.image} alt={o.name} loading="lazy" />
+                  <img className="shop-thumb" src={o.image} alt={o.name} />
                   <div className="shop-card-body">
                     <div className="shop-card-head"><strong>{o.name}</strong><span className="shop-version">v{o.version}</span></div>
                     <p className="muted">{o.desc}</p>
@@ -91,7 +91,7 @@ export function ShopModal({
                 <article key={p.id} className="shop-card" data-testid={`shop-card-${p.id}`} data-version={p.version}>
                   <div className="shop-card-row">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="shop-thumb" src={userImage(p.type)} alt={p.name} loading="lazy" />
+                    <img className="shop-thumb" src={userImage(p.type)} alt={p.name} />
                     <div className="shop-card-body">
                       <div className="shop-card-head"><strong>{p.name}</strong><span className="shop-version" data-testid={`shop-version-${p.id}`}>v{p.version}</span></div>
                       <p className="muted">{p.description}</p>
