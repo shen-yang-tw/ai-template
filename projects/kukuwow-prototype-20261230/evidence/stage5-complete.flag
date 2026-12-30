@@ -1,0 +1,12 @@
+STAGE5_COMPLETE
+時間：2026-12-30 (Asia/Taipei)
+專案：酷酷窩原型第五階段（分層可動物件＋真360°＋手機版按鈕優化）
+部署：https://shen-yang-tw.github.io/ai-template/ （App commit ed7cb71 / docs d3669a8；Pages workflow success；部署站 e2e-stage5 45/45 PASS）
+本機：http://192.168.72.119:8931/ （nohup 常駐，server_keepalive PASS）
+規格：SDD-STAGE5 v4 96 PASS、v5 釐清 97 PASS（Qwen）
+驗收：93 PASS（Qwen 複評；初評 88 FAIL → 修正後 93）
+交付：94 PASS（Qwen 獨立交付；是否可交付＝是）
+工人：opencode/deepseek-v4.1-flash-free（免費，cost 0，無付費工人）
+總掃描：run_all_gates.py 11/11 PASS（evidence/run-all-gates-stage5.txt）
+手機通知：2026-12-30T15:58:43 status=200 id=oSCqIIfCvONb（含公開連結提醒）
+已知未完成（誠實）：語音實機（無麥克風/0 聲線）、跨裝置雲端同步（無後端）；其餘限制見 README-DELIVERY 第 6 節。

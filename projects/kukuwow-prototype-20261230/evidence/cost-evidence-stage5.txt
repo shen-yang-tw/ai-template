@@ -14,5 +14,9 @@
 | 圖像生成（8 張單張 8 角度設定圖） | HF 免費 CPU Space adi123423jjjz/fast-anime-art | gradio client（無會話計費） | 0（免費） | 8/8 OK evidence/stage5-image-gen-log.txt |
 第五階段目前可查付費小計：Qwen 規格 v1–v4 US$0.022579（+ 免費工人 0）；累計含 Stage4 約 US$0.418518（驗收/交付評分後補）。
 | SDD 規格 v5 釐清複評 | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d3a0fc051ffevXL1URUE3agGRy | 0.004079224 | 97 PASS evidence/stage5-spec-score-qwen-v5.json（§21 釐清語音實機/雲端未完成之誠實標示驗收，未降低其他門檻） |
+| 驗收複評 v2（93 PASS） | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d3a0f1ae0ffeCMP9DBUCHwyTWa | 0.006080464 | 93 PASS evidence/stage5-acceptance-score-qwen-v2.json（目標38/品質17/驗證18/合規20） |
+| 交付評分（94 PASS） | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d3a0b5cd5ffe58U4PIe16m4eQY | 0.003762214 | 94 PASS evidence/stage5-delivery-score-qwen.json（目標38/品質17/驗證19/合規20） |
 | 驗收評分 v1（88 FAIL） | 工廠監督者 openrouter/qwen/qwen3.8-flash | ses_d3a116192ffecbvIJ3XZK18EWa | 0.00505006 | 88 FAIL：語音實機/雲端未完成扣 6、美術來源扣 3、無實機/OAuth 扣 2、主會話花費未查到扣 1；已依退回條件補 SDD v5 釐清、主會話花費查證 evidence/stage5-cost-query.txt |
-| 專案監督者主會話（第五階段續跑段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d3af020bdffed7itQ0JvD2vrry | 0.434941（06:37:30Z 起算，持續累加） | 唯讀查本機 opencode.db；整會話 0.941035（含第四階段）；前置會話 ses_d3d6711c6ffeNgrfZv0UF5S5Wk 1.048482（不計入）；evidence/stage5-cost-query.txt |
+| 專案監督者主會話（第五階段續跑段） | openrouter/deepseek/deepseek-v4.1-flash-1214（付費監督者） | ses_d3af020bdffed7itQ0JvD2vrry | 0.454039（06:37:30Z 起算，持續累加） | 唯讀查本機 opencode.db；整會話 0.960133（含第四階段）；前置會話 ses_d3d6711c6ffeNgrfZv0UF5S5Wk 1.048482（不計入）；evidence/stage5-cost-query.txt |
+
+最終小計（查證時間 2026-12-30T07:58:42.416973+00:00）：工廠監督者 Qwen 規格 v1–v5＋驗收 v1/v2＋交付＝US$0.041551；專案監督者主會話第五階段段 US$0.454039（持續累加）；第五階段可查合計約 US$0.495590；加第四階段累計 US$0.395939 → 約 US$0.891529。免費工人 0；圖像免費無逐張帳單；無編造。

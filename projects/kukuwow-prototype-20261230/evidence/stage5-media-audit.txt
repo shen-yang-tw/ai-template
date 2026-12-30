@@ -57,11 +57,11 @@ turnaround/hamster.webp: 1024x576 bytes=90082 sha256=5d601b3516e90c8d
 turnaround/sprite.webp: 1024x576 bytes=112024 sha256=68400a2b556e0d43
 
 [4] Pixi/Spine 動畫與 360 拖曳連續截圖像素差
-idle 動畫 6 張(200ms): frames=6 diffs=[6.671, 0.537, 0.003, 0.0, 0.003] max=6.671 (>0.05) -> PASS
-respond/speak 動畫 6 張(200ms): frames=6 diffs=[0.146, 0.14, 0.003, 0.0, 0.003] max=0.146 (>0.05) -> PASS
-360 拖曳旋轉 4 張: frames=4 diffs=[2.061, 1.813, 2.148] max=2.148 (>0.05) -> PASS
-GIF 產出：stage5-anim-idle.gif (456706 bytes, 6 frames)
-GIF 產出：stage5-anim-speak.gif (436630 bytes, 6 frames)
-GIF 產出：stage5-spin-pot.gif (245099 bytes, 4 frames)
+idle 動畫 6 張(200ms): frames=6 diffs=[9.497, 2.12, 0.055, 0.137, 0.157] max=9.497 (>0.05) -> PASS
+respond/speak 動畫 6 張(200ms): frames=6 diffs=[0.208, 0.178, 0.037, 0.088, 0.111] max=0.208 (>0.05) -> PASS
+360 拖曳旋轉 4 張: frames=4 diffs=[2.062, 1.814, 2.164] max=2.164 (>0.05) -> PASS
+GIF 產出：stage5-anim-idle.gif (909490 bytes, 6 frames)
+GIF 產出：stage5-anim-speak.gif (869294 bytes, 6 frames)
+GIF 產出：stage5-spin-pot.gif (246979 bytes, 4 frames)
 
 RESULT: PASS — 全景/精靈圖/角度切圖/動畫像素差全部通過

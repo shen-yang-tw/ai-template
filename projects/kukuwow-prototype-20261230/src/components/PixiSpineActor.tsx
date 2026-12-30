@@ -46,8 +46,8 @@ export default function PixiSpineActor({ actor, anim = 'idle', speaking = false,
         const spineMod = await import('@esotericsoftware/spine-pixi-v8');
         if (cancelled || !hostRef.current) return;
         const app = new PIXI.Application();
-        await app.init({ width: 192, height: 192, backgroundAlpha: 0, antialias: false, resolution: 1, autoDensity: true });
-        try { (app.ticker as unknown as { maxFPS?: number }).maxFPS = 15; } catch { /* ignore */ }
+        await app.init({ width: 256, height: 256, backgroundAlpha: 0, antialias: false, resolution: 1, autoDensity: true });
+        try { (app.ticker as unknown as { maxFPS?: number }).maxFPS = 20; } catch { /* ignore */ }
         if (cancelled) {
           app.destroy(true);
           return;
@@ -68,9 +68,16 @@ export default function PixiSpineActor({ actor, anim = 'idle', speaking = false,
         ]);
         if (cancelled) return;
         const spine = spineMod.Spine.from({ skeleton: jsonAlias, atlas: atlasAlias, ticker: app.ticker });
-        spine.x = 96;
-        spine.y = 192;
-        spine.scale.set(0.75);
+        const baseY = 256;
+        spine.x = 128;
+        spine.y = baseY;
+        spine.scale.set(1);
+        // 待機呼吸：在 Spine idle 之外加上週期性上下浮動，確保任何幀率下都可見
+        app.ticker.add(() => {
+          if (cancelled) return;
+          const t = performance.now() / 900;
+          spine.y = baseY + Math.sin(t) * 2.5;
+        });
         spine.scale.set(1);
         app.stage.addChild(spine as unknown as import('pixi.js').Container);
         spineLocal = spine as unknown as typeof spineRef.current;

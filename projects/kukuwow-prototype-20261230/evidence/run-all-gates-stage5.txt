@@ -162,7 +162,7 @@ free in chain: []
 paid in chain: ['openrouter/deepseek/deepseek-v4.1-flash-1214', 'openrouter/qwen/qwen3.8-flash', 'openrouter/z-ai/glm-5.3']
 [PASS] 鏈內無免費模型；若所有免費模型皆已用完（見 --exhausted 證據），付費優先可接受。
 http_status: 200
-message_id: mejB7dVLh8N9
+message_id: zSo5LvG2rHEs
 log: /home/shenny/Works/ai-template/factory/evidence/phone-notify.log
 [PASS] 手機通知已送出。
 === 完成發手機通知檢查 ===

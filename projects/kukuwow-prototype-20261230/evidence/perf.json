@@ -1,11 +1,11 @@
 {
-  "time": "2026-12-30T07:44:36.342Z",
+  "time": "2026-12-30T08:04:41.025Z",
   "base": "http://127.0.0.1:8931/",
-  "interactive4gMs": 2950,
+  "interactive4gMs": 2792,
   "budgetMs": 3000,
   "navTiming": {
-    "dcl": 689,
-    "load": 2611
+    "dcl": 725,
+    "load": 2618
   },
   "avgFps": 60.3,
   "fpsTarget": 50,

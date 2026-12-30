@@ -344,8 +344,8 @@
 - 語言回歸：`lang-e2e` 部署站 zh/en全 PASS（六圓鈕以 aria-label/title 驗證；`evidence/lang-check.txt`）。
 ### 20.3 交付閘門
 - 部署：commit `ed7cb71` push main → GitHub Pages workflow run `52705974767` success；部署站 e2e-stage5 **45/45 PASS**（`flow-test-stage5.json` base=Pages URL）、真連線寵物＋人物聊天 PASS、Stage5 資產全 200（`evidence/deploy-check.txt`）；本機 `http://192.168.72.119:8931/` nohup 常駐。
-- 工廠監督者 Qwen 獨立評分：規格 v4 96 PASS、v5 釐清 **97 PASS**（`evidence/stage5-spec-score-qwen-v5.json`，會話 `ses_d3a0fc051ffevXL1URUE3agGRy`）；驗收初評 88 FAIL（`ses_d3a116192ffecbvIJ3XZK18EWa`）→ 依退回條件補 SDD v5 釐清＋主會話花費查證 → 複評 **93 PASS**（`evidence/stage5-acceptance-score-qwen-v2.json`，會話 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`；目標38/品質17/驗證18/合規20）；交付評分待補。
-- 最終總閘門 `run_all_gates.py ... --sdd SDD-STAGE5.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage5.txt`）；手機通知已實送（`factory/evidence/phone-notify.log` 2026-12-30T15:56:03 status=200 id=mejB7dVLh8N9；完工通知另記於最終步驟）。
+- 工廠監督者 Qwen 獨立評分：規格 v4 96 PASS、v5 釐清 **97 PASS**（`evidence/stage5-spec-score-qwen-v5.json`，會話 `ses_d3a0fc051ffevXL1URUE3agGRy`）；驗收初評 88 FAIL（`ses_d3a116192ffecbvIJ3XZK18EWa`）→ 依退回條件補 SDD v5 釐清＋主會話花費查證 → 複評 **93 PASS**（`evidence/stage5-acceptance-score-qwen-v2.json`，會話 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`；目標38/品質17/驗證18/合規20）；交付 **94 PASS**（`evidence/stage5-delivery-score-qwen.json`，會話 `ses_d3a0b5cd5ffe58U4PIe16m4eQY`，US$0.003762214；目標38/品質17/驗證19/合規20；是否可交付＝是）。
+- 最終總閘門 `run_all_gates.py ... --sdd SDD-STAGE5.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage5.txt`）；手機通知已實送（`factory/evidence/phone-notify.log` 2026-12-30T15:56:03 status=200 id=mejB7dVLh8N9＋本階段完工通知 2026-12-30T15:58:43 status=200 id=oSCqIIfCvONb（含公開連結提醒））。
 
 ## 二十一、第五階段已知限制（誠實列表）
 - **語音實機未完成**：無麥克風硬體與聲線（`getVoices()` 0），僅 API 檢測＋`?voiceDemo=1` UI 測試鉤；需 Android Chrome/iOS Safari 實機錄影驗收，不冒充完成。

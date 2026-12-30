@@ -1,10 +1,9 @@
 === 第五階段專案監督者主會話花費查證 evidence/stage5-cost-query.txt ===
-查證時間（UTC）：2026-12-30T07:52:49.908810+00:00
+查證時間（UTC）：2026-12-30T07:58:42.416973+00:00
 來源：本機 OpenCode SQLite 資料庫 ~/.local/share/opencode/opencode.db（唯讀查詢，不修改）
 - session_v2.id = ses_d3af020bdffed7itQ0JvD2vrry（專案監督者工作會話，模型 openrouter/deepseek/deepseek-v4.1-flash-1214）
-- session_v2.cost = 0.94103461 USD（整會話，含第四階段與第五階段）
-- session_message type=assistant 逐筆 cost 加總 = 0.936114 USD
-- 第五階段起算點：本會話使用者第五階段續跑訊息時間 2026-12-30T06:37:30.678000+00:00（UTC），其後 assistant 訊息 258 筆
-- 第五階段起算點之後逐筆 cost 合計 = 0.43494127 USD（此金額持續隨本會話進行累加；於本檔寫入時間點為準）
+- session_v2.cost = 0.96013258 USD（整會話，含第四階段與第五階段）
+- 第五階段起算點：本會話使用者第五階段續跑訊息時間 2026-12-30T06:37:30.678000+00:00（UTC），其後 assistant 訊息 268 筆
+- 第五階段起算點之後逐筆 cost 合計 = 0.45403925 USD（金額隨本會話進行累加；以本檔查證時間為準）
 - 前置交接會話 ses_d3d6711c6ffeNgrfZv0UF5S5Wk 總花費 1.04848200 USD（第一～四階段，不計入本階段）
-方法：SELECT cost FROM session_v2 WHERE id=?；SELECT data FROM session_message WHERE session_id=? AND type='assistant'，解析 JSON 的 cost 欄位加總。無編造。
+方法：SELECT cost FROM session_v2 WHERE id=?；SELECT data FROM session_message WHERE session_id=? AND type='assistant' 解析 JSON cost 欄位加總。無編造。

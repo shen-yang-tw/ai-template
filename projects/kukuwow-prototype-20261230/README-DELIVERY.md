@@ -3,7 +3,7 @@
 > 手機與電腦點開連結即可驗收。本階段依使用者第五階段 16 節硬性驗收標準逐項完成並附實測證據；**e2e-stage5 45 組（聚合 100+ 斷言，桌機 1440×900＋手機 390×844）全 PASS**、真連線寵物與人物聊天（非 mock）以真實 OpenRouter 免費模型實測 PASS；**語音實機（麥克風/TTS）與跨裝置雲端同步兩項依規定誠實標「未完成」**，其餘限制詳見第 6 節。
 
 ## 1. 預覽連結與開啟方式
-- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— commit `ed7cb71` push main 觸發 `.github/workflows/deploy-pages.yml` run `52705974767` 成功；部署站 e2e-stage5 **45/45 PASS**、真連線聊天 PASS（`evidence/flow-test-stage5.json` base 為 Pages URL、`evidence/deploy-check.txt`）。
+- **部署連結（GitHub Pages，手機可直接開）**：https://shen-yang-tw.github.io/ai-template/ —— 應用 commit `ed7cb71` push main 觸發 `.github/workflows/deploy-pages.yml` run `52705974767` 成功、文件 commit `d3669a8` run `52707169080` 成功；部署站 e2e-stage5 **45/45 PASS**、真連線聊天 PASS（`evidence/flow-test-stage5.json` base 為 Pages URL、`evidence/deploy-check.txt`）。
 - **本機同區網連結（伺服器已開啟）**：http://192.168.72.119:8931/ —— 以 `setsid nohup python3 scripts/serve.py 8931 0.0.0.0` 背景常駐，日誌 `/tmp/opencode/kukuwow-proto.log`，`server_keepalive_check.py` PASS。
 - ⚠️ **公開連結提醒**：知道這個連結的人都能看，請勿輸入機密或個人資料。原型無平台後端、無追蹤；OpenRouter 金鑰只存在你的裝置 localStorage（不進匯出、日誌、DOM），照片自訂為 T2-Local 只留本機。
 - 語音：底部麥克風按鈕先顯示權限白話說明，同意才啟用；不同意仍可打字。**實機語音項目未完成（見第 6 節）**，headless 以 `?voiceDemo=1` 測試鉤驗證 UI 流程。
@@ -12,14 +12,14 @@
 | 角色 | 完整模型版本（provider/model） | 會話 ID／證據 | 備註 |
 | --- | --- | --- | --- |
 | **工廠監督者** | `openrouter/qwen/qwen3.8-flash`（strong，付費） | `factory/supervisor-registry.md`；規格評分 v1 `ses_d3a5312f6ffehwgwbBSKqouFkq`（89 FAIL）、v2 `ses_d3a51ee67ffen65enW1QxxtNPo`（91 FAIL）、v3 `ses_d3a500156ffe8VsCNkUxEquoiY`（92 FAIL）、v4 `ses_d3a4f0214ffeKEgvc7w3avoAuT`（**96 PASS**）、v5 釐清 `ses_d3a0fc051ffevXL1URUE3agGRy`（**97 PASS**）；驗收 v1 `ses_d3a116192ffecbvIJ3XZK18EWa`（88 FAIL）→ v2 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`（**93 PASS**）；交付見第 5 節 | 不同家族；非工人 |
-| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費） | 本工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`；`SDD-STAGE5.md` 撰寫（含 v5 §21 釐清）與整合實作 | 主會話花費已由本機 OpenCode SQLite 唯讀查證：整會話 US$0.941035（含第四階段）；第五階段自 06:37:30Z 續跑訊息起算 US$0.434941（持續累加，`evidence/stage5-cost-query.txt`） |
+| **專案監督者** | `openrouter/deepseek/deepseek-v4.1-flash-1214`（strong，付費） | 本工作會話 `ses_d3af020bdffed7itQ0JvD2vrry`；`SDD-STAGE5.md` 撰寫（含 v5 §21 釐清）與整合實作 | 主會話花費已由本機 OpenCode SQLite 唯讀查證：整會話 US$0.960133（含第四階段）；第五階段自 06:37:30Z 續跑訊息起算 US$0.454039（持續累加，`evidence/stage5-cost-query.txt`） |
 | **工人（免費，唯一）** | `opencode/deepseek-v4.1-flash-free`（weak，只能當工人） | `ses_d3a4d7e24ffe0Hc0jaKg9dMC9R`；step_finish cost 合計 **0**；`evidence/worker-stage5-core.json` | 建立 `security.ts`、`objectSpinner.ts`、`customize.ts`、`packages.ts`、`usage.ts`、`growth.ts`、`sync.ts` 與 `stage5-core/security.test.ts` **63/63 PASS** |
 | **免費工人 smoke** | `opencode/deepseek-v4.1-flash-free` | `ses_d3a4d9181ffehsaN5CP4J0TwE4`；cost **0**；`evidence/worker-stage5-smoke.json` | `SMOKE_OK 6*7=42` |
 | **圖像生成（全免費）** | Hugging Face 免費 CPU Space `adi123423jjjz/fast-anime-art` | `evidence/stage5-image-gen-log.txt`、`assets-src/stage5/turnaround-raw/` | 單張一次生成 8 角度角色/寵物設定圖 8/8 成功（122–153s/張）；OpenRouter 圖像額度耗盡、Pollinations 402、HF ZeroGPU 限額原始錯誤已紀錄；無 image-to-image reference |
 | **獨立評分** | `openrouter/qwen/qwen3.8-flash` | 規格 96 PASS；驗收／交付見第 5 節 | 非工人、不同模型／會話 |
 
 - **免費優先政策**：本階段所有工人皆 `opencode/deepseek-v4.1-flash-free`（cost 0），無任何付費工人；付費僅保留兩位監督者。圖像全走免費端點。
-- **花費證據**（`evidence/cost-evidence-stage5.txt`）：第四階段累計 US$0.395939；第五階段可查付費（工廠監督者 Qwen）：規格 v1–v4 US$0.022579＋規格 v5 US$0.004079224＋驗收 v1 US$0.00505006＋驗收 v2 US$0.006080464＝**US$0.037788748**；專案監督者主會話第五階段段 **US$0.434941**（06:37:30Z 起算持續累加，`evidence/stage5-cost-query.txt`；整會話 0.941035 含 Stage4，前置會話 1.048482 不混計）；免費工人與 smoke **cost 0**；圖像免費無逐張帳單；第五階段可查小計約 **US$0.472730**，累計含 Stage4 約 **US$0.868669**（交付評分費用後補；不編造）。
+- **花費證據**（`evidence/cost-evidence-stage5.txt`）：第四階段累計 US$0.395939；第五階段可查付費（工廠監督者 Qwen）：規格 v1–v4 US$0.022579＋規格 v5 US$0.004079224＋驗收 v1 US$0.00505006＋驗收 v2 US$0.006080464＋交付 US$0.003762214＝**US$0.041550962**；專案監督者主會話第五階段段 **US$0.454039**（06:37:30Z 起算持續累加，`evidence/stage5-cost-query.txt`；整會話 0.960133 含 Stage4，前置會話 1.048482 不混計）；免費工人與 smoke **cost 0**；圖像免費無逐張帳單；第五階段可查小計約 **US$0.495590**，累計含 Stage4 約 **US$0.891529**（不編造）。
 
 ## 3. 第五階段逐項證據表
 | # | 要求 | 實測證據（可重跑） | 截圖／檔案 |
@@ -47,9 +47,9 @@
 - **媒體稽核**：`python3 scripts/stage5-media-audit.py` → **PASS**（5 全景 2:1/接縫、27 精靈圖 8 格/非鏡像、8×8 角度切圖、idle/motion/spin 連續像素差與 GIF；`evidence/stage5-media-audit.txt`）。
 - **真連線聊天**：`node scripts/stage5-live-chat.mjs` 本機與**部署站**皆 **PASS**（寵物＋人物真實 OpenRouter HTTP 200、nonce 命中、AI 標示、金鑰不外洩；`evidence/stage5-live-chat.txt/.json`）。
 - **建置/型別**：`npx tsc --noEmit` EXIT 0、`npm run build` PASS（靜態輸出 `out/`；postbuild 產生 Brotli `.br` 預壓縮，本機 serve.py 優先回傳 br，與 GitHub Pages 壓縮行為一致）。
-- **效能**：`node scripts/perf-check.mjs`（Chrome headless 1440×900、ANGLE GL WebGL、4G 節流冷啟動）→ 3 次連續 **2813 / 2825 / 2950 ms** ≤3000ms、FPS **60.0–60.3** ≥50、0 console errors、無第三方網域（`evidence/perf.json`）；PSV 靜態載入＋首屏全景 preload＋Pixi/Spine 延後至全景就緒才載入＋Brotli。
+- **效能**：`node scripts/perf-check.mjs`（Chrome headless 1440×900、ANGLE GL WebGL、4G 節流冷啟動）→ 連續多次 **2813 / 2825 / 2950 ms**、修正角色畫布為 256 並加呼吸後最新 **2792 ms** ≤3000ms、FPS **60.0–60.3** ≥50、0 console errors、無第三方網域（`evidence/perf.json`）；PSV 靜態載入＋首屏全景 preload＋Pixi/Spine 延後至全景就緒才載入＋Brotli。
 - **語言回歸**：`node scripts/lang-e2e.mjs`（部署站）zh-TW/en-US 全 PASS（`evidence/lang-check.txt`）；六圓鈕無文字標籤改以 aria-label/title 驗證，英文介面無中文殘留。
-- **全廠與交付閘門**：`frontend_stack_check.py`、`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`notify_phone_check.py` 與 `run_all_gates.py ... --sdd SDD-STAGE5.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage5.txt`）；手機通知已實送（`factory/evidence/phone-notify.log`：2026-12-30T15:56:03 status=200 id=mejB7dVLh8N9；另完工通知於最終步驟實送）。
+- **全廠與交付閘門**：`frontend_stack_check.py`、`full_factory_gate.py`、`hardgate_check.py`、`server_delivery_check.py`、`server_keepalive_check.py`、`free_before_paid_check.py`、`notify_phone_check.py` 與 `run_all_gates.py ... --sdd SDD-STAGE5.md --notify` **11/11 PASS**（`evidence/run-all-gates-stage5.txt`）；手機通知已實送：入口總閘門驗證（`factory/evidence/phone-notify.log` 2026-12-30T15:56:03 status=200 id=mejB7dVLh8N9）＋本階段完工通知（2026-12-30T15:58:43 status=200 id=oSCqIIfCvONb，含公開連結提醒）。
 - **部署**：push main 觸發 GitHub Actions Pages 自動部署，部署站 e2e-stage5 與真連線聊天重跑結果見 `evidence/deploy-check.txt`、`evidence/flow-test-stage5.json`。
 
 ## 5. 評分與退回紀錄
@@ -58,7 +58,7 @@
 | 規格閘門（SDD-STAGE5） | **96 PASS**（v4；初評 89 FAIL → v2 91 FAIL → v3 92 FAIL → 修正 v4）；**v5 釐清 97 PASS**（§21 依使用者原始要求釐清語音實機/雲端未完成之誠實列計與必要交付，未降低其他門檻） | ≥95 | 工廠監督者 Qwen：`evidence/stage5-spec-score-qwen.json`、`-v2.json`、`-v3.json`、`-v4.json`、`-v5.json`（v5 會話 `ses_d3a0fc051ffevXL1URUE3agGRy`） |
 | 派工閘門 | **通過** | — | 監督者（Qwen／DeepSeek）≠ 工人 `opencode/deepseek-v4.1-flash-free`（會話 `ses_d3a4d7e24ffe0Hc0jaKg9dMC9R`，cost 0，smoke OK，63 tests）；無付費工人 |
 | 驗收閘門 | **93 PASS**（目標 38/40、品質 17/20、驗證 18/20、合規 20/20；初評 88 FAIL → 依退回條件補 SDD v5 釐清＋主會話花費查證 → 複評 93 PASS） | ≥93（L2） | 工廠監督者 Qwen v1 會話 `ses_d3a116192ffecbvIJ3XZK18EWa`（88 FAIL，US$0.00505006）→ v2 會話 `ses_d3a0f1ae0ffeCMP9DBUCHwyTWa`（**93 PASS**，US$0.006080464）；`evidence/stage5-acceptance-score-qwen.json`、`-v2.json` |
-| 交付閘門 | **待評分**（Qwen 獨立交付評分後補） | ≥93（L2） | 工廠監督者 Qwen 獨立會話；證據 `evidence/stage5-delivery-score-qwen.json` |
+| 交付閘門 | **94 PASS**（目標 38/40、品質 17/20、驗證 19/20、合規 20/20；是否可交付＝是；附條件：實機語音/PWA 抽查、交付評分費用已補記、下一階段排定單張 360/image-to-image/雲端後端/OAuth 重測、維持公開連結提醒） | ≥93（L2） | 工廠監督者 Qwen 獨立會話 `ses_d3a0b5cd5ffe58U4PIe16m4eQY`（US$0.003762214）；`evidence/stage5-delivery-score-qwen.json` |
 
 **修正紀錄（分類）**：
 1. `指令不清`：SDD 初評 89→91→92 FAIL（逐步補齊驗收門檻、8 角度/精靈圖量化、語音實機標示、15 圓鈕/商店/成品包/安全規格），v4 96 PASS。
