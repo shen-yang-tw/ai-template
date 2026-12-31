@@ -1,0 +1,2 @@
+stage20 openrouter screenshot real 1280x800 sha256 ca845c32c053eec6e3b69ae34d518a1727dc2fe9df1552e87cf91a061b06de48
+captured:; OAuth mock test; preview 200; run 52913181517 commit 627c767

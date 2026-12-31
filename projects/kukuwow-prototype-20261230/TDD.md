@@ -271,3 +271,6 @@ stage18-ui-audit 本機/公開站 31/31 PASS；typecheck/build exit0；音樂 me
 
 ## 第十九階段測試紀錄（2026-12-31）
 stage19-ui-audit 本機/公開站 11/11 PASS：favicon.png/觀看說明、AI Toast 緊貼對話框上方且 linked 後消失、history 卡片預設隱藏+麥克風右側按鈕顯示、固定高度 180/150 捲動零遮擋、AI 連結說明卡片含警示/隱私強調/示意截圖+動態授權指示/OpenRouter 連結；typecheck/build exit0。獨立評分會話未完成，未編造。
+
+## 第二十階段測試紀錄（2026-12-31）
+stage20-ui-audit 本機/公開站 9/9 PASS：真實截圖 img 載入+動態脈衝/彈跳授權指示、無象徵圖與假完成按鈕、取消授權確認保留/關閉、OAuth 導向含 callback_url/code_challenge/S256、callback 交換後已連結重載保持且 Toast 不顯示、解除連結先確認並清除 key；typecheck/build exit0。
