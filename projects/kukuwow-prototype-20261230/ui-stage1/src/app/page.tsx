@@ -630,6 +630,10 @@ export default function Home() {
   const [narrow, setNarrow] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const musicOnRef = useRef(false);
+  const soundOnRef = useRef(true);
+  const volumeRef = useRef(40);
+  const resumeMusicRef = useRef(false);
   const oauthHandledRef = useRef(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
@@ -746,6 +750,38 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    const refreshLink = async () => {
+      const key = getStoredOrKey();
+      if (!key) {
+        if (active) setLinked(false);
+        return;
+      }
+      const okKey = await validateOpenRouterKey(key);
+      if (!active) return;
+      if (okKey) {
+        saveOrKey(key);
+        setLinked(true);
+      } else {
+        setLinked(false);
+        clearOrKey();
+      }
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') void refreshLink(); };
+    const onFocus = () => { void refreshLink(); };
+    const onPageShow = () => { void refreshLink(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem('kw_stage1_lang_v1', lang);
     } catch {
@@ -760,6 +796,7 @@ export default function Home() {
       bgmRef.current?.setVolume(volume / 100);
       bgmRef.current?.start();
       setMusicOn(true);
+      musicOnRef.current = true;
     } catch {
       // silent
     }
@@ -769,6 +806,7 @@ export default function Home() {
     try {
       bgmRef.current?.stop();
       setMusicOn(false);
+      musicOnRef.current = false;
     } catch {
       // silent
     }
@@ -782,6 +820,55 @@ export default function Home() {
       setMusicOn(true);
     }
   };
+
+  useEffect(() => { musicOnRef.current = musicOn; }, [musicOn]);
+  useEffect(() => { soundOnRef.current = soundOn; }, [soundOn]);
+  useEffect(() => { volumeRef.current = volume; }, [volume]);
+
+  useEffect(() => {
+    const pauseMusicForHide = () => {
+      if (!musicOnRef.current) return;
+      resumeMusicRef.current = true;
+      try { bgmRef.current?.stop(); } catch {}
+      setMusicOn(false);
+      musicOnRef.current = false;
+    };
+    const resumeMusicForShow = () => {
+      if (!resumeMusicRef.current) return;
+      if (document.visibilityState === 'hidden') return;
+      resumeMusicRef.current = false;
+      if (!soundOnRef.current || userMutedRef.current) return;
+      try {
+        if (!bgmRef.current && audioRef.current) bgmRef.current = createBgmController(audioRef.current);
+        bgmRef.current?.setVolume(volumeRef.current / 100);
+        bgmRef.current?.start();
+        setMusicOn(true);
+        musicOnRef.current = true;
+      } catch {
+        // silent
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') pauseMusicForHide();
+      else resumeMusicForShow();
+    };
+    const onPageHide = () => pauseMusicForHide();
+    const onPageShow = () => resumeMusicForShow();
+    const onBlur = () => pauseMusicForHide();
+    const onFocus = () => resumeMusicForShow();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
 
   useEffect(() => {
     if (!bgmRef.current && audioRef.current) {
@@ -814,9 +901,21 @@ export default function Home() {
       soundOn,
       musicOn,
       userMuted: userMutedRef.current,
+      resumePending: resumeMusicRef.current,
       ...(bgmRef.current?.getState?.() ?? { paused: true, currentTime: 0, duration: 0, readyState: 0, volume: volume / 100, running: false }),
     });
   }, [soundOn, musicOn, volume]);
+
+  useEffect(() => {
+    try {
+      const savedScene = localStorage.getItem('kw_stage1_scene_v1');
+      if (savedScene && (SCENES as readonly string[]).includes(savedScene)) {
+        setSelectedScene(savedScene as (typeof SCENES)[number]);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -858,6 +957,17 @@ export default function Home() {
     document.addEventListener('pointerdown', handler, true);
     return () => document.removeEventListener('pointerdown', handler, true);
   }, [sceneMenuOpen]);
+
+  useEffect(() => {
+    if (!showHistory) return;
+    const handler = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-testid="chat-history-card"]') || target?.closest('[data-testid="history-toggle"]')) return;
+      setShowHistory(false);
+    };
+    document.addEventListener('pointerdown', handler, true);
+    return () => document.removeEventListener('pointerdown', handler, true);
+  }, [showHistory]);
 
   useEffect(() => {
     try {
@@ -959,6 +1069,7 @@ export default function Home() {
     setAiCancelOpen(false);
     setIntroOpen(false);
     setSceneMenuOpen(false);
+    setShowHistory(false);
   };
   const openPanel = (name: PanelName) => {
     setPanel(name);
@@ -967,6 +1078,7 @@ export default function Home() {
     setAiCancelOpen(false);
     setIntroOpen(false);
     setSceneMenuOpen(false);
+    setShowHistory(false);
   };
   const closePanel = () => setPanel(null);
 
@@ -1102,7 +1214,7 @@ export default function Home() {
       <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
-        <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria}>
+        <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria} onClick={(e) => { if (e.target === e.currentTarget) handleIntroDone(); }}>
           <div className="intro-stack">
             <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/head-02.png`} alt="小精靈頭部" /></div>
             <div className="intro-card">
@@ -1294,6 +1406,7 @@ export default function Home() {
                 aria-label={SCENE_NAME[lang][scene]}
                 onClick={() => {
                   setSelectedScene(scene);
+                  try { localStorage.setItem('kw_stage1_scene_v1', scene); } catch {}
                   setSceneMenuOpen(false);
                   showHint(T[lang].sceneSwitched(SCENE_NAME[lang][scene]));
                 }}
@@ -1770,7 +1883,8 @@ export default function Home() {
           aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              setAiCancelOpen(true);
+              setAiCardOpen(false);
+              setAiCancelOpen(false);
               setConfirmState(null);
             }
           }}
@@ -1811,7 +1925,7 @@ export default function Home() {
         </div>
       )}
       {aiCancelOpen && (
-        <div className="confirm-overlay" data-testid="ai-cancel-confirm" role="dialog" aria-modal="true">
+        <div className="confirm-overlay" data-testid="ai-cancel-confirm" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setAiCancelOpen(false); }}>
           <div className="confirm-card">
             <h3>{linked ? (lang === 'zh' ? '取消連結確認' : 'Unlink Confirmation') : (lang === 'zh' ? '取消授權確認' : 'Cancel Authorization')}</h3>
             <p>{linked ? (lang === 'zh' ? '確定要取消連結 OpenRouter AI 帳號嗎？' : 'Unlink your OpenRouter AI account?') : (lang === 'zh' ? '確定要取消 OpenRouter 授權嗎？' : 'Cancel OpenRouter authorization?')}</p>

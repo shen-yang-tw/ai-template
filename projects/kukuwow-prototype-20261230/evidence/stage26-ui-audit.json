@@ -1,0 +1,78 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T10:39:10.417Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "stage25_ai_semantic_preserved",
+      "ok": true,
+      "detail": "source check"
+    },
+    {
+      "name": "intro_card_hides_on_outside_click",
+      "ok": true,
+      "detail": "{\"introOpen\":true,\"introClosed\":true}"
+    },
+    {
+      "name": "scene_saved_and_restored",
+      "ok": true,
+      "detail": "{\"sceneAfter\":{\"bg\":\"浴室\",\"saved\":\"浴室\"},\"sceneReload\":{\"bg\":\"浴室\",\"saved\":\"浴室\",\"tab\":\"浴室・夜晚、泡個熱水澡、放鬆一下 在一起第1天\"}}"
+    },
+    {
+      "name": "bgm_auto_pause_on_leave_resume_on_return",
+      "ok": true,
+      "detail": "{\"on\":{\"musicOn\":true,\"paused\":false,\"running\":true},\"hidden\":{\"musicOn\":false,\"paused\":true,\"resumePending\":true},\"return\":{\"musicOn\":true,\"paused\":false,\"resumePending\":false}}"
+    },
+    {
+      "name": "all_panels_hide_on_outside_click",
+      "ok": true,
+      "detail": "[{\"panel\":\"help\",\"opened\":true,\"closed\":true},{\"panel\":\"shop\",\"opened\":true,\"closed\":true},{\"panel\":\"engineer\",\"opened\":true,\"closed\":true},{\"panel\":\"settings\",\"opened\":true,\"closed\":true},{\"panel\":\"task\",\"opened\":true,\"closed\":true},{\"panel\":\"shelf\",\"opened\":true,\"closed\":true}]"
+    },
+    {
+      "name": "scene_menu_hides_on_outside_click",
+      "ok": true,
+      "detail": "scene menu closed"
+    },
+    {
+      "name": "history_card_hides_on_outside_click",
+      "ok": true,
+      "detail": "history closed"
+    },
+    {
+      "name": "ai_connect_card_hides_on_outside_click",
+      "ok": true,
+      "detail": "ai card closed"
+    },
+    {
+      "name": "oauth_saves_key_and_exchanges_once",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"keyL\":\"test-key-123\",\"search\":\"\",\"auth\":1,\"key\":2,\"orchat\":0}"
+    },
+    {
+      "name": "return_to_site_settings_shows_linked_no_reregister",
+      "ok": true,
+      "detail": "{\"linkedText\":\"已連結 ›\",\"auth\":1,\"key\":3,\"orchat\":0,\"keySaved\":true}"
+    },
+    {
+      "name": "stored_link_persists_after_reload_no_reregister",
+      "ok": true,
+      "detail": "{\"linkedText\":\"已連結 ›\",\"auth\":0,\"key\":3,\"orchat\":0}"
+    },
+    {
+      "name": "unlink_confirm_hides_on_outside_click",
+      "ok": true,
+      "detail": "confirm closed"
+    },
+    {
+      "name": "buy_confirm_hides_on_outside_click",
+      "ok": true,
+      "detail": "confirm closed"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}
