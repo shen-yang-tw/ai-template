@@ -46,7 +46,7 @@ const T = {
   zh: {
     soundOn: '關閉聲音',
     soundOff: '開啟聲音',
-    replay: '重看短劇',
+    replay: '觀看說明',
     help: '幫助',
     shop: '商店',
     engineer: '工程師',
@@ -152,7 +152,7 @@ const T = {
   en: {
     soundOn: 'Sound Off',
     soundOff: 'Sound On',
-    replay: 'Replay',
+    replay: 'How to Play',
     help: 'Help',
     shop: 'Shop',
     engineer: 'Engineer',
@@ -419,6 +419,8 @@ export default function Home() {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [storeHydrated, setStoreHydrated] = useState(false);
   const [aiToastMsg, setAiToastMsg] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
+  const [aiCardOpen, setAiCardOpen] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
@@ -732,10 +734,12 @@ export default function Home() {
   const handleSettingsActivate = (key: string) => {
     switch (key) {
       case 'account': {
-        const next = !linked;
-        setLinked(next);
-        if (next) setAiToastMsg('');
-        setSettingsFeedback(next ? T[lang].feedbackLinked : T[lang].feedbackUnlinked);
+        if (linked) {
+          setLinked(false);
+          setSettingsFeedback(T[lang].feedbackUnlinked);
+          return;
+        }
+        setAiCardOpen(true);
         break;
       }
       case 'language': {
@@ -991,13 +995,17 @@ export default function Home() {
         </button>
       </div>
 
-      {messages.length > 0 && (
-        <div className="chat-reply" aria-live="polite">
-          {messages.map((msg, i) => (
-            <div key={`${msg.role}-${i}`} className={`chat-msg ${msg.role}`}>
-              {msg.text}
-            </div>
-          ))}
+      {showHistory && (
+        <div className="chat-reply" data-testid="chat-history-card" aria-live="polite">
+          {messages.length === 0 ? (
+            <div className="chat-empty">{lang === 'zh' ? '還沒有訊息' : 'No messages yet'}</div>
+          ) : (
+            messages.map((msg, i) => (
+              <div key={`${msg.role}-${i}`} className={`chat-msg ${msg.role}`}>
+                {msg.text}
+              </div>
+            ))
+          )}
         </div>
       )}
 
@@ -1005,6 +1013,16 @@ export default function Home() {
         <div className="chat-mic" aria-hidden="true">
           <IconMic />
         </div>
+        <button
+          type="button"
+          className="history-toggle"
+          data-testid="history-toggle"
+          aria-label={lang === 'zh' ? '顯示或隱藏訊息紀錄' : 'Toggle message history'}
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          <span aria-hidden="true">💬</span>
+        </button>
         <input
           data-testid="chat-input"
           className="chat-input"
@@ -1400,6 +1418,31 @@ export default function Home() {
               </div>
             )}
           </section>
+        </div>
+      )}
+      {aiCardOpen && (
+        <div className="ai-card-overlay" data-testid="ai-connect-card" role="dialog" aria-modal="true">
+          <div className="ai-card">
+            <h3>{lang === 'zh' ? '連結 OpenRouter AI 帳號' : 'Link OpenRouter AI Account'}</h3>
+            <p className="ai-warning">{lang === 'zh' ? '未連結 AI 帳號時，無法使用 AI 即時對話功能。' : 'AI real-time chat is unavailable until you link an AI account.'}</p>
+            <p className="ai-privacy">{lang === 'zh' ? 'OpenRouter 註冊不涉及任何個人隱私的資安問題，請您安心註冊。' : 'OpenRouter signup does not involve any personal privacy or security issue — you can register with confidence.'}</p>
+            <div className="or-shot" data-testid="openrouter-signup-shot">
+              <div className="or-browser"><span></span><span></span><span></span><div className="or-url">openrouter.ai/sign-up</div></div>
+              <div className="or-body">
+                <div className="or-title">OpenRouter</div>
+                <div className="or-field">Email</div>
+                <div className="or-field">Password</div>
+                <div className="or-field small">Sign up</div>
+                <div className="or-authorize" data-testid="openrouter-authorize-button">授權 Authorize</div>
+                <div className="or-arrow" data-testid="openrouter-authorize-hint">{lang === 'zh' ? '請點擊註冊頁面右下方的『授權』按鈕' : 'Click the bottom-right Authorize button'}</div>
+              </div>
+            </div>
+            <div className="ai-card-actions">
+              <a className="ai-card-link" data-testid="openrouter-signup-link" href="https://openrouter.ai/sign-up" target="_blank" rel="noopener noreferrer">{lang === 'zh' ? '前往 OpenRouter 註冊帳號' : 'Go to OpenRouter Sign Up'}</a>
+              <button type="button" className="ai-card-complete" data-testid="ai-link-complete" onClick={() => { setLinked(true); setAiCardOpen(false); setSettingsFeedback(T[lang].feedbackLinked); }}>{lang === 'zh' ? '我已註冊並完成授權' : 'I have signed up and authorized'}</button>
+            </div>
+            <button type="button" className="ai-card-close" data-testid="ai-card-close" aria-label="關閉" onClick={() => setAiCardOpen(false)}>×</button>
+          </div>
         </div>
       )}
       {confirmState && (

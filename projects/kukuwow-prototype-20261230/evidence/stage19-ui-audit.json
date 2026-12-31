@@ -1,0 +1,63 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T05:29:34.061Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "favicon_png_and_replay_label_changed",
+      "ok": true,
+      "detail": "{\"icon\":\"/favicon.png\",\"btn\":\"觀看說明\",\"aria\":\"觀看說明\"}"
+    },
+    {
+      "name": "desktop_history_hidden_by_default_toggle_right_of_mic",
+      "ok": true,
+      "detail": "hidden=true"
+    },
+    {
+      "name": "desktop_history_card_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":180,\"maxH\":\"180px\",\"overflow\":\"auto\",\"sh\":1001,\"ch\":178,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false},\"any\":false,\"count\":16}"
+    },
+    {
+      "name": "desktop_history_hides_again",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "name": "desktop_ai_toast_above_chat",
+      "ok": true,
+      "detail": "{\"text\":\"尚未串接 AI，請先到設定完成 AI 帳號連結\",\"bottom\":804,\"chatTop\":812,\"gap\":8,\"inView\":true}"
+    },
+    {
+      "name": "desktop_ai_card_content_shot_hint_link_button_below",
+      "ok": true,
+      "detail": "{\"text\":\"連結 OpenRouter AI 帳號 未連結 AI 帳號時，無法使用 AI 即時對話功能。 OpenRouter 註冊不涉及任何個人隱私的資安問題，請您安心註冊。 openrouter.ai/sign-up OpenRouter Email Password Sign up 授權 Authorize 請點擊註冊頁面右下方的『授權』按鈕 前往 OpenRouter 註冊帳號 我已註冊並完成授權 ×\",\"shot\":true,\"hint\":\"請點擊註冊頁面右下方的『授權』按鈕\",\"anim\":\"orBounce\",\"link\":\"https://openrouter.ai/sign-up\",\"authText\":\"授權 Authorize\",\"noOverlap\":true}"
+    },
+    {
+      "name": "desktop_ai_linked_card_closed",
+      "ok": true,
+      "detail": "linked"
+    },
+    {
+      "name": "desktop_ai_toast_absent_when_linked",
+      "ok": true,
+      "detail": "absent"
+    },
+    {
+      "name": "mobile_ai_toast_above_chat_visible",
+      "ok": true,
+      "detail": "{\"gap\":14,\"inView\":true,\"text\":\"尚未串接 AI，請先到設定完成 AI 帳號連結\"}"
+    },
+    {
+      "name": "mobile_history_card_fixed_150_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":1691,\"ch\":148,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false},\"any\":false}"
+    },
+    {
+      "name": "console_http_ext_zero",
+      "ok": true,
+      "detail": "e=0 h=0 x=0"
+    }
+  ],
+  "failed": []
+}

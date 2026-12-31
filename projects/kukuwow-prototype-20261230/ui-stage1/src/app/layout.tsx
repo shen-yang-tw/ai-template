@@ -6,7 +6,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 export const metadata: Metadata = {
   title: '酷酷窩｜第一階段最上層 UI',
   icons: {
-    icon: [{ url: `${basePath}/favicon.svg`, type: 'image/svg+xml' }],
+    icon: [{ url: `${basePath}/favicon.png`, type: 'image/png' }],
   },
 };
 
