@@ -401,80 +401,165 @@ function IconClose() {
   return <span aria-hidden="true">×</span>;
 }
 
-function classifyInput(text: string): 'command' | 'chat' {
-  const lower = text.trim().toLowerCase();
-  if (/^(幫我|請|提醒|整理|下載|安排|預約|建立|新增|記住|處理|寫|傳|買|煮|規劃|任務|todo)/i.test(lower)) return 'command';
-  if (/(幫我|請幫|提醒我|建立任務|新增任務|待辦|todo|organize|remind|download|schedule|buy|book|create task)/i.test(text)) return 'command';
-  return 'chat';
+const OR_KEY_STORAGE = 'kw_stage1_or_key_v1';
+
+function getStoredOrKey(): string {
+  try {
+    return localStorage.getItem(OR_KEY_STORAGE) || sessionStorage.getItem(OR_KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
 }
 
-async function fetchAiReply(text: string, lang: Lang): Promise<{ text: string; source: string; weather?: string }> {
+function saveOrKey(key: string) {
+  try { localStorage.setItem(OR_KEY_STORAGE, key); } catch {}
+  try { sessionStorage.setItem(OR_KEY_STORAGE, key); } catch {}
+  try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
+}
+
+function clearOrKey() {
+  try { localStorage.removeItem(OR_KEY_STORAGE); } catch {}
+  try { sessionStorage.removeItem(OR_KEY_STORAGE); } catch {}
+  try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
+}
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+type AiCallResult = { text: string | null; source: string; attempts: number };
+
+async function requestOpenRouter(prompt: string): Promise<{ text: string | null; attempts: number }> {
+  const key = getStoredOrKey();
+  if (!key) return { text: null, attempts: 0 };
+  let attempts = 0;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    attempts += 1;
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'z-ai/glm-5.3:free',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 240,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        const content = json?.choices?.[0]?.message?.content;
+        if (typeof content === 'string' && content.trim()) {
+          return { text: content.trim(), attempts };
+        }
+      }
+      if (res.status === 429 || res.status >= 500) {
+        await sleepMs(attempt === 0 ? 1200 : 2600);
+        continue;
+      }
+      return { text: null, attempts };
+    } catch {
+      await sleepMs(attempt === 0 ? 1200 : 2600);
+    }
+  }
+  return { text: null, attempts };
+}
+
+async function requestPollinations(prompt: string): Promise<{ text: string | null; attempts: number }> {
+  let attempts = 0;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    attempts += 1;
+    try {
+      const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
+      const res = await fetch(url);
+      const raw = (await res.text()).trim();
+      const blocked = res.status === 402 || res.status === 429 || res.status === 403 || res.status === 404 || raw.includes('Free limit reached');
+      if (!blocked && res.ok && raw && !raw.startsWith('<')) {
+        return { text: raw, attempts };
+      }
+      if (attempt < 2) {
+        await sleepMs(blocked ? 46000 : (attempt === 0 ? 1200 : 2600));
+      }
+    } catch {
+      if (attempt < 2) await sleepMs(attempt === 0 ? 1200 : 2600);
+    }
+  }
+  return { text: null, attempts };
+}
+
+async function requestAiText(prompt: string): Promise<AiCallResult> {
+  let totalAttempts = 0;
+  if (getStoredOrKey()) {
+    const or = await requestOpenRouter(prompt);
+    totalAttempts += or.attempts;
+    if (or.text) return { text: or.text, source: 'openrouter', attempts: totalAttempts };
+  }
+  const poll = await requestPollinations(prompt);
+  totalAttempts += poll.attempts;
+  if (poll.text) return { text: poll.text, source: 'pollinations', attempts: totalAttempts };
+  return { text: null, source: 'error', attempts: totalAttempts };
+}
+
+function parseAiIntent(raw: string): { intent: 'command' | 'chat' | null; reply: string } {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try {
+      const obj = JSON.parse(raw.slice(start, end + 1));
+      const intent = obj?.intent === 'command' ? 'command' : obj?.intent === 'chat' ? 'chat' : null;
+      const reply = typeof obj?.reply === 'string' ? obj.reply.trim() : '';
+      if (intent) return { intent, reply };
+    } catch {
+      // fall through to tolerant parse
+    }
+  }
+  const m = raw.match(/"?intent"?\s*:\s*"?(command|chat)\b/i);
+  if (m) return { intent: m[1].toLowerCase() as 'command' | 'chat', reply: '' };
+  return { intent: null, reply: '' };
+}
+
+async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'command' | 'chat'; reply: string; source: string; attempts: number; weather?: string }> {
   const lower = text.toLowerCase();
-  const isWeather = /天氣|weather/i.test(text);
   let weatherData = '';
-  if (isWeather) {
+  if (/天氣|weather/i.test(text)) {
     const city = /台中|taichung/.test(lower) ? 'Taichung' : /高雄|kaohsiung/.test(lower) ? 'Kaohsiung' : 'Taipei';
     try {
       const wr = await fetch(`https://wttr.in/${city}?format=j1`, { headers: { Accept: 'application/json' } });
       const wj = await wr.json().catch(() => null);
       const cc = wj?.current_condition?.[0];
       if (wr.ok && cc) {
-        weatherData = `城市 ${city}：${cc.temp_C}°C（體感 ${cc.FeelsLikeC}°C）、濕度 ${cc.humidity}%、${cc.weatherDesc?.[0]?.value || ''}`;
+        weatherData = `${city} ${cc.temp_C}C ${cc.weatherDesc?.[0]?.value || ''} humidity ${cc.humidity}%`;
       }
     } catch {
       // ignore weather fetch failure
     }
   }
-  const prompt = `${lang === 'zh' ? '你是酷酷窩的小精靈，請用繁體中文親切簡短回覆（最多 2 句）。' : 'You are Kukuwow helper; reply briefly in English (max 2 sentences).'}${weatherData ? `\n即時天氣資料（來源 wttr.in，${new Date().toISOString()}）：${weatherData}。請依此回答，不要編造。` : '\n'}\n使用者：${text}`;
-
-  try {
-    const key = sessionStorage.getItem('kw_stage1_or_key_v1');
-    if (key) {
-      try {
-        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'z-ai/glm-5.3:free', messages: [{ role: 'user', content: prompt }], max_tokens: 160 }),
-        });
-        if (res.ok) {
-          const json = await res.json().catch(() => null);
-          const content = json?.choices?.[0]?.message?.content;
-          if (typeof content === 'string' && content.trim()) {
-            return { text: content.trim(), source: 'openrouter', weather: weatherData || undefined };
-          }
-        }
-      } catch {
-        // fall through to demo AI
-      }
-    }
-  } catch {
-    // fall through to demo AI
+  const instruction = lang === 'zh'
+    ? '你是意圖分類器與酷酷窩小精靈。判斷輸入是「指令」(要助手執行/建立任務/提醒/安排/預約/下載/整理等)或「聊天」(問答/閒聊/諮詢)。只輸出JSON，不要其他文字，格式：{"intent":"command"或"chat","reply":"chat時用繁體中文最多2句親切回覆；command時空字串"}'
+    : 'You classify intent and act as Kukuwow helper. Decide if the input is a command (asks assistant to perform/create/remind/schedule/download/organize a task) or chat (question/small talk). Output JSON only: {"intent":"command" or "chat","reply":"for chat reply in English max 2 sentences; for command empty string"}';
+  const prompt = `${instruction}${weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : ''}\nUser input: ${text}`;
+  const ai = await requestAiText(prompt);
+  if (!ai.text) {
+    return {
+      kind: 'chat',
+      reply: lang === 'zh'
+        ? 'AI 暫時無法回覆（已自動重試），請稍後再試，或到設定連結 OpenRouter。'
+        : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.',
+      source: 'error',
+      attempts: ai.attempts,
+      weather: weatherData || undefined,
+    };
   }
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const u = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
-      const r = await fetch(u);
-      const t = (await r.text()).trim();
-      const limited = r.status === 402 || r.status === 429 || t.includes('Free limit reached');
-      if (!limited && r.ok && t && !t.startsWith('<')) {
-        return { text: t.slice(0, 500), source: 'pollinations', weather: weatherData || undefined };
-      }
-      if (limited && attempt === 0) {
-        await new Promise((res) => setTimeout(res, 46000));
-      }
-    } catch {
-      // retry/fall through
-    }
+  const parsed = parseAiIntent(ai.text);
+  if (parsed.intent === 'command') {
+    return { kind: 'command', reply: '', source: ai.source, attempts: ai.attempts, weather: weatherData || undefined };
   }
-
-  return {
-    text: lang === 'zh'
-      ? 'AI 暫時無法回覆，請稍後再試，或到設定檢查 OpenRouter 連結。'
-      : 'AI is temporarily unavailable. Please try again later or check your OpenRouter link in Settings.',
-    source: 'error',
-    weather: weatherData || undefined,
-  };
+  const trimmed = ai.text.trim();
+  let reply = parsed.reply;
+  if (parsed.intent === 'chat' && !reply) {
+    reply = trimmed.startsWith('{') ? (lang === 'zh' ? '小精靈暫時沒有回覆，請再試一次。' : 'The helper had no reply. Please try again.') : trimmed;
+  }
+  if (!parsed.intent) reply = trimmed;
+  return { kind: 'chat', reply: reply.slice(0, 600), source: ai.source, attempts: ai.attempts, weather: weatherData || undefined };
 }
 
 function base64url(buf: ArrayBuffer | Uint8Array): string {
@@ -545,6 +630,7 @@ export default function Home() {
   const [narrow, setNarrow] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const oauthHandledRef = useRef(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -594,10 +680,9 @@ export default function Home() {
 
   useEffect(() => {
     const run = async () => {
-      const clearStoredLink = () => {
-        try { sessionStorage.removeItem('kw_stage1_or_key_v1'); } catch {}
-        try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
-      };
+      if (oauthHandledRef.current) return;
+      oauthHandledRef.current = true;
+      const clearStoredLink = () => { clearOrKey(); };
       try {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
@@ -615,9 +700,8 @@ export default function Home() {
             if (res.ok && key) {
               const okKey = await validateOpenRouterKey(key);
               if (okKey) {
-                try { sessionStorage.setItem('kw_stage1_or_key_v1', key); } catch {}
+                saveOrKey(key);
                 setLinked(true);
-                try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
                 try { window.history.replaceState({}, '', window.location.pathname); } catch {}
                 try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
                 const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
@@ -640,18 +724,19 @@ export default function Home() {
         // ignore
       }
       try {
-        const key = sessionStorage.getItem('kw_stage1_or_key_v1');
+        const key = getStoredOrKey();
         if (key) {
           const okKey = await validateOpenRouterKey(key);
           if (okKey) {
+            saveOrKey(key);
             setLinked(true);
           } else {
             setLinked(false);
-            clearStoredLink();
+            clearOrKey();
           }
         } else {
           setLinked(false);
-          try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
+          clearOrKey();
         }
       } catch {
         setLinked(false);
@@ -888,18 +973,16 @@ export default function Home() {
   const sendChat = async () => {
     const text = chatInput.trim();
     if (!text || chatBusy) return;
-    const kind = classifyInput(text);
-    if (kind === 'command') {
-      setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
-      setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: lang === 'zh' ? `已建立任務：「${text}」` : `Task created: "${text}"` }]);
-      setChatInput('');
-      return;
-    }
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setChatInput('');
     setChatBusy(true);
-    const result = await fetchAiReply(text, lang);
-    setMessages((prev) => [...prev, { role: 'assistant', text: result.text }]);
+    const result = await classifyAndReply(text, lang);
+    if (result.kind === 'command') {
+      setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
+      setMessages((prev) => [...prev, { role: 'assistant', text: lang === 'zh' ? `已建立任務：「${text}」` : `Task created: "${text}"` }]);
+    } else {
+      setMessages((prev) => [...prev, { role: 'assistant', text: result.reply }]);
+    }
     setChatBusy(false);
   };
 
@@ -1742,10 +1825,7 @@ export default function Home() {
                   setAiCancelOpen(false);
                   if (linked) {
                     setLinked(false);
-                    try {
-                      sessionStorage.removeItem('kw_stage1_or_key_v1');
-                      localStorage.setItem('kw_stage1_ai_connected_v1', '0');
-                    } catch {}
+                    clearOrKey();
                     setSettingsFeedback(T[lang].feedbackUnlinked);
                   } else {
                     setAiCardOpen(false);

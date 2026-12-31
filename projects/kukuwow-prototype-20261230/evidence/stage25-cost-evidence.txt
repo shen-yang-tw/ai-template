@@ -1,0 +1,10 @@
+=== 第二十五階段花費逐項證據（2026-12-31）===
+監督者（付費，兩位）：
+- 工廠監督者 openrouter/deepseek/deepseek-v4.1-flash：smoke 實測 SMOKE_OK 6*7=42，session ses_d34709c1fffelm5BPe5XaKI0Hy，cost=0.00080544（evidence/stage25-factory-supervisor-smoke.json）
+- 專案監督者 openrouter/deepseek/deepseek-v4.1-flash-1214：smoke 實測 SMOKE_OK 6*7=42，session ses_d346373a0ffeqorJ5S23310C8d，cost=0.000294441（evidence/stage25-project-supervisor-smoke.json）
+- 監督者花費合計=0.001099881（OpenRouter 計價，依 smoke JSON step-finish cost 欄位）
+工人（限三指定免費模型，禁止付費工人）：
+- opencode/iceman-free：UI 實作 session ses_d347003daffeB0WrtLuMhIo8NA，cost=0（evidence/stage25-worker-ui.json）；重試修正 session ses_d3469fd05ffejMPXGCK45B3fJL，cost=0（evidence/stage25-worker-retry.json）；smoke session ses_d347091ccffeKpKhvLef3FERpW，cost=0（evidence/stage25-smoke-opencode_iceman-free.json）
+- openrouter/z-ai/glm-5.3:free：smoke SMOKE_OK 6*7=42，session ses_d347079faffeU9CVTL7j2ApKRr，cost=0（evidence/stage25-smoke-openrouter_z-ai_glm-5.3_free.json）
+- opencode/hy4-flash-free：smoke 遭遇 429 FreeUsageLimitError，retryAfterMs=4210000，無花費、未用於本次實作（evidence/stage25-smoke-opencode_hy4-flash-free.json）
+- 無付費工人；未使用名單外模型；未使用 Qwen。工人花費合計=0。
