@@ -1,0 +1,13 @@
+=== 第十七階段背景音樂候選三首（待使用者試聽確認，尚未替換 App 內音樂）===
+條件：免費曲庫、慢速鋼琴、無鼓、療癒、不可合成（實錄/曲庫音檔）。
+1) Meditation Impromptu 01 — Kevin MacLeod（incompetech.com），CC BY 3.0（Wikimedia Commons: File:Meditation Impromptu 01 (ISRC USUAN1100163).mp3）
+   https://commons.wikimedia.org/wiki/File:Meditation_Impromptu_01_(ISRC_USUAN1100163).mp3
+   試聽檔：ui-stage1/public/audition/meditation-impromptu-01.mp3（sha256 見 stage17-music-candidates-sha256.txt）
+2) Meditation Impromptu 02 — Kevin MacLeod，CC BY 3.0（ISRC USUAN1100162）
+   https://commons.wikimedia.org/wiki/File:Meditation_Impromptu_02_(ISRC_USUAN1100162).mp3
+   試聽檔：meditation-impromptu-02.mp3
+3) Meditation Impromptu 03 — Kevin MacLeod，CC BY 3.0（ISRC USUAN1100161）
+   https://commons.wikimedia.org/wiki/File:Meditation_Impromptu_03_(ISRC_USUAN1100161).mp3
+   試聽檔：meditation-impromptu-03.mp3
+說明：三首皆為慢速鋼琴獨奏/抒壓療癒風格、無鼓組、為免費曲庫既有錄音（非程式合成）；CC BY 3.0 需標註作者 Kevin MacLeod / incompetech.com 與授權連結。
+狀態：已完成三首挑選與試聽頁；依使用者指示先停下，等待試聽確認其中一首後才替換 App 的 ui-stage1 背景音樂檔與更新授權證據。

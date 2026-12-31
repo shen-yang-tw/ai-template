@@ -606,10 +606,10 @@ img {
 .chat-reply {
   position: absolute;
   left: 50%;
-  bottom: 160px;
+  bottom: 172px;
   transform: translateX(-50%);
   width: min(720px, calc(100vw - 620px));
-  max-height: min(190px, calc(100vh - 430px));
+  max-height: min(190px, calc(100dvh - 450px));
   overflow-y: auto;
   gap: 8px;
   z-index: 19;
@@ -1606,12 +1606,12 @@ img {
   }
 
   .chat-reply {
-    left: 96px;
+    left: 104px;
     right: 12px;
     width: auto;
     transform: none;
-    bottom: calc(150px + env(safe-area-inset-bottom, 0px));
-    max-height: clamp(90px, calc(100dvh - 560px), 190px);
+    bottom: calc(162px + env(safe-area-inset-bottom, 0px));
+    max-height: clamp(80px, calc(100dvh - 580px), 170px);
     overflow-y: auto;
     gap: 6px;
   }
@@ -1778,12 +1778,12 @@ img {
     font-size: 14px;
   }
   .chat-reply {
-    left: 96px;
+    left: 104px;
     right: 12px;
     width: auto;
     transform: none;
-    bottom: calc(150px + env(safe-area-inset-bottom, 0px));
-    max-height: clamp(90px, calc(100dvh - 560px), 190px);
+    bottom: calc(162px + env(safe-area-inset-bottom, 0px));
+    max-height: clamp(80px, calc(100dvh - 580px), 170px);
     overflow-y: auto;
     gap: 6px;
   }

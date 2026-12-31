@@ -384,6 +384,12 @@ function IconClose() {
   return <span aria-hidden="true">×</span>;
 }
 
+function isTaskIntent(text: string): boolean {
+  const t = text.trim().toLowerCase();
+  if (/^(你好|哈囉|嗨|謝謝|晚安|早安|陪我聊|聊天|hello|hi|thanks|thank you|chat)/.test(t)) return false;
+  return /(幫我|請|提醒|整理|查|找|下載|寫|傳|安排|煮|買|預約|剪|修|搬|記|任務|organize|remind|find|search|write|download|schedule|buy|book|fix)/.test(t);
+}
+
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
@@ -391,7 +397,7 @@ export default function Home() {
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState<(typeof SCENES)[number]>('客廳');
-  const [volume, setVolume] = useState(70);
+  const [volume, setVolume] = useState(40);
   const [notifyOn, setNotifyOn] = useState(true);
   const [allowTools, setAllowTools] = useState(true);
   const [autoRetry, setAutoRetry] = useState(true);
@@ -617,10 +623,12 @@ export default function Home() {
       { role: 'user', text },
       { role: 'assistant', text: `${T[lang].assistantPrefix}${text}` },
     ]);
-    setTasks((prev) => [
-      ...prev,
-      { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' },
-    ]);
+    const shouldTask = isTaskIntent(text);
+    setTasks((prev) => {
+      if (!shouldTask) return prev;
+      if (prev.some((t) => t.title === text)) return prev;
+      return [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }];
+    });
     setChatInput('');
   };
 
@@ -724,7 +732,7 @@ export default function Home() {
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria}>
           <div className="intro-stack">
-            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/elf-head-intro.webp`} alt="小精靈頭部" /></div>
+            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/head-02.png`} alt="小精靈頭部" /></div>
             <div className="intro-card">
               <h2>酷酷窩</h2>
               <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
@@ -762,7 +770,7 @@ export default function Home() {
       </div>
 
       <div className="brand-pill" data-testid="brand-pill">
-        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/elf-head-brand.webp`} alt="小精靈頭像" /></div>
+        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
