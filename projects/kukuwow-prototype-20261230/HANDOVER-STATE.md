@@ -635,3 +635,9 @@
 # 第二十階段（OpenRouter 真截圖非象徵圖、真 OAuth PKCE 授權與 code 交換、取消/解除連結確認）— 總帳更新（2026-12-31）
 - preflight PASS（evidence/stage20-preflight.txt）；工人 opencode/iceman-free 會話 ses_d3551351fffekkvJzg6MQONZmx cost0；三模型 smoke 齊（evidence/stage20-smoke-*.json）；無付費工人；未用 Qwen。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52913181517 success commit 627c767）；本機/公開站稽核 9/9 PASS；真截圖 openrouter-signup-real.png（evidence/stage20-openrouter-screenshot.txt）；OAuth PKCE endpoint https://openrouter.ai/auth 與 exchange https://openrouter.ai/api/v1/auth/keys；取消確認 ai-cancel-confirm；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 1aec45d；備份 /tmp/opencode/backup-stage20/src。獨立評分會話未完成，未編造分數。
+
+---
+
+# 第二十一階段（點背景關場景選單、清除測試訊息 v2 遷移＋清除按鈕）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage21-preflight.txt）；工人 opencode/iceman-free（evidence/stage21-worker-ui.json，cost0）；三模型 smoke 齊；無付費工人；未用 Qwen。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52915510100 success commit 9a0b7a9）；本機/公開站稽核 6/6 PASS；正式站未覆蓋；回滾基準 a0e878b；備份 /tmp/opencode/backup-stage21/src。獨立評分未完成未編造。

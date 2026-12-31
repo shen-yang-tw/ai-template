@@ -274,3 +274,6 @@ stage19-ui-audit 本機/公開站 11/11 PASS：favicon.png/觀看說明、AI Toa
 
 ## 第二十階段測試紀錄（2026-12-31）
 stage20-ui-audit 本機/公開站 9/9 PASS：真實截圖 img 載入+動態脈衝/彈跳授權指示、無象徵圖與假完成按鈕、取消授權確認保留/關閉、OAuth 導向含 callback_url/code_challenge/S256、callback 交換後已連結重載保持且 Toast 不顯示、解除連結先確認並清除 key；typecheck/build exit0。
+
+## 第二十一階段測試紀錄（2026-12-31）
+stage21-ui-audit 本機/公開站 6/6 PASS：舊 v1 測試訊息清除且遷移 v2、點背景關閉場景選單、scene 切換正常、聊天卡片空狀態與清除按鈕、清除後 messages 0/v2=[]；typecheck/build exit0。

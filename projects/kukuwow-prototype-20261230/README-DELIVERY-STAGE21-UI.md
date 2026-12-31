@@ -1,0 +1,5 @@
+# 第二十一階段｜點背景關場景選單、清除測試訊息（公開預覽，不覆蓋正式站）
+- 公開預覽伺服器已開啟（GitHub Pages run 52915510100 success commit 9a0b7a9，HTTP 200；不同路徑不覆蓋正式站 https://shen-yang-tw.github.io/ai-template/ ，不給本機網址）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ 。公開連結知道連結的人都能看，請勿輸入機密個資。
+- 監督者：工廠監督者 DeepSeek V4.1（openrouter/deepseek/deepseek-v4.1-flash）、專案監督者 deepseek-v4.1-flash-1214（openrouter/deepseek/deepseek-v4.1-flash-1214）；不用 Qwen。工人：僅三指定免費模型（opencode/iceman-free 實作，smoke PASS cost0）；無付費工人、無名單外模型。評分：本階段未完成獨立評分會話，未編造分數。
+- 修正：①場景選單開啟時點背景（scene-bg/scene-root 任何非 .scene-tabs-wrap 區域）由 pointerdown 捕獲監聽立即關閉選單，點 scene-tab-* 仍可切換場景並關閉；②測試訊息清除：聊天歷史 key 由 v1 遷移為 `kw_stage1_chat_history_v2`，掛載時移除舊 `kw_stage1_chat_history_v1`（清除舊測試訊息），聊天訊息卡片新增清除按鈕 `chat-clear-btn`（清除 messages 與 localStorage v2），空狀態顯示「還沒有訊息」；刪除資料同步清 v1/v2。
+- 驗證：scripts/stage21-ui-audit.mjs 本機 6/6、公開站 6/6 PASS（含舊測試訊息遷移清除、點背景關閉場景選單、scene 切換仍正常、卡片空狀態與清除按鈕、送出兩句後清除按鈕清空 messages 與 v2=[]）；typecheck/build exit0；正式站未覆蓋；full_factory_gate/run_all_gates 見 evidence/stage21-*；截圖 screenshots/stage21-deploy-chat-before-clear-desktop.png、stage21-deploy-chat-after-clear-desktop.png。
