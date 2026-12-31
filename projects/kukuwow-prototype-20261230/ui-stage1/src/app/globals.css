@@ -602,6 +602,9 @@ img {
   pointer-events: none;
 }
 
+.ai-toast{position:absolute;top:104px;left:220px;right:310px;max-width:420px;margin-inline:auto;min-height:38px;display:flex;align-items:center;justify-content:center;padding:6px 14px;background:rgba(255,250,241,.97);border:1px solid #e8cfa8;border-radius:999px;box-shadow:var(--shadow-soft);color:var(--brown);font-size:14px;font-weight:700;z-index:95;pointer-events:none;text-align:center;}
+@media(max-width:767px){.ai-toast{top:68px;left:12px;right:12px;width:auto;margin-inline:0;font-size:13px;padding:6px 12px;}}
+
 /* Chat reply toast */
 .chat-reply {
   position: absolute;
@@ -609,7 +612,8 @@ img {
   bottom: 172px;
   transform: translateX(-50%);
   width: min(720px, calc(100vw - 620px));
-  max-height: min(190px, calc(100dvh - 450px));
+  height: 180px;
+  max-height: 180px;
   overflow-y: auto;
   gap: 8px;
   z-index: 19;
@@ -1607,11 +1611,12 @@ img {
 
   .chat-reply {
     left: 104px;
-    right: 12px;
+    right: 96px;
     width: auto;
     transform: none;
     bottom: calc(162px + env(safe-area-inset-bottom, 0px));
-    max-height: clamp(80px, calc(100dvh - 580px), 170px);
+    height: 150px;
+    max-height: 150px;
     overflow-y: auto;
     gap: 6px;
   }
@@ -1779,11 +1784,12 @@ img {
   }
   .chat-reply {
     left: 104px;
-    right: 12px;
+    right: 96px;
     width: auto;
     transform: none;
     bottom: calc(162px + env(safe-area-inset-bottom, 0px));
-    max-height: clamp(80px, calc(100dvh - 580px), 170px);
+    height: 150px;
+    max-height: 150px;
     overflow-y: auto;
     gap: 6px;
   }

@@ -417,6 +417,9 @@ export default function Home() {
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
   const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [storeHydrated, setStoreHydrated] = useState(false);
+  const [aiToastMsg, setAiToastMsg] = useState('');
+  const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -432,9 +435,17 @@ export default function Home() {
     }, 3200);
   };
 
+  const showAiToast = () => {
+    const msg = lang === 'zh' ? '尚未串接 AI，請先到設定完成 AI 帳號連結' : 'AI is not connected yet — please link your AI account in Settings first.';
+    setAiToastMsg(msg);
+    if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
+    aiToastTimer.current = setTimeout(() => setAiToastMsg(''), 3200);
+  };
+
   useEffect(() => {
     return () => {
       if (hintTimer.current) clearTimeout(hintTimer.current);
+      if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
     };
   }, []);
 
@@ -446,6 +457,22 @@ export default function Home() {
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('kw_stage1_ai_connected_v1') === '1') setLinked(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kw_stage1_ai_connected_v1', linked ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [linked]);
 
   useEffect(() => {
     try {
@@ -577,6 +604,23 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    try {
+      const rawStore = localStorage.getItem('kw_stage1_store_v1');
+      if (rawStore) {
+        const parsed = JSON.parse(rawStore);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.balance === 'number' && Number.isFinite(parsed.balance)) setBalance(parsed.balance);
+          if (Array.isArray(parsed.purchased) && parsed.purchased.every((x: unknown) => typeof x === 'string')) setPurchased(parsed.purchased);
+        }
+      }
+    } catch {
+      // ignore bad data
+    } finally {
+      setStoreHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem('kw_stage1_chat_history_v1', JSON.stringify(messages));
@@ -593,6 +637,15 @@ export default function Home() {
       // ignore storage errors
     }
   }, [tasks, hydrated]);
+
+  useEffect(() => {
+    if (!storeHydrated) return;
+    try {
+      localStorage.setItem('kw_stage1_store_v1', JSON.stringify({ balance, purchased }));
+    } catch {
+      // ignore storage errors
+    }
+  }, [balance, purchased, storeHydrated]);
 
   useEffect(() => {
     if (!panel) return;
@@ -623,12 +676,6 @@ export default function Home() {
       { role: 'user', text },
       { role: 'assistant', text: `${T[lang].assistantPrefix}${text}` },
     ]);
-    const shouldTask = isTaskIntent(text);
-    setTasks((prev) => {
-      if (!shouldTask) return prev;
-      if (prev.some((t) => t.title === text)) return prev;
-      return [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }];
-    });
     setChatInput('');
   };
 
@@ -664,9 +711,12 @@ export default function Home() {
     if (confirmState.type === 'delete') {
       setMessages([]);
       setTasks([]);
+      setBalance(1280);
+      setPurchased([]);
       try {
         localStorage.setItem('kw_stage1_chat_history_v1', '[]');
         localStorage.setItem('kw_stage1_tasks_v1', '[]');
+        localStorage.setItem('kw_stage1_store_v1', JSON.stringify({ balance: 1280, purchased: [] }));
       } catch {
         // ignore
       }
@@ -684,6 +734,7 @@ export default function Home() {
       case 'account': {
         const next = !linked;
         setLinked(next);
+        if (next) setAiToastMsg('');
         setSettingsFeedback(next ? T[lang].feedbackLinked : T[lang].feedbackUnlinked);
         break;
       }
@@ -727,7 +778,7 @@ export default function Home() {
 
   return (
     <main className="scene-root" data-music={soundOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
-      <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/relaxing-calm-loop.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
+      <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria}>
@@ -754,6 +805,10 @@ export default function Home() {
         <div className="hint-bar" data-testid="hint-bar" role="status" aria-live="polite">
           {hint}
         </div>
+      )}
+
+      {aiToastMsg && (
+        <div className="ai-toast" data-testid="ai-toast" role="status" aria-live="polite">{aiToastMsg}</div>
       )}
 
       <div className="sprite-wrap">
@@ -958,6 +1013,8 @@ export default function Home() {
           aria-label={t.saySomething}
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
+          onFocus={() => { if (!linked) showAiToast(); }}
+          onClick={() => { if (!linked) showAiToast(); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -1090,7 +1147,7 @@ export default function Home() {
                       <p className="setting-label">{t.settingAccountLabel}</p>
                       <p className="setting-desc">{t.settingAccountDesc}</p>
                     </div>
-                    <div className="setting-link">{linked ? t.settingAccountLinked : t.settingAccountUnlinked}</div>
+                    <div className="setting-link" data-testid="ai-connected">{linked ? (lang === 'zh' ? '已連結 ›' : 'Linked ›') : (lang === 'zh' ? '未連結 ›' : 'Not linked ›')}</div>
                   </div>
 
                   <div

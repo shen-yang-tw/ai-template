@@ -1,0 +1,4 @@
+=== 第十八階段背景音樂授權（使用者選編號02）===
+Meditation Impromptu 02 — Kevin MacLeod (incompetech.com)，CC BY 3.0，Wikimedia Commons File:Meditation Impromptu 02 (ISRC USUAN1100162).mp3
+授權連結 https://creativecommons.org/licenses/by/3.0/ ；來源 https://commons.wikimedia.org/wiki/File:Meditation_Impromptu_02_(ISRC_USUAN1100162).mp3
+檔：ui-stage1/public/assets/audio/meditation-impromptu-02.mp3（由 audition 候選2複製，非合成，慢速鋼琴無鼓療癒）

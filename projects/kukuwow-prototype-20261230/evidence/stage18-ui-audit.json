@@ -1,0 +1,163 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T04:04:29.021Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "assets_head_music_hashes",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "desktop_intro_head02_center_left_exact",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/elves/head-02.png\",\"loaded\":true,\"diff\":0,\"exact\":true,\"align\":\"left\",\"noReplay\":true}"
+    },
+    {
+      "name": "desktop_brand_head01_no_frame_52",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/elves/head-01.png\",\"loaded\":true,\"w\":52,\"h\":52,\"radius\":\"0px\",\"bw\":0,\"bg\":\"rgba(0, 0, 0, 0)\"}"
+    },
+    {
+      "name": "desktop_music_new_track_loaded_vol40",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/audio/meditation-impromptu-02.mp3\",\"dbg\":{\"soundOn\":true,\"musicOn\":true,\"userMuted\":false,\"paused\":false,\"currentTime\":0.395004,\"duration\":249.103673,\"readyState\":4,\"volume\":0.4,\"running\":true},\"duration\":249.103673,\"ready\":4,\"music\":\"on\"}"
+    },
+    {
+      "name": "desktop_ai_toast_on_chat_click_unlinked",
+      "ok": true,
+      "detail": "{\"text\":\"尚未串接 AI，請先到設定完成 AI 帳號連結\",\"visible\":true,\"overlaps\":{\"task\":false,\"shelf\":false,\"chat\":false,\"scene\":false}}"
+    },
+    {
+      "name": "desktop_ai_link_persists_testid",
+      "ok": true,
+      "detail": "{\"conn0\":\"未連結 ›\",\"conn1\":{\"txt\":\"已連結 ›\",\"stored\":\"1\"}}"
+    },
+    {
+      "name": "desktop_ai_toast_absent_when_linked",
+      "ok": true,
+      "detail": "no toast"
+    },
+    {
+      "name": "desktop_music_new_track_plays_vol40",
+      "ok": true,
+      "detail": "{\"src\":\"/assets/audio/meditation-impromptu-02.mp3\",\"t1\":5.609287,\"t2\":6.013024,\"v\":0.4}"
+    },
+    {
+      "name": "desktop_ai_linked_persists_after_reload_no_toast",
+      "ok": true,
+      "detail": "{\"toast\":false,\"linked\":\"1\"}"
+    },
+    {
+      "name": "desktop_purchase_persists_reload",
+      "ok": true,
+      "detail": "{\"b1\":{\"bal\":\"1,100\",\"stored\":\"{\\\"balance\\\":1100,\\\"purchased\\\":[\\\"南瓜抱枕\\\"]}\"},\"b2\":{\"bal\":\"1,100\",\"btn\":\"已購買\",\"disabled\":true}}"
+    },
+    {
+      "name": "desktop_delete_resets_purchase",
+      "ok": true,
+      "detail": "{\"bal\":\"1,280\",\"btn\":\"購買\"}"
+    },
+    {
+      "name": "desktop_chat_never_creates_tasks",
+      "ok": true,
+      "detail": "{\"badge0\":\"0\",\"chatState\":{\"badge\":\"0\",\"items\":0}}"
+    },
+    {
+      "name": "desktop_task_panel_empty_after_chat",
+      "ok": true,
+      "detail": "今日任務 把想做的事交給我，我會幫你整理 × 還沒有任務，說一句話交給我"
+    },
+    {
+      "name": "desktop_1msg_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":180,\"cssH\":\"180px\",\"maxH\":\"180px\",\"overflow\":\"auto\",\"sh\":395,\"ch\":180,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "desktop_8msgs_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":180,\"cssH\":\"180px\",\"maxH\":\"180px\",\"overflow\":\"auto\",\"sh\":1414,\"ch\":180,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "desktop_messages_scroll_8",
+      "ok": true,
+      "detail": "{\"sh\":1414,\"ch\":180}"
+    },
+    {
+      "name": "mobile_ai_toast_unlinked",
+      "ok": true,
+      "detail": "{\"vis\":true,\"text\":\"尚未串接 AI，請先到設定完成 AI 帳號連結\"}"
+    },
+    {
+      "name": "mobile_390x844_1msg_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":150,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_390x844_8msgs_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":1822,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_390x844_messages_scroll",
+      "ok": true,
+      "detail": "{\"sh\":1822,\"ch\":150}"
+    },
+    {
+      "name": "mobile_390x844_layout_head_chat",
+      "ok": true,
+      "detail": "{\"brandRight\":81.515625,\"first\":92,\"src\":\"/assets/elves/head-01.png\",\"iw\":26,\"chat\":{\"x\":12,\"y\":766,\"right\":378,\"bottom\":828,\"w\":366,\"h\":62},\"scene\":{\"x\":88.484375,\"y\":695,\"right\":301.5,\"bottom\":740,\"w\":213.015625,\"h\":45},\"overflow\":true}"
+    },
+    {
+      "name": "mobile_360x640_1msg_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":150,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_360x640_8msgs_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":2085,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_360x640_messages_scroll",
+      "ok": true,
+      "detail": "{\"sh\":2085,\"ch\":150}"
+    },
+    {
+      "name": "mobile_360x640_layout_head_chat",
+      "ok": true,
+      "detail": "{\"brandRight\":42,\"first\":63,\"src\":\"/assets/elves/head-01.png\",\"iw\":30,\"chat\":{\"x\":12,\"y\":562,\"right\":348,\"bottom\":624,\"w\":336,\"h\":62},\"scene\":{\"x\":73.484375,\"y\":491,\"right\":286.5,\"bottom\":536,\"w\":213.015625,\"h\":45},\"overflow\":true}"
+    },
+    {
+      "name": "mobile_320x568_1msg_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":150,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_320x568_8msgs_fixed_height_scroll_no_overlap",
+      "ok": true,
+      "detail": "{\"h\":150,\"cssH\":\"150px\",\"maxH\":\"150px\",\"overflow\":\"auto\",\"sh\":2500,\"ch\":150,\"inView\":true,\"o\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_320x568_messages_scroll",
+      "ok": true,
+      "detail": "{\"sh\":2500,\"ch\":150}"
+    },
+    {
+      "name": "mobile_320x568_layout_head_chat",
+      "ok": true,
+      "detail": "{\"brandRight\":32,\"first\":38,\"src\":\"/assets/elves/head-01.png\",\"iw\":24,\"chat\":{\"x\":12,\"y\":490,\"right\":308,\"bottom\":552,\"w\":296,\"h\":62},\"scene\":{\"x\":53.484375,\"y\":419,\"right\":266.5,\"bottom\":464,\"w\":213.015625,\"h\":45},\"overflow\":true}"
+    },
+    {
+      "name": "desktop_settings_volume40",
+      "ok": true,
+      "detail": "{\"txt\":true,\"val\":\"40\"}"
+    },
+    {
+      "name": "audition_three_candidates_still",
+      "ok": true,
+      "detail": "{\"n\":3}"
+    }
+  ],
+  "failed": []
+}
