@@ -2087,3 +2087,6 @@ img {
 @media (max-width: 767px) {
   .scene-tabs-wrap { left: 12px !important; right: 12px !important; transform: none !important; width: auto !important; }
 }
+
+.chat-busy{font-size:12px;color:#8a6a52;text-align:center;padding:4px;}
+.send-btn:disabled{opacity:.6;cursor:wait;}

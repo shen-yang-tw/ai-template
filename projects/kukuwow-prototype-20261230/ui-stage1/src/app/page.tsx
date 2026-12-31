@@ -401,10 +401,80 @@ function IconClose() {
   return <span aria-hidden="true">×</span>;
 }
 
-function isTaskIntent(text: string): boolean {
-  const t = text.trim().toLowerCase();
-  if (/^(你好|哈囉|嗨|謝謝|晚安|早安|陪我聊|聊天|hello|hi|thanks|thank you|chat)/.test(t)) return false;
-  return /(幫我|請|提醒|整理|查|找|下載|寫|傳|安排|煮|買|預約|剪|修|搬|記|任務|organize|remind|find|search|write|download|schedule|buy|book|fix)/.test(t);
+function classifyInput(text: string): 'command' | 'chat' {
+  const lower = text.trim().toLowerCase();
+  if (/^(幫我|請|提醒|整理|下載|安排|預約|建立|新增|記住|處理|寫|傳|買|煮|規劃|任務|todo)/i.test(lower)) return 'command';
+  if (/(幫我|請幫|提醒我|建立任務|新增任務|待辦|todo|organize|remind|download|schedule|buy|book|create task)/i.test(text)) return 'command';
+  return 'chat';
+}
+
+async function fetchAiReply(text: string, lang: Lang): Promise<{ text: string; source: string; weather?: string }> {
+  const lower = text.toLowerCase();
+  const isWeather = /天氣|weather/i.test(text);
+  let weatherData = '';
+  if (isWeather) {
+    const city = /台中|taichung/.test(lower) ? 'Taichung' : /高雄|kaohsiung/.test(lower) ? 'Kaohsiung' : 'Taipei';
+    try {
+      const wr = await fetch(`https://wttr.in/${city}?format=j1`, { headers: { Accept: 'application/json' } });
+      const wj = await wr.json().catch(() => null);
+      const cc = wj?.current_condition?.[0];
+      if (wr.ok && cc) {
+        weatherData = `城市 ${city}：${cc.temp_C}°C（體感 ${cc.FeelsLikeC}°C）、濕度 ${cc.humidity}%、${cc.weatherDesc?.[0]?.value || ''}`;
+      }
+    } catch {
+      // ignore weather fetch failure
+    }
+  }
+  const prompt = `${lang === 'zh' ? '你是酷酷窩的小精靈，請用繁體中文親切簡短回覆（最多 2 句）。' : 'You are Kukuwow helper; reply briefly in English (max 2 sentences).'}${weatherData ? `\n即時天氣資料（來源 wttr.in，${new Date().toISOString()}）：${weatherData}。請依此回答，不要編造。` : '\n'}\n使用者：${text}`;
+
+  try {
+    const key = sessionStorage.getItem('kw_stage1_or_key_v1');
+    if (key) {
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'z-ai/glm-5.3:free', messages: [{ role: 'user', content: prompt }], max_tokens: 160 }),
+        });
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          const content = json?.choices?.[0]?.message?.content;
+          if (typeof content === 'string' && content.trim()) {
+            return { text: content.trim(), source: 'openrouter', weather: weatherData || undefined };
+          }
+        }
+      } catch {
+        // fall through to demo AI
+      }
+    }
+  } catch {
+    // fall through to demo AI
+  }
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const u = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
+      const r = await fetch(u);
+      const t = (await r.text()).trim();
+      const limited = r.status === 402 || r.status === 429 || t.includes('Free limit reached');
+      if (!limited && r.ok && t && !t.startsWith('<')) {
+        return { text: t.slice(0, 500), source: 'pollinations', weather: weatherData || undefined };
+      }
+      if (limited && attempt === 0) {
+        await new Promise((res) => setTimeout(res, 46000));
+      }
+    } catch {
+      // retry/fall through
+    }
+  }
+
+  return {
+    text: lang === 'zh'
+      ? 'AI 暫時無法回覆，請稍後再試，或到設定檢查 OpenRouter 連結。'
+      : 'AI is temporarily unavailable. Please try again later or check your OpenRouter link in Settings.',
+    source: 'error',
+    weather: weatherData || undefined,
+  };
 }
 
 function base64url(buf: ArrayBuffer | Uint8Array): string {
@@ -473,6 +543,7 @@ export default function Home() {
   const [aiCardOpen, setAiCardOpen] = useState(false);
   const [aiCancelOpen, setAiCancelOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
@@ -490,7 +561,9 @@ export default function Home() {
   };
 
   const showAiToast = () => {
-    const msg = lang === 'zh' ? '尚未串接 AI，請先到設定完成 AI 帳號連結' : 'AI is not connected yet — please link your AI account in Settings first.';
+    const msg = lang === 'zh'
+      ? '尚未串接 OpenRouter：目前使用免費示範 AI 回覆；連結 OpenRouter 後可使用你的 AI 額度與對話功能'
+      : 'OpenRouter is not linked yet: using the free demo AI; link OpenRouter to use your own AI quota and chat.';
     setAiToastMsg(msg);
     if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
     aiToastTimer.current = setTimeout(() => setAiToastMsg(''), 3200);
@@ -812,26 +885,22 @@ export default function Home() {
   };
   const closePanel = () => setPanel(null);
 
-  const sendChat = () => {
+  const sendChat = async () => {
     const text = chatInput.trim();
-    if (!text) return;
-    const lower = text.trim().toLowerCase();
-    const isCasual = /^(你好|哈囉|嗨|謝謝|晚安|早安|陪我聊|聊天|hello|hi|thanks|thank you|chat)/.test(lower);
-    const isTask = /(幫我|請|提醒|整理|查|找|下載|寫|傳|安排|煮|買|預約|剪|修|搬|記|任務|organize|remind|find|search|write|download|schedule|buy|book|fix)/.test(lower);
-    let replyZh: string;
-    let replyEn: string;
-    if (isCasual) {
-      replyZh = '嗨！我在這裡陪你聊天，想聊什麼都可以。';
-      replyEn = "Hi! I'm here to chat — what's on your mind?";
-    } else if (isTask) {
-      replyZh = `收到你的需求：「${text}」。目前聊天是本地示範，不會自動建立任務；需要時可再告訴我怎麼安排。`;
-      replyEn = `Got your request: "${text}". This chat demo does not create tasks automatically; tell me how you would like to arrange it.`;
-    } else {
-      replyZh = '我在聽，你可以慢慢說；想聊天或說需求都可以。';
-      replyEn = 'I am listening — take your time. We can chat or talk about what you need.';
+    if (!text || chatBusy) return;
+    const kind = classifyInput(text);
+    if (kind === 'command') {
+      setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
+      setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: lang === 'zh' ? `已建立任務：「${text}」` : `Task created: "${text}"` }]);
+      setChatInput('');
+      return;
     }
-    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: lang === 'zh' ? replyZh : replyEn }]);
+    setMessages((prev) => [...prev, { role: 'user', text }]);
     setChatInput('');
+    setChatBusy(true);
+    const result = await fetchAiReply(text, lang);
+    setMessages((prev) => [...prev, { role: 'assistant', text: result.text }]);
+    setChatBusy(false);
   };
 
   const sendEngineer = () => {
@@ -1194,6 +1263,7 @@ export default function Home() {
               </div>
             ))
           )}
+          <div className="chat-busy" data-testid="chat-busy" hidden={!chatBusy}>{lang === 'zh' ? '小精靈思考中…' : 'Thinking…'}</div>
         </div>
       )}
 
@@ -1233,6 +1303,7 @@ export default function Home() {
           className="send-btn"
           data-testid="send-btn"
           aria-label={t.send}
+          disabled={chatBusy}
           onClick={sendChat}
         >
           <IconSend />
@@ -1623,7 +1694,7 @@ export default function Home() {
         >
           <div className="ai-card">
             <h3>{lang === 'zh' ? '連結 OpenRouter AI 帳號' : 'Link OpenRouter AI Account'}</h3>
-            <p className="ai-warning">{lang === 'zh' ? '未連結 AI 帳號時，無法使用 AI 即時對話功能。' : 'AI real-time chat is unavailable until you link an AI account.'}</p>
+            <p className="ai-warning">{lang === 'zh' ? '未連結 OpenRouter 時使用免費示範 AI；連結 OpenRouter 後即可使用你的 AI 即時對話與額度。' : 'When OpenRouter is not linked, a free demo AI is used; link OpenRouter to use your own AI real-time chat and quota.'}</p>
             <p className="ai-privacy">{lang === 'zh' ? 'OpenRouter 註冊不涉及任何個人隱私的資安問題，請您安心註冊。' : 'OpenRouter signup does not involve any personal privacy or security issue — you can register with confidence.'}</p>
             <div className="or-shot">
               <img data-testid="openrouter-signup-shot" className="or-real-shot" src={`${BASE}/assets/openrouter-signup-real.png`} alt="OpenRouter 註冊頁面真實截圖" />
