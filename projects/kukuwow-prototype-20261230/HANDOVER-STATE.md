@@ -606,3 +606,12 @@
 - 閘門：`full_factory_gate.py` PASS、入口總閘門 11/11 PASS、手機通知已送 id=oPgjjBuud1Sh、完成旗標 `evidence/stage16-ui-preview.flag`、免費先用完再付費 PASS。
 - 評分：規格 97 PASS；驗收 **96 PASS**（`ses_d370677bfffecYV2y5fVcMjlaG`，US$0.027259336）、交付 **95 PASS**（`ses_d37052694ffe6bpTyUmZTFpuEO`，US$0.014611506）；未使用 Qwen。
 - 回滾：開工前備份 `/tmp/opencode/backup-stage16/src`；基準 commit `cb558d8`。
+
+---
+
+# 第十七階段（head-01/02.png、購買不保存、聊天不亂生任務、訊息不遮擋、預設音量40；音樂三首候選試聽暫停等確認）— 總帳更新（2026-12-31）
+- preflight 四項 PASS（evidence/stage17-preflight.txt）；規格 96 PASS（工廠監督者 DeepSeek V4.1 ses_d35e95344ffewVBaj0xfzzy6T4, US$0.009797892）；可派工。
+- 工人 opencode/iceman-free（ses_d35e9092dffe9gr0EWuIO3uNsY, cost0）完成 page.tsx/globals.css；三模型 smoke PASS cost0；無付費工人；未用 Qwen。
+- 執行結果：本機 24/24、公開站 24/24 PASS（evidence/stage17-ui-audit.json、stage17-deploy-audit.json）；run 52892882789 success commit 9f7b6e7；公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ ；試聽頁 /ui-stage1/audition/ ；正式站未覆蓋（stage17-official-unchanged.txt）。
+- 音樂替換暫停點：三首候選 Meditation Impromptu 01/02/03（Kevin MacLeod, CC BY 3.0）已列 evidence/stage17-music-candidates.txt；App 音樂尚未替換，等使用者回覆選 1/2/3。旗標 evidence/stage17-preview-pending-audition.flag。
+- 評分：規格 96 PASS；驗收 93 PASS（ses_d35de6068ffeo2jiosUVkDJIOR，US$0.0131602912）；交付 95 PASS（ses_d35dd7830ffegZkAwThHezAhkl，US$0.0092411664）。手機通知 id=tQi8C5PMOV9F。

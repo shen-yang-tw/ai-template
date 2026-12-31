@@ -260,3 +260,8 @@
 - 音樂實測：`evidence/stage16-bgm-runtime.txt`（paused=false、currentTime 0.44→0.89、duration 19.31、readyState 4、volume 0.7）。
 - 部署：run `52848055063` success、commit `d4b1022`、HTTP 200；正式站未覆蓋（`evidence/stage16-official-unchanged.txt`）。
 - 評分：規格 97 PASS；驗收 96 PASS、交付 95 PASS（`evidence/stage16-acceptance-score-deepseek.json`、`stage16-delivery-score-deepseek.json`）；閘門 PASS（`stage16-run-all-gates.txt`）。
+
+---
+
+## 第十七階段（head-01/02.png、購買不保存、聊天任務意圖、訊息不遮擋、預設音量40；音樂候選三首待試聽）測試紀錄（2026-12-31）
+- scripts/stage17-ui-audit.mjs 本機 24/24 PASS、公開站 24/24 PASS；typecheck/build exit0；音樂 still relaxing-calm-loop.mp3 volume 0.4 currentTime 遞增（evidence/stage17-bgm-runtime.txt）；audition 頁 3 首 CC BY 3.0 候選可播；App 音樂替換暫停等使用者試聽。

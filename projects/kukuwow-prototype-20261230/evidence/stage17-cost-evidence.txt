@@ -1,0 +1,3 @@
+=== 第十七階段花費證據 ===
+工廠監督者 DeepSeek V4.1: smoke 0.000925096 USD (ses_d35e9de99fferrarrpUWy2ZLuv)；規格 0.009797892 USD (ses_d35e95344ffewVBaj0xfzzy6T4)；驗收 93 PASS 0.0131602912 USD (ses_d35de6068ffeo2jiosUVkDJIOR)；交付 95 PASS 0.0092411664 USD (ses_d35dd7830ffegZkAwThHezAhkl)。
+工人全部 cost0；專案監督者第十七階段段 0.077000208 USD；未使用 Qwen；無付費工人、無名單外模型。

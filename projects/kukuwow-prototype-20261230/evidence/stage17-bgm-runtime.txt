@@ -1,5 +1,5 @@
 === 第十七階段背景音樂執行期實測 evidence/stage17-bgm-runtime.txt ===
-time=2026-12-31T03:18:24.223Z
-#1 {"phase":"desktop_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.466456,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}
-#2 {"phase":"desktop_advance","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.869665,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}
-#3 {"phase":"mobile_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.389752,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}
+time=2026-12-31T03:22:00.926Z
+#1 {"phase":"desktop_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.428514,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}
+#2 {"phase":"desktop_advance","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.830981,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}
+#3 {"phase":"mobile_after_gesture","soundOn":true,"musicOn":true,"userMuted":false,"paused":false,"currentTime":0.39522,"duration":19.313469,"readyState":4,"volume":0.4,"running":true}

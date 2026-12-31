@@ -1,0 +1,128 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T03:21:24.088Z",
+  "results": [
+    {
+      "name": "assets_head_01_02_hashes_match_copies",
+      "ok": true,
+      "detail": "fdba97c133/a0bc44afc8"
+    },
+    {
+      "name": "static_helpers_audition_candidates",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "desktop_intro_head02_center_left_exact_no_replay",
+      "ok": true,
+      "detail": "{\"ok\":true,\"src\":\"/ai-template/ui-stage1/assets/elves/head-02.png\",\"loaded\":true,\"noFrame\":true,\"diff\":0,\"headAbove\":true,\"overlap\":false,\"exact\":true,\"align\":\"left\",\"noReplay\":true}"
+    },
+    {
+      "name": "desktop_intro_waits_3500",
+      "ok": true,
+      "detail": "wait"
+    },
+    {
+      "name": "desktop_brand_head01_no_frame_52",
+      "ok": true,
+      "detail": "{\"src\":\"/ai-template/ui-stage1/assets/elves/head-01.png\",\"loaded\":true,\"w\":52,\"h\":52,\"radius\":\"0px\",\"bw\":0,\"bg\":\"rgba(0, 0, 0, 0)\",\"text\":\"酷酷窩 動畫小樣原型\"}"
+    },
+    {
+      "name": "desktop_default_volume_40_and_audio_paused",
+      "ok": true,
+      "detail": "{\"label\":\"關閉聲音\",\"pressed\":\"true\",\"music\":\"on\",\"status\":\"背景音樂已開啟（等待首次互動）\",\"src\":\"/ai-template/ui-stage1/assets/audio/relaxing-calm-loop.mp3\",\"duration\":19.313469,\"readyState\":4,\"dbg\":{\"soundOn\":true,\"musicOn\":false,\"userMuted\":false,\"paused\":true,\"currentTime\":0,\"duration\":19.313469,\"readyState\":4,\"volume\":0.4,\"running\":false}}"
+    },
+    {
+      "name": "desktop_audio_plays_current_track_volume40",
+      "ok": true,
+      "detail": "{\"t1\":0.428514,\"t2\":0.830981,\"v\":0.4}"
+    },
+    {
+      "name": "desktop_settings_volume_shows_40",
+      "ok": true,
+      "detail": "{\"val\":\"40\"}"
+    },
+    {
+      "name": "desktop_casual_chat_no_task",
+      "ok": true,
+      "detail": "0/0"
+    },
+    {
+      "name": "desktop_actionable_chat_creates_tasks_no_dupes",
+      "ok": true,
+      "detail": "1/2"
+    },
+    {
+      "name": "desktop_task_panel_only_actionable",
+      "ok": true,
+      "detail": "{\"text\":\"今日任務 把想做的事交給我，我會幫你整理 × 幫我整理昨天的檔案 待處理 提醒我明天看書 待處理\",\"count\":2}"
+    },
+    {
+      "name": "desktop_buy_confirm_charges_no_purchase_storage",
+      "ok": true,
+      "detail": "{\"balance\":\"1,100\",\"btn\":\"已購買\",\"disabled\":true,\"keys\":[\"kw_stage1_tasks_v1\",\"kw_stage1_lang_v1\",\"kw_stage1_intro_seen_v1\",\"kw_stage1_chat_history_v1\"]}"
+    },
+    {
+      "name": "desktop_buy_not_saved_after_reload_tasks_persist",
+      "ok": true,
+      "detail": "{\"balance\":\"1,280\",\"btn\":\"購買\",\"badge\":\"2\",\"keys\":[\"kw_stage1_tasks_v1\",\"kw_stage1_lang_v1\",\"kw_stage1_intro_seen_v1\",\"kw_stage1_chat_history_v1\"]}"
+    },
+    {
+      "name": "desktop_delete_confirm_clears_tasks_history",
+      "ok": true,
+      "detail": "{\"badge\":\"0\",\"msgs\":0,\"fb\":\"已清除所有紀錄，無法復原\"}"
+    },
+    {
+      "name": "desktop_8msgs_messages_no_overlap",
+      "ok": true,
+      "detail": "{\"count\":16,\"inView\":true,\"overflowY\":\"auto\",\"gap\":\"8px\",\"overlaps\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false,\"sprite\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_audio_plays_volume40",
+      "ok": true,
+      "detail": "{\"soundOn\":true,\"musicOn\":true,\"userMuted\":false,\"paused\":false,\"currentTime\":0.39522,\"duration\":19.313469,\"readyState\":4,\"volume\":0.4,\"running\":true}"
+    },
+    {
+      "name": "mobile_brand_head01_layout",
+      "ok": true,
+      "detail": "{\"src\":\"/ai-template/ui-stage1/assets/elves/head-01.png\",\"w\":26,\"brandRight\":81.515625,\"first\":92}"
+    },
+    {
+      "name": "mobile_chat_task_rule",
+      "ok": true,
+      "detail": "badge=1"
+    },
+    {
+      "name": "mobile_390_8msgs_messages_no_overlap",
+      "ok": true,
+      "detail": "{\"count\":20,\"inView\":true,\"overflowY\":\"auto\",\"gap\":\"6px\",\"overlaps\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false,\"sprite\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_320x568_8msgs_messages_no_overlap",
+      "ok": true,
+      "detail": "{\"count\":16,\"inView\":true,\"overflowY\":\"auto\",\"gap\":\"6px\",\"overlaps\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false,\"sprite\":false},\"any\":false}"
+    },
+    {
+      "name": "mobile_360x640_8msgs_messages_no_overlap",
+      "ok": true,
+      "detail": "{\"count\":16,\"inView\":true,\"overflowY\":\"auto\",\"gap\":\"6px\",\"overlaps\":{\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"brand\":false,\"top\":false,\"sprite\":false},\"any\":false}"
+    },
+    {
+      "name": "desktop_layout_regression",
+      "ok": true,
+      "detail": "{\"brandRight\":183.5,\"first\":958,\"badge\":\"0\",\"chat\":{\"x\":360,\"y\":812,\"right\":1080,\"bottom\":876,\"w\":720,\"h\":64},\"scene\":{\"x\":548.8203125,\"y\":743,\"right\":891.1796875,\"bottom\":792,\"w\":342.359375,\"h\":49},\"overflow\":true}"
+    },
+    {
+      "name": "audition_page_three_candidates",
+      "ok": true,
+      "detail": "{\"audios\":3,\"srcs\":[\"./meditation-impromptu-01.mp3\",\"./meditation-impromptu-02.mp3\",\"./meditation-impromptu-03.mp3\"]}"
+    },
+    {
+      "name": "compare_images_generated",
+      "ok": true,
+      "detail": "stage17-deploy-compare-desktop.png: 2234x644\nstage17-deploy-compare-mobile.png: "
+    }
+  ],
+  "pass": true,
+  "failed": []
+}

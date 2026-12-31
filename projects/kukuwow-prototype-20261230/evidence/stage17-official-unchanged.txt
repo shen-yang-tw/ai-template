@@ -1,0 +1,1 @@
+正式站未覆蓋：部署前後 root HTTP bytes 皆 25745、特徵 shop-btn=1/panorama=7/top-btn=11/酷酷窩=7、不含 ui-stage1；difflib 4 處皆 build id/chunk。app 凍結 5b1fdda diff 為空。公開預覽在不同路徑 /ai-template/ui-stage1/。
