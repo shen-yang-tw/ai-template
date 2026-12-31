@@ -31,6 +31,23 @@ const SCENE_NAME: Record<Lang, Record<(typeof SCENES)[number], string>> = {
   en: { 客廳: 'Living Room', 臥室: 'Bedroom', 廚房: 'Kitchen', 浴室: 'Bathroom', 庭院: 'Courtyard' },
 };
 
+const SCENE_LABELS: Record<Lang, Record<(typeof SCENES)[number], string>> = {
+  zh: {
+    客廳: '傍晚、窩在沙發、聊聊天',
+    臥室: '夜晚、準備睡覺、說晚安',
+    廚房: '晚餐時間、一起下廚、聊聊天',
+    浴室: '夜晚、泡個熱水澡、放鬆一下',
+    庭院: '傍晚、院子散步、吹吹風',
+  },
+  en: {
+    客廳: 'Evening, cozy on the sofa, chatting',
+    臥室: 'Night, getting ready for bed, good night',
+    廚房: 'Dinner time, cooking together, chatting',
+    浴室: 'Night, warm bath, relax',
+    庭院: 'Evening, stroll in the yard, enjoy the breeze',
+  },
+};
+
 const SHOP_ITEMS = [
   { name: '暖黃吊燈', nameEn: 'Warm Pendant', price: 300, img: 'lamp.webp', cat: '燈具' },
   { name: '龜背芋盆栽', nameEn: 'Monstera Pot', price: 200, img: 'plant.webp', cat: '裝飾' },
@@ -455,6 +472,7 @@ export default function Home() {
   const [showHistory, setShowHistory] = useState(false);
   const [aiCardOpen, setAiCardOpen] = useState(false);
   const [aiCancelOpen, setAiCancelOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
@@ -483,6 +501,13 @@ export default function Home() {
       if (hintTimer.current) clearTimeout(hintTimer.current);
       if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
     };
+  }, []);
+
+  useEffect(() => {
+    const check = () => setNarrow(window.innerWidth <= 420);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
   }, []);
 
   useEffect(() => {
@@ -1130,12 +1155,12 @@ export default function Home() {
           type="button"
           className="scene-tabs"
           data-testid="scene-tabs"
-          aria-label={`${SCENE_NAME[lang][selectedScene]}・${t.sceneTabs} ${t.dayCount}`}
+          aria-label={`${SCENE_NAME[lang][selectedScene]}・${SCENE_LABELS[lang][selectedScene]} ${t.dayCount}`}
           aria-expanded={sceneMenuOpen}
           onClick={() => setSceneMenuOpen((v) => !v)}
         >
           <span className="tab-icon"><IconSunset /></span>
-          <span className="tab-main">{t.sceneTabs}</span>
+          <span className="tab-main">{SCENE_LABELS[lang][selectedScene]}</span>
           <span className="tab-day">{t.dayCount}</span>
           <span className="tab-arrow" aria-hidden="true">›</span>
         </button>
@@ -1190,7 +1215,7 @@ export default function Home() {
           data-testid="chat-input"
           className="chat-input"
           type="text"
-          placeholder={t.placeholder}
+          placeholder={narrow ? (lang === 'zh' ? '說一句話…' : 'Say something…') : T[lang].placeholder}
           aria-label={t.saySomething}
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
