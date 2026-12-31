@@ -286,3 +286,7 @@ stage23-ui-audit 本機/公開站 20/20 PASS：四視窗新場景文案、手機
 
 ## 第二十四階段測試紀錄（2026-12-31）
 stage24-ui-audit 本機 4/4 PASS：指令「提醒我明天看書」建立任務/回覆已建立任務/不呼叫 AI；聊天「今天台北天氣如何？」呼叫 wttr.in 與真實 AI（Pollinations）得回覆「今天台北 22 度，濕度 67%，天氣晴朗。☀️」且不建立任務；任務面板僅指令任務；console 0。公開站同測 3/4（第三方 AI 限流），typecheck/build exit0。
+
+## 第二十五階段測試紀錄（2026-12-31）
+- stage25-ui-audit 本機 9/9 PASS、公開站 9/9 PASS：無關鍵字分類器原始碼檢查、AI 語意 command 建任務、AI 語意 chat 不建任務、AI 500→200 重試成功（2 次請求）、OAuth callback 存 localStorage、清 sessionStorage 重載仍已連結且 authCallsReload=0、已連結帳號只顯示解除確認不顯示註冊卡、連結後聊天使用 OpenRouter 金鑰（orChat=1/poll=0）、console error 0。
+- stage25-live-ai-audit 真實 AI 3/3 PASS：指令「明天下午三點叫我起床讀書」→ 建立任務；天氣聊天「今天台北天氣如何？」→ wttr.in 即時資料＋真實 AI 回覆，badge 維持 1 未建任務。typecheck/build exit0。

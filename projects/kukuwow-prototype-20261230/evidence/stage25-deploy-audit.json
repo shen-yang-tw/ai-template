@@ -1,0 +1,53 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T10:21:57.196Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "no_keyword_classifier_in_source",
+      "ok": true,
+      "detail": "source check"
+    },
+    {
+      "name": "ai_semantic_command_creates_task",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"reply\":\"已建立任務：「明天下午三點把我叫起來看書」\",\"aiReq\":1,\"promptHasClassifier\":true}"
+    },
+    {
+      "name": "ai_semantic_chat_replies_no_task",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"reply\":\"嗨，我是酷酷窩小精靈，今天想聊什麼？\"}"
+    },
+    {
+      "name": "ai_failure_retry_then_success",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"reply\":\"重試成功，小精靈回覆你了！\",\"aiRequests\":2}"
+    },
+    {
+      "name": "oauth_callback_saves_key_locally",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"keyL\":\"test-key-123\",\"keyS\":\"test-key-123\",\"search\":\"\",\"authReqCount\":1,\"keyReqCount\":1}"
+    },
+    {
+      "name": "saved_link_restores_without_reregister",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"keyL\":\"test-key-123\",\"keyCalls\":1,\"authCallsReload\":0,\"linkedText\":\"已連結 ›\"}"
+    },
+    {
+      "name": "linked_account_shows_unlink_not_signup",
+      "ok": true,
+      "detail": "{\"confirm\":true,\"signupCard\":false}"
+    },
+    {
+      "name": "saved_link_used_for_ai_without_reauth",
+      "ok": true,
+      "detail": "{\"reply\":\"OpenRouter 已連結回覆\",\"orChatRequests\":1,\"pollRequests\":0,\"authRequests\":0}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}

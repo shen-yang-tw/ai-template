@@ -659,3 +659,10 @@
 # 第二十四階段（意圖分類聊天/指令、指令建任務、聊天真 AI 回覆、天氣即時資料＋測試證據）— 總帳更新（2026-12-31）
 - preflight PASS（evidence/stage24-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage24-worker-ui.json）；三模型 smoke 齊；無付費工人；未用 Qwen。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52933253953 success commit b90a73a）；本機稽核 4/4 PASS；天氣測試證據 evidence/stage24-weather-test.txt（真實 Pollinations AI 回覆「今天台北 22 度，濕度 67%，天氣晴朗。☀️」＋ wttr.in 即時資料）；公開站稽核 3/4（第三方 AI 共用 IP 限流，邏輯正常）；正式站未覆蓋；回滾基準 d600bb4；備份 /tmp/opencode/backup-stage24/src。
+
+---
+
+# 第二十五階段（AI 語意判斷聊天/任務不靠關鍵字、AI 失敗重試、OpenRouter 連結保存不重註冊）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage25-preflight.txt）；工人 opencode/iceman-free UI 實作與重試修正 cost0（evidence/stage25-worker-ui.json、stage25-worker-retry.json）；三模型 smoke 齊（hy4 429 無花費、glm free cost0）；無付費工人；未用 Qwen。監督者成本：工廠 0.00080544、專案 0.000294441（evidence/stage25-cost-evidence.txt）。
+- 修正：移除 classifyInput 關鍵字 regex，改用 AI 意圖分類器（回傳 intent+reply）判斷聊天/任務；OpenRouter/Pollinations 最多重試 3 次（限流/區段 46 秒、一般錯誤 1.2/2.6 秒）；OpenRouter 連結金鑰存 localStorage，重載/新分頁不重註冊不重兌換 code，已連結直接用金鑰。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52946929035 success commit 9d8f686）；本機 mock 稽核 9/9 PASS、公開站 mock 稽核 9/9 PASS、本機真實 AI 稽核 3/3 PASS（evidence/stage25-live-ai-evidence.txt）；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 489b4e3；備份 /tmp/opencode/backup-stage25/src。獨立評分未完成未編造。

@@ -19,3 +19,9 @@ typecheck/build exit0；正式站未覆蓋（bytes 25745 前後相等、特徵�
 - 正式站指紋：以 HTTP response bytes 為準（curl -s | wc -c，部署前後實測相等；前階段 HTTP bytes 為 25745，本地檔案 chars 24953 非比較基準）；特徵計數 shop-btn=1/panorama=7/top-btn=11/酷酷窩>=7、不含 ui-stage1。
 - 合規驗收列：preflight 四項（preflight_registry/supervisor_selection/supervisor_strength/supervisor_preference）PASS；nohup 內部稽核伺服器（PID /tmp/opencode/stage18-local.pid、log /tmp/opencode/stage18-local.log；不列入交付）；手機通知 `python3 factory/notify_phone.py --message ...` 實送 HTTP 200 並存 evidence/stage18-notify.txt；手機尺寸截圖 390×844/360×640/320×568；部署連結 HTTP 200 實測；終端機同意沿用 evidence/stage5-terminal-consent.txt（前端虛擬 UI 不執行真實 shell）；部署流程每階段 commit+push main。
 - 風險/備份/回滾：開工前備份 /tmp/opencode/backup-stage18/src；基準 commit 1694b9d；本階段 commit 可 git revert，GitHub Pages 可回滾上一版；風險：音樂 CC BY 3.0 需保留署名 Kevin MacLeod/incompetech.com 與授權連結；localStorage 為本機示範資料無後端；無實機手機/人耳（Chrome headless CDP 實測 currentTime/paused/volume）。
+
+## 第二十五階段規格補充（2026-12-31）
+- 意圖判斷不得使用使用者文字關鍵字 regex；以 AI 意圖分類器回傳 {intent, reply} 決定 command/chat，command 建立任務，chat 只回覆。
+- AI 呼叫（OpenRouter 優先、Pollinations 免費備援）失敗需重試至少一次，限流/區段阻擋等待重試，仍失敗顯示白話錯誤。
+- OpenRouter OAuth 金鑰驗證後存 localStorage（同步 sessionStorage），重載或新分頁可恢復已連結且不重複兌換 code、不重新註冊；已連結時直接使用保存金鑰。
+- 預覽維持公開不同路徑、不覆蓋正式站、不提供本機網址；工人僅三指定免費模型，付費僅兩位 DeepSeek 監督者並附逐項 cost 證據。
