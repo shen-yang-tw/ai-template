@@ -123,7 +123,7 @@ gemini_free: unavailable (agy usage 每週剩餘 0%)
 [PASS] [S2-dispatch-scoring] handover_has_mobile_link_field
 [PASS] [S2-dispatch-scoring] handover_has_crop_check
 [PASS] [S2-dispatch-scoring] report_exists /home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230/README-DELIVERY-STAGE20-UI.md
-[FAIL] [S2-dispatch-scoring] report_has_factory_supervisor
+[PASS] [S2-dispatch-scoring] report_has_factory_supervisor
 [PASS] [S2-dispatch-scoring] report_has_project_supervisor
 [PASS] [S2-dispatch-scoring] report_has_worker
 [PASS] [S2-dispatch-scoring] report_has_scoring
@@ -138,9 +138,7 @@ gemini_free: unavailable (agy usage 每週剩餘 0%)
 [PASS] [S3-deploy-screenshots] mobile_screenshot_png size=(390, 844)
 [PASS] [S3-deploy-screenshots] mobile_screenshot_size_or_aspect actual=390x844 expected=390x844 aspect_ok=True
 ---
-[STAGE FAIL] S2-dispatch-scoring count=1
-[BLOCKED] hard gate failed: 1 issue(s)
- - report_has_factory_supervisor
+[PASS] all staged hard gates passed
 === 免費模型先用完再付費檢查 ===
 config: projects/kukuwow-prototype-20261230/evidence/stage17-worker-chain.json
 chain : ['opencode/iceman-free', 'opencode/hy4-flash-free', 'openrouter/z-ai/glm-5.3:free']
@@ -171,6 +169,6 @@ $ /usr/bin/python3 factory/free_before_paid_check.py --config projects/kukuwow-p
 [PASS] supervisor_preference
 [PASS] spec_gate
 [PASS] full_factory_gate
-[FAIL] delivery_hardgate
+[PASS] delivery_hardgate
 [PASS] free_before_paid
-[BLOCKED] 1 gate(s) failed. 規格評分/派工/部署/弱掃未過，不准動工或結束。
+[PASS] all gates passed.
