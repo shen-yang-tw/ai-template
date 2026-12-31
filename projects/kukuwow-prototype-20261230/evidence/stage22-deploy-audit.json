@@ -1,0 +1,73 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T06:46:00.596Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "fake_local_flag_does_not_link",
+      "ok": true,
+      "detail": "未連結"
+    },
+    {
+      "name": "invalid_key_validation_unlinks_and_removes",
+      "ok": true,
+      "detail": "{\"txt\":\"未連結 ›\",\"key\":null}"
+    },
+    {
+      "name": "ai_card_opens_exclusive_panel_closed",
+      "ok": true,
+      "detail": "{\"vis\":[\"ai-connect-card\"],\"count\":1}"
+    },
+    {
+      "name": "cancel_confirm_exclusive_ai_card_hidden",
+      "ok": true,
+      "detail": "{\"vis\":[\"ai-cancel-confirm\"],\"count\":1}"
+    },
+    {
+      "name": "cancel_keep_restores_only_ai_card",
+      "ok": true,
+      "detail": "{\"vis\":[\"ai-connect-card\"],\"count\":1}"
+    },
+    {
+      "name": "cancel_confirm_closes_exclusively",
+      "ok": true,
+      "detail": "{\"vis\":[],\"count\":0}"
+    },
+    {
+      "name": "buy_confirm_exclusive_shop_panel_closed",
+      "ok": true,
+      "detail": "{\"vis\":[\"confirm-dialog\"],\"count\":1}"
+    },
+    {
+      "name": "oauth_callback_validates_key_and_links",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"key\":\"test-key-123\",\"card\":false}"
+    },
+    {
+      "name": "valid_session_key_persists_reload_no_ai_toast",
+      "ok": true,
+      "detail": "linked reload"
+    },
+    {
+      "name": "unlink_confirm_exclusive_panel_closed",
+      "ok": true,
+      "detail": "{\"vis\":[\"ai-cancel-confirm\"],\"count\":1}"
+    },
+    {
+      "name": "unlink_clears_key_and_restores_ai_toast",
+      "ok": true,
+      "detail": "{\"key\":null,\"flag\":\"0\"}"
+    },
+    {
+      "name": "chat_replies_consistent_no_contradiction",
+      "ok": true,
+      "detail": "{\"r1\":\"嗨！我在這裡陪你聊天，想聊什麼都可以。\",\"r2\":\"收到你的需求：「幫我整理昨天的檔案」。目前聊天是本地示範，不會自動建立任務；需要時可再告訴我怎麼安排\",\"badge\":\"0\"}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}

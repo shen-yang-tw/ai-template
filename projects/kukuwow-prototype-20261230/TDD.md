@@ -277,3 +277,6 @@ stage20-ui-audit 本機/公開站 9/9 PASS：真實截圖 img 載入+動態脈�
 
 ## 第二十一階段測試紀錄（2026-12-31）
 stage21-ui-audit 本機/公開站 6/6 PASS：舊 v1 測試訊息清除且遷移 v2、點背景關閉場景選單、scene 切換正常、聊天卡片空狀態與清除按鈕、清除後 messages 0/v2=[]；typecheck/build exit0。
+
+## 第二十二階段測試紀錄（2026-12-31）
+stage22-ui-audit 本機/公開站 13/13 PASS：假 localStorage flag 不連結、無效 key 經 OpenRouter /api/v1/key 驗證失敗並移除、ai-card/取消確認/購買確認互斥且 keep 恢復、有效 OAuth callback 驗證連結且 reload 保持、解除連結確認清 key 恢復 Toast、聊天閒聊/需求回覆一致且不建任務；typecheck/build exit0。

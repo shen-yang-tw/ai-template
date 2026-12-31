@@ -641,3 +641,9 @@
 # 第二十一階段（點背景關場景選單、清除測試訊息 v2 遷移＋清除按鈕）— 總帳更新（2026-12-31）
 - preflight PASS（evidence/stage21-preflight.txt）；工人 opencode/iceman-free（evidence/stage21-worker-ui.json，cost0）；三模型 smoke 齊；無付費工人；未用 Qwen。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52915510100 success commit 9a0b7a9）；本機/公開站稽核 6/6 PASS；正式站未覆蓋；回滾基準 a0e878b；備份 /tmp/opencode/backup-stage21/src。獨立評分未完成未編造。
+
+---
+
+# 第二十二階段（對話框互斥、真連線驗證、聊天矛盾修正）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage22-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage22-worker-ui.json）；三模型 smoke 齊；無付費工人；未用 Qwen。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52917950863 success commit 3f92831）；本機/公開站稽核 13/13 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 dd66286；備份 /tmp/opencode/backup-stage22/src。獨立評分未完成未編造。
