@@ -1,0 +1,43 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T11:59:35.843Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "layer_panel_blocks_underlying_and_closes_real_click",
+      "ok": true,
+      "detail": "{\"layerOpen\":{\"layer\":\"true\",\"pe\":\"none\",\"hit\":\"panel-overlay\",\"hitTest\":\"\",\"x\":742,\"y\":844},\"layerClosed\":{\"panel\":false,\"layer\":\"false\",\"focused\":\"\",\"toast\":false}}"
+    },
+    {
+      "name": "cards_hide_on_outside_click_event_and_layer_flag",
+      "ok": true,
+      "detail": "{\"sceneClosed\":true,\"historyClosed\":true,\"aiClosed\":true,\"aiLayer\":\"true\"}"
+    },
+    {
+      "name": "missing_verifier_callback_clears_old_link_requires_reauth",
+      "ok": true,
+      "detail": "{\"key\":null,\"flag\":\"0\",\"search\":\"\",\"authCalls\":0}"
+    },
+    {
+      "name": "failed_callback_exchange_clears_old_link",
+      "ok": true,
+      "detail": "{\"key\":null,\"flag\":\"0\",\"search\":\"\",\"authCalls\":1}"
+    },
+    {
+      "name": "callback_waits_for_response_then_saves_linked",
+      "ok": true,
+      "detail": "{\"pendingSeen\":true,\"during\":{\"pending\":true,\"key\":null,\"flag\":\"0\",\"search\":\"?code=good-code\"},\"after\":{\"keyL\":\"test-key-123\",\"keyS\":\"test-key-123\",\"flag\":\"1\",\"search\":\"\",\"pkceL\":null,\"pkceS\":null,\"pending\":false},\"authCalls\":1,\"toastAfter\":false}"
+    },
+    {
+      "name": "linked_settings_has_reauth_and_no_reregister_card",
+      "ok": true,
+      "detail": "{\"linkedText\":\"已連結 ›\",\"confirm\":true,\"reauth\":true,\"text\":\"重新授權\",\"signup\":false}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}

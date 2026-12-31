@@ -687,3 +687,10 @@
 - preflight PASS（evidence/stage28-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage28-worker-ui.json）；三模型 smoke 齊（hy4 429、glm 逾時，皆無花費未用）；無付費工人；未用 Qwen。監督者成本：工廠 0.00026619、專案 0.0004975416（evidence/stage28-cost-evidence.txt）。
 - 修正：聊天紀錄新增 chatCardRef 自動捲到最新；覆蓋層 z-index 提高（panel100/aiCard110/confirm120/aiCancel130/toast140/intro150）避免聊天列/底部 UI 遮擋；逐項驗證授權回傳保存已連結不重註冊不提醒、場景保存、AI 語意判斷。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52957458896 success commit a2cbfb7）；本機稽核 8/8 PASS、公開站稽核 8/8 PASS、stage26 回歸 14/14、stage27 回歸 8/8、真實 AI 3/3 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 121df68；備份 /tmp/opencode/backup-stage28/src。獨立評分未完成未編造。
+
+---
+
+# 第二十九階段（舊註冊者重新授權、授權回傳確認後才保存已連結、圖層遮擋與點穿確實修正）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage29-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage29-worker-ui.json、stage29-worker-layerfix.json）；三模型 smoke 齊（hy4 429 無花費未用、glm free cost0）；無付費工人；未用 Qwen。監督者成本：工廠 0.0000484272、專案 0.00011056（evidence/stage29-cost-evidence.txt）。
+- 修正：OAuth callback 有 code/error 一律等待 /auth/keys 回傳+驗證 valid 才保存已連結，缺失 verifier/兌換失敗清除舊連結要求重新授權；已連結解除確認卡新增「重新授權」按鈕；圖層覆蓋層高於聊天列且 data-layer-open 時底層 pointer-events:none；modal 改 click 關閉避免 pointerdown 點穿，scene menu/history 同時 pointerdown+click 關閉。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52960362267 success commit 3a8b471）；本機稽核 7/7 PASS、公開站稽核 7/7 PASS、回歸 stage26 14/14 + stage27 8/8 + stage28 8/8 = 30/30 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 2d784e8；備份 /tmp/opencode/backup-stage29/src。獨立評分未完成未編造。

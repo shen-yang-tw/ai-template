@@ -299,3 +299,6 @@ stage27-ui-audit 本機 8/8 PASS、公開站 8/8 PASS：verifier 只存 localSto
 
 ## 第二十八階段測試紀錄（2026-12-31）
 stage28-ui-audit 本機 8/8 PASS、公開站 8/8 PASS：來源無關鍵字分類器；AI 語意 command 建任務/chat 不建任務（AI 請求各 1 次）；OAuth 回傳 verifier 只存 localStorage 仍兌換一次、金鑰存 local+session、清 verifier 與 URL code、設定已連結、點帳號只顯示解除確認、點訊息框無未註冊 toast；z-index 實測 chatBar90 < panel100 < aiCard110 < confirm120 < aiCancel130 < toast140/intro150，真實滑鼠點聊天列位置命中面板遮罩並關閉面板；選庭院 reload 還原；預載 30 則訊息開啟即捲到底（scrollTop+clientHeight≥scrollHeight-4），送出後 32 則仍捲到最新；console error 0。stage26 回歸 14/14、stage27 回歸 8/8、真實 AI 3/3 PASS；typecheck/build exit0。
+
+## 第二十九階段測試紀錄（2026-12-31）
+stage29-ui-audit 本機 7/7 PASS、公開站 7/7 PASS：面板開啟 data-layer-open=true 且 chat-bar pointer-events=none，聊天列位置 elementFromPoint 命中 panel-overlay，真實滑鼠點擊後 panel 關閉、focus 不在 chat-input、無 AI toast；click 外部關閉 scene menu/history/AI card 且 layer flag 回復 false；缺少 verifier 的 code 回傳會清除舊金鑰/flag 且 auth=0；/auth/keys 500 清除舊連結 auth=1；延遲回傳期間 auth-callback-pending 顯示、key=null/flag=0，回傳成功後 key local+session 保存、flag=1、URL 清空、pkce 清除、auth=1、點訊息框無提醒；已連結設定顯示已連結且解除確認卡有重新授權按鈕、不顯示註冊卡；console error 0。回歸 stage26 14/14、stage27 8/8、stage28 8/8（共 30/30 PASS）；typecheck/build exit0。

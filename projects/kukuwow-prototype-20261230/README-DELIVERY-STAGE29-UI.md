@@ -1,0 +1,14 @@
+# 第二十九階段｜舊註冊者重新授權、授權回傳確認後才保存已連結、圖層遮擋與點穿確實修正
+- 公開預覽（不同路徑，不覆蓋正式站，不給本機網址）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ 。公開連結知道連結的人都能看，請勿輸入機密個資。正式站 https://shen-yang-tw.github.io/ai-template/ 維持不變（HTTP 200、25745 bytes、無 ui-stage1）。
+- 監督者：工廠監督者 DeepSeek V4.1（openrouter/deepseek/deepseek-v4.1-flash，smoke cost 0.0000484272）、專案監督者 deepseek-v4.1-flash-1214（openrouter/deepseek/deepseek-v4.1-flash-1214，smoke cost 0.00011056）；不用 Qwen。工人僅三指定免費模型：opencode/iceman-free（實作＋圖層修正 cost 0）、openrouter/z-ai/glm-5.3:free（smoke cost 0）、opencode/hy4-flash-free（smoke 429 無花費未用）；無付費工人、無名單外模型。逐項花費證據：evidence/stage29-cost-evidence.txt 與 stage29-*-smoke.json。
+- 修正 1（授權回傳保存已連結、舊註冊者必須重新授權）：
+  - URL 有 `code` 或 `error` 時一律走 callback 流程，不再因 verifier 遺失而沿用舊金鑰假裝已連結；沒有 verifier 或 `/auth/keys` 兌換失敗就清除舊連結、清 URL 並提示「授權回傳未確認或失敗，請重新授權。」。
+  - 顯示「正在完成 OpenRouter 授權」等待覆蓋層（data-testid=auth-callback-pending），等 `/auth/keys` 實際回傳 key 且 `/key` 驗證 valid（error 自動重試最多 3 次）才 saveOrKey/setLinked(true)，期間不標已連結；成功後才清 URL code 與 verifier 並顯示已連結。
+  - 已連結者點設定帳號的解除確認卡新增「重新授權」按鈕（data-testid=ai-reauth-btn），可重新走 OpenRouter OAuth 取得新回傳；設定仍顯示「已連結 ›」、不顯示註冊卡。
+  - 證據：stage29-ui-audit 的 `callback_waits_for_response_then_saves_linked`（pending=true、期間 key=null/flag=0、回傳後 linked=1/key saved、toastAfter=false）、`missing_verifier_callback_clears_old_link_requires_reauth`、`failed_callback_exchange_clears_old_link`、`linked_settings_has_reauth_and_no_reregister_card` 全 PASS；截圖 screenshots/stage29-auth-pending-desktop.png。
+- 修正 2（圖層遮擋與點穿確實修正）：
+  - 覆蓋層（面板 100、AI 卡 110、確認 120、解除確認 130、Toast 140、開場 150）皆高於聊天列 90；覆蓋層開啟時 main 標記 data-layer-open=true，底層聊天列／場景選單／任務卡／成品架／頂部按鈕／品牌列全部 pointer-events:none。
+  - 面板／AI 卡／確認框／開場卡改由全域 click 事件關閉（不使用 pointerdown，避免同一次點擊關閉後穿透到底層聊天框）；場景選單與訊息紀錄卡同時監聽 pointerdown+click，程式點擊也能關閉。
+  - 實測：面板開啟時 elementFromPoint 在聊天列位置命中 panel-overlay、chat-bar pointer-events=none；以真實滑鼠點擊該位置後面版關閉、focus 不落到 chat-input、不跳 AI 提醒；scene menu／history／AI card 以 click 外部點擊全數關閉、data-layer-open 回復 false。
+  - 證據：`layer_panel_blocks_underlying_and_closes_real_click`、`cards_hide_on_outside_click_event_and_layer_flag` PASS；截圖 screenshots/stage29-layers-desktop.png。
+- 驗證：scripts/stage29-ui-audit.mjs 本機 **7/7 PASS**（evidence/stage29-ui-audit.json）、公開站 **7/7 PASS**（evidence/stage29-deploy-audit.json）；回歸 stage26 14/14、stage27 8/8、stage28 8/8（共 30/30 PASS）；typecheck/build exit 0；全廠閘門見 evidence/stage29-*。獨立評分會話未完成，未虛構分數。公開連結勿放機密。

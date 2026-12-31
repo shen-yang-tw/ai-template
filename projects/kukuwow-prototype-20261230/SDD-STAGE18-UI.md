@@ -45,3 +45,8 @@ typecheck/build exit0；正式站未覆蓋（bytes 25745 前後相等、特徵�
 - 授權回傳保存已連結（PKCE 雙備援、金鑰 local+session、設定顯示已連結、不重註冊、已連結點訊息框無未註冊提醒）。
 - 場景選擇保存並於重載還原；意圖判斷維持 AI 語意分類不使用關鍵字。
 - 預覽維持公開不同路徑、不覆蓋正式站、不提供本機網址；工人僅三指定免費模型，付費僅兩位 DeepSeek 監督者並附逐項 cost 證據。
+
+## 第二十九階段規格補充（2026-12-31）
+- 授權回傳：URL 有 code/error 必須走 callback；等待覆蓋層顯示期間不得標記已連結；必須取得 /auth/keys 成功 key 並通過 /key 驗證 valid（暫時錯誤重試）才保存已連結；缺失 verifier 或兌換失敗一律清除舊連結要求重新授權；已連結者提供重新授權按鈕。
+- 圖層：覆蓋層 z-index 高於聊天列；data-layer-open=true 時底層 UI pointer-events:none；modal 外部關閉用 click 避免 pointerdown 點穿；點擊外部後不得聚焦底層輸入或觸發底層提醒；scene menu/history 支援 pointerdown+click 外部關閉。
+- 預覽維持公開不同路徑、不覆蓋正式站、不提供本機網址；工人僅三指定免費模型，付費僅兩位 DeepSeek 監督者並附逐項 cost 證據。
