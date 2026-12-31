@@ -390,6 +390,27 @@ function isTaskIntent(text: string): boolean {
   return /(幫我|請|提醒|整理|查|找|下載|寫|傳|安排|煮|買|預約|剪|修|搬|記|任務|organize|remind|find|search|write|download|schedule|buy|book|fix)/.test(t);
 }
 
+function base64url(buf: ArrayBuffer | Uint8Array): string {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += 1) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function startOpenRouterOAuth() {
+  try {
+    const random = crypto.getRandomValues(new Uint8Array(32));
+    const verifier = base64url(random);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const challenge = base64url(digest);
+    sessionStorage.setItem('kw_stage1_or_pkce_v1', verifier);
+    const callback = window.location.origin + window.location.pathname.replace(/index\.html$/, '').split('?')[0];
+    window.location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(callback)}&code_challenge=${challenge}&code_challenge_method=S256`;
+  } catch {
+    // ignore
+  }
+}
+
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
@@ -421,6 +442,7 @@ export default function Home() {
   const [aiToastMsg, setAiToastMsg] = useState('');
   const [showHistory, setShowHistory] = useState(false);
   const [aiCardOpen, setAiCardOpen] = useState(false);
+  const [aiCancelOpen, setAiCancelOpen] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
@@ -461,20 +483,55 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem('kw_stage1_ai_connected_v1') === '1') setLinked(true);
-    } catch {
-      // ignore
-    }
+    const run = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const verifier = sessionStorage.getItem('kw_stage1_or_pkce_v1');
+        if (code && verifier) {
+          try {
+            const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code, code_verifier: verifier }),
+            });
+            const json = await res.json().catch(() => null);
+            const key = json && typeof json.key === 'string' ? json.key : '';
+            if (res.ok && key) {
+              try { sessionStorage.setItem('kw_stage1_or_key_v1', key); } catch {}
+              setLinked(true);
+              try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
+              try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+              try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+              const savedLang = localStorage.getItem('kw_stage1_lang_v1');
+              setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
+              return;
+            }
+          } catch {
+            // fall through to failure feedback
+          }
+          const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
+          setSettingsFeedback(savedLang === 'en' ? 'Authorization failed. Please try again.' : '授權失敗，請再試一次。');
+          try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+          try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+          return;
+        }
+      } catch {
+        // ignore
+      }
+      try {
+        const hasKey = Boolean(sessionStorage.getItem('kw_stage1_or_key_v1'));
+        if (hasKey) {
+          setLinked(true);
+        } else {
+          setLinked(false);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    void run();
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('kw_stage1_ai_connected_v1', linked ? '1' : '0');
-    } catch {
-      // ignore
-    }
-  }, [linked]);
 
   useEffect(() => {
     try {
@@ -735,11 +792,10 @@ export default function Home() {
     switch (key) {
       case 'account': {
         if (linked) {
-          setLinked(false);
-          setSettingsFeedback(T[lang].feedbackUnlinked);
-          return;
+          setAiCancelOpen(true);
+        } else {
+          setAiCardOpen(true);
         }
-        setAiCardOpen(true);
         break;
       }
       case 'language': {
@@ -1421,27 +1477,70 @@ export default function Home() {
         </div>
       )}
       {aiCardOpen && (
-        <div className="ai-card-overlay" data-testid="ai-connect-card" role="dialog" aria-modal="true">
+        <div
+          className="ai-card-overlay"
+          data-testid="ai-connect-card"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAiCancelOpen(true);
+          }}
+        >
           <div className="ai-card">
             <h3>{lang === 'zh' ? '連結 OpenRouter AI 帳號' : 'Link OpenRouter AI Account'}</h3>
             <p className="ai-warning">{lang === 'zh' ? '未連結 AI 帳號時，無法使用 AI 即時對話功能。' : 'AI real-time chat is unavailable until you link an AI account.'}</p>
             <p className="ai-privacy">{lang === 'zh' ? 'OpenRouter 註冊不涉及任何個人隱私的資安問題，請您安心註冊。' : 'OpenRouter signup does not involve any personal privacy or security issue — you can register with confidence.'}</p>
-            <div className="or-shot" data-testid="openrouter-signup-shot">
-              <div className="or-browser"><span></span><span></span><span></span><div className="or-url">openrouter.ai/sign-up</div></div>
-              <div className="or-body">
-                <div className="or-title">OpenRouter</div>
-                <div className="or-field">Email</div>
-                <div className="or-field">Password</div>
-                <div className="or-field small">Sign up</div>
-                <div className="or-authorize" data-testid="openrouter-authorize-button">授權 Authorize</div>
-                <div className="or-arrow" data-testid="openrouter-authorize-hint">{lang === 'zh' ? '請點擊註冊頁面右下方的『授權』按鈕' : 'Click the bottom-right Authorize button'}</div>
-              </div>
+            <div className="or-shot">
+              <img data-testid="openrouter-signup-shot" className="or-real-shot" src={`${BASE}/assets/openrouter-signup-real.png`} alt="OpenRouter 註冊頁面真實截圖" />
+              <div className="or-indicator" data-testid="openrouter-authorize-hint" aria-hidden="true">{lang === 'zh' ? '⬇ 請點擊註冊/授權頁面右下方的「授權」按鈕' : '⬇ Click the bottom-right Authorize button on the sign-up page'}</div>
+              <div className="or-pulse-ring" aria-hidden="true"></div>
             </div>
             <div className="ai-card-actions">
-              <a className="ai-card-link" data-testid="openrouter-signup-link" href="https://openrouter.ai/sign-up" target="_blank" rel="noopener noreferrer">{lang === 'zh' ? '前往 OpenRouter 註冊帳號' : 'Go to OpenRouter Sign Up'}</a>
-              <button type="button" className="ai-card-complete" data-testid="ai-link-complete" onClick={() => { setLinked(true); setAiCardOpen(false); setSettingsFeedback(T[lang].feedbackLinked); }}>{lang === 'zh' ? '我已註冊並完成授權' : 'I have signed up and authorized'}</button>
+              <a
+                data-testid="openrouter-signup-link"
+                className="ai-card-link"
+                href="https://openrouter.ai/auth"
+                onClick={(e) => {
+                  e.preventDefault();
+                  void startOpenRouterOAuth();
+                }}
+              >
+                {lang === 'zh' ? '前往 OpenRouter 註冊／授權' : 'Go to OpenRouter Sign Up / Authorize'}
+              </a>
             </div>
-            <button type="button" className="ai-card-close" data-testid="ai-card-close" aria-label="關閉" onClick={() => setAiCardOpen(false)}>×</button>
+            <button type="button" className="ai-card-close" data-testid="ai-card-close" aria-label="關閉" onClick={() => setAiCancelOpen(true)}>×</button>
+          </div>
+        </div>
+      )}
+      {aiCancelOpen && (
+        <div className="confirm-overlay" data-testid="ai-cancel-confirm" role="dialog" aria-modal="true">
+          <div className="confirm-card">
+            <h3>{linked ? (lang === 'zh' ? '取消連結確認' : 'Unlink Confirmation') : (lang === 'zh' ? '取消授權確認' : 'Cancel Authorization')}</h3>
+            <p>{linked ? (lang === 'zh' ? '確定要取消連結 OpenRouter AI 帳號嗎？' : 'Unlink your OpenRouter AI account?') : (lang === 'zh' ? '確定要取消 OpenRouter 授權嗎？' : 'Cancel OpenRouter authorization?')}</p>
+            <div className="confirm-actions">
+              <button type="button" className="confirm-cancel" data-testid="ai-cancel-keep" onClick={() => setAiCancelOpen(false)}>{lang === 'zh' ? '繼續' : 'Keep'}</button>
+              <button
+                type="button"
+                className="confirm-ok"
+                data-testid="ai-cancel-ok"
+                onClick={() => {
+                  setAiCancelOpen(false);
+                  if (linked) {
+                    setLinked(false);
+                    try {
+                      sessionStorage.removeItem('kw_stage1_or_key_v1');
+                      localStorage.setItem('kw_stage1_ai_connected_v1', '0');
+                    } catch {}
+                    setSettingsFeedback(T[lang].feedbackUnlinked);
+                  } else {
+                    setAiCardOpen(false);
+                    try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                  }
+                }}
+              >
+                {lang === 'zh' ? '確定取消' : 'Confirm'}
+              </button>
+            </div>
           </div>
         </div>
       )}

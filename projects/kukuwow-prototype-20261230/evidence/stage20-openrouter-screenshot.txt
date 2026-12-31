@@ -1,0 +1,2 @@
+ca845c32c053eec6e3b69ae34d518a1727dc2fe9df1552e87cf91a061b06de48  ui-stage1/public/assets/openrouter-signup-real.png
+captured: google-chrome --headless=new --window-size=1280,800 --virtual-time-budget=10000 --screenshot https://openrouter.ai/sign-up (real page screenshot, 2026-12-31)

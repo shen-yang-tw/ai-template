@@ -1,0 +1,53 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T06:05:31.086Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "real_screenshot_not_symbolic_with_dynamic_indicator",
+      "ok": true,
+      "detail": "{\"text\":\"連結 OpenRouter AI 帳號 未連結 AI 帳號時，無法使用 AI 即時對話功能。 OpenRouter 註冊不涉及任何個人隱私的資安問題，請您安心註冊。 ⬇ 請點擊註冊/授權頁面右下方的「授權」按鈕 前往 OpenRouter 註冊／授權 ×\",\"imgTag\":\"IMG\",\"imgSrc\":\"/assets/openrouter-signup-real.png\",\"imgLoaded\":true,\"hint\":\"⬇ 請點擊註冊/授權頁面右下方的「授權」按鈕\",\"hintAnim\":\"orBounce\",\"ring\":true,\"linkHref\":\"https://openrouter.ai/auth\",\"fake\":false}"
+    },
+    {
+      "name": "cancel_requires_confirm",
+      "ok": true,
+      "detail": "confirm shown"
+    },
+    {
+      "name": "cancel_keep_keeps_card",
+      "ok": true,
+      "detail": "kept"
+    },
+    {
+      "name": "cancel_confirm_closes_card",
+      "ok": true,
+      "detail": "closed"
+    },
+    {
+      "name": "real_oauth_redirect_with_pkce",
+      "ok": true,
+      "detail": "https://openrouter.ai/auth?callback_url=http%3A%2F%2F127.0.0.1%3A8955%2F&code_challenge=6EKC0E0PjRGZl5FPiLOqMwMVp5hOASO3jyahl3WOY7I&code_challenge_met"
+    },
+    {
+      "name": "oauth_callback_exchanges_code_marks_linked",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"key\":\"test-key-123\",\"aiText\":\"\",\"url\":\"\",\"card\":false}"
+    },
+    {
+      "name": "linked_persists_reload_no_ai_toast",
+      "ok": true,
+      "detail": "linked reload"
+    },
+    {
+      "name": "unlink_requires_confirm_and_clears",
+      "ok": true,
+      "detail": "{\"un\":{\"confirm\":true,\"linked\":\"1\"},\"unl\":{\"linked\":\"0\",\"key\":null,\"aiText\":\"未連結 ›\"}}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}
