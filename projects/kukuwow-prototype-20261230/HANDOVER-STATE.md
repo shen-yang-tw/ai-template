@@ -622,3 +622,10 @@
 - preflight PASS（evidence/stage18-preflight.txt）；規格 96 PASS（stage18-spec-score-deepseek-v2.json）；工人 opencode/iceman-free 會話 ses_d35c2e64affe2Fm30b46kFBB6V cost0；三模型 smoke PASS cost0；無付費工人；未用 Qwen。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ （不同路徑不覆蓋正式站）；audition /ui-stage1/audition/ 保留三首；run 52898510404 success commit 2871592；本機 31/31、公開站 31/31 PASS；音樂改用編號02（CC BY 3.0 Kevin MacLeod）預設音量40；手機通知 id=iDLWCF9iXk2d。
 - 旗標 evidence/stage18-preview.flag；回滾基準 1694b9d；備份 /tmp/opencode/backup-stage18/src。
+
+---
+
+# 第十九階段（favicon 01.png、觀看說明、AI Toast 緊貼對話框上方、訊息卡片固定高捲動預設隱藏+麥克風右側開關、AI 連結說明卡片含 OpenRouter 示意截圖/動態指示/註冊連結）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage19-preflight.txt）；工人 opencode/iceman-free 會話 ses_d35716559ffewo0kmoIiOOa0PL cost0；三模型 smoke PASS cost0；無付費工人；未用 Qwen。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52908886910 success commit 4b0bf04）；本機 11/11、公開站 11/11 PASS（stage19-ui-audit.json、stage19-deploy-audit.json）；正式站 bytes 25745 前後相同、無 ui-stage1（stage19-official-unchanged.txt）；手機通知見 stage19-notify.txt。
+- 評分：獨立評分會話未完成回應（未編造分數），保留會話紀錄；回滾基準 13155b3；備份 /tmp/opencode/backup-stage19/src。

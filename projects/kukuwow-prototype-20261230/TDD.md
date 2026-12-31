@@ -268,3 +268,6 @@
 
 ## 第十八階段測試紀錄（2026-12-31）
 stage18-ui-audit 本機/公開站 31/31 PASS；typecheck/build exit0；音樂 meditation-impromptu-02.mp3 duration 249.1s、readyState 4、volume 0.4、currentTime 遞增；購買保存 reload、刪除重置、AI Toast 串接後不再出現、訊息固定高捲動零遮擋、聊天不生任務、audition 三首保留皆通過。
+
+## 第十九階段測試紀錄（2026-12-31）
+stage19-ui-audit 本機/公開站 11/11 PASS：favicon.png/觀看說明、AI Toast 緊貼對話框上方且 linked 後消失、history 卡片預設隱藏+麥克風右側按鈕顯示、固定高度 180/150 捲動零遮擋、AI 連結說明卡片含警示/隱私強調/示意截圖+動態授權指示/OpenRouter 連結；typecheck/build exit0。獨立評分會話未完成，未編造。
