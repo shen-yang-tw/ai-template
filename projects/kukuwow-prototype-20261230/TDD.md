@@ -290,3 +290,6 @@ stage24-ui-audit 本機 4/4 PASS：指令「提醒我明天看書」建立任務
 ## 第二十五階段測試紀錄（2026-12-31）
 - stage25-ui-audit 本機 9/9 PASS、公開站 9/9 PASS：無關鍵字分類器原始碼檢查、AI 語意 command 建任務、AI 語意 chat 不建任務、AI 500→200 重試成功（2 次請求）、OAuth callback 存 localStorage、清 sessionStorage 重載仍已連結且 authCallsReload=0、已連結帳號只顯示解除確認不顯示註冊卡、連結後聊天使用 OpenRouter 金鑰（orChat=1/poll=0）、console error 0。
 - stage25-live-ai-audit 真實 AI 3/3 PASS：指令「明天下午三點叫我起床讀書」→ 建立任務；天氣聊天「今天台北天氣如何？」→ wttr.in 即時資料＋真實 AI 回覆，badge 維持 1 未建任務。typecheck/build exit0。
+
+## 第二十六階段測試紀錄（2026-12-31）
+stage26-ui-audit 本機 14/14 PASS、公開站 14/14 PASS：stage25 AI 語意分類原始碼保留；開場卡外部點擊關閉；場景選浴室後 reload 還原；背景音樂 pointer 啟動 on→hidden 自動暫停（resumePending=true、paused=true）→visible 自動恢復（musicOn=true、paused=false）；六個面板外部點擊皆關閉；場景選單/訊息紀錄/AI 卡/解除確認/購買確認外部點擊皆關閉；OAuth 只兌換一次 auth=1，回站設定顯示「已連結 ›」且不重複兌換，清 sessionStorage 重載仍已連結 auth=0；console error 0。typecheck/build exit0。

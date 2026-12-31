@@ -666,3 +666,10 @@
 - preflight PASS（evidence/stage25-preflight.txt）；工人 opencode/iceman-free UI 實作與重試修正 cost0（evidence/stage25-worker-ui.json、stage25-worker-retry.json）；三模型 smoke 齊（hy4 429 無花費、glm free cost0）；無付費工人；未用 Qwen。監督者成本：工廠 0.00080544、專案 0.000294441（evidence/stage25-cost-evidence.txt）。
 - 修正：移除 classifyInput 關鍵字 regex，改用 AI 意圖分類器（回傳 intent+reply）判斷聊天/任務；OpenRouter/Pollinations 最多重試 3 次（限流/區段 46 秒、一般錯誤 1.2/2.6 秒）；OpenRouter 連結金鑰存 localStorage，重載/新分頁不重註冊不重兌換 code，已連結直接用金鑰。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52946929035 success commit 9d8f686）；本機 mock 稽核 9/9 PASS、公開站 mock 稽核 9/9 PASS、本機真實 AI 稽核 3/3 PASS（evidence/stage25-live-ai-evidence.txt）；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 489b4e3；備份 /tmp/opencode/backup-stage25/src。獨立評分未完成未編造。
+
+---
+
+# 第二十六階段（背景音樂離站自動停／回站自動播、AI 連結保存回站顯示已連結不重註冊、場景保存、所有卡片點擊外部自動隱藏）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage26-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage26-worker-ui.json）；三模型 smoke 齊（hy4 429 無花費、glm free cost0）；無付費工人；未用 Qwen。監督者成本：工廠 0.00147555、專案 0.000031017（evidence/stage26-cost-evidence.txt）。
+- 修正：visibilitychange/pagehide/pageshow/blur/focus 自動停播與恢復背景音樂；OAuth 金鑰存 localStorage 回站/重載重新驗證並在設定顯示已連結、不重複兌換 code 不重註冊；場景選單寫入 kw_stage1_scene_v1 重載還原；面板、場景選單、訊息紀錄卡、AI 卡、解除確認、購買確認、開場卡點擊外部自動隱藏。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52949651766 success commit 9745922）；本機稽核 14/14 PASS、公開站稽核 14/14 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 ae74217；備份 /tmp/opencode/backup-stage26/src。獨立評分未完成未編造。
