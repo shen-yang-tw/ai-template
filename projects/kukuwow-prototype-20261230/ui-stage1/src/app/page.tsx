@@ -397,6 +397,18 @@ function base64url(buf: ArrayBuffer | Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
+async function validateOpenRouterKey(key: string): Promise<boolean> {
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/key', {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    const j = await r.json().catch(() => null);
+    return Boolean(r.ok && j);
+  } catch {
+    return false;
+  }
+}
+
 async function startOpenRouterOAuth() {
   try {
     const random = crypto.getRandomValues(new Uint8Array(32));
@@ -484,11 +496,16 @@ export default function Home() {
 
   useEffect(() => {
     const run = async () => {
+      const clearStoredLink = () => {
+        try { sessionStorage.removeItem('kw_stage1_or_key_v1'); } catch {}
+        try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
+      };
       try {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
         const verifier = sessionStorage.getItem('kw_stage1_or_pkce_v1');
         if (code && verifier) {
+          let key = '';
           try {
             const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
               method: 'POST',
@@ -496,20 +513,25 @@ export default function Home() {
               body: JSON.stringify({ code, code_verifier: verifier }),
             });
             const json = await res.json().catch(() => null);
-            const key = json && typeof json.key === 'string' ? json.key : '';
+            key = json && typeof json.key === 'string' ? json.key : '';
             if (res.ok && key) {
-              try { sessionStorage.setItem('kw_stage1_or_key_v1', key); } catch {}
-              setLinked(true);
-              try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
-              try { window.history.replaceState({}, '', window.location.pathname); } catch {}
-              try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
-              const savedLang = localStorage.getItem('kw_stage1_lang_v1');
-              setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
-              return;
+              const okKey = await validateOpenRouterKey(key);
+              if (okKey) {
+                try { sessionStorage.setItem('kw_stage1_or_key_v1', key); } catch {}
+                setLinked(true);
+                try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
+                try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+                try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
+                setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
+                return;
+              }
             }
           } catch {
             // fall through to failure feedback
           }
+          setLinked(false);
+          clearStoredLink();
           const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
           setSettingsFeedback(savedLang === 'en' ? 'Authorization failed. Please try again.' : '授權失敗，請再試一次。');
           try { window.history.replaceState({}, '', window.location.pathname); } catch {}
@@ -520,14 +542,21 @@ export default function Home() {
         // ignore
       }
       try {
-        const hasKey = Boolean(sessionStorage.getItem('kw_stage1_or_key_v1'));
-        if (hasKey) {
-          setLinked(true);
+        const key = sessionStorage.getItem('kw_stage1_or_key_v1');
+        if (key) {
+          const okKey = await validateOpenRouterKey(key);
+          if (okKey) {
+            setLinked(true);
+          } else {
+            setLinked(false);
+            clearStoredLink();
+          }
         } else {
           setLinked(false);
+          try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
         }
       } catch {
-        // ignore
+        setLinked(false);
       }
     };
     void run();
@@ -740,17 +769,43 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKey);
   }, [confirmState]);
 
-  const openPanel = (name: PanelName) => setPanel(name);
+  const closeModals = () => {
+    setPanel(null);
+    setConfirmState(null);
+    setAiCardOpen(false);
+    setAiCancelOpen(false);
+    setIntroOpen(false);
+    setSceneMenuOpen(false);
+  };
+  const openPanel = (name: PanelName) => {
+    setPanel(name);
+    setConfirmState(null);
+    setAiCardOpen(false);
+    setAiCancelOpen(false);
+    setIntroOpen(false);
+    setSceneMenuOpen(false);
+  };
   const closePanel = () => setPanel(null);
 
   const sendChat = () => {
     const text = chatInput.trim();
     if (!text) return;
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text },
-      { role: 'assistant', text: `${T[lang].assistantPrefix}${text}` },
-    ]);
+    const lower = text.trim().toLowerCase();
+    const isCasual = /^(你好|哈囉|嗨|謝謝|晚安|早安|陪我聊|聊天|hello|hi|thanks|thank you|chat)/.test(lower);
+    const isTask = /(幫我|請|提醒|整理|查|找|下載|寫|傳|安排|煮|買|預約|剪|修|搬|記|任務|organize|remind|find|search|write|download|schedule|buy|book|fix)/.test(lower);
+    let replyZh: string;
+    let replyEn: string;
+    if (isCasual) {
+      replyZh = '嗨！我在這裡陪你聊天，想聊什麼都可以。';
+      replyEn = "Hi! I'm here to chat — what's on your mind?";
+    } else if (isTask) {
+      replyZh = `收到你的需求：「${text}」。目前聊天是本地示範，不會自動建立任務；需要時可再告訴我怎麼安排。`;
+      replyEn = `Got your request: "${text}". This chat demo does not create tasks automatically; tell me how you would like to arrange it.`;
+    } else {
+      replyZh = '我在聽，你可以慢慢說；想聊天或說需求都可以。';
+      replyEn = 'I am listening — take your time. We can chat or talk about what you need.';
+    }
+    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: lang === 'zh' ? replyZh : replyEn }]);
     setChatInput('');
   };
 
@@ -770,6 +825,9 @@ export default function Home() {
     }
     const displayName = lang === 'en' ? item.nameEn : item.name;
     setConfirmState({ type: 'buy', name: item.name, displayName, price: item.price });
+    setPanel(null);
+    setAiCardOpen(false);
+    setAiCancelOpen(false);
   };
 
   const confirmOk = () => {
@@ -809,8 +867,14 @@ export default function Home() {
     switch (key) {
       case 'account': {
         if (linked) {
+          setPanel(null);
+          setAiCardOpen(false);
+          setConfirmState(null);
           setAiCancelOpen(true);
         } else {
+          setPanel(null);
+          setConfirmState(null);
+          setAiCancelOpen(false);
           setAiCardOpen(true);
         }
         break;
@@ -839,6 +903,9 @@ export default function Home() {
       }
       case 'delete': {
         setConfirmState({ type: 'delete' });
+        setPanel(null);
+        setAiCardOpen(false);
+        setAiCancelOpen(false);
         break;
       }
       default:
@@ -942,6 +1009,11 @@ export default function Home() {
           data-testid="replay-btn"
           aria-label={t.replay}
           onClick={() => {
+            setPanel(null);
+            setConfirmState(null);
+            setAiCardOpen(false);
+            setAiCancelOpen(false);
+            setSceneMenuOpen(false);
             setIntroMode('replay');
             setIntroOpen(true);
           }}
@@ -1511,14 +1583,17 @@ export default function Home() {
           </section>
         </div>
       )}
-      {aiCardOpen && (
+      {aiCardOpen && !aiCancelOpen && (
         <div
           className="ai-card-overlay"
           data-testid="ai-connect-card"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setAiCancelOpen(true);
+            if (e.target === e.currentTarget) {
+              setAiCancelOpen(true);
+              setConfirmState(null);
+            }
           }}
         >
           <div className="ai-card">
@@ -1543,7 +1618,16 @@ export default function Home() {
                 {lang === 'zh' ? '前往 OpenRouter 註冊／授權' : 'Go to OpenRouter Sign Up / Authorize'}
               </a>
             </div>
-            <button type="button" className="ai-card-close" data-testid="ai-card-close" aria-label="關閉" onClick={() => setAiCancelOpen(true)}>×</button>
+            <button
+              type="button"
+              className="ai-card-close"
+              data-testid="ai-card-close"
+              aria-label="關閉"
+              onClick={() => {
+                setAiCancelOpen(true);
+                setConfirmState(null);
+              }}
+            >×</button>
           </div>
         </div>
       )}
