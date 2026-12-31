@@ -5,7 +5,7 @@ import { createBgmController } from '../lib/bgm';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
-type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf';
+type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf' | 'news';
 type Lang = 'zh' | 'en';
 
 type ChatMsg = {
@@ -436,75 +436,81 @@ function sleepMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-type AiCallResult = { text: string | null; source: string; attempts: number };
+// 平台指定最優秀穩定的前三個免費模型，輪替起始、失敗自動備援到下一個；絕不用付費模型。
+const FREE_MODELS = ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'] as const;
+let freeModelCursor = Math.floor(Math.random() * FREE_MODELS.length);
 
-async function requestOpenRouter(prompt: string): Promise<{ text: string | null; attempts: number }> {
+async function requestOpenRouter(prompt: string): Promise<{ text: string | null; attempts: number; model?: string }> {
   const key = getStoredOrKey();
   if (!key) return { text: null, attempts: 0 };
   let attempts = 0;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    attempts += 1;
-    try {
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'z-ai/glm-5.3:free',
-          messages: [{ role: 'user', content: prompt }],
-          max_tokens: 240,
-        }),
-      });
-      if (res.ok) {
-        const json = await res.json().catch(() => null);
-        const content = json?.choices?.[0]?.message?.content;
-        if (typeof content === 'string' && content.trim()) {
-          return { text: content.trim(), attempts };
+  const start = freeModelCursor;
+  freeModelCursor = (freeModelCursor + 1) % FREE_MODELS.length;
+  for (let i = 0; i < FREE_MODELS.length; i += 1) {
+    const model = FREE_MODELS[(start + i) % FREE_MODELS.length];
+    for (let retry = 0; retry < 2; retry += 1) {
+      attempts += 1;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 45000);
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 400 }),
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          const content = json?.choices?.[0]?.message?.content;
+          if (typeof content === 'string' && content.trim()) return { text: content.trim(), attempts, model };
         }
+        if (res.status === 401 || res.status === 403) return { text: null, attempts, model };
+        if (retry === 0 && (res.status === 429 || res.status >= 500)) { await sleepMs(1500); continue; }
+        break; // 換下一個免費模型備援
+      } catch {
+        if (retry === 0) { await sleepMs(1200); continue; }
+        break;
       }
-      if (res.status === 429 || res.status >= 500) {
-        await sleepMs(attempt === 0 ? 1200 : 2600);
-        continue;
-      }
-      return { text: null, attempts };
-    } catch {
-      await sleepMs(attempt === 0 ? 1200 : 2600);
     }
   }
   return { text: null, attempts };
 }
 
 async function requestPollinations(prompt: string): Promise<{ text: string | null; attempts: number }> {
+  // 未連結 OpenRouter 時的免費示範 AI（真 AI，非預設台詞）；額度用完就誠實回報失敗。
   let attempts = 0;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
     attempts += 1;
     try {
-      const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt);
-      const res = await fetch(url);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 40000);
+      const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), { signal: ctrl.signal });
+      clearTimeout(timer);
       const raw = (await res.text()).trim();
       const blocked = res.status === 402 || res.status === 429 || res.status === 403 || res.status === 404 || raw.includes('Free limit reached');
-      if (!blocked && res.ok && raw && !raw.startsWith('<')) {
-        return { text: raw, attempts };
-      }
-      if (attempt < 2) {
-        await sleepMs(blocked ? 46000 : (attempt === 0 ? 1200 : 2600));
-      }
+      if (!blocked && res.ok && raw && !raw.startsWith('<')) return { text: raw, attempts };
+      if (blocked) return { text: null, attempts };
+      if (attempt < 1) await sleepMs(1500);
     } catch {
-      if (attempt < 2) await sleepMs(attempt === 0 ? 1200 : 2600);
+      if (attempt < 1) await sleepMs(1500);
     }
   }
   return { text: null, attempts };
 }
+
+type AiCallResult = { text: string | null; source: string; attempts: number; model?: string };
 
 async function requestAiText(prompt: string): Promise<AiCallResult> {
   let totalAttempts = 0;
   if (getStoredOrKey()) {
     const or = await requestOpenRouter(prompt);
     totalAttempts += or.attempts;
-    if (or.text) return { text: or.text, source: 'openrouter', attempts: totalAttempts };
+    if (or.text) return { text: or.text, source: 'openrouter', attempts: totalAttempts, model: or.model };
   }
   const poll = await requestPollinations(prompt);
   totalAttempts += poll.attempts;
-  if (poll.text) return { text: poll.text, source: 'pollinations', attempts: totalAttempts };
+  if (poll.text) return { text: poll.text, source: 'pollinations-demo', attempts: totalAttempts };
   return { text: null, source: 'error', attempts: totalAttempts };
 }
 
@@ -526,7 +532,7 @@ function parseAiIntent(raw: string): { intent: 'command' | 'chat' | null; reply:
   return { intent: null, reply: '' };
 }
 
-async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'command' | 'chat'; reply: string; source: string; attempts: number; weather?: string }> {
+async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'command' | 'chat'; reply: string; source: string; attempts: number; weather?: string; model?: string }> {
   const lower = text.toLowerCase();
   let weatherData = '';
   if (/天氣|weather/i.test(text)) {
@@ -551,7 +557,7 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     return {
       kind: 'chat',
       reply: lang === 'zh'
-        ? 'AI 暫時無法回覆（已自動重試），請稍後再試，或到設定連結 OpenRouter。'
+        ? '我剛剛試了幾次都連不上 AI（免費模型忙碌或額度用完）。請稍後再問我一次；到設定連結你的 OpenRouter，回答會更穩定。'
         : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.',
       source: 'error',
       attempts: ai.attempts,
@@ -560,7 +566,7 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
   }
   const parsed = parseAiIntent(ai.text);
   if (parsed.intent === 'command') {
-    return { kind: 'command', reply: '', source: ai.source, attempts: ai.attempts, weather: weatherData || undefined };
+    return { kind: 'command', reply: '', source: ai.source, attempts: ai.attempts, weather: weatherData || undefined, model: ai.model };
   }
   const trimmed = ai.text.trim();
   let reply = parsed.reply;
@@ -568,7 +574,7 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     reply = trimmed.startsWith('{') ? (lang === 'zh' ? '小精靈暫時沒有回覆，請再試一次。' : 'The helper had no reply. Please try again.') : trimmed;
   }
   if (!parsed.intent) reply = trimmed;
-  return { kind: 'chat', reply: reply.slice(0, 600), source: ai.source, attempts: ai.attempts, weather: weatherData || undefined };
+  return { kind: 'chat', reply: reply.slice(0, 600), source: ai.source, attempts: ai.attempts, weather: weatherData || undefined, model: ai.model };
 }
 
 function base64url(buf: ArrayBuffer | Uint8Array): string {
@@ -616,6 +622,40 @@ async function startOpenRouterOAuth() {
   }
 }
 
+type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance';
+type NewsItem = { title: string; source: string; date: string; url: string; cat: NewsCat; mood: string };
+const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
+  { id: 'world', zh: '全球', en: 'World', query: '(world OR international)' },
+  { id: 'taiwan', zh: '台灣', en: 'Taiwan', query: 'Taiwan' },
+  { id: 'tech', zh: '科技', en: 'Tech', query: '(technology OR AI)' },
+  { id: 'finance', zh: '財經', en: 'Finance', query: '(economy OR markets)' },
+];
+function newsMood(title: string): string {
+  if (/地震|颱風|災|火災|戰爭|攻擊|earthquake|typhoon|war|attack/i.test(title)) return 'alert';
+  if (/節|慶|新年|聖誕|festival|celebrat|new year/i.test(title)) return 'festive';
+  if (/雨|雪|天氣|rain|snow|weather/i.test(title)) return 'weather';
+  return 'calm';
+}
+async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]> {
+  const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(cat.query)}&mode=ArtList&maxrecords=6&sort=DateDesc&format=json`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) return [];
+    const json = await res.json().catch(() => null);
+    const arts = Array.isArray(json?.articles) ? json.articles : [];
+    return arts.filter((a: any) => a && typeof a.title === 'string' && a.title.trim()).slice(0, 5).map((a: any) => ({
+      title: String(a.title).trim(),
+      source: typeof a.domain === 'string' ? a.domain : 'GDELT',
+      date: typeof a.seendate === 'string' ? a.seendate : '',
+      url: typeof a.url === 'string' ? a.url : '',
+      cat: cat.id,
+      mood: newsMood(String(a.title)),
+    }));
+  } catch { return []; } finally { clearTimeout(timer); }
+}
+
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
@@ -651,6 +691,18 @@ export default function Home() {
   const [aiCancelOpen, setAiCancelOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
+  const [bubbleText, setBubbleText] = useState('');
+  const [bubbleSubText, setBubbleSubText] = useState('');
+  const [now, setNow] = useState<Date | null>(null);
+  const [streamLines, setStreamLines] = useState<string[]>([]);
+  const [fontScale, setFontScale] = useState(100);
+  const [highContrast, setHighContrast] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [newsLoading, setNewsLoading] = useState(false);
+  const [newsFetchedAt, setNewsFetchedAt] = useState('');
+  const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false });
+  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatCardRef = useRef<HTMLDivElement | null>(null);
   const musicOnRef = useRef(false);
@@ -681,6 +733,74 @@ export default function Home() {
     setAiToastMsg(msg);
     if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
     aiToastTimer.current = setTimeout(() => setAiToastMsg(''), 3200);
+  };
+
+  const showBubble = (main: string, sub: string, hideAfterMs: number) => {
+    if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+    setBubbleText(main);
+    setBubbleSubText(sub);
+    if (hideAfterMs > 0) {
+      bubbleTimer.current = setTimeout(() => { setBubbleText(''); setBubbleSubText(''); }, hideAfterMs);
+    }
+  };
+  const pushStream = (line: string) => {
+    const ts = new Date().toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false });
+    setStreamLines((prev) => [...prev.slice(-60), `[${ts}] ${line}`]);
+  };
+
+  // 真實生活同步時鐘：每秒更新，使用者裝置時區
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // 開場暫時提示：只顯示幾秒就消失，不常駐擋畫面
+  useEffect(() => {
+    const t1 = setTimeout(() => {
+      showBubble(T[lang].bubbleMain, '', 5000);
+    }, 600);
+    return () => clearTimeout(t1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 無障礙設定載入/保存
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('kw_stage1_a11y_v1');
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (typeof o.fontScale === 'number') setFontScale(Math.min(130, Math.max(90, o.fontScale)));
+        if (typeof o.highContrast === 'boolean') setHighContrast(o.highContrast);
+        if (typeof o.reduceMotion === 'boolean') setReduceMotion(o.reduceMotion);
+      }
+      const rawCats = localStorage.getItem('kw_stage1_news_cats_v1');
+      if (rawCats) setNewsCatsOn((prev) => ({ ...prev, ...JSON.parse(rawCats) }));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem('kw_stage1_a11y_v1', JSON.stringify({ fontScale, highContrast, reduceMotion })); } catch {}
+  }, [fontScale, highContrast, reduceMotion]);
+  useEffect(() => {
+    try { localStorage.setItem('kw_stage1_news_cats_v1', JSON.stringify(newsCatsOn)); } catch {}
+  }, [newsCatsOn]);
+
+  const loadNews = async () => {
+    setNewsLoading(true);
+    const cats = NEWS_CATS.filter((c) => newsCatsOn[c.id]);
+    const results: NewsItem[] = [];
+    for (const c of cats) {
+      const items = await fetchNewsCat(c);
+      results.push(...items);
+      await sleepMs(1200); // GDELT 限流：間隔請求
+    }
+    setNewsItems(results);
+    setNewsFetchedAt(new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }));
+    setNewsLoading(false);
+    if (results.length > 0) {
+      const mood = results[0].mood;
+      pushStream(lang === 'zh' ? `晨報更新 ${results.length} 則，場景氛圍：${mood}` : `Morning news updated: ${results.length} items, mood ${mood}`);
+    }
   };
 
   useEffect(() => {
@@ -1177,23 +1297,45 @@ export default function Home() {
   const sendChat = async () => {
     const text = chatInput.trim();
     if (!text || chatBusy) return;
+    if (!linked && !hasPendingOrStoredLink()) showAiToast();
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setChatInput('');
     setChatBusy(true);
+    showBubble(lang === 'zh' ? '我想想喔…' : 'Let me think…', '', 0);
+    pushStream(lang === 'zh' ? `收到訊息，判斷意圖中…` : 'Message received, classifying intent…');
     const result = await classifyAndReply(text, lang);
+    pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
     if (result.kind === 'command') {
       setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
-      setMessages((prev) => [...prev, { role: 'assistant', text: lang === 'zh' ? `已建立任務：「${text}」` : `Task created: "${text}"` }]);
+      const reply = lang === 'zh' ? `好，我記下來了：「${text}」，會幫你處理。` : `Got it, noted: "${text}". I will take care of it.`;
+      setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
+      showBubble(reply, '', 12000);
     } else {
       setMessages((prev) => [...prev, { role: 'assistant', text: result.reply }]);
+      showBubble(result.reply, '', 20000);
     }
     setChatBusy(false);
   };
 
-  const sendEngineer = () => {
+  const sendEngineer = async () => {
     const text = engineerInput.trim();
-    if (!text) return;
+    if (!text || chatBusy) return;
     setEngineerInput('');
+    setChatBusy(true);
+    pushStream(lang === 'zh' ? `工程師指令：${text}` : `Engineer command: ${text}`);
+    pushStream(lang === 'zh' ? '派發至免費模型（前三輪替/備援）…' : 'Dispatching to free models (top-3 rotation/fallback)…');
+    const result = await classifyAndReply(text, lang);
+    pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
+    const reply = result.kind === 'command'
+      ? (lang === 'zh' ? `已建立任務：「${text}」` : `Task created: "${text}"`)
+      : result.reply;
+    if (result.kind === 'command') {
+      setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
+    }
+    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
+    pushStream(lang === 'zh' ? `完成：${reply.slice(0, 60)}` : `Done: ${reply.slice(0, 60)}`);
+    showBubble(reply, '', 15000);
+    setChatBusy(false);
   };
 
   const filteredItems = shopCat === '全部' ? SHOP_ITEMS : SHOP_ITEMS.filter((i) => i.cat === shopCat);
@@ -1306,8 +1448,17 @@ export default function Home() {
     }
   };
 
+  const hour = now ? now.getHours() : 12;
+  const daypart = hour >= 5 && hour < 11 ? 'morning' : hour >= 11 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'evening' : 'night';
+  const daypartLabel = lang === 'zh'
+    ? { morning: '早晨', day: '白天', evening: '傍晚', night: '夜晚' }[daypart]
+    : { morning: 'Morning', day: 'Daytime', evening: 'Evening', night: 'Night' }[daypart];
+  const clockDate = now ? now.toLocaleDateString(lang === 'zh' ? 'zh-TW' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) : '';
+  const clockTime = now ? now.toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '';
+  const newsMood = newsItems.length > 0 ? newsItems[0].mood : 'calm';
+
   return (
-    <main className="scene-root" data-music={soundOn ? 'on' : 'off'} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
+    <main className={`scene-root${highContrast ? ' kw-contrast' : ''}${reduceMotion ? ' kw-reduce-motion' : ''}`} data-daypart={daypart} data-news-mood={newsMood} style={{ ['--kw-font-scale' as string]: fontScale / 100 }} data-music={soundOn ? 'on' : 'off'} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
       <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
@@ -1343,16 +1494,22 @@ export default function Home() {
       )}
 
       <div className="sprite-wrap">
-        <div className="sprite-bubbles">
-          <div className="bubble bubble-main" data-testid="bubble-main">{t.bubbleMain}</div>
-          <div className="bubble bubble-sub" data-testid="bubble-sub">{t.bubbleSub}</div>
+        <div className="sprite-bubbles" aria-live="polite">
+          {bubbleText && <div className="bubble bubble-main" data-testid="bubble-main">{bubbleText}</div>}
+          {bubbleSubText && <div className="bubble bubble-sub" data-testid="bubble-sub">{bubbleSubText}</div>}
         </div>
-        <img
-          data-testid="sprite"
-          className="sprite-img"
-          src={`${BASE}/assets/sprite.webp`}
-          alt="小精靈"
-        />
+        <div className="elf-float">
+          <img
+            data-testid="sprite"
+            className="sprite-img"
+            src={`${BASE}/assets/sprite.webp`}
+            alt="小精靈"
+          />
+          <span className="elf-sparkle s1" aria-hidden="true">✦</span>
+          <span className="elf-sparkle s2" aria-hidden="true">✦</span>
+          <span className="elf-sparkle s3" aria-hidden="true">✦</span>
+        </div>
+        <div className="elf-shadow" aria-hidden="true" />
       </div>
 
       <div className="brand-pill" data-testid="brand-pill">
@@ -1361,6 +1518,16 @@ export default function Home() {
           <span className="brand-name">酷酷窩</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
+      </div>
+      <div className="clock-pill" data-testid="clock-pill" aria-label={lang === 'zh' ? '現在日期時間' : 'Current date and time'}>
+        <div className="clock-main">
+          <span className="clock-date" data-testid="clock-date">{clockDate}</span>
+          <span className="clock-time" data-testid="clock-time">{clockTime}</span>
+          <span className="clock-daypart">{daypartLabel}</span>
+        </div>
+        <button type="button" className="news-btn" data-testid="news-btn" aria-label={lang === 'zh' ? '小精靈晨報' : 'Morning news'} onClick={() => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); }}>
+          📰 {lang === 'zh' ? '晨報' : 'News'}
+        </button>
       </div>
       <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
         <button
@@ -1522,7 +1689,7 @@ export default function Home() {
           onClick={() => setSceneMenuOpen((v) => !v)}
         >
           <span className="tab-icon"><IconSunset /></span>
-          <span className="tab-main">{SCENE_LABELS[lang][selectedScene]}</span>
+          <span className="tab-main">{daypartLabel}・{SCENE_NAME[lang][selectedScene]}</span>
           <span className="tab-day">{t.dayCount}</span>
           <span className="tab-arrow" aria-hidden="true">›</span>
         </button>
@@ -1557,6 +1724,14 @@ export default function Home() {
             ))
           )}
           <div className="chat-busy" data-testid="chat-busy" hidden={!chatBusy}>{lang === 'zh' ? '小精靈思考中…' : 'Thinking…'}</div>
+          <div className="engineer-stream" data-testid="engineer-stream">
+            <div className="engineer-stream-head">{lang === 'zh' ? '工程師串流' : 'Engineer stream'}</div>
+            {streamLines.length === 0 ? (
+              <div className="engineer-stream-empty">{lang === 'zh' ? '尚無串流訊息，送出訊息或工程師指令後會即時顯示在這裡。' : 'No stream yet. Send a message or engineer command.'}</div>
+            ) : streamLines.map((line, i) => (
+              <div key={i} className="engineer-stream-line">{line}</div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -1633,7 +1808,47 @@ export default function Home() {
                 {panel === 'help' && (
                   <div className="panel-title-icon" aria-hidden="true"><IconHelp /></div>
                 )}
-                {panel === 'task' && (
+                {panel === 'news' && (
+                <div className="news-panel" data-testid="news-panel">
+                  <div className="news-cats">
+                    {NEWS_CATS.map((c) => (
+                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} onClick={() => setNewsCatsOn((prev) => ({ ...prev, [c.id]: !prev[c.id] }))}>
+                        {lang === 'zh' ? c.zh : c.en}
+                      </button>
+                    ))}
+                    <button type="button" className="shop-cat-btn" data-testid="news-refresh" disabled={newsLoading} onClick={() => void loadNews()}>
+                      {newsLoading ? (lang === 'zh' ? '讀取中…' : 'Loading…') : (lang === 'zh' ? '更新晨報' : 'Refresh')}
+                    </button>
+                  </div>
+                  <p className="news-note">
+                    {lang === 'zh'
+                      ? '新聞會影響家裡的氛圍與小精靈的話題；每則都標來源與日期，讀不到就誠實顯示，不假造。'
+                      : 'News shapes the home mood and elf topics. Every item shows source and date; nothing is fabricated.'}
+                    {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
+                  </p>
+                  {newsLoading && <div className="simple-panel-text" data-testid="news-loading">{lang === 'zh' ? '小精靈正在讀今天的新聞…' : 'Reading today\'s news…'}</div>}
+                  {!newsLoading && newsItems.length === 0 && (
+                    <div className="simple-panel-text" data-testid="news-empty">{lang === 'zh' ? '目前讀不到新聞（來源忙碌或類別全關）。請稍後按「更新晨報」再試，我不會編造新聞給你。' : 'No news could be read right now. Please refresh later; I will not fabricate news.'}</div>
+                  )}
+                  <div className="news-list">
+                    {newsItems.map((n, i) => (
+                      <article key={`${n.url}-${i}`} className="news-item" data-testid="news-item">
+                        <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}・{n.mood}</div>
+                        <p className="news-item-title">{n.title}</p>
+                        <p className="news-item-meta">{n.source}{n.date ? `・${n.date}` : ''}</p>
+                        <div className="news-item-actions">
+                          {n.url && <a href={n.url} target="_blank" rel="noreferrer">{lang === 'zh' ? '看原文' : 'Source'}</a>}
+                          <button type="button" onClick={() => { closePanel(); showBubble(lang === 'zh' ? `我看到一則新聞：「${n.title.slice(0, 60)}」想跟我聊聊嗎？` : `I saw a headline: "${n.title.slice(0, 60)}" Want to talk about it?`, '', 20000); }}>
+                            {lang === 'zh' ? '跟小精靈聊這則' : 'Chat about this'}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {panel === 'task' && (
                   <div className="panel-title-icon" aria-hidden="true"><IconClipboard /></div>
                 )}
                 {panel === 'shelf' && (
@@ -1793,6 +2008,37 @@ export default function Home() {
                     </button>
                   </div>
 
+                  <div className="setting-card setting-row" data-testid="setting-font-size">
+                    <div>
+                      <p className="setting-label">{lang === 'zh' ? '介面文字大小' : 'Text size'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '調整泡泡、訊息與面板文字' : 'Bubble, message and panel text'}</p>
+                    </div>
+                    <div className="setting-volume">
+                      <input type="range" min={90} max={130} step={5} value={fontScale} aria-label={lang === 'zh' ? '介面文字大小' : 'Text size'} onChange={(e) => setFontScale(Number(e.target.value))} />
+                      <span className="setting-value" style={{ minWidth: 48, textAlign: 'right' }}>{fontScale}%</span>
+                    </div>
+                  </div>
+
+                  <div className="setting-card setting-row" data-testid="setting-contrast">
+                    <div>
+                      <p className="setting-label">{lang === 'zh' ? '高對比' : 'High contrast'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '文字與邊框更清楚' : 'Clearer text and borders'}</p>
+                    </div>
+                    <button type="button" className={`toggle ${highContrast ? 'on' : ''}`} aria-label={lang === 'zh' ? '高對比' : 'High contrast'} aria-pressed={highContrast} onClick={() => setHighContrast((v) => !v)}>
+                      <span className="toggle-knob" />
+                    </button>
+                  </div>
+
+                  <div className="setting-card setting-row" data-testid="setting-reduce-motion">
+                    <div>
+                      <p className="setting-label">{lang === 'zh' ? '減少動態' : 'Reduce motion'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '小精靈與介面動畫變安靜' : 'Calmer elf and UI animation'}</p>
+                    </div>
+                    <button type="button" className={`toggle ${reduceMotion ? 'on' : ''}`} aria-label={lang === 'zh' ? '減少動態' : 'Reduce motion'} aria-pressed={reduceMotion} onClick={() => setReduceMotion((v) => !v)}>
+                      <span className="toggle-knob" />
+                    </button>
+                  </div>
+
                   <div
                     className="setting-card setting-row"
                     data-testid="setting-backup"
@@ -1849,28 +2095,32 @@ export default function Home() {
 
               {panel === 'engineer' && (
                 <>
-                  <div className="engineer-grid">
-                    {t.models.map((m) => (
-                      <div className="model-card" key={m.name}>
+                  <div className="engineer-grid" data-testid="free-models">
+                    {FREE_MODELS.map((m, i) => (
+                      <div className="model-card" key={m}>
                         <div className="model-top">
-                          <p className="model-name">{m.name}</p>
-                          <span className={`model-status ${m.color}`}>{m.status}</span>
+                          <p className="model-name">{m}</p>
+                          <span className="model-status blue">{lang === 'zh' ? `免費・優先 ${i + 1}` : `Free · #${i + 1}`}</span>
                         </div>
-                        <div className="model-meta">{t.quotaLabel} {m.quota}%</div>
-                        <div className="model-bar">
-                          <div className={`model-bar-fill ${m.color}`} style={{ width: `${m.quota}%` }} />
-                        </div>
+                        <div className="model-meta">{lang === 'zh' ? 'OpenRouter 免費模型，輪替/備援，絕不用付費模型' : 'OpenRouter free model, rotation/fallback, never paid'}</div>
                       </div>
                     ))}
+                    <div className="model-card">
+                      <div className="model-top">
+                        <p className="model-name">{lang === 'zh' ? '免費示範 AI' : 'Free demo AI'}</p>
+                        <span className="model-status green">{linked ? (lang === 'zh' ? '備援' : 'Fallback') : (lang === 'zh' ? '未連結時使用' : 'When unlinked')}</span>
+                      </div>
+                      <div className="model-meta">{lang === 'zh' ? '未連結 OpenRouter 時的真 AI 示範，額度有限' : 'Real-AI demo when OpenRouter is unlinked, limited quota'}</div>
+                    </div>
                   </div>
 
                   <div className="engineer-section">
                     <p className="engineer-section-title">{t.dispatchTitle}</p>
                     <div className="dispatch-grid">
-                      <div className="dispatch-item"><strong>{t.dispatch[0]}</strong></div>
-                      <div className="dispatch-item">{t.dispatch[1]}</div>
-                      <div className="dispatch-item">{t.dispatch[2]}</div>
-                      <div className="dispatch-item">{t.dispatch[3]}</div>
+                      <div className="dispatch-item"><strong>{linked ? (lang === 'zh' ? 'OpenRouter 已連結・前三免費模型輪替' : 'OpenRouter linked · top-3 free rotation') : (lang === 'zh' ? 'OpenRouter 未連結・免費示範 AI' : 'OpenRouter unlinked · free demo AI')}</strong></div>
+                      <div className="dispatch-item">{lang === 'zh' ? '失敗自動重試並備援下一個免費模型' : 'Auto retry and fallback to next free model'}</div>
+                      <div className="dispatch-item">{lang === 'zh' ? '費用：免費模型，不花錢' : 'Cost: free models only'}</div>
+                      <div className="dispatch-item">{lang === 'zh' ? '完整派工/評分/成品流程為後續階段' : 'Full dispatch/scoring pipeline is a later stage'}</div>
                     </div>
                   </div>
 
@@ -1928,9 +2178,11 @@ export default function Home() {
                       <p className="engineer-section-title" style={{ margin: 0 }}>{t.logTitle}</p>
                       <span className="log-time">{t.logTime}</span>
                     </div>
-                    <div className="log-list">
-                      {t.logs.map((line) => (
-                        <div className="log-line" key={line}>{line}</div>
+                    <div className="log-list" data-testid="engineer-log-list">
+                      {streamLines.length === 0 ? (
+                        <div className="log-line">{lang === 'zh' ? '尚無串流，送出指令後即時顯示。' : 'No stream yet. Send a command.'}</div>
+                      ) : streamLines.map((line, i) => (
+                        <div className="log-line" key={i}>{line}</div>
                       ))}
                     </div>
                   </div>
@@ -2111,6 +2363,8 @@ function panelTitle(panel: PanelName, lang: Lang): string {
       return t.taskTitle;
     case 'shelf':
       return t.shelfTitle;
+    case 'news':
+      return lang === 'zh' ? '小精靈晨報' : 'Morning News';
   }
 }
 
@@ -2129,5 +2383,7 @@ function panelSub(panel: PanelName, lang: Lang): string {
       return t.taskSub;
     case 'shelf':
       return t.shelfSub;
+    case 'news':
+      return lang === 'zh' ? '全球新聞，同步影響這個家' : 'World news shaping this home';
   }
 }
