@@ -1,0 +1,1 @@
+第十八階段花費：工廠監督者 DeepSeek V4.1 smoke 0.0010101264 USD (ses_d35c53146ffem2BoNzuy0J69Hv)、規格第1次 0.014157904 (ses_d35c49545ffejZa1ddb0J7wrkC)、規格第2次 0.020888112 (ses_d35c370a8ffe3RtrsT10XudMSt)、驗收 0.020920188 (ses_d35b87f0dffeavLQitWuieIHwD)；交付見 stage18-delivery-score-deepseek.json。工人全部 cost0（iceman ses_d35c2e64affe2Fm30b46kFBB6V）；無付費工人、無名單外模型、未用 Qwen。

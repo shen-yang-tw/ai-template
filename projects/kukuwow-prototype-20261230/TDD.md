@@ -265,3 +265,6 @@
 
 ## 第十七階段（head-01/02.png、購買不保存、聊天任務意圖、訊息不遮擋、預設音量40；音樂候選三首待試聽）測試紀錄（2026-12-31）
 - scripts/stage17-ui-audit.mjs 本機 24/24 PASS、公開站 24/24 PASS；typecheck/build exit0；音樂 still relaxing-calm-loop.mp3 volume 0.4 currentTime 遞增（evidence/stage17-bgm-runtime.txt）；audition 頁 3 首 CC BY 3.0 候選可播；App 音樂替換暫停等使用者試聽。
+
+## 第十八階段測試紀錄（2026-12-31）
+stage18-ui-audit 本機/公開站 31/31 PASS；typecheck/build exit0；音樂 meditation-impromptu-02.mp3 duration 249.1s、readyState 4、volume 0.4、currentTime 遞增；購買保存 reload、刪除重置、AI Toast 串接後不再出現、訊息固定高捲動零遮擋、聊天不生任務、audition 三首保留皆通過。
