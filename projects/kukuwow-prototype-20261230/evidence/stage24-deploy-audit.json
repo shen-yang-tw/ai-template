@@ -1,0 +1,34 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T08:43:44.325Z",
+  "pass": false,
+  "results": [
+    {
+      "name": "command_creates_task",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"reply\":\"已建立任務：「提醒我明天看書」\"}"
+    },
+    {
+      "name": "chat_weather_real_ai_reply",
+      "ok": false,
+      "detail": "{\"reply\":\"AI 暫時無法回覆，請稍後再試，或到設定檢查 OpenRouter 連結。\",\"reqs\":[\"https://wttr.in/Taipei\",\"https://text.pollinations.ai/%E4%BD%A0%E6%98%AF%E9%85%B7%E9%85%B7%E7%AA%A9%E7%9A%84%E5%B0%8F%E7%B2%BE%E9%9D%88%EF%BC%8C%E8%AB%8B%E7%94%A8%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%A6%AA%E5%88%87%E7%B0%A1%E7%9F%AD%E5%9B%9E%E8%A6%86%EF%BC%88%E6%9C%80%E5%A4%9A%202%20%E5%8F%A5%EF%BC%89%E3%80%82%0A%E5%8D%B3%E6%99%82%E5%A4%A9%E6%B0%A3%E8%B3%87%E6%96%99%EF%BC%88%E4%BE%86%E6%BA%90%20wttr.in%EF%BC%8C2026-12-31T08%3A43%3A42.289Z%EF%BC%89%EF%BC%9A%E5%9F%8E%E5%B8%82%20Taipei%EF%BC%9A22%C2%B0C%EF%BC%88%E9%AB%94%E6%84%9F%2021%C2%B0C%EF%BC%89%E3%80%81%E6%BF%95%E5%BA%A6%2067%25%E3%80%81Sunny%E3%80%82%E8%AB%8B%E4%BE%9D%E6%AD%A4%E5%9B%9E%E7%AD%94%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%B7%A8%E9%80%A0%E3%80%82%0A%E4%BD%BF%E7%94%A8%E8%80%85%EF%BC%9A%E4%BB%8A%E5%A4%A9%E5%8F%B0%E5%8C%97%E5%A4%A9%E6%B0%A3%E5%A6%82%E4%BD%95%EF%BC%9F\",\"https://text.pollinations.ai/%E4%BD%A0%E6%98%AF%E9%85%B7%E9%85%B7%E7%AA%A9%E7%9A%84%E5%B0%8F%E7%B2%BE%E9%9D%88%EF%BC%8C%E8%AB%8B%E7%94%A8%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%A6%AA%E5%88%87%E7%B0%A1%E7%9F%AD%E5%9B%9E%E8%A6%86%EF%BC%88%E6%9C%80%E5%A4%9A%202%20%E5%8F%A5%EF%BC%89%E3%80%82%0A%E5%8D%B3%E6%99%82%E5%A4%A9%E6%B0%A3%E8%B3%87%E6%96%99%EF%BC%88%E4%BE%86%E6%BA%90%20wttr.in%EF%BC%8C2026-12-31T08%3A43%3A42.289Z%EF%BC%89%EF%BC%9A%E5%9F%8E%E5%B8%82%20Taipei%EF%BC%9A22%C2%B0C%EF%BC%88%E9%AB%94%E6%84%9F%2021%C2%B0C%EF%BC%89%E3%80%81%E6%BF%95%E5%BA%A6%2067%25%E3%80%81Sunny%E3%80%82%E8%AB%8B%E4%BE%9D%E6%AD%A4%E5%9B%9E%E7%AD%94%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%B7%A8%E9%80%A0%E3%80%82%0A%E4%BD%BF%E7%94%A8%E8%80%85%EF%BC%9A%E4%BB%8A%E5%A4%A9%E5%8F%B0%E5%8C%97%E5%A4%A9%E6%B0%A3%E5%A6%82%E4%BD%95%EF%BC%9F\"]}"
+    },
+    {
+      "name": "task_panel_only_command_task",
+      "ok": true,
+      "detail": "{\"text\":\"今日任務 把想做的事交給我，我會幫你整理 × 提醒我明天看書 待處理\",\"count\":1}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": [
+    {
+      "name": "chat_weather_real_ai_reply",
+      "ok": false,
+      "detail": "{\"reply\":\"AI 暫時無法回覆，請稍後再試，或到設定檢查 OpenRouter 連結。\",\"reqs\":[\"https://wttr.in/Taipei\",\"https://text.pollinations.ai/%E4%BD%A0%E6%98%AF%E9%85%B7%E9%85%B7%E7%AA%A9%E7%9A%84%E5%B0%8F%E7%B2%BE%E9%9D%88%EF%BC%8C%E8%AB%8B%E7%94%A8%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%A6%AA%E5%88%87%E7%B0%A1%E7%9F%AD%E5%9B%9E%E8%A6%86%EF%BC%88%E6%9C%80%E5%A4%9A%202%20%E5%8F%A5%EF%BC%89%E3%80%82%0A%E5%8D%B3%E6%99%82%E5%A4%A9%E6%B0%A3%E8%B3%87%E6%96%99%EF%BC%88%E4%BE%86%E6%BA%90%20wttr.in%EF%BC%8C2026-12-31T08%3A43%3A42.289Z%EF%BC%89%EF%BC%9A%E5%9F%8E%E5%B8%82%20Taipei%EF%BC%9A22%C2%B0C%EF%BC%88%E9%AB%94%E6%84%9F%2021%C2%B0C%EF%BC%89%E3%80%81%E6%BF%95%E5%BA%A6%2067%25%E3%80%81Sunny%E3%80%82%E8%AB%8B%E4%BE%9D%E6%AD%A4%E5%9B%9E%E7%AD%94%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%B7%A8%E9%80%A0%E3%80%82%0A%E4%BD%BF%E7%94%A8%E8%80%85%EF%BC%9A%E4%BB%8A%E5%A4%A9%E5%8F%B0%E5%8C%97%E5%A4%A9%E6%B0%A3%E5%A6%82%E4%BD%95%EF%BC%9F\",\"https://text.pollinations.ai/%E4%BD%A0%E6%98%AF%E9%85%B7%E9%85%B7%E7%AA%A9%E7%9A%84%E5%B0%8F%E7%B2%BE%E9%9D%88%EF%BC%8C%E8%AB%8B%E7%94%A8%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%A6%AA%E5%88%87%E7%B0%A1%E7%9F%AD%E5%9B%9E%E8%A6%86%EF%BC%88%E6%9C%80%E5%A4%9A%202%20%E5%8F%A5%EF%BC%89%E3%80%82%0A%E5%8D%B3%E6%99%82%E5%A4%A9%E6%B0%A3%E8%B3%87%E6%96%99%EF%BC%88%E4%BE%86%E6%BA%90%20wttr.in%EF%BC%8C2026-12-31T08%3A43%3A42.289Z%EF%BC%89%EF%BC%9A%E5%9F%8E%E5%B8%82%20Taipei%EF%BC%9A22%C2%B0C%EF%BC%88%E9%AB%94%E6%84%9F%2021%C2%B0C%EF%BC%89%E3%80%81%E6%BF%95%E5%BA%A6%2067%25%E3%80%81Sunny%E3%80%82%E8%AB%8B%E4%BE%9D%E6%AD%A4%E5%9B%9E%E7%AD%94%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%B7%A8%E9%80%A0%E3%80%82%0A%E4%BD%BF%E7%94%A8%E8%80%85%EF%BC%9A%E4%BB%8A%E5%A4%A9%E5%8F%B0%E5%8C%97%E5%A4%A9%E6%B0%A3%E5%A6%82%E4%BD%95%EF%BC%9F\"]}"
+    }
+  ]
+}

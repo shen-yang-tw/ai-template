@@ -1,0 +1,1 @@
+weather test real AI: 今天台北 22 度，濕度 67%，天氣晴朗。☀️ (evidence/stage24-weather-test.txt)

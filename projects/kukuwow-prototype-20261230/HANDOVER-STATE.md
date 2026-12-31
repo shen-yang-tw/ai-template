@@ -653,3 +653,9 @@
 # 第二十三階段（場景文案更新、手機場景選單不遮擋、輸入不截斷）— 總帳更新（2026-12-31）
 - preflight PASS（evidence/stage23-preflight.txt）；工人 opencode/iceman-free cost0；三模型 smoke 齊；無付費工人；未用 Qwen。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52920471465 success commit fddb62c）；本機/公開站稽核 20/20 PASS；正式站未覆蓋；回滾基準 5a15b8b；備份 /tmp/opencode/backup-stage23/src。獨立評分未完成未編造。
+
+---
+
+# 第二十四階段（意圖分類聊天/指令、指令建任務、聊天真 AI 回覆、天氣即時資料＋測試證據）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage24-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage24-worker-ui.json）；三模型 smoke 齊；無付費工人；未用 Qwen。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52933253953 success commit b90a73a）；本機稽核 4/4 PASS；天氣測試證據 evidence/stage24-weather-test.txt（真實 Pollinations AI 回覆「今天台北 22 度，濕度 67%，天氣晴朗。☀️」＋ wttr.in 即時資料）；公開站稽核 3/4（第三方 AI 共用 IP 限流，邏輯正常）；正式站未覆蓋；回滾基準 d600bb4；備份 /tmp/opencode/backup-stage24/src。

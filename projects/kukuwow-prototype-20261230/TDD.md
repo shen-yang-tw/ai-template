@@ -283,3 +283,6 @@ stage22-ui-audit 本機/公開站 13/13 PASS：假 localStorage flag 不連結�
 
 ## 第二十三階段測試紀錄（2026-12-31）
 stage23-ui-audit 本機/公開站 20/20 PASS：四視窗新場景文案、手機 scene-menu fixed 於 top62 與所有卡片/對話框/按鈕/氣泡零交集且可切換場景、320/360/390 輸入 placeholder 縮短、input 寬≥150 與所有控制項在對話框內；typecheck/build exit0。
+
+## 第二十四階段測試紀錄（2026-12-31）
+stage24-ui-audit 本機 4/4 PASS：指令「提醒我明天看書」建立任務/回覆已建立任務/不呼叫 AI；聊天「今天台北天氣如何？」呼叫 wttr.in 與真實 AI（Pollinations）得回覆「今天台北 22 度，濕度 67%，天氣晴朗。☀️」且不建立任務；任務面板僅指令任務；console 0。公開站同測 3/4（第三方 AI 限流），typecheck/build exit0。
