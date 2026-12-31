@@ -1,0 +1,10 @@
+# 第二十八階段｜逐項修正：授權回傳保存已連結、圖層不遮擋、場景保存、訊息捲最新、意圖語意判斷
+- 公開預覽（不同路徑，不覆蓋正式站，不給本機網址）：https://shen-yang-tw.github.io/ai-template/ui-stage1/ 。公開連結知道連結的人都能看，請勿輸入機密個資。正式站 https://shen-yang-tw.github.io/ai-template/ 維持不變（HTTP 200、25745 bytes、無 ui-stage1）。
+- 監督者：工廠監督者 DeepSeek V4.1（openrouter/deepseek/deepseek-v4.1-flash，smoke cost 0.00026619）、專案監督者 deepseek-v4.1-flash-1214（openrouter/deepseek/deepseek-v4.1-flash-1214，smoke cost 0.0004975416）；不用 Qwen。工人僅三指定免費模型：opencode/iceman-free（實作 cost 0）、opencode/hy4-flash-free（smoke 429 無花費未用）、openrouter/z-ai/glm-5.3:free（smoke 逾時無花費未用）；無付費工人、無名單外模型。逐項花費證據：evidence/stage28-cost-evidence.txt 與 stage28-*-smoke.json。
+- 逐項修正與證據：
+  1. **授權回傳保存已連結**：PKCE verifier session/local 雙備援，OAuth callback 只兌換一次並存金鑰 local+session、清 verifier/URL code；設定顯示「已連結 ›」、點帳號只顯示解除確認不開註冊卡、已連結點訊息框無未註冊提醒。證據：stage28-ui-audit `auth_callback_saved_linked_no_reregister_no_toast` PASS（authCalls=1、linked=1、key saved、toastAfterAuth=false、已連結）。回歸 stage27 8/8 PASS。
+  2. **圖層不遮擋**：提高覆蓋層 z-index（panel 100、AI 卡 110、confirm 120、ai-cancel 130、toast 140、intro 150，皆高於聊天列 90）；實測面板開啟時以真實滑鼠點聊天列位置會命中面板遮罩並關閉面板，不會聚焦訊息框或跳提醒；所有卡片外部點擊自動隱藏回歸 14/14 PASS（stage26）。證據：stage28-ui-audit `layers_above_base_and_outside_click_closes_panel` PASS、evidence/stage28-regression-stage26.txt。
+  3. **場景保存**：選庭院寫入 localStorage `kw_stage1_scene_v1`，重新整理後 scene-bg 與場景標籤皆還原庭院。證據：`scene_saved_and_restored_on_reload` PASS。
+  4. **訊息捲最新**：新增 chatCardRef 與 effect，訊息變動／開啟／busy 時自動 scrollTop=scrollHeight（含 rAF 與 80ms 補捲）。實測預載 30 則長訊息開啟即捲到底，送出後 32 則仍自動捲到最新回覆。證據：`messages_scroll_to_latest` PASS、screenshots/stage28-messages-scroll-desktop.png。
+  5. **意圖語意判斷**：移除關鍵字分類器，AI 意圖分類器回傳 intent+reply；無關鍵字指令「明天下午三點叫我起床讀書」→ 建任務；聊天「今天過得有點累」→ 回覆不建任務。證據：stage28-ui-audit `semantic_intent_command_no_keywords`、`semantic_intent_chat_no_task` PASS；真實 AI 回歸 3/3 PASS（evidence/stage28-live-ai-audit.txt、stage28-live-ai-evidence.txt）。
+- 驗證：scripts/stage28-ui-audit.mjs 本機 **8/8 PASS**（evidence/stage28-ui-audit.json）與公開站 **8/8 PASS**（evidence/stage28-deploy-audit.json）；stage26 回歸 14/14、stage27 回歸 8/8、真實 AI 3/3；typecheck/build exit 0；全廠閘門見 evidence/stage28-*。獨立評分會話未完成，未虛構分數。公開連結勿放機密。

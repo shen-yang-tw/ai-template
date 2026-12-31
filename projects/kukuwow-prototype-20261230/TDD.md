@@ -296,3 +296,6 @@ stage26-ui-audit 本機 14/14 PASS、公開站 14/14 PASS：stage25 AI 語意分
 
 ## 第二十七階段測試紀錄（2026-12-31）
 stage27-ui-audit 本機 8/8 PASS、公開站 8/8 PASS：verifier 只存 localStorage 仍成功兌換 code（auth=1）、金鑰存 localStorage+sessionStorage、pkce 清除、URL code 清除；已連結點訊息框無未註冊 toast（未連結控制組有 toast）；設定顯示「已連結 ›」且點帳號只出現解除確認不出現註冊卡；重載 /key 延遲 1.3 秒期間立即點訊息框無 toast，之後已連結 auth=0；/key 500 時保留已保存金鑰仍顯示已連結；解除連結後點訊息框恢復未註冊提醒、金鑰清除；console error 0。stage26 回歸 14/14 PASS。typecheck/build exit0。
+
+## 第二十八階段測試紀錄（2026-12-31）
+stage28-ui-audit 本機 8/8 PASS、公開站 8/8 PASS：來源無關鍵字分類器；AI 語意 command 建任務/chat 不建任務（AI 請求各 1 次）；OAuth 回傳 verifier 只存 localStorage 仍兌換一次、金鑰存 local+session、清 verifier 與 URL code、設定已連結、點帳號只顯示解除確認、點訊息框無未註冊 toast；z-index 實測 chatBar90 < panel100 < aiCard110 < confirm120 < aiCancel130 < toast140/intro150，真實滑鼠點聊天列位置命中面板遮罩並關閉面板；選庭院 reload 還原；預載 30 則訊息開啟即捲到底（scrollTop+clientHeight≥scrollHeight-4），送出後 32 則仍捲到最新；console error 0。stage26 回歸 14/14、stage27 回歸 8/8、真實 AI 3/3 PASS；typecheck/build exit0。
