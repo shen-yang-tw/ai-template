@@ -733,13 +733,16 @@ export default function Home() {
               const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code, code_verifier: verifier }),
+                body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: 'S256' }),
               });
               const json = await res.json().catch(() => null);
               key = json && typeof json.key === 'string' ? json.key : '';
               if (res.ok && key) {
+                // Save the freshly exchanged key immediately: the auth code is
+                // one-time, so a transient validation error must not discard it.
+                saveOrKey(key);
                 const keyState = await validateOpenRouterKeyWithRetry(key);
-                if (keyState === 'valid') {
+                if (keyState !== 'invalid') {
                   saveOrKey(key);
                   setLinked(true);
                   try { window.history.replaceState({}, '', window.location.pathname); } catch {}
