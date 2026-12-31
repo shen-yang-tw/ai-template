@@ -423,6 +423,15 @@ function clearOrKey() {
   try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
 }
 
+function hasPendingOrStoredLink(): boolean {
+  if (getStoredOrKey()) return true;
+  try {
+    return new URLSearchParams(window.location.search).has('code');
+  } catch {
+    return false;
+  }
+}
+
 function sleepMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -569,15 +578,17 @@ function base64url(buf: ArrayBuffer | Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-async function validateOpenRouterKey(key: string): Promise<boolean> {
+async function validateOpenRouterKey(key: string): Promise<'valid' | 'invalid' | 'error'> {
   try {
     const r = await fetch('https://openrouter.ai/api/v1/key', {
       headers: { Authorization: `Bearer ${key}` },
     });
     const j = await r.json().catch(() => null);
-    return Boolean(r.ok && j);
+    if (r.ok && j) return 'valid';
+    if (r.status === 401 || r.status === 403) return 'invalid';
+    return 'error';
   } catch {
-    return false;
+    return 'error';
   }
 }
 
@@ -588,6 +599,7 @@ async function startOpenRouterOAuth() {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = base64url(digest);
     sessionStorage.setItem('kw_stage1_or_pkce_v1', verifier);
+    try { localStorage.setItem('kw_stage1_or_pkce_v1', verifier); } catch {}
     const callback = window.location.origin + window.location.pathname.replace(/index\.html$/, '').split('?')[0];
     window.location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(callback)}&code_challenge=${challenge}&code_challenge_method=S256`;
   } catch {
@@ -651,6 +663,7 @@ export default function Home() {
   };
 
   const showAiToast = () => {
+    if (linked || hasPendingOrStoredLink()) return;
     const msg = lang === 'zh'
       ? '尚未串接 OpenRouter：目前使用免費示範 AI 回覆；連結 OpenRouter 後可使用你的 AI 額度與對話功能'
       : 'OpenRouter is not linked yet: using the free demo AI; link OpenRouter to use your own AI quota and chat.';
@@ -665,6 +678,15 @@ export default function Home() {
       if (aiToastTimer.current) clearTimeout(aiToastTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!linked) return;
+    setAiToastMsg('');
+    if (aiToastTimer.current) {
+      clearTimeout(aiToastTimer.current);
+      aiToastTimer.current = null;
+    }
+  }, [linked]);
 
   useEffect(() => {
     const check = () => setNarrow(window.innerWidth <= 420);
@@ -690,7 +712,7 @@ export default function Home() {
       try {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
-        const verifier = sessionStorage.getItem('kw_stage1_or_pkce_v1');
+        const verifier = sessionStorage.getItem('kw_stage1_or_pkce_v1') || localStorage.getItem('kw_stage1_or_pkce_v1');
         if (code && verifier) {
           let key = '';
           try {
@@ -702,12 +724,13 @@ export default function Home() {
             const json = await res.json().catch(() => null);
             key = json && typeof json.key === 'string' ? json.key : '';
             if (res.ok && key) {
-              const okKey = await validateOpenRouterKey(key);
-              if (okKey) {
+              const keyState = await validateOpenRouterKey(key);
+              if (keyState !== 'invalid') {
                 saveOrKey(key);
                 setLinked(true);
                 try { window.history.replaceState({}, '', window.location.pathname); } catch {}
                 try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
                 const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
                 setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
                 return;
@@ -722,6 +745,7 @@ export default function Home() {
           setSettingsFeedback(savedLang === 'en' ? 'Authorization failed. Please try again.' : '授權失敗，請再試一次。');
           try { window.history.replaceState({}, '', window.location.pathname); } catch {}
           try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+          try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
           return;
         }
       } catch {
@@ -730,8 +754,8 @@ export default function Home() {
       try {
         const key = getStoredOrKey();
         if (key) {
-          const okKey = await validateOpenRouterKey(key);
-          if (okKey) {
+          const keyState = await validateOpenRouterKey(key);
+          if (keyState !== 'invalid') {
             saveOrKey(key);
             setLinked(true);
           } else {
@@ -757,9 +781,9 @@ export default function Home() {
         if (active) setLinked(false);
         return;
       }
-      const okKey = await validateOpenRouterKey(key);
+      const keyState = await validateOpenRouterKey(key);
       if (!active) return;
-      if (okKey) {
+      if (keyState !== 'invalid') {
         saveOrKey(key);
         setLinked(true);
       } else {
@@ -1160,6 +1184,11 @@ export default function Home() {
           setAiCardOpen(false);
           setConfirmState(null);
           setAiCancelOpen(true);
+        } else if (hasPendingOrStoredLink()) {
+          setAiCardOpen(false);
+          setAiCancelOpen(false);
+          setConfirmState(null);
+          setSettingsFeedback(lang === 'zh' ? 'AI 帳號連結處理中，請稍候…' : 'Completing AI link, please wait…');
         } else {
           setPanel(null);
           setConfirmState(null);
@@ -1485,8 +1514,8 @@ export default function Home() {
           aria-label={t.saySomething}
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
-          onFocus={() => { if (!linked) showAiToast(); }}
-          onClick={() => { if (!linked) showAiToast(); }}
+          onFocus={() => { showAiToast(); }}
+          onClick={() => { showAiToast(); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -1944,6 +1973,7 @@ export default function Home() {
                   } else {
                     setAiCardOpen(false);
                     try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                    try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
                   }
                 }}
               >

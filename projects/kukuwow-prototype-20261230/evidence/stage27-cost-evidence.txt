@@ -1,0 +1,10 @@
+=== 第二十七階段花費逐項證據（2026-12-31）===
+監督者（付費，兩位）：
+- 工廠監督者 openrouter/deepseek/deepseek-v4.1-flash：smoke SMOKE_OK 6*7=42，session ses_d342c8624ffexlpa9hjVs2yca5，cost=0.0010199664（evidence/stage27-factory-supervisor-smoke.json）
+- 專案監督者 openrouter/deepseek/deepseek-v4.1-flash-1214：smoke SMOKE_OK 6*7=42，session ses_d342c7bb0ffe8DNFNfif4f9NLd，cost=0.00118592（evidence/stage27-project-supervisor-smoke.json）
+- 監督者花費合計=0.0022058864
+工人（限三指定免費模型，禁止付費工人）：
+- opencode/iceman-free：UI 實作 session ses_d342be573ffe1GHVXjZnyw1FRB，cost=0（evidence/stage27-worker-ui.json）；smoke session ses_d342c731fffepowQkjoy5ZlNod，cost=0（evidence/stage27-smoke-opencode_iceman-free.json）
+- opencode/hy4-flash-free：smoke 遭遇 429 FreeUsageLimitError，session ses_d342c62d1ffeFuaTlaOthDga2X，無花費、未用於實作（evidence/stage27-smoke-opencode_hy4-flash-free.json）
+- openrouter/z-ai/glm-5.3:free：smoke 25 秒逾時（session ses_d342c5799ffe1bzVQODCtsIWyh），無花費、未用於實作（evidence/stage27-smoke-openrouter_z-ai_glm-5.3_free.json）
+- 無付費工人；未使用名單外模型；未使用 Qwen。工人花費合計=0。
