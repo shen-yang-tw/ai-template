@@ -642,6 +642,7 @@ export default function Home() {
   const [narrow, setNarrow] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chatCardRef = useRef<HTMLDivElement | null>(null);
   const musicOnRef = useRef(false);
   const soundOnRef = useRef(true);
   const volumeRef = useRef(40);
@@ -992,6 +993,22 @@ export default function Home() {
     document.addEventListener('pointerdown', handler, true);
     return () => document.removeEventListener('pointerdown', handler, true);
   }, [showHistory]);
+
+  useEffect(() => {
+    if (!showHistory) return;
+    const el = chatCardRef.current;
+    if (!el) return;
+    const scrollToLatest = () => {
+      el.scrollTop = el.scrollHeight;
+    };
+    scrollToLatest();
+    const raf = requestAnimationFrame(scrollToLatest);
+    const timer = setTimeout(scrollToLatest, 80);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [messages, showHistory, chatBusy]);
 
   useEffect(() => {
     try {
@@ -1461,7 +1478,7 @@ export default function Home() {
       </div>
 
       {showHistory && (
-        <div className="chat-reply" data-testid="chat-history-card" aria-live="polite">
+        <div ref={chatCardRef} className="chat-reply" data-testid="chat-history-card" aria-live="polite">
           <div className="chat-card-head">
             <span>{lang === 'zh' ? '訊息紀錄' : 'Messages'}</span>
             <button

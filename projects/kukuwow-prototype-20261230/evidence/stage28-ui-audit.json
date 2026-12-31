@@ -1,0 +1,48 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T11:34:20.569Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "intent_semantic_source_no_keyword_classifier",
+      "ok": true,
+      "detail": "source check"
+    },
+    {
+      "name": "semantic_intent_command_no_keywords",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"ai\":1,\"reply\":\"已建立任務：「明天下午三點叫我起床讀書」\"}"
+    },
+    {
+      "name": "semantic_intent_chat_no_task",
+      "ok": true,
+      "detail": "{\"badge\":\"1\",\"ai\":1,\"reply\":\"嗨，今天辛苦了，想聊聊嗎？\"}"
+    },
+    {
+      "name": "auth_callback_saved_linked_no_reregister_no_toast",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"keyL\":\"test-key-123\",\"keyS\":\"test-key-123\",\"search\":\"\",\"pkceL\":null,\"pkceS\":null,\"authCalls\":1,\"toastAfterAuth\":false,\"linkedText\":\"已連結 ›\",\"confirm\":true,\"signupCard\":false}"
+    },
+    {
+      "name": "layers_above_base_and_outside_click_closes_panel",
+      "ok": true,
+      "detail": "{\"z\":{\"chatBar\":90,\"panel\":100,\"aiCard\":110,\"confirm\":120,\"intro\":150,\"toast\":140,\"aiCancel\":130},\"open\":false,\"focused\":\"\",\"toast\":false}"
+    },
+    {
+      "name": "scene_saved_and_restored_on_reload",
+      "ok": true,
+      "detail": "{\"sceneSet\":{\"bg\":\"庭院\",\"saved\":\"庭院\"},\"sceneReload\":{\"bg\":\"庭院\",\"saved\":\"庭院\",\"tab\":\"庭院・傍晚、院子散步、吹吹風 在一起第1天\"}}"
+    },
+    {
+      "name": "messages_scroll_to_latest",
+      "ok": true,
+      "detail": "{\"scrollOpen\":{\"scrollTop\":1390,\"scrollHeight\":1568,\"clientHeight\":178,\"count\":30,\"last\":\"歷史訊息第 30 則，用來測試訊息很多時自動捲到最新。\"},\"scrollAfterSend\":{\"exists\":true,\"scrollTop\":1491,\"scrollHeight\":1669,\"clientHeight\":178,\"count\":32,\"last\":\"OpenRouter 已連結回覆\"}}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}

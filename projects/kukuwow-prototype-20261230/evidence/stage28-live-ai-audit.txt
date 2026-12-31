@@ -1,0 +1,6 @@
+[PASS] live_ai_semantic_command_creates_task — {"badge":"1","reply":"已建立任務：「明天下午三點叫我起床讀書」","aiRequests":1}
+waiting 50s for free AI network rate-limit window...
+[PASS] live_ai_semantic_chat_weather_reply — {"badge":"1","reply":"今天台北氣溫約19度，天氣多雲，適合穿點厚實一點的外套外出。","aiRequests":1,"weatherReq":true}
+[PASS] console_errors_zero — errs=0
+
+=== STAGE25 LIVE AI AUDIT PASS (3/3) ===

@@ -1,0 +1,10 @@
+[PASS] stage27_source_checks — source check
+[PASS] oauth_callback_saved_link_once_cleanup — {"linked":"1","keyL":"test-key-123","keyS":"test-key-123","search":"","pkceS":null,"pkceL":null,"auth":1,"key":2}
+[PASS] linked_click_message_no_unregistered_toast — {"unlinkedToast":true,"toastAfterLink":false}
+[PASS] registered_settings_linked_no_reregister — {"linkedText":"已連結 ›","confirm":true,"signupCard":false,"auth":1,"key":2}
+[PASS] reload_pending_validation_click_message_no_toast — {"toastWhilePending":false,"linked":"1","key":2,"auth":0}
+[PASS] validation_error_keeps_saved_link — {"errText":"已連結 ›","errKey":"test-key-123","auth":0,"key":2}
+[PASS] unlinked_click_message_shows_reminder — {"toastAfterUnlink":true,"key":null,"flag":"0"}
+[PASS] console_errors_zero — errs=0
+
+=== STAGE27 UI AUDIT PASS (8/8) ===
