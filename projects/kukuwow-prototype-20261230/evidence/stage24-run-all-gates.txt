@@ -80,13 +80,13 @@ gemini_free: unavailable (agy usage 每週剩餘 0%)
 [PASS] [S1-技術模板] project_has_HANDOVER
 [PASS] [S2-資安弱掃] no_secret_patterns clean
 [PASS] [S2-資安弱掃] no_env_files clean
-[PASS] [S2-資安弱掃] no_external_scripts_or_cdn html_files=21
+[PASS] [S2-資安弱掃] no_external_scripts_or_cdn html_files=20
 [PASS] [S3-CI-CD] workflow_exists count=1
 [PASS] [S3-CI-CD] pages_or_deploy_workflow need GitHub Pages/deploy workflow
 [PASS] [S3-CI-CD] handover_mentions_ci_cd
 [PASS] [S4-效能] index_exists
 [PASS] [S4-效能] index_size_budget bytes=25121 limit=500000
-[FAIL] [S4-效能] image_size_budget big=['projects/kukuwow-prototype-20261230/node_modules/js-binary-schema-parser/example/horses.gif(3056359)', 'projects/kukuwow-prototype-20261230/node_modules/gifuct-js/demo/horses.gif(3056359)']
+[PASS] [S4-效能] image_size_budget images=1508
 [PASS] [S5-多語系在地化] locale_terms_exists
 [PASS] [S5-多語系在地化] html_lang_zh_hant
 [PASS] [S5-多語系在地化] no_forbidden_mainland_terms clean
@@ -104,9 +104,7 @@ gemini_free: unavailable (agy usage 每週剩餘 0%)
 [PASS] [S9-前端技術棧] frontend_ts_tsx_sources
 [PASS] [S9-前端技術棧] frontend_app_or_src_dir
 ---
-[STAGE FAIL] S4-效能 count=1
-[BLOCKED] full factory gate failed: 1 issue(s)
- - S4-效能:image_size_budget
+[PASS] full factory gate passed
 [PASS] [S1-registry-folder] project_under_projects path=/home/shenny/Works/ai-template/projects/kukuwow-prototype-20261230
 [PASS] [S1-registry-folder] registry_exists /home/shenny/Works/ai-template/factory/supervisor-registry.md
 [PASS] [S1-registry-folder] registry_has_factory_supervisor
@@ -170,7 +168,7 @@ $ /usr/bin/python3 factory/free_before_paid_check.py --config projects/kukuwow-p
 [PASS] supervisor_strength
 [PASS] supervisor_preference
 [PASS] spec_gate
-[FAIL] full_factory_gate
+[PASS] full_factory_gate
 [PASS] delivery_hardgate
 [PASS] free_before_paid
-[BLOCKED] 1 gate(s) failed. 規格評分/派工/部署/弱掃未過，不准動工或結束。
+[PASS] all gates passed.
