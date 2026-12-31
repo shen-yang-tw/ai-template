@@ -2090,3 +2090,12 @@ img {
 
 .chat-busy{font-size:12px;color:#8a6a52;text-align:center;padding:4px;}
 .send-btn:disabled{opacity:.6;cursor:wait;}
+
+.scene-root[data-layer-open="true"] .chat-bar,
+.scene-root[data-layer-open="true"] .scene-tabs-wrap,
+.scene-root[data-layer-open="true"] .task-card,
+.scene-root[data-layer-open="true"] .shelf-card,
+.scene-root[data-layer-open="true"] .top-buttons,
+.scene-root[data-layer-open="true"] .brand-pill,
+.scene-root[data-layer-open="true"] .scene-menu { pointer-events: none; }
+[data-testid="ai-cancel-confirm"] .confirm-actions { flex-wrap: wrap; }

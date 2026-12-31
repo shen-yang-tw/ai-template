@@ -592,6 +592,15 @@ async function validateOpenRouterKey(key: string): Promise<'valid' | 'invalid' |
   }
 }
 
+async function validateOpenRouterKeyWithRetry(key: string): Promise<'valid' | 'invalid' | 'error'> {
+  let state = await validateOpenRouterKey(key);
+  for (let attempt = 0; attempt < 2 && state === 'error'; attempt += 1) {
+    await sleepMs(attempt === 0 ? 900 : 1800);
+    state = await validateOpenRouterKey(key);
+  }
+  return state;
+}
+
 async function startOpenRouterOAuth() {
   try {
     const random = crypto.getRandomValues(new Uint8Array(32));
@@ -628,6 +637,7 @@ export default function Home() {
   const [shopFeedback, setShopFeedback] = useState('');
   const [hint, setHint] = useState('');
   const [linked, setLinked] = useState(false);
+  const [authCallbackPending, setAuthCallbackPending] = useState(false);
   const [lang, setLang] = useState<Lang>('zh');
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [introOpen, setIntroOpen] = useState(false);
@@ -713,28 +723,33 @@ export default function Home() {
       try {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
+        const authError = params.get('error');
         const verifier = sessionStorage.getItem('kw_stage1_or_pkce_v1') || localStorage.getItem('kw_stage1_or_pkce_v1');
-        if (code && verifier) {
+        if (code || authError) {
+          setAuthCallbackPending(true);
           let key = '';
           try {
-            const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ code, code_verifier: verifier }),
-            });
-            const json = await res.json().catch(() => null);
-            key = json && typeof json.key === 'string' ? json.key : '';
-            if (res.ok && key) {
-              const keyState = await validateOpenRouterKey(key);
-              if (keyState !== 'invalid') {
-                saveOrKey(key);
-                setLinked(true);
-                try { window.history.replaceState({}, '', window.location.pathname); } catch {}
-                try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
-                try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
-                const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
-                setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
-                return;
+            if (code && verifier) {
+              const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, code_verifier: verifier }),
+              });
+              const json = await res.json().catch(() => null);
+              key = json && typeof json.key === 'string' ? json.key : '';
+              if (res.ok && key) {
+                const keyState = await validateOpenRouterKeyWithRetry(key);
+                if (keyState === 'valid') {
+                  saveOrKey(key);
+                  setLinked(true);
+                  try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+                  try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                  try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+                  const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
+                  setSettingsFeedback(savedLang === 'en' ? 'AI account linked' : 'AI 帳號已連結');
+                  setAuthCallbackPending(false);
+                  return;
+                }
               }
             }
           } catch {
@@ -743,14 +758,15 @@ export default function Home() {
           setLinked(false);
           clearStoredLink();
           const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
-          setSettingsFeedback(savedLang === 'en' ? 'Authorization failed. Please try again.' : '授權失敗，請再試一次。');
+          setSettingsFeedback(savedLang === 'en' ? 'Authorization was not confirmed. Please re-authorize.' : '授權回傳未確認或失敗，請重新授權。');
           try { window.history.replaceState({}, '', window.location.pathname); } catch {}
           try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
           try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
+          setAuthCallbackPending(false);
           return;
         }
       } catch {
-        // ignore
+        setAuthCallbackPending(false);
       }
       try {
         const key = getStoredOrKey();
@@ -974,25 +990,57 @@ export default function Home() {
 
   useEffect(() => {
     if (!sceneMenuOpen) return;
-    const handler = (e: PointerEvent) => {
+    const handler = (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('.scene-tabs-wrap')) return;
       setSceneMenuOpen(false);
     };
     document.addEventListener('pointerdown', handler, true);
-    return () => document.removeEventListener('pointerdown', handler, true);
+    document.addEventListener('click', handler, true);
+    return () => {
+      document.removeEventListener('pointerdown', handler, true);
+      document.removeEventListener('click', handler, true);
+    };
   }, [sceneMenuOpen]);
 
   useEffect(() => {
     if (!showHistory) return;
-    const handler = (e: PointerEvent) => {
+    const handler = (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-testid="chat-history-card"]') || target?.closest('[data-testid="history-toggle"]')) return;
       setShowHistory(false);
     };
     document.addEventListener('pointerdown', handler, true);
-    return () => document.removeEventListener('pointerdown', handler, true);
+    document.addEventListener('click', handler, true);
+    return () => {
+      document.removeEventListener('pointerdown', handler, true);
+      document.removeEventListener('click', handler, true);
+    };
   }, [showHistory]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (panel && !target.closest('.panel-sheet')) setPanel(null);
+      if (aiCardOpen && !target.closest('.ai-card')) {
+        setAiCardOpen(false);
+        setAiCancelOpen(false);
+      }
+      if (aiCancelOpen && !target.closest('.confirm-card')) setAiCancelOpen(false);
+      if (confirmState && !target.closest('.confirm-card')) setConfirmState(null);
+      if (introOpen && !target.closest('.intro-card')) {
+        setIntroOpen(false);
+        try {
+          if (introMode === 'intro') localStorage.setItem('kw_stage1_intro_seen_v1', '1');
+        } catch {}
+      }
+    };
+    document.addEventListener('click', handler, true);
+    return () => {
+      document.removeEventListener('click', handler, true);
+    };
+  }, [panel, aiCardOpen, aiCancelOpen, confirmState, introOpen, introMode]);
 
   useEffect(() => {
     if (!showHistory) return;
@@ -1256,7 +1304,7 @@ export default function Home() {
   };
 
   return (
-    <main className="scene-root" data-music={soundOn ? 'on' : 'off'} onPointerDownCapture={handleFirstGesture}>
+    <main className="scene-root" data-music={soundOn ? 'on' : 'off'} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
       <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
@@ -1976,6 +2024,20 @@ export default function Home() {
             <h3>{linked ? (lang === 'zh' ? '取消連結確認' : 'Unlink Confirmation') : (lang === 'zh' ? '取消授權確認' : 'Cancel Authorization')}</h3>
             <p>{linked ? (lang === 'zh' ? '確定要取消連結 OpenRouter AI 帳號嗎？' : 'Unlink your OpenRouter AI account?') : (lang === 'zh' ? '確定要取消 OpenRouter 授權嗎？' : 'Cancel OpenRouter authorization?')}</p>
             <div className="confirm-actions">
+              {linked && (
+                <button
+                  type="button"
+                  className="confirm-cancel ai-reauth-btn"
+                  data-testid="ai-reauth-btn"
+                  onClick={() => {
+                    setAiCancelOpen(false);
+                    setAiCardOpen(false);
+                    void startOpenRouterOAuth();
+                  }}
+                >
+                  {lang === 'zh' ? '重新授權' : 'Re-authorize'}
+                </button>
+              )}
               <button type="button" className="confirm-cancel" data-testid="ai-cancel-keep" onClick={() => setAiCancelOpen(false)}>{lang === 'zh' ? '繼續' : 'Keep'}</button>
               <button
                 type="button"
@@ -1997,6 +2059,14 @@ export default function Home() {
                 {lang === 'zh' ? '確定取消' : 'Confirm'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {authCallbackPending && (
+        <div className="confirm-overlay" data-testid="auth-callback-pending" role="status" aria-live="polite" style={{ zIndex: 160 }}>
+          <div className="confirm-card">
+            <h3>{lang === 'zh' ? '正在完成 OpenRouter 授權' : 'Completing OpenRouter authorization'}</h3>
+            <p>{lang === 'zh' ? '已收到授權回傳，正在確認並保存連結，請稍候…' : 'Authorization callback received. Confirming and saving your link…'}</p>
           </div>
         </div>
       )}
