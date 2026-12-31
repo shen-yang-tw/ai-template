@@ -1,0 +1,38 @@
+{
+  "base": "http://127.0.0.1:8955/",
+  "time": "2026-12-31T06:24:04.640Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "old_test_messages_cleared_migration",
+      "ok": true,
+      "detail": "{\"v1\":null,\"v2\":\"[]\",\"msgs\":0,\"card\":false}"
+    },
+    {
+      "name": "click_background_closes_scene_menu",
+      "ok": true,
+      "detail": "open=true closed=true"
+    },
+    {
+      "name": "scene_select_still_works",
+      "ok": true,
+      "detail": "bedroom selected"
+    },
+    {
+      "name": "chat_card_empty_with_clear_button",
+      "ok": true,
+      "detail": "{\"card\":true,\"clear\":true,\"empty\":true}"
+    },
+    {
+      "name": "clear_button_clears_test_messages",
+      "ok": true,
+      "detail": "{\"before\":{\"msgs\":4},\"after\":{\"msgs\":0,\"stored\":\"[]\",\"card\":true}}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}

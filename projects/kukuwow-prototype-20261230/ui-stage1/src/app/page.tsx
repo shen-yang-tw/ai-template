@@ -637,8 +637,24 @@ export default function Home() {
   }, [BASE]);
 
   useEffect(() => {
+    if (!sceneMenuOpen) return;
+    const handler = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.scene-tabs-wrap')) return;
+      setSceneMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handler, true);
+    return () => document.removeEventListener('pointerdown', handler, true);
+  }, [sceneMenuOpen]);
+
+  useEffect(() => {
     try {
-      const raw = localStorage.getItem('kw_stage1_chat_history_v1');
+      localStorage.removeItem('kw_stage1_chat_history_v1');
+    } catch {
+      // ignore
+    }
+    try {
+      const raw = localStorage.getItem('kw_stage1_chat_history_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -682,7 +698,7 @@ export default function Home() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem('kw_stage1_chat_history_v1', JSON.stringify(messages));
+      localStorage.setItem('kw_stage1_chat_history_v2', JSON.stringify(messages));
     } catch {
       // ignore storage errors
     }
@@ -773,7 +789,8 @@ export default function Home() {
       setBalance(1280);
       setPurchased([]);
       try {
-        localStorage.setItem('kw_stage1_chat_history_v1', '[]');
+        localStorage.setItem('kw_stage1_chat_history_v2', '[]');
+        localStorage.removeItem('kw_stage1_chat_history_v1');
         localStorage.setItem('kw_stage1_tasks_v1', '[]');
         localStorage.setItem('kw_stage1_store_v1', JSON.stringify({ balance: 1280, purchased: [] }));
       } catch {
@@ -858,6 +875,7 @@ export default function Home() {
         data-scene={selectedScene}
         style={{ backgroundImage: `url(${BASE}${SCENE_BG[selectedScene]})` }}
         aria-hidden="true"
+        onClick={() => setSceneMenuOpen(false)}
       />
       <div className="scene-overlay" aria-hidden="true" />
 
@@ -1053,6 +1071,23 @@ export default function Home() {
 
       {showHistory && (
         <div className="chat-reply" data-testid="chat-history-card" aria-live="polite">
+          <div className="chat-card-head">
+            <span>{lang === 'zh' ? '訊息紀錄' : 'Messages'}</span>
+            <button
+              type="button"
+              className="chat-clear-btn"
+              data-testid="chat-clear-btn"
+              onClick={() => {
+                setMessages([]);
+                try {
+                  localStorage.setItem('kw_stage1_chat_history_v2', '[]');
+                  localStorage.removeItem('kw_stage1_chat_history_v1');
+                } catch {}
+              }}
+            >
+              {lang === 'zh' ? '清除' : 'Clear'}
+            </button>
+          </div>
           {messages.length === 0 ? (
             <div className="chat-empty">{lang === 'zh' ? '還沒有訊息' : 'No messages yet'}</div>
           ) : (
