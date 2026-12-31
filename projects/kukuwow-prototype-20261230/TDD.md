@@ -280,3 +280,6 @@ stage21-ui-audit 本機/公開站 6/6 PASS：舊 v1 測試訊息清除且遷移 
 
 ## 第二十二階段測試紀錄（2026-12-31）
 stage22-ui-audit 本機/公開站 13/13 PASS：假 localStorage flag 不連結、無效 key 經 OpenRouter /api/v1/key 驗證失敗並移除、ai-card/取消確認/購買確認互斥且 keep 恢復、有效 OAuth callback 驗證連結且 reload 保持、解除連結確認清 key 恢復 Toast、聊天閒聊/需求回覆一致且不建任務；typecheck/build exit0。
+
+## 第二十三階段測試紀錄（2026-12-31）
+stage23-ui-audit 本機/公開站 20/20 PASS：四視窗新場景文案、手機 scene-menu fixed 於 top62 與所有卡片/對話框/按鈕/氣泡零交集且可切換場景、320/360/390 輸入 placeholder 縮短、input 寬≥150 與所有控制項在對話框內；typecheck/build exit0。

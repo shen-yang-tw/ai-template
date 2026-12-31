@@ -1,0 +1,108 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T07:05:31.052Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "r1440_scene_label_living",
+      "ok": true,
+      "detail": "{\"text\":\"傍晚、窩在沙發、聊聊天在一起第1天›\",\"aria\":\"客廳・傍晚、窩在沙發、聊聊天 在一起第1天\"}"
+    },
+    {
+      "name": "r1440_scene_menu_no_occlusion",
+      "ok": true,
+      "detail": "{\"m\":{\"x\":548,\"y\":676,\"right\":892,\"bottom\":733,\"w\":344,\"h\":57},\"inView\":true,\"ovl\":{\"brand\":false,\"top\":false,\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"bubble\":false},\"any\":false,\"btns\":5}"
+    },
+    {
+      "name": "r1440_scene_kitchen_new_label",
+      "ok": true,
+      "detail": "{\"text\":\"晚餐時間、一起下廚、聊聊天在一起第1天›\",\"scene\":\"廚房\",\"menu\":false}"
+    },
+    {
+      "name": "r1440_input_not_truncated",
+      "ok": true,
+      "detail": "{\"placeholder\":\"說一句話，例如：幫我整理昨天的檔案\",\"w\":542,\"h\":42,\"inBar\":true,\"children\":true,\"scrollW\":542,\"clientW\":542,\"fs\":\"16px\"}"
+    },
+    {
+      "name": "r1440_console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    },
+    {
+      "name": "r390_scene_label_living",
+      "ok": true,
+      "detail": "{\"text\":\"傍晚、窩在沙發、聊聊天在一起第1天›\",\"aria\":\"客廳・傍晚、窩在沙發、聊聊天 在一起第1天\"}"
+    },
+    {
+      "name": "r390_scene_menu_no_occlusion",
+      "ok": true,
+      "detail": "{\"m\":{\"x\":12,\"y\":62,\"right\":378,\"bottom\":96.390625,\"w\":366,\"h\":34.390625},\"inView\":true,\"ovl\":{\"brand\":false,\"top\":false,\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"bubble\":false},\"any\":false,\"btns\":5}"
+    },
+    {
+      "name": "r390_scene_kitchen_new_label",
+      "ok": true,
+      "detail": "{\"text\":\"晚餐時間、一起下廚、聊聊天在一起第1天›\",\"scene\":\"廚房\",\"menu\":false}"
+    },
+    {
+      "name": "r390_input_not_truncated",
+      "ok": true,
+      "detail": "{\"placeholder\":\"說一句話…\",\"w\":230,\"h\":42,\"inBar\":true,\"children\":true,\"scrollW\":230,\"clientW\":230,\"fs\":\"13px\"}"
+    },
+    {
+      "name": "r390_console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    },
+    {
+      "name": "r360_scene_label_living",
+      "ok": true,
+      "detail": "{\"text\":\"傍晚、窩在沙發、聊聊天在一起第1天›\",\"aria\":\"客廳・傍晚、窩在沙發、聊聊天 在一起第1天\"}"
+    },
+    {
+      "name": "r360_scene_menu_no_occlusion",
+      "ok": true,
+      "detail": "{\"m\":{\"x\":12,\"y\":62,\"right\":348,\"bottom\":96.390625,\"w\":336,\"h\":34.390625},\"inView\":true,\"ovl\":{\"brand\":false,\"top\":false,\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"bubble\":false},\"any\":false,\"btns\":5}"
+    },
+    {
+      "name": "r360_scene_kitchen_new_label",
+      "ok": true,
+      "detail": "{\"text\":\"晚餐時間、一起下廚、聊聊天在一起第1天›\",\"scene\":\"廚房\",\"menu\":false}"
+    },
+    {
+      "name": "r360_input_not_truncated",
+      "ok": true,
+      "detail": "{\"placeholder\":\"說一句話…\",\"w\":200,\"h\":42,\"inBar\":true,\"children\":true,\"scrollW\":200,\"clientW\":200,\"fs\":\"13px\"}"
+    },
+    {
+      "name": "r360_console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    },
+    {
+      "name": "r320_scene_label_living",
+      "ok": true,
+      "detail": "{\"text\":\"傍晚、窩在沙發、聊聊天在一起第1天›\",\"aria\":\"客廳・傍晚、窩在沙發、聊聊天 在一起第1天\"}"
+    },
+    {
+      "name": "r320_scene_menu_no_occlusion",
+      "ok": true,
+      "detail": "{\"m\":{\"x\":12,\"y\":62,\"right\":308,\"bottom\":96.390625,\"w\":296,\"h\":34.390625},\"inView\":true,\"ovl\":{\"brand\":false,\"top\":false,\"task\":false,\"shelf\":false,\"scene\":false,\"chat\":false,\"bubble\":false},\"any\":false,\"btns\":5}"
+    },
+    {
+      "name": "r320_scene_kitchen_new_label",
+      "ok": true,
+      "detail": "{\"text\":\"晚餐時間、一起下廚、聊聊天在一起第1天›\",\"scene\":\"廚房\",\"menu\":false}"
+    },
+    {
+      "name": "r320_input_not_truncated",
+      "ok": true,
+      "detail": "{\"placeholder\":\"說一句話…\",\"w\":160,\"h\":42,\"inBar\":true,\"children\":true,\"scrollW\":160,\"clientW\":160,\"fs\":\"13px\"}"
+    },
+    {
+      "name": "r320_console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}
