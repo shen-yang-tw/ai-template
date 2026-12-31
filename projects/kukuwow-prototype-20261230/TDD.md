@@ -293,3 +293,6 @@ stage24-ui-audit 本機 4/4 PASS：指令「提醒我明天看書」建立任務
 
 ## 第二十六階段測試紀錄（2026-12-31）
 stage26-ui-audit 本機 14/14 PASS、公開站 14/14 PASS：stage25 AI 語意分類原始碼保留；開場卡外部點擊關閉；場景選浴室後 reload 還原；背景音樂 pointer 啟動 on→hidden 自動暫停（resumePending=true、paused=true）→visible 自動恢復（musicOn=true、paused=false）；六個面板外部點擊皆關閉；場景選單/訊息紀錄/AI 卡/解除確認/購買確認外部點擊皆關閉；OAuth 只兌換一次 auth=1，回站設定顯示「已連結 ›」且不重複兌換，清 sessionStorage 重載仍已連結 auth=0；console error 0。typecheck/build exit0。
+
+## 第二十七階段測試紀錄（2026-12-31）
+stage27-ui-audit 本機 8/8 PASS、公開站 8/8 PASS：verifier 只存 localStorage 仍成功兌換 code（auth=1）、金鑰存 localStorage+sessionStorage、pkce 清除、URL code 清除；已連結點訊息框無未註冊 toast（未連結控制組有 toast）；設定顯示「已連結 ›」且點帳號只出現解除確認不出現註冊卡；重載 /key 延遲 1.3 秒期間立即點訊息框無 toast，之後已連結 auth=0；/key 500 時保留已保存金鑰仍顯示已連結；解除連結後點訊息框恢復未註冊提醒、金鑰清除；console error 0。stage26 回歸 14/14 PASS。typecheck/build exit0。

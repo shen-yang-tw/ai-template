@@ -673,3 +673,10 @@
 - preflight PASS（evidence/stage26-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage26-worker-ui.json）；三模型 smoke 齊（hy4 429 無花費、glm free cost0）；無付費工人；未用 Qwen。監督者成本：工廠 0.00147555、專案 0.000031017（evidence/stage26-cost-evidence.txt）。
 - 修正：visibilitychange/pagehide/pageshow/blur/focus 自動停播與恢復背景音樂；OAuth 金鑰存 localStorage 回站/重載重新驗證並在設定顯示已連結、不重複兌換 code 不重註冊；場景選單寫入 kw_stage1_scene_v1 重載還原；面板、場景選單、訊息紀錄卡、AI 卡、解除確認、購買確認、開場卡點擊外部自動隱藏。
 - 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52949651766 success commit 9745922）；本機稽核 14/14 PASS、公開站稽核 14/14 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 ae74217；備份 /tmp/opencode/backup-stage26/src。獨立評分未完成未編造。
+
+---
+
+# 第二十七階段（授權回傳保存、註冊後顯示已連結不重註冊、已連結點擊訊息框不出現未註冊提醒）— 總帳更新（2026-12-31）
+- preflight PASS（evidence/stage27-preflight.txt）；工人 opencode/iceman-free cost0（evidence/stage27-worker-ui.json）；三模型 smoke 齊（hy4 429 無花費、glm free 逾時無花費）；無付費工人；未用 Qwen。監督者成本：工廠 0.0010199664、專案 0.00118592（evidence/stage27-cost-evidence.txt）。
+- 修正：PKCE verifier 存 session+local 備援、授權回傳清理；validateOpenRouterKey 三態（valid/invalid/error）保留暫存錯誤時的已存金鑰；showAiToast 在 linked/已存金鑰/callback code 時抑制，linked 時清除既有 toast；點帳號在連結處理中不開註冊卡；已連結設定顯示已連結、不重複兌換不重註冊。
+- 公開預覽 https://shen-yang-tw.github.io/ai-template/ui-stage1/ 不同路徑不覆蓋正式站（run 52955652409 success commit d7b2e09）；本機稽核 8/8 PASS、公開站稽核 8/8 PASS、stage26 回歸 14/14 PASS；正式站 bytes 25745 前後相同、無 ui-stage1；回滾基準 107c4a4；備份 /tmp/opencode/backup-stage27/src。獨立評分未完成未編造。

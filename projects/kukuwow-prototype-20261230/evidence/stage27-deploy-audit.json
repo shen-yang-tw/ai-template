@@ -1,0 +1,48 @@
+{
+  "base": "https://shen-yang-tw.github.io/ai-template/ui-stage1/",
+  "time": "2026-12-31T11:24:35.495Z",
+  "pass": true,
+  "results": [
+    {
+      "name": "stage27_source_checks",
+      "ok": true,
+      "detail": "source check"
+    },
+    {
+      "name": "oauth_callback_saved_link_once_cleanup",
+      "ok": true,
+      "detail": "{\"linked\":\"1\",\"keyL\":\"test-key-123\",\"keyS\":\"test-key-123\",\"search\":\"\",\"pkceS\":null,\"pkceL\":null,\"auth\":1,\"key\":2}"
+    },
+    {
+      "name": "linked_click_message_no_unregistered_toast",
+      "ok": true,
+      "detail": "{\"unlinkedToast\":true,\"toastAfterLink\":false}"
+    },
+    {
+      "name": "registered_settings_linked_no_reregister",
+      "ok": true,
+      "detail": "{\"linkedText\":\"已連結 ›\",\"confirm\":true,\"signupCard\":false,\"auth\":1,\"key\":2}"
+    },
+    {
+      "name": "reload_pending_validation_click_message_no_toast",
+      "ok": true,
+      "detail": "{\"toastWhilePending\":false,\"linked\":\"1\",\"key\":2,\"auth\":0}"
+    },
+    {
+      "name": "validation_error_keeps_saved_link",
+      "ok": true,
+      "detail": "{\"errText\":\"已連結 ›\",\"errKey\":\"test-key-123\",\"auth\":0,\"key\":2}"
+    },
+    {
+      "name": "unlinked_click_message_shows_reminder",
+      "ok": true,
+      "detail": "{\"toastAfterUnlink\":true,\"key\":null,\"flag\":\"0\"}"
+    },
+    {
+      "name": "console_errors_zero",
+      "ok": true,
+      "detail": "errs=0"
+    }
+  ],
+  "failed": []
+}
