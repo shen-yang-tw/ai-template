@@ -28,7 +28,7 @@ const GAME_CARDS = [
   { id: 'steal', name: '🐱 偷襲卡', desc: '傷害 +2 並前進 2 格' },
 ] as const;
 const TOOL_CARDS = [
-  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub 分享連結', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；Pull Request 送審、CI/CD 自動檢查與部署。連結 GitHub 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub 時將開啟官方網站由你本人登入授權，不會假裝已連結。' },
+  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub／GitLab 分享連結', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；Pull Request 送審、CI/CD 自動檢查與部署。連結 GitHub／GitLab 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub／GitLab 時將開啟官方網站由你本人登入授權，不會假裝已連結。' },
   { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事', can: '能做：做試算表、整理文件、剪影片等本事', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
   { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具', can: '能做：串接信箱、試算表、行事曆等外部工具', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
 ] as const;
@@ -2904,6 +2904,7 @@ export default function Home() {
                         </div>
                         <p className="product-meta">{tool.plain}</p>
                         <p className="product-meta">{tool.can}</p>
+                        {tool.id === 'git' && <p className="product-meta" data-testid="git-link-status">{lang === 'zh' ? 'GitHub：未連結・GitLab：未連結（授權完成前不假裝已連結）' : 'GitHub: not linked · GitLab: not linked'}</p>}
                         {toolDetail === tool.id && <div className="product-content" data-testid={`tool-detail-${tool.id}`}>{engineerMode ? tool.detail : tool.detail.replace('工程師細節：', '細節：')}</div>}
                         <div className="task-item-actions">
                           <button type="button" className="task-done-btn" data-testid={`tool-detail-btn-${tool.id}`} onClick={() => setToolDetail(toolDetail === tool.id ? '' : tool.id)}>{lang === 'zh' ? (engineerMode ? '工程師細節' : '更多細節') : 'Details'}</button>
@@ -2911,9 +2912,14 @@ export default function Home() {
                             {enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
                           </button>
                           {tool.id === 'git' && (
-                            <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
-                              {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
-                            </button>
+                            <>
+                              <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
+                                {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
+                              </button>
+                              <button type="button" className="task-done-btn" data-testid="tool-gitlab-btn" onClick={() => setToolConfirm({ id: 'gitlab', name: 'GitLab', perm: lang === 'zh' ? '將開啟 GitLab 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitLab official site for you to authorize; never fakes a link.' })}>
+                                {lang === 'zh' ? '連結 GitLab' : 'Link GitLab'}
+                              </button>
+                            </>
                           )}
                         </div>
                       </article>
@@ -3075,10 +3081,11 @@ export default function Home() {
               <button type="button" className="confirm-ok" data-testid="tool-confirm-ok" onClick={() => {
                 const id = toolConfirm.id;
                 setToolConfirm(null);
-                if (id === 'github') {
-                  pushStream(lang === 'zh' ? '使用者確認後開啟 GitHub 官方網站授權（未假裝已連結）' : 'Opening GitHub official site after confirmation');
-                  window.open('https://github.com/', '_blank', 'noopener,noreferrer');
-                  showHint(lang === 'zh' ? '已開啟 GitHub 官方網站，請本人登入授權；完成前顯示未連結' : 'GitHub opened; still shown as not linked until authorized');
+                if (id === 'github' || id === 'gitlab') {
+                  const siteName = id === 'github' ? 'GitHub' : 'GitLab';
+                  pushStream(lang === 'zh' ? `使用者確認後開啟 ${siteName} 官方網站授權（未假裝已連結）` : `Opening ${siteName} official site after confirmation`);
+                  window.open(id === 'github' ? 'https://github.com/' : 'https://gitlab.com/', '_blank', 'noopener,noreferrer');
+                  showHint(lang === 'zh' ? `已開啟 ${siteName} 官方網站，請本人登入授權；完成前顯示未連結` : `${siteName} opened; still shown as not linked until authorized`);
                 } else {
                   const next = enabledTools.includes(id) ? enabledTools.filter((x) => x !== id) : [...enabledTools, id];
                   setEnabledTools(next);
