@@ -2227,3 +2227,15 @@ img {
   .game-cards{grid-template-columns:repeat(2,1fr)}
   .scene-menu{max-width:calc(100vw - 24px)}
 }
+
+/* 模型卡片修正（軒羽驗收）：膠囊標籤獨立一行，名稱完整不裁切 */
+.model-card{min-width:0;overflow:hidden;box-sizing:border-box}
+.model-top{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
+.model-status{align-self:flex-start;order:-1;max-width:100%;box-sizing:border-box}
+.model-name{font-size:16px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.model-meta{overflow-wrap:anywhere}
+@media (max-width:767px){
+  .engineer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .model-card{padding:12px}
+  .model-name{font-size:14px}
+}
