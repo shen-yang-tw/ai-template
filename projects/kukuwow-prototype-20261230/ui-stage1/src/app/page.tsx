@@ -748,6 +748,7 @@ export default function Home() {
   const [fontScale, setFontScale] = useState(100);
   const [highContrast, setHighContrast] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [engineerMode, setEngineerMode] = useState(true);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
@@ -823,14 +824,15 @@ export default function Home() {
         if (typeof o.fontScale === 'number') setFontScale(Math.min(130, Math.max(90, o.fontScale)));
         if (typeof o.highContrast === 'boolean') setHighContrast(o.highContrast);
         if (typeof o.reduceMotion === 'boolean') setReduceMotion(o.reduceMotion);
+        if (typeof o.engineerMode === 'boolean') setEngineerMode(o.engineerMode);
       }
       const rawCats = localStorage.getItem('kw_stage1_news_cats_v1');
       if (rawCats) setNewsCatsOn((prev) => ({ ...prev, ...JSON.parse(rawCats) }));
     } catch {}
   }, []);
   useEffect(() => {
-    try { localStorage.setItem('kw_stage1_a11y_v1', JSON.stringify({ fontScale, highContrast, reduceMotion })); } catch {}
-  }, [fontScale, highContrast, reduceMotion]);
+    try { localStorage.setItem('kw_stage1_a11y_v1', JSON.stringify({ fontScale, highContrast, reduceMotion, engineerMode })); } catch {}
+  }, [fontScale, highContrast, reduceMotion, engineerMode]);
   useEffect(() => {
     try { localStorage.setItem('kw_stage1_news_cats_v1', JSON.stringify(newsCatsOn)); } catch {}
   }, [newsCatsOn]);
@@ -1677,6 +1679,7 @@ export default function Home() {
           <span className="label">{t.shop}</span>
         </button>
 
+        {engineerMode && (
         <button
           type="button"
           className="top-round"
@@ -1688,6 +1691,7 @@ export default function Home() {
           <span className="sr-only">&lt;/&gt;</span>
           <span className="label">{t.engineer}</span>
         </button>
+        )}
 
         <button
           type="button"
@@ -1804,6 +1808,7 @@ export default function Home() {
             ))
           )}
           <div className="chat-busy" data-testid="chat-busy" hidden={!chatBusy}>{lang === 'zh' ? '小精靈思考中…' : 'Thinking…'}</div>
+          {engineerMode && (
           <div className="engineer-stream" data-testid="engineer-stream">
             <div className="engineer-stream-head">{lang === 'zh' ? '工程師串流' : 'Engineer stream'}</div>
             {streamLines.length === 0 ? (
@@ -1812,6 +1817,7 @@ export default function Home() {
               <div key={i} className="engineer-stream-line">{line}</div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -2115,6 +2121,16 @@ export default function Home() {
                       <p className="setting-desc">{lang === 'zh' ? '小精靈與介面動畫變安靜' : 'Calmer elf and UI animation'}</p>
                     </div>
                     <button type="button" className={`toggle ${reduceMotion ? 'on' : ''}`} aria-label={lang === 'zh' ? '減少動態' : 'Reduce motion'} aria-pressed={reduceMotion} onClick={() => setReduceMotion((v) => !v)}>
+                      <span className="toggle-knob" />
+                    </button>
+                  </div>
+
+                  <div className="setting-card setting-row" data-testid="setting-engineer-mode">
+                    <div>
+                      <p className="setting-label">{lang === 'zh' ? '工程師模式' : 'Engineer mode'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '關閉後隱藏工程師按鈕與指令串流紀錄' : 'Hide engineer button and command stream'}</p>
+                    </div>
+                    <button type="button" className={`toggle ${engineerMode ? 'on' : ''}`} data-testid="engineer-mode-toggle" aria-label={lang === 'zh' ? '工程師模式' : 'Engineer mode'} aria-pressed={engineerMode} onClick={() => { setEngineerMode((v) => !v); if (engineerMode && panel === 'engineer') setPanel(null); }}>
                       <span className="toggle-knob" />
                     </button>
                   </div>
