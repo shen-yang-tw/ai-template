@@ -13,7 +13,7 @@ type ChatMsg = {
   text: string;
 };
 
-type TaskItem = { id: number; title: string; status: string };
+type TaskItem = { id: number; title: string; status: string; completedAt?: string; productId?: number; productTitle?: string };
 type ProductItem = { id: number; title: string; content: string; score: number | null; scoreReason: string; createdAt: string; isPrivate: boolean; source: string };
 type CardItem = { name: string; rarity: string; count: number };
 const CARD_POOL = [
@@ -773,7 +773,7 @@ export default function Home() {
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [introOpen, setIntroOpen] = useState(false);
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
-  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | {type:'clearStream'} | null>(null);
+  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | {type:'clearStream'} | {type:'cancelTask'; id:number; title:string} | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [storeHydrated, setStoreHydrated] = useState(false);
   const [aiToastMsg, setAiToastMsg] = useState('');
@@ -1404,7 +1404,7 @@ export default function Home() {
       if (rawTasks) {
         const parsedTasks = JSON.parse(rawTasks);
         if (Array.isArray(parsedTasks)) {
-          setTasks(parsedTasks.filter((x) => x && typeof x.id === 'number' && typeof x.title === 'string' && typeof x.status === 'string'));
+          setTasks(parsedTasks.filter((x) => x && typeof x.id === 'number' && typeof x.title === 'string' && typeof x.status === 'string').map((x) => ((x.status === '已完成' || x.status === 'Done') && !x.productId) ? { ...x, status: '待處理', completedAt: undefined } : x));
         }
       }
     } catch {
@@ -1592,22 +1592,13 @@ export default function Home() {
   };
 
   const continueTask = async (task: TaskItem) => {
-    if (chatBusy) return;
+    if (chatBusy || dispatchBusy) return;
     setPanel(null); setPanelStack([]);
     updateTaskStatus(task.id, lang === 'zh' ? '進行中' : 'In progress');
-    const ask = lang === 'zh' ? `繼續處理任務：「${task.title}」` : `Continue task: "${task.title}"`;
+    const ask = lang === 'zh' ? `繼續處理任務：「${task.title}」` : `Continue task: \"${task.title}\"`;
     setMessages((prev) => [...prev, { role: 'user', text: ask }]);
-    setChatBusy(true);
-    showBubble(lang === 'zh' ? `好，我們繼續：「${task.title}」，我想想下一步…` : `Okay, continuing: "${task.title}"…`, '', 0);
-    pushStream(lang === 'zh' ? `繼續任務：${task.title}（狀態→進行中）` : `Continue task: ${task.title}`);
-    const result = await classifyAndReply(lang === 'zh' ? `請接續處理這個未完成任務，告訴我目前進展和下一步具體怎麼做：「${task.title}」` : `Continue this unfinished task and tell me progress and concrete next steps: "${task.title}"`, lang);
-    pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
-    const reply = result.kind === 'command' || !result.reply
-      ? (lang === 'zh' ? engineerMode ? `我正在繼續處理「${task.title}」，進展會顯示在訊息紀錄的工程師串流裡。` : `我正在繼續處理「${task.title}」，好了會告訴你。` : `I am continuing "${task.title}"; progress shows in the engineer stream.`)
-      : result.reply;
-    setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
-    showBubble(reply, '', 20000);
-    setChatBusy(false);
+    pushStream(lang === 'zh' ? `繼續任務並派工：${task.title}（完成只能由成品上架判定）` : `Continue and dispatch task: ${task.title}`);
+    await runDispatch(task.title, true);
   };
 
   const saveLocalCfg = (endpoint: string, model: string, prefer: boolean) => {
@@ -1706,7 +1697,7 @@ export default function Home() {
     pushStream(scored.score !== null ? `監工評分 ${scored.score} 分：${scored.reason}` : `監工評分待重評：${scored.reason}`);
     const product: ProductItem = { id: Date.now(), title: text.slice(0, 60), content: ai.text.slice(0, 4000), score: scored.score, scoreReason: scored.reason, createdAt: new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }), isPrivate: false, source: ai.source + (ai.model ? ` ${ai.model}` : '') };
     saveProducts([product, ...products]);
-    setTasks((prev) => prev.map((x) => x.title === text ? { ...x, status: lang === 'zh' ? '已完成' : 'Done' } : x));
+    setTasks((prev) => prev.some((x) => x.title === text && x.status !== '已取消' && x.status !== 'Cancelled') ? prev.map((x) => x.title === text && x.status !== '已取消' && x.status !== 'Cancelled' ? { ...x, status: lang === 'zh' ? '已完成' : 'Done', completedAt: product.createdAt, productId: product.id, productTitle: product.title } : x) : [...prev, { id: Date.now() + 1, title: text, status: lang === 'zh' ? '已完成' : 'Done', completedAt: product.createdAt, productId: product.id, productTitle: product.title }]);
     pushStream(lang === 'zh' ? `成品已上成品架：「${product.title}」` : `Product on shelf: "${product.title}"`);
     const reply = lang === 'zh' ? `做好了！「${product.title}」已放上成品架${scored.score !== null ? `，監工評分 ${scored.score} 分` : '，評分待重評'}，點成品架就能看。` : `Done! "${product.title}" is on the shelf.`;
     setMessages((prev) => fromChat ? [...prev, { role: 'assistant', text: reply }] : [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
@@ -1813,6 +1804,11 @@ export default function Home() {
         setPurchased((prev) => [...prev, confirmState.name]);
         setShopFeedback(T[lang].shopBought(confirmState.displayName));
       }
+    }
+    if (confirmState.type === 'cancelTask') {
+      updateTaskStatus(confirmState.id, lang === 'zh' ? '已取消' : 'Cancelled');
+      showBubble(lang === 'zh' ? `好，已取消：「${confirmState.title}」` : `Cancelled: \"${confirmState.title}\"`, '', 8000);
+      pushStream(lang === 'zh' ? `任務已取消（使用者按取消）：${confirmState.title}` : `Task cancelled by user: ${confirmState.title}`);
     }
     if (confirmState.type === 'clearStream') {
       setStreamLines([]);
@@ -2100,9 +2096,9 @@ export default function Home() {
             <span className="card-icon"><IconClipboard /></span>
             <span className="card-title" data-testid="task-label">{t.taskTitle}</span>
           </div>
-          <span className="badge" data-testid="task-badge">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length}</span>
+          <span className="badge" data-testid="task-badge">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled').length}</span>
         </div>
-        <p className="card-body">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length > 0 ? t.taskPending(tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length) : tasks.length > 0 ? (lang === 'zh' ? '任務都完成了，點開可以清除' : 'All tasks done — open to clear') : t.taskEmpty}</p>
+        <p className="card-body">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled').length > 0 ? t.taskPending(tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled').length) : tasks.length > 0 ? (tasks.some((x) => x.status === '已完成' || x.status === 'Done') ? (lang === 'zh' ? '任務都完成了，點開可以清除' : 'All tasks done — open to clear') : (lang === 'zh' ? '沒有待處理任務，點開可以清除' : 'No open tasks — open to clear')) : t.taskEmpty}</p>
         <span className="card-link">{t.taskLink}</span>
       </button>
 
@@ -2686,7 +2682,7 @@ export default function Home() {
                     {([
                       { id: 'dispatch', title: lang === 'zh' ? '🚀 派工' : '🚀 Dispatch', items: [
                         { icon: '🚀', label: lang === 'zh' ? '派工製作' : 'Dispatch', testid: 'eng-dispatch-btn', onClick: () => void runDispatch() },
-                        { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { const open = tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done'); const lines = lang === 'zh' ? [`目前狀態：${dispatchBusy ? '派工製作中…' : '閒置'}`, `任務：共 ${tasks.length} 個，未完成 ${open.length} 個`, ...open.slice(0, 5).map((x) => `・「${x.title}」${x.status}`), `成品架：${products.filter((x) => !x.isPrivate).length} 件，保險箱：${products.filter((x) => x.isPrivate).length} 件`] : [`Status: ${dispatchBusy ? 'dispatching…' : 'idle'}`, `Tasks: ${tasks.length}, open ${open.length}`, `Shelf: ${products.filter((x) => !x.isPrivate).length}, vault: ${products.filter((x) => x.isPrivate).length}`]; setEngResult({ title: lang === 'zh' ? '📋 目前進度' : '📋 Progress', lines }); pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); } },
+                        { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { const open = tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled'); const lines = lang === 'zh' ? [`目前狀態：${dispatchBusy ? '派工製作中…' : '閒置'}`, `任務：共 ${tasks.length} 個，未完成 ${open.length} 個`, ...open.slice(0, 5).map((x) => `・「${x.title}」${x.status}`), `成品架：${products.filter((x) => !x.isPrivate).length} 件，保險箱：${products.filter((x) => x.isPrivate).length} 件`] : [`Status: ${dispatchBusy ? 'dispatching…' : 'idle'}`, `Tasks: ${tasks.length}, open ${open.length}`, `Shelf: ${products.filter((x) => !x.isPrivate).length}, vault: ${products.filter((x) => x.isPrivate).length}`]; setEngResult({ title: lang === 'zh' ? '📋 目前進度' : '📋 Progress', lines }); pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); } },
                         { icon: '⭐', label: lang === 'zh' ? '監工評分' : 'Score', testid: 'eng-score-btn', onClick: () => { const latest = products[0]; if (!latest) { setEngResult({ title: lang === 'zh' ? '⭐ 監工評分' : '⭐ Score', lines: [lang === 'zh' ? '目前沒有成品，也就沒有評分。先在下方寫一句需求，按「派工製作」完成一件成品後，監工會評分。' : 'No product yet, so no score. Dispatch one first.'] }); return; } setEngResult({ title: lang === 'zh' ? '⭐ 監工評分中' : '⭐ Scoring', lines: [lang === 'zh' ? `正在評分：「${latest.title}」…` : `Scoring: "${latest.title}"…`, latest.score !== null && latest.score !== undefined ? (lang === 'zh' ? `上次分數：${latest.score} 分` : `Last score: ${latest.score}`) : (lang === 'zh' ? '上次：待重評' : 'Last: pending')] }); void rescoreProduct(latest); } },
                         { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => { const shelfCount = products.filter((x) => !x.isPrivate).length; if (shelfCount === 0 && cards.length === 0) { setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? '成品架目前是 0 件，沒有可上架的成品。先在下方寫一句需求，按「派工製作」，完成後會自動上架。' : 'Shelf is empty (0). Dispatch a job first.'] }); return; } setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? `成品架已有 ${shelfCount} 件、收藏卡 ${cards.length} 張，已為你打開成品架。` : `Shelf has ${shelfCount} items; opening shelf.`] }); openPanel('shelf'); } },
                       ]},
@@ -2802,7 +2798,7 @@ export default function Home() {
                 ) : (
                   <>
                     <div className="task-panel-head">
-                      <span>{t.taskPending(tasks.length)}</span>
+                      <span>{t.taskPending(tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled').length)}</span>
                       <button
                         type="button"
                         className="chat-clear-btn"
@@ -2818,29 +2814,27 @@ export default function Home() {
                           <div className="task-item-main">
                           <span className="task-item-title">{task.title}</span>
                           <span className="task-item-status">{task.status}</span>
-                          <button
-                            type="button"
-                            className="task-delete-btn"
-                            data-testid="task-delete-btn"
-                            aria-label={lang === 'zh' ? `刪除任務：${task.title}` : `Delete task: ${task.title}`}
-                            onClick={() => {
-                              setTasks((prev) => {
-                                const next = prev.filter((x) => x.id !== task.id);
-                                try { localStorage.setItem('kw_stage1_tasks_v1', JSON.stringify(next)); } catch {}
-                                return next;
-                              });
-                            }}
-                          >
-                            ✕
-                          </button>
                           </div>
-                          {task.status !== '已完成' && task.status !== 'Done' && (
+                          {(task.status === '已完成' || task.status === 'Done') && (
+                            <div className="task-item-meta" data-testid="task-completed-meta">
+                              <span>{lang === 'zh' ? `完成時間：${task.completedAt || '—'}` : `Completed: ${task.completedAt || '—'}`}</span>
+                              {task.productId && (
+                                <button type="button" className="task-continue-btn" data-testid="task-product-link" onClick={() => { const prod = products.find((x) => x.id === task.productId); setOpenProductId(task.productId || null); openPanel(prod && prod.isPrivate ? 'vault' : 'shelf'); }}>
+                                  {lang === 'zh' ? `🎁 查看成品：${task.productTitle || task.title}` : `🎁 View product: ${task.productTitle || task.title}`}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          {(task.status === '已取消' || task.status === 'Cancelled') && (
+                            <div className="task-item-meta" data-testid="task-cancelled-meta">{lang === 'zh' ? '已取消，不會派工製作。' : 'Cancelled; will not be dispatched.'}</div>
+                          )}
+                          {task.status !== '已完成' && task.status !== 'Done' && task.status !== '已取消' && task.status !== 'Cancelled' && (
                             <div className="task-item-actions">
                               <button
                                 type="button"
                                 className="task-continue-btn"
                                 data-testid="task-continue-btn"
-                                disabled={chatBusy}
+                                disabled={chatBusy || dispatchBusy}
                                 onClick={() => void continueTask(task)}
                               >
                                 {lang === 'zh' ? '▶ 繼續' : '▶ Continue'}
@@ -2848,13 +2842,10 @@ export default function Home() {
                               <button
                                 type="button"
                                 className="task-done-btn"
-                                data-testid="task-done-btn"
-                                onClick={() => {
-                                  updateTaskStatus(task.id, lang === 'zh' ? '已完成' : 'Done');
-                                  showBubble(lang === 'zh' ? `完成了：「${task.title}」🎉` : `Done: "${task.title}" 🎉`, '', 8000);
-                                }}
+                                data-testid="task-cancel-btn"
+                                onClick={() => setConfirmState({ type: 'cancelTask', id: task.id, title: task.title })}
                               >
-                                {lang === 'zh' ? '✓ 完成' : '✓ Done'}
+                                {lang === 'zh' ? '取消' : 'Cancel'}
                               </button>
                             </div>
                           )}
@@ -3142,8 +3133,8 @@ export default function Home() {
           }}
         >
           <div className="confirm-card">
-            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : confirmState.type === 'clearTasks' ? (lang === 'zh' ? '清除全部任務？' : 'Clear all tasks?') : confirmState.type === 'clearStream' ? (lang === 'zh' ? '清除執行日誌串流？' : 'Clear run log stream?') : t.deleteConfirmTitle}</h3>
-            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : confirmState.type === 'clearTasks' ? (lang === 'zh' ? `將清除 ${tasks.length} 個任務，無法復原。訊息紀錄不會受影響。` : `This clears ${tasks.length} task(s) and cannot be undone. Messages are kept.`) : confirmState.type === 'clearStream' ? (lang === 'zh' ? '將清除目前執行日誌串流，無法復原。' : 'This clears the current run log stream.') : t.deleteConfirmBody}</p>
+            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : confirmState.type === 'clearTasks' ? (lang === 'zh' ? '清除全部任務？' : 'Clear all tasks?') : confirmState.type === 'clearStream' ? (lang === 'zh' ? '清除執行日誌串流？' : 'Clear run log stream?') : confirmState.type === 'cancelTask' ? (lang === 'zh' ? '取消這個任務？' : 'Cancel this task?') : t.deleteConfirmTitle}</h3>
+            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : confirmState.type === 'clearTasks' ? (lang === 'zh' ? `將清除 ${tasks.length} 個任務，無法復原。訊息紀錄不會受影響。` : `This clears ${tasks.length} task(s) and cannot be undone. Messages are kept.`) : confirmState.type === 'clearStream' ? (lang === 'zh' ? '將清除目前執行日誌串流，無法復原。' : 'This clears the current run log stream.') : confirmState.type === 'cancelTask' ? (lang === 'zh' ? `「${confirmState.title}」將標示為已取消，不會顯示完成，也不會派工製作。` : `"${confirmState.title}" will be marked cancelled, not done.`) : t.deleteConfirmBody}</p>
             <div className="confirm-actions">
               <button type="button" className="confirm-cancel" data-testid="confirm-cancel" onClick={() => setConfirmState(null)}>{t.confirmCancel}</button>
               <button type="button" className="confirm-ok" data-testid="confirm-ok" onClick={confirmOk}>{t.confirmOk}</button>

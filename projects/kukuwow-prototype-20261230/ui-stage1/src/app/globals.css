@@ -2399,3 +2399,5 @@ img {
 .git-guide-title{font-weight:900;font-size:15px!important}
 .git-guide-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .git-guide-official-btn{opacity:.85}
+
+.task-item-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#7a5a3a;}
