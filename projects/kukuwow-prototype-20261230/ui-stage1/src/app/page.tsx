@@ -29,8 +29,8 @@ const GAME_CARDS = [
 ] as const;
 const TOOL_CARDS = [
   { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub／GitLab，兩邊都能分享連結、邀請協作者一起改', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；GitHub Pull Request／GitLab Merge Request 送審，CI/CD 自動檢查與部署。連結 GitHub／GitLab 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub／GitLab 時將開啟官方網站由你本人登入授權，不會假裝已連結。' },
-  { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事', can: '能做：做試算表、整理文件、剪影片等本事', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
-  { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具', can: '能做：串接信箱、試算表、行事曆等外部工具', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
+  { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事。未啟用：小精靈不會使用這個技能，派工不會引用。啟用後：派工時可以選用，並在串流標示使用了哪個技能與權限範圍。', can: '能做：做試算表、整理文件、剪影片等本事。誠實說明：目前啟用後派工會引用，完整執行串接開發中，不假裝已生效。', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
+  { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具。未啟用：小精靈不會連這個 MCP，派工不會引用。啟用後：派工時可以選用，並在串流標示使用了哪個 MCP 與權限範圍。', can: '能做：串接信箱、試算表、行事曆等外部工具。誠實說明：目前啟用後派工會引用，完整執行串接開發中，不假裝已生效。', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
 ] as const;
 
 const SCENES = ['客廳', '臥室', '廚房', '浴室', '庭院'] as const;
@@ -1687,6 +1687,7 @@ export default function Home() {
     setEngResult({ title: lang === 'zh' ? '🚀 派工製作中' : '🚀 Dispatching', lines: [lang === 'zh' ? `需求：「${text}」` : `Request: "${text}"`, lang === 'zh' ? '狀態：工人製作中，完成後監工評分，成品會上成品架。' : 'Status: worker making it, then scoring and shelf.'] });
     pushStream(lang === 'zh' ? `小精靈收到需求：「${text}」` : `Elf received request: "${text}"`);
     pushStream(lang === 'zh' ? '派工給工人（免費模型前三輪替/備援，絕不用付費）…' : 'Dispatching to worker (top-3 free models)…');
+    pushStream(lang === 'zh' ? `本次派工引用工具：${enabledTools.length ? enabledTools.map((x) => x === 'skill' ? '技能 Skill（權限：碰帳號/檔案/錢前先確認）' : x === 'mcp' ? 'MCP 萬用插座（權限：碰帳號/檔案/錢前先確認）' : x === 'git' ? 'Git 版本控制（本機版本資訊）' : x).join('、') + '；完整執行串接開發中' : '無（未啟用的技能/MCP 不會被引用）'}` : `Dispatch tools: ${enabledTools.length ? enabledTools.join(', ') : 'none'}`);
     showBubble(lang === 'zh' ? `好，我派工製作：「${text}」，等我一下…` : `Dispatching: "${text}"…`, '', 0);
     const prompt = lang === 'zh'
       ? `你是工人，請直接完成這個需求，產出可用的成品內容（繁體中文，條列清楚，最多600字，不要只說好）：${text}`
