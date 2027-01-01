@@ -2672,9 +2672,6 @@ export default function Home() {
                       ]},
                       { id: 'tools', title: lang === 'zh' ? '🧰 工具' : '🧰 Tools', items: [
                         { icon: '🧰', label: lang === 'zh' ? '工具櫃' : 'Tool Cabinet', testid: 'eng-tools-btn', onClick: () => openPanel('tools') },
-                        { icon: '🔐', label: lang === 'zh' ? '保險箱' : 'Vault', testid: 'eng-vault-btn', onClick: () => products.filter((x) => x.isPrivate).length === 0 ? emptyHint('保險箱目前是 0 件。成品完成後在成品架移入。', 'Vault empty (0).') : openPanel('vault') },
-                        { icon: '🎲', label: lang === 'zh' ? '遊樂場' : 'Playground', testid: 'eng-game-btn', onClick: () => openPanel('game') },
-                        { icon: '📰', label: lang === 'zh' ? '晨報' : 'News', testid: 'eng-news-btn', onClick: () => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); } },
                       ]},
                     ] as const).map((group) => (
                       <div className="eng-group" key={group.id}>
