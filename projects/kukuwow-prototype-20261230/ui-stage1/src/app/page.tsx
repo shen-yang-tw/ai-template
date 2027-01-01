@@ -771,7 +771,7 @@ export default function Home() {
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [introOpen, setIntroOpen] = useState(false);
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
-  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | null>(null);
+  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | {type:'clearStream'} | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [storeHydrated, setStoreHydrated] = useState(false);
   const [aiToastMsg, setAiToastMsg] = useState('');
@@ -1788,6 +1788,9 @@ export default function Home() {
         setShopFeedback(T[lang].shopBought(confirmState.displayName));
       }
     }
+    if (confirmState.type === 'clearStream') {
+      setStreamLines([]);
+    }
     if (confirmState.type === 'clearTasks') {
       setTasks([]);
       try { localStorage.setItem('kw_stage1_tasks_v1', '[]'); } catch {}
@@ -2667,11 +2670,6 @@ export default function Home() {
                         { icon: '🎲', label: lang === 'zh' ? '遊樂場' : 'Playground', testid: 'eng-game-btn', onClick: () => openPanel('game') },
                         { icon: '📰', label: lang === 'zh' ? '晨報' : 'News', testid: 'eng-news-btn', onClick: () => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); } },
                       ]},
-                      { id: 'settings', title: lang === 'zh' ? '⚙️ 設定組' : '⚙️ Settings', items: [
-                        { icon: '🧹', label: lang === 'zh' ? '清除串流' : 'Clear stream', testid: 'eng-clear-stream-btn', onClick: () => setStreamLines([]) },
-                        { icon: '🔁', label: lang === 'zh' ? '自動重試' : 'Auto retry', testid: 'eng-autoretry-btn', onClick: () => setAutoRetry((v) => !v) },
-                        { icon: '🛠️', label: lang === 'zh' ? '允許工具' : 'Allow tools', testid: 'eng-allowtools-btn', onClick: () => setAllowTools((v) => !v) },
-                      ]},
                     ] as const).map((group) => (
                       <div className="eng-group" key={group.id}>
                         <button type="button" className="eng-group-head" data-testid={`eng-group-${group.id}`} aria-expanded={!!engGroupOpen[group.id]} onClick={() => setEngGroupOpen((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}>
@@ -2751,6 +2749,7 @@ export default function Home() {
                   <div className="engineer-section">
                     <div className="log-head">
                       <p className="engineer-section-title" style={{ margin: 0 }}>{t.logTitle}</p>
+                      <button type="button" className="chat-clear-btn" data-testid="eng-clear-stream-btn" disabled={streamLines.length === 0} onClick={() => setConfirmState({ type: 'clearStream' })}>{lang === 'zh' ? '🧹 清除串流' : '🧹 Clear stream'}</button>
                       <span className="log-time" data-testid="log-time">{(() => { const last = streamLines[streamLines.length - 1] || ''; const m = last.match(/^\[(\d{2}:\d{2})(?::\d{2})?\]/); return m ? (lang === 'zh' ? `今天 ${m[1]}` : `Today ${m[1]}`) : (lang === 'zh' ? '尚無紀錄' : 'No records yet'); })()}</span>
                     </div>
                     <div className="log-list" data-testid="engineer-log-list">
@@ -3084,8 +3083,8 @@ export default function Home() {
           }}
         >
           <div className="confirm-card">
-            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : confirmState.type === 'clearTasks' ? (lang === 'zh' ? '清除全部任務？' : 'Clear all tasks?') : t.deleteConfirmTitle}</h3>
-            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : confirmState.type === 'clearTasks' ? (lang === 'zh' ? `將清除 ${tasks.length} 個任務，無法復原。訊息紀錄不會受影響。` : `This clears ${tasks.length} task(s) and cannot be undone. Messages are kept.`) : t.deleteConfirmBody}</p>
+            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : confirmState.type === 'clearTasks' ? (lang === 'zh' ? '清除全部任務？' : 'Clear all tasks?') : confirmState.type === 'clearStream' ? (lang === 'zh' ? '清除執行日誌串流？' : 'Clear run log stream?') : t.deleteConfirmTitle}</h3>
+            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : confirmState.type === 'clearTasks' ? (lang === 'zh' ? `將清除 ${tasks.length} 個任務，無法復原。訊息紀錄不會受影響。` : `This clears ${tasks.length} task(s) and cannot be undone. Messages are kept.`) : confirmState.type === 'clearStream' ? (lang === 'zh' ? '將清除目前執行日誌串流，無法復原。' : 'This clears the current run log stream.') : t.deleteConfirmBody}</p>
             <div className="confirm-actions">
               <button type="button" className="confirm-cancel" data-testid="confirm-cancel" onClick={() => setConfirmState(null)}>{t.confirmCancel}</button>
               <button type="button" className="confirm-ok" data-testid="confirm-ok" onClick={confirmOk}>{t.confirmOk}</button>
