@@ -28,7 +28,7 @@ const GAME_CARDS = [
   { id: 'steal', name: '🐱 偷襲卡', desc: '傷害 +2 並前進 2 格' },
 ] as const;
 const TOOL_CARDS = [
-  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub／GitLab，兩邊都能分享連結、邀請協作者一起改', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；GitHub Pull Request／GitLab Merge Request 送審，CI/CD 自動檢查與部署。連結 GitHub／GitLab 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub／GitLab 時將開啟官方網站由你本人登入授權，不會假裝已連結。' },
+  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub／GitLab，兩邊都能分享連結、邀請協作者一起改', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；GitHub Pull Request／GitLab Merge Request 送審，CI/CD 自動檢查與部署。連結 GitHub／GitLab 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub／GitLab 的完整授權還在開發中，按連結會先在平台內說明，不會直接把你丟到官方網站，也不會假裝已連結。' },
   { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事。未啟用：小精靈不會使用這個技能，派工不會引用。啟用後：派工時可以選用，並在串流標示使用了哪個技能與權限範圍。', can: '能做：做試算表、整理文件、剪影片等本事。誠實說明：目前啟用後派工會引用，完整執行串接開發中，不假裝已生效。', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
   { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具。未啟用：小精靈不會連這個 MCP，派工不會引用。啟用後：派工時可以選用，並在串流標示使用了哪個 MCP 與權限範圍。', can: '能做：串接信箱、試算表、行事曆等外部工具。誠實說明：目前啟用後派工會引用，完整執行串接開發中，不假裝已生效。', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
 ] as const;
@@ -810,8 +810,7 @@ export default function Home() {
   const [selectedTool, setSelectedTool] = useState('');
   const [enabledTools, setEnabledTools] = useState<string[]>([]);
   const [toolConfirm, setToolConfirm] = useState<{ id: string; name: string; perm: string } | null>(null);
-  const [linkPending, setLinkPending] = useState<'github' | 'gitlab' | ''>('');
-  const [linkStatus, setLinkStatus] = useState<Record<string, string>>({});
+  const [gitGuide, setGitGuide] = useState<'github' | 'gitlab' | ''>('');
   const [game, setGame] = useState<{ php: number; ahp: number; ppos: number; apos: number; log: string[]; over: string; rewarded: boolean }>({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false });
   const [selectedGameCard, setSelectedGameCard] = useState<string>('attack');
   const [freeModels, setFreeModels] = useState<string[]>([...FREE_MODELS]);
@@ -959,8 +958,6 @@ export default function Home() {
       const lc = getLocalModelCfg(); setLocalEndpoint(lc.endpoint); setLocalModelName(lc.model); setPreferLocal(lc.prefer);
       const rawT = localStorage.getItem('kw_stage2_tools_v1');
       if (rawT) { const a = JSON.parse(rawT); if (Array.isArray(a)) setEnabledTools(a.filter((x) => typeof x === 'string')); }
-      const rawL = localStorage.getItem('kw_git_link_status_v1');
-      if (rawL) { const o = JSON.parse(rawL); if (o && typeof o === 'object') setLinkStatus(o); }
     } catch {}
   }, []);
   const saveProducts = (next: ProductItem[]) => { setProducts(next); try { localStorage.setItem('kw_stage2_products_v1', JSON.stringify(next)); } catch {} };
@@ -2929,13 +2926,17 @@ export default function Home() {
                         <p className="product-meta">{tool.can}</p>
                         {tool.id === 'git' && (
                           <>
-                            <p className="product-meta" data-testid="git-link-status">{lang === 'zh' ? `GitHub：${linkStatus.github || '未連結'}・GitLab：${linkStatus.gitlab || '未連結'}` : `GitHub: ${linkStatus.github || 'not linked'} · GitLab: ${linkStatus.gitlab || 'not linked'}`}</p>
-                            <p className="product-meta" data-testid="git-link-steps">{lang === 'zh' ? '連結步驟：1 按連結開啟官方網站 2 本人登入授權 3 回到這個平台按「我已完成授權」。現階段完整授權串接開發中，開啟官方頁面後不會自動完成連結，狀態不會假裝已連結。' : 'Steps: open official site, authorize, return and tap done. Full OAuth linking is in development; status is never faked.'}</p>
-                            {linkPending && (
-                              <div className="task-item-actions" data-testid="git-link-pending">
-                                <span className="product-meta">{lang === 'zh' ? `已開啟 ${linkPending === 'github' ? 'GitHub' : 'GitLab'} 官方頁面，請在官方頁面登入授權後回來：` : 'Official page opened; authorize there, then return:'}</span>
-                                <button type="button" className="task-continue-btn" data-testid="git-link-done-btn" onClick={() => { const site = linkPending; const next = { ...linkStatus, [site]: lang === 'zh' ? '已開啟授權頁，完整串接開發中（尚未驗證連結）' : 'Authorization page opened; linking in development' }; setLinkStatus(next); try { localStorage.setItem('kw_git_link_status_v1', JSON.stringify(next)); } catch {} setLinkPending(''); pushStream(lang === 'zh' ? `${site === 'github' ? 'GitHub' : 'GitLab'}：使用者回報已完成授權，完整串接開發中，未假裝已連結` : 'User reported authorization done; linking in development'); showHint(lang === 'zh' ? '收到。完整授權串接還在開發中，目前不會假裝已連結，狀態已記錄。' : 'Noted. Full linking is in development.'); }}>{lang === 'zh' ? '我已完成授權' : 'I authorized'}</button>
-                                <button type="button" className="task-done-btn" data-testid="git-link-cancel-btn" onClick={() => { setLinkPending(''); showHint(lang === 'zh' ? '已取消這次連結，狀態維持未連結。' : 'Linking cancelled.'); }}>{lang === 'zh' ? '取消' : 'Cancel'}</button>
+                            <p className="product-meta" data-testid="git-link-status">{lang === 'zh' ? 'GitHub：未連結（完整授權開發中）・GitLab：未連結（完整授權開發中）' : 'GitHub: not linked (full authorization in development) · GitLab: not linked (full authorization in development)'}</p>
+                            <p className="product-meta" data-testid="git-link-steps">{lang === 'zh' ? '按「連結 GitHub／GitLab」會先在這裡顯示說明，不會直接跳到官方網站。完整授權還在開發中，目前狀態是未連結。' : 'Tapping Link GitHub/GitLab shows guidance here first; it will not jump straight to the official site. Full authorization is in development and status is not linked.'}</p>
+                            {gitGuide && (
+                              <div className="git-guide-card" data-testid="git-link-guide" role="note">
+                                <p className="git-guide-title">{lang === 'zh' ? `連結 ${gitGuide === 'github' ? 'GitHub' : 'GitLab'}：完整授權開發中` : `Link ${gitGuide === 'github' ? 'GitHub' : 'GitLab'}: full authorization in development`}</p>
+                                <p>{lang === 'zh' ? `為什麼之前會看到 ${gitGuide === 'github' ? 'GitHub Dashboard' : 'GitLab 首頁'}？因為你的瀏覽器已經登入 ${gitGuide === 'github' ? 'GitHub' : 'GitLab'}，開啟官方網站首頁就會直接顯示你帳號的畫面；平台還沒有註冊授權應用，所以不會出現授權頁。這不是你操作錯誤。` : 'You saw your account home page because your browser is already signed in and no authorization app is registered yet, so no authorization page appears. This is not your mistake.'}</p>
+                                <p>{lang === 'zh' ? '目前不用在官方網站做任何事，也不用找授權按鈕。狀態維持「未連結（完整授權開發中）」。等完整授權做好後，會在這裡一步一步帶你完成，授權成功才會顯示已連結。' : 'You do not need to do anything on the official site now. Status stays not linked until full authorization is ready and verified.'}</p>
+                                <div className="task-item-actions git-guide-actions">
+                                  <button type="button" className="task-continue-btn" data-testid="git-guide-back-btn" onClick={() => setGitGuide('')}>{lang === 'zh' ? '返回' : 'Back'}</button>
+                                  <button type="button" className="task-done-btn git-guide-official-btn" data-testid="git-guide-official-btn" onClick={() => { const siteName = gitGuide === 'github' ? 'GitHub' : 'GitLab'; window.open(gitGuide === 'github' ? 'https://github.com/' : 'https://gitlab.com/', '_blank', 'noopener,noreferrer'); showHint(lang === 'zh' ? `已開啟 ${siteName} 官方網站；已登入時會看到帳號首頁，不用做任何事，回平台按返回即可。` : `${siteName} official site opened; no action is needed there.`); }}>{lang === 'zh' ? '開啟官方網站（不用做任何事）' : 'Open official site (no action needed)'}</button>
+                                </div>
                               </div>
                             )}
                           </>
@@ -2948,10 +2949,10 @@ export default function Home() {
                           </button>
                           {tool.id === 'git' && (
                             <>
-                              <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
+                              <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => { setGitGuide('github'); }}>
                                 {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
                               </button>
-                              <button type="button" className="task-done-btn" data-testid="tool-gitlab-btn" onClick={() => setToolConfirm({ id: 'gitlab', name: 'GitLab', perm: lang === 'zh' ? '將開啟 GitLab 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitLab official site for you to authorize; never fakes a link.' })}>
+                              <button type="button" className="task-done-btn" data-testid="tool-gitlab-btn" onClick={() => { setGitGuide('gitlab'); }}>
                                 {lang === 'zh' ? '連結 GitLab' : 'Link GitLab'}
                               </button>
                             </>
@@ -3117,11 +3118,8 @@ export default function Home() {
                 const id = toolConfirm.id;
                 setToolConfirm(null);
                 if (id === 'github' || id === 'gitlab') {
-                  const siteName = id === 'github' ? 'GitHub' : 'GitLab';
-                  pushStream(lang === 'zh' ? `使用者確認後開啟 ${siteName} 官方網站授權（未假裝已連結）` : `Opening ${siteName} official site after confirmation`);
-                  setLinkPending(id as 'github' | 'gitlab');
-                  window.open(id === 'github' ? 'https://github.com/' : 'https://gitlab.com/', '_blank', 'noopener,noreferrer');
-                  showHint(lang === 'zh' ? `已開啟 ${siteName} 官方網站，請本人登入授權；完成前顯示未連結` : `${siteName} opened; still shown as not linked until authorized`);
+                  setGitGuide(id as 'github' | 'gitlab');
+                 
                 } else {
                   const next = enabledTools.includes(id) ? enabledTools.filter((x) => x !== id) : [...enabledTools, id];
                   setEnabledTools(next);
