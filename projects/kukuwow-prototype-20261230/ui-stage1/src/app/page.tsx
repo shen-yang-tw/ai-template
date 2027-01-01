@@ -2087,12 +2087,16 @@ export default function Home() {
       <div className="scene-tabs-wrap">
         {sceneMenuOpen && (
           <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
-            <button type="button" data-testid="scene-cat-home" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'home' ? 'active' : ''}`} aria-pressed={sceneCat === 'home'} onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} }}>
-              🏠 {lang === 'zh' ? '我的家' : 'My Home'}
-            </button>
+            <div className="scene-cat-row">
             <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
               🎡 {lang === 'zh' ? '遊樂場' : 'Playground'}
             </button>
+              <span className="scene-cat-divider" aria-hidden="true" />
+            <button type="button" data-testid="scene-cat-home" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'home' ? 'active' : ''}`} aria-pressed={sceneCat === 'home'} onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} }}>
+              🏠 {lang === 'zh' ? '我的家' : 'My Home'}
+            </button>
+            </div>
+            <div className="scene-room-row">
             {sceneCat === 'play' ? (
               <>
                 <button type="button" data-testid="play-game-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('game'); }}>
@@ -2120,6 +2124,7 @@ export default function Home() {
                 {SCENE_NAME[lang][scene]}
               </button>
             ))}
+            </div>
           </div>
         )}
         <button
@@ -2594,7 +2599,7 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="engineer-section" data-testid="respec-section">
+                  <div className="engineer-section respec-section" data-testid="respec-section">
                     <button type="button" className="task-continue-btn" data-testid="respec-btn" disabled={respec.loading} onClick={() => void respecFreeModels()}>
                       🔄 {respec.loading ? (lang === 'zh' ? '查詢中…' : 'Checking…') : (lang === 'zh' ? '重新指定前三免費模型' : 'Re-select top-3 free models')}
                     </button>

@@ -2332,3 +2332,19 @@ img {
 .brand-pill{border:none;background:transparent;box-shadow:none}
 .brand-avatar{border:none;background:transparent;box-shadow:none}
 .elf-poke{border:none;background:transparent;box-shadow:none}
+
+/* 場景按鈕列修正（軒羽 2027-01-01 10:38）：不與日期列重疊、橘底白字、遊樂場第一、垂直線分隔、房間換行不裁切 */
+.scene-menu{background:linear-gradient(180deg,#f3a24f,#e8842c);border-color:#d97706;color:#fff;flex-direction:column;align-items:stretch;gap:8px;max-width:min(560px,calc(100vw - 24px));box-sizing:border-box}
+.scene-cat-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.scene-cat-divider{width:2px;align-self:stretch;min-height:28px;background:rgba(255,255,255,.85);border-radius:2px;flex:0 0 2px}
+.scene-room-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scene-menu-btn{background:transparent;color:#fff;border:1px solid transparent;white-space:nowrap;flex:0 0 auto}
+.scene-menu-btn:hover{background:rgba(255,255,255,.22);color:#fff}
+.scene-menu-btn.active{background:#fff;color:#d97706;border-color:#fff;font-weight:800}
+.engineer-section.respec-section{background:transparent;border:none;border-radius:0;padding:0;box-shadow:none}
+@media (max-width:767px){
+  .scene-menu{position:fixed !important;top:auto !important;bottom:calc(158px + env(safe-area-inset-bottom,0px)) !important;left:12px !important;right:12px !important;width:auto !important;max-width:none !important;flex-wrap:wrap !important;overflow:visible !important;padding:10px !important;gap:8px !important}
+  .scene-cat-row{gap:8px}
+  .scene-room-row{gap:6px}
+  .scene-menu-btn{padding:7px 11px !important;font-size:13px !important}
+}
