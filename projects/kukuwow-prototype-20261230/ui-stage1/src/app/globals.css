@@ -2271,3 +2271,13 @@ img {
 .companion-btn:active{transform:scale(1.15)}
 .history-toggle{position:relative}
 .history-badge{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;font-size:11px;padding:0 5px}
+
+/* 小精靈閒置隱藏與召回 */
+.sprite-wrap{transition:opacity 1.2s ease,transform 1.2s ease}
+.sprite-wrap.elf-hidden{opacity:0;transform:translateY(18px) scale(.92);pointer-events:none}
+.sprite-wrap.elf-sad .sprite-img{filter:saturate(.55) brightness(.92)}
+.elf-sad-face{position:absolute;right:2px;top:2px;font-size:30px;z-index:3}
+.brand-pill{cursor:pointer;font:inherit;text-align:left}
+.elf-recall-btn{display:none;width:40px;height:40px;min-width:40px;border-radius:50%;border:1px solid rgba(232,207,168,.95);background:rgba(255,250,241,.96);padding:2px;cursor:pointer;overflow:hidden}
+.elf-recall-btn.show{display:block;animation:elfBounce .6s ease}
+.elf-recall-btn img{width:100%;height:100%;object-fit:cover;border-radius:50%}

@@ -825,6 +825,9 @@ export default function Home() {
   const [preferLocal, setPreferLocal] = useState(false);
   const [localStatus, setLocalStatus] = useState('');
   const [elfBounce, setElfBounce] = useState(0);
+  const [elfHidden, setElfHidden] = useState(false);
+  const [elfSad, setElfSad] = useState(false);
+  const lastInteractRef = useRef(Date.now());
   const elfClickCount = useRef(0);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -878,6 +881,32 @@ export default function Home() {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // 小精靈閒置隱藏：90 秒無互動先難過道別再淡出；工作/對話中不隱藏
+  useEffect(() => {
+    const bump = () => { lastInteractRef.current = Date.now(); };
+    window.addEventListener('pointerdown', bump);
+    window.addEventListener('keydown', bump);
+    const id = setInterval(() => {
+      if (elfHidden || chatBusy || dispatchBusy || panel || introOpen) return;
+      if (Date.now() - lastInteractRef.current > 90000) {
+        setElfSad(true);
+        showBubble(lang === 'zh' ? '沒有人理我嗎？那我就不打擾你了…' : 'No one to talk to? I will leave you be…', '', 3500);
+        setTimeout(() => { setElfHidden(true); setElfSad(false); }, 3600);
+        lastInteractRef.current = Date.now();
+      }
+    }, 5000);
+    return () => { window.removeEventListener('pointerdown', bump); window.removeEventListener('keydown', bump); clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elfHidden, chatBusy, dispatchBusy, panel, introOpen, lang]);
+
+  const recallElf = () => {
+    lastInteractRef.current = Date.now();
+    if (!elfHidden) return;
+    setElfHidden(false);
+    setElfBounce((v) => v + 1);
+    showBubble(lang === 'zh' ? '我回來了！想我了嗎？' : 'I am back! Missed me?', '', 6000);
+  };
 
   // 開場暫時提示：只顯示幾秒就消失，不常駐擋畫面
   useEffect(() => {
@@ -1869,7 +1898,7 @@ export default function Home() {
         <div className="ai-toast" data-testid="ai-toast" role="status" aria-live="polite">{aiToastMsg}</div>
       )}
 
-      <div className="sprite-wrap">
+      <div className={`sprite-wrap${elfHidden ? ' elf-hidden' : ''}${elfSad ? ' elf-sad' : ''}`} data-testid="sprite-wrap" data-elf-hidden={elfHidden ? 'true' : 'false'}>
         <div className="sprite-bubbles" aria-live="polite">
           {bubbleText && <div className="bubble bubble-main" data-testid="bubble-main">{bubbleText}</div>}
           {bubbleSubText && <div className="bubble bubble-sub" data-testid="bubble-sub">{bubbleSubText}</div>}
@@ -1885,7 +1914,7 @@ export default function Home() {
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
           <span className="elf-sparkle s2" aria-hidden="true">✦</span>
-          <span className="elf-sparkle s3" aria-hidden="true">✦</span>
+          <span className="elf-sparkle s3" aria-hidden="true">✦</span>{elfSad && <span className="elf-sad-face" data-testid="elf-sad-face" aria-hidden="true">🥺</span>}
           </button>
         </div>
         <div className="companions">
@@ -1896,13 +1925,13 @@ export default function Home() {
         <div className="elf-shadow" aria-hidden="true" />
       </div>
 
-      <div className="brand-pill" data-testid="brand-pill">
+      <button type="button" className="brand-pill" data-testid="brand-pill" aria-label={lang === 'zh' ? '酷酷窩' : 'Kukuwow'} onClick={recallElf}>
         <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
-      </div>
+      </button>
       <div className="clock-pill" data-testid="clock-pill" aria-label={lang === 'zh' ? '現在日期時間' : 'Current date and time'}>
         <div className="clock-main">
           <span className="clock-date" data-testid="clock-date">{clockDate}</span>
@@ -2181,6 +2210,15 @@ export default function Home() {
             }
           }}
         />
+        <button
+          type="button"
+          className={`elf-recall-btn${elfHidden ? ' show' : ''}`}
+          data-testid="elf-recall-btn"
+          aria-label={lang === 'zh' ? '呼叫小精靈' : 'Call the elf'}
+          onClick={recallElf}
+        >
+          <img src={`${BASE}/assets/elves/head-01.png`} alt="" aria-hidden="true" />
+        </button>
         <button
           type="button"
           className="send-btn"
