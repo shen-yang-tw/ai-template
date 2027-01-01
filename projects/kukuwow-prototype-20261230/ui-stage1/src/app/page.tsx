@@ -5,7 +5,7 @@ import { createBgmController } from '../lib/bgm';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
-type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf' | 'news';
+type PanelName = 'shop' | 'settings' | 'help' | 'engineer' | 'task' | 'shelf' | 'news' | 'vault' | 'tools' | 'game';
 type Lang = 'zh' | 'en';
 
 type ChatMsg = {
@@ -14,6 +14,25 @@ type ChatMsg = {
 };
 
 type TaskItem = { id: number; title: string; status: string };
+type ProductItem = { id: number; title: string; content: string; score: number | null; scoreReason: string; createdAt: string; isPrivate: boolean; source: string };
+type CardItem = { name: string; rarity: string; count: number };
+const CARD_POOL = [
+  { name: '小精靈的祝福', rarity: '普通' }, { name: '貓咪偷襲', rarity: '普通' },
+  { name: '星星護盾', rarity: '稀有' }, { name: '月光治癒', rarity: '稀有' },
+  { name: '王者之骰', rarity: '史詩' }, { name: '彩虹翅膀', rarity: '傳說' },
+] as const;
+const GAME_CARDS = [
+  { id: 'attack', name: '⚔️ 攻擊卡', desc: '傷害 +3' },
+  { id: 'defend', name: '🛡️ 防禦卡', desc: '受到傷害 -3' },
+  { id: 'heal', name: '💚 治癒卡', desc: '回復 4 點' },
+  { id: 'steal', name: '🐱 偷襲卡', desc: '傷害 +2 並前進 2 格' },
+] as const;
+const TOOL_CARDS = [
+  { id: 'github', icon: '🐙', name: 'GitHub', plain: '把作品存到你的 GitHub，版本不會弄丟', can: '能做：存版本、備份作品、分享連結', detail: '工程師細節：commit 版本快照、diff 差異、branch 試作坊、Pull Request 送審、CI/CD 自動檢查與部署。連結走 GitHub 官方授權，密碼不經過平台。', perm: '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' },
+  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版', detail: '工程師細節：commit / diff / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案。' },
+  { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事', can: '能做：做試算表、整理文件、剪影片等本事', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
+  { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具', can: '能做：串接信箱、試算表、行事曆等外部工具', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
+] as const;
 
 const SCENES = ['客廳', '臥室', '廚房', '浴室', '庭院'] as const;
 const SHOP_CATS = ['全部', '家具', '裝飾', '燈具', '寵物', '特效'] as const;
@@ -753,6 +772,19 @@ export default function Home() {
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
   const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false });
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [cards, setCards] = useState<CardItem[]>([]);
+  const [sceneCat, setSceneCat] = useState<'home' | 'play'>('home');
+  const [dispatchBusy, setDispatchBusy] = useState(false);
+  const [dispatchError, setDispatchError] = useState('');
+  const [lastDispatchReq, setLastDispatchReq] = useState('');
+  const [engGroupOpen, setEngGroupOpen] = useState<Record<string, boolean>>({ dispatch: true, tools: true, settings: false });
+  const [openProductId, setOpenProductId] = useState<number | null>(null);
+  const [toolDetail, setToolDetail] = useState('');
+  const [enabledTools, setEnabledTools] = useState<string[]>([]);
+  const [toolConfirm, setToolConfirm] = useState<{ id: string; name: string; perm: string } | null>(null);
+  const [game, setGame] = useState<{ php: number; ahp: number; ppos: number; apos: number; log: string[]; over: string; rewarded: boolean }>({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false });
+  const [selectedGameCard, setSelectedGameCard] = useState<string>('attack');
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatCardRef = useRef<HTMLDivElement | null>(null);
@@ -836,6 +868,22 @@ export default function Home() {
   useEffect(() => {
     try { localStorage.setItem('kw_stage1_news_cats_v1', JSON.stringify(newsCatsOn)); } catch {}
   }, [newsCatsOn]);
+
+  // 第二階段持久化：成品/保險箱、卡牌收藏、場景大類、工具啟用
+  useEffect(() => {
+    try {
+      const rawP = localStorage.getItem('kw_stage2_products_v1');
+      if (rawP) { const a = JSON.parse(rawP); if (Array.isArray(a)) setProducts(a.filter((x) => x && typeof x.title === 'string')); }
+      const rawC = localStorage.getItem('kw_stage2_cards_v1');
+      if (rawC) { const a = JSON.parse(rawC); if (Array.isArray(a)) setCards(a.filter((x) => x && typeof x.name === 'string')); }
+      const rawCat = localStorage.getItem('kw_stage2_scene_cat_v1');
+      if (rawCat === 'play' || rawCat === 'home') setSceneCat(rawCat);
+      const rawT = localStorage.getItem('kw_stage2_tools_v1');
+      if (rawT) { const a = JSON.parse(rawT); if (Array.isArray(a)) setEnabledTools(a.filter((x) => typeof x === 'string')); }
+    } catch {}
+  }, []);
+  const saveProducts = (next: ProductItem[]) => { setProducts(next); try { localStorage.setItem('kw_stage2_products_v1', JSON.stringify(next)); } catch {} };
+  const saveCards = (next: CardItem[]) => { setCards(next); try { localStorage.setItem('kw_stage2_cards_v1', JSON.stringify(next)); } catch {} };
 
   const loadNews = async () => {
     setNewsLoading(true);
@@ -1395,6 +1443,109 @@ export default function Home() {
     setChatBusy(false);
   };
 
+  const scoreWithAi = async (title: string, content: string): Promise<{ score: number | null; reason: string }> => {
+    const prompt = lang === 'zh'
+      ? `你是監工，評分這個成品。只輸出JSON：{"score":0到100整數,"reason":"一句繁中理由"}。需求：${title}\n成品：${content.slice(0, 1200)}`
+      : `You are a supervisor scoring this product. JSON only: {"score":0-100,"reason":"one sentence"}. Request: ${title}\nProduct: ${content.slice(0, 1200)}`;
+    const ai = await requestAiText(prompt);
+    if (!ai.text) return { score: null, reason: lang === 'zh' ? '監工 AI 連不上，評分待重評（不假造分數）' : 'Scoring AI unavailable; score pending (not fabricated)' };
+    const m = ai.text.match(/\{[\s\S]*\}/);
+    try {
+      const o = JSON.parse(m ? m[0] : ai.text);
+      const sc = Math.max(0, Math.min(100, Math.round(Number(o.score))));
+      if (Number.isFinite(sc)) return { score: sc, reason: String(o.reason || '').slice(0, 200) };
+    } catch {}
+    return { score: null, reason: lang === 'zh' ? '監工回覆無法解析，評分待重評' : 'Score reply unparsable; pending' };
+  };
+
+  const runDispatch = async (reqText?: string) => {
+    const text = (reqText ?? engineerInput).trim();
+    if (!text || dispatchBusy) { if (!text) showHint(lang === 'zh' ? '先在需求欄寫一句話，再按派工製作' : 'Write a request first'); return; }
+    setLastDispatchReq(text);
+    setDispatchError('');
+    setDispatchBusy(true);
+    setChatBusy(true);
+    pushStream(lang === 'zh' ? `小精靈收到需求：「${text}」` : `Elf received request: "${text}"`);
+    pushStream(lang === 'zh' ? '派工給工人（免費模型前三輪替/備援，絕不用付費）…' : 'Dispatching to worker (top-3 free models)…');
+    showBubble(lang === 'zh' ? `好，我派工製作：「${text}」，等我一下…` : `Dispatching: "${text}"…`, '', 0);
+    const prompt = lang === 'zh'
+      ? `你是工人，請直接完成這個需求，產出可用的成品內容（繁體中文，條列清楚，最多600字，不要只說好）：${text}`
+      : `You are the worker. Produce the actual deliverable (max 600 words, clear list): ${text}`;
+    const ai = await requestAiText(prompt);
+    if (!ai.text) {
+      const err = lang === 'zh' ? '工人 AI 連不上（免費模型忙碌或額度用完），成品沒有完成，我不會假裝做好。請按重試，或到設定連結 OpenRouter。' : 'Worker AI unavailable; product NOT completed. Please retry or link OpenRouter.';
+      setDispatchError(err);
+      pushStream(lang === 'zh' ? `派工失敗：AI 連不上 attempts=${ai.attempts}，等待重試` : `Dispatch failed attempts=${ai.attempts}`);
+      showBubble(err, '', 20000);
+      setDispatchBusy(false); setChatBusy(false);
+      return;
+    }
+    pushStream(`工人完成 source=${ai.source}${ai.model ? ` model=${ai.model}` : ''} attempts=${ai.attempts}`);
+    pushStream(lang === 'zh' ? '監工評分中…' : 'Supervisor scoring…');
+    const scored = await scoreWithAi(text, ai.text);
+    pushStream(scored.score !== null ? `監工評分 ${scored.score} 分：${scored.reason}` : `監工評分待重評：${scored.reason}`);
+    const product: ProductItem = { id: Date.now(), title: text.slice(0, 60), content: ai.text.slice(0, 4000), score: scored.score, scoreReason: scored.reason, createdAt: new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }), isPrivate: false, source: ai.source + (ai.model ? ` ${ai.model}` : '') };
+    saveProducts([product, ...products]);
+    setTasks((prev) => prev.map((x) => x.title === text ? { ...x, status: lang === 'zh' ? '已完成' : 'Done' } : x));
+    pushStream(lang === 'zh' ? `成品已上成品架：「${product.title}」` : `Product on shelf: "${product.title}"`);
+    const reply = lang === 'zh' ? `做好了！「${product.title}」已放上成品架${scored.score !== null ? `，監工評分 ${scored.score} 分` : '，評分待重評'}，點成品架就能看。` : `Done! "${product.title}" is on the shelf.`;
+    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
+    showBubble(reply, '', 20000);
+    setEngineerInput('');
+    setDispatchBusy(false); setChatBusy(false);
+  };
+
+  const rescoreProduct = async (prod: ProductItem) => {
+    if (dispatchBusy) return;
+    setDispatchBusy(true);
+    pushStream(lang === 'zh' ? `監工重新評分：「${prod.title}」` : `Rescoring: "${prod.title}"`);
+    const scored = await scoreWithAi(prod.title, prod.content);
+    saveProducts(products.map((x) => x.id === prod.id ? { ...x, score: scored.score, scoreReason: scored.reason } : x));
+    pushStream(scored.score !== null ? `監工評分 ${scored.score} 分：${scored.reason}` : `評分仍待重評：${scored.reason}`);
+    setDispatchBusy(false);
+  };
+
+  const moveProduct = (prod: ProductItem, toPrivate: boolean) => {
+    saveProducts(products.map((x) => x.id === prod.id ? { ...x, isPrivate: toPrivate } : x));
+    pushStream(toPrivate ? `成品移入保險箱（不公開）：「${prod.title}」` : `成品移出保險箱到成品架：「${prod.title}」`);
+    showHint(toPrivate ? (lang === 'zh' ? '已鎖進保險箱，不公開' : 'Locked in vault') : (lang === 'zh' ? '已放回成品架' : 'Back on shelf'));
+  };
+
+  const playGameTurn = () => {
+    if (game.over) return;
+    const dice = 1 + Math.floor(Math.random() * 6);
+    const card = selectedGameCard;
+    let dmg = dice + (card === 'attack' ? 3 : card === 'steal' ? 2 : 0);
+    let php = game.php + (card === 'heal' ? 4 : 0);
+    let ppos = game.ppos + dice + (card === 'steal' ? 2 : 0);
+    let ahp = game.ahp - dmg;
+    const log = [...game.log, `🎲 你擲出 ${dice}，用${GAME_CARDS.find((c) => c.id === card)?.name}，小精靈 -${dmg} 血，你走到第 ${ppos} 格`];
+    let apos = game.apos;
+    if (ahp > 0 && ppos < 20) {
+      const adice = 1 + Math.floor(Math.random() * 6);
+      let admg = adice + 1;
+      if (card === 'defend') admg = Math.max(0, admg - 3);
+      php -= admg; apos += adice;
+      log.push(`🧚 小精靈擲出 ${adice}，你 -${admg} 血，小精靈走到第 ${apos} 格`);
+    }
+    php = Math.min(20, php);
+    let over = '';
+    if (ahp <= 0 || ppos >= 20) over = 'win';
+    else if (php <= 0 || apos >= 20) over = 'lose';
+    let rewarded = game.rewarded;
+    if (over === 'win' && !rewarded) {
+      rewarded = true;
+      const roll = Math.random();
+      const pool = CARD_POOL.filter((c) => roll < 0.05 ? c.rarity === '傳說' : roll < 0.2 ? c.rarity === '史詩' : roll < 0.5 ? c.rarity === '稀有' : c.rarity === '普通');
+      const won = pool[Math.floor(Math.random() * pool.length)] || CARD_POOL[0];
+      const existing = cards.find((c) => c.name === won.name);
+      saveCards(existing ? cards.map((c) => c.name === won.name ? { ...c, count: c.count + 1 } : c) : [...cards, { name: won.name, rarity: won.rarity, count: 1 }]);
+      log.push(`🏆 你贏了！獲得收藏卡「${won.name}」（${won.rarity}），已放進展示櫃`);
+    }
+    if (over === 'lose') log.push('💪 小精靈贏了這一局，再來一局復仇吧！');
+    setGame({ php: Math.max(0, php), ahp: Math.max(0, ahp), ppos, apos, log: log.slice(-12), over, rewarded });
+  };
+
   const sendEngineer = async () => {
     const text = engineerInput.trim();
     if (!text || chatBusy) return;
@@ -1559,7 +1710,8 @@ export default function Home() {
         data-testid="scene-bg"
         className="scene-bg"
         data-scene={selectedScene}
-        style={{ backgroundImage: `url(${BASE}${SCENE_BG[selectedScene]})` }}
+        key={`${sceneCat}-${selectedScene}`}
+        style={{ backgroundImage: `url(${BASE}${sceneCat === 'play' ? SCENE_BG['庭院'] : SCENE_BG[selectedScene]})` }}
         aria-hidden="true"
         onClick={() => setSceneMenuOpen(false)}
       />
@@ -1735,16 +1887,36 @@ export default function Home() {
             <span className="card-icon"><IconGift /></span>
             <span className="card-title" data-testid="shelf-label">{t.shelfTitle}</span>
           </div>
-          <span className="badge" data-testid="shelf-badge">0</span>
+          <span className="badge" data-testid="shelf-badge">{products.filter((x) => !x.isPrivate).length}</span>
         </div>
         <p className="card-body">{t.shelfBody}</p>
         <span className="card-link">{t.shelfLink}</span>
       </button>
 
+      <button type="button" className="vault-btn" data-testid="vault-btn" aria-label={lang === 'zh' ? '保險箱' : 'Vault'} onClick={() => openPanel('vault')}>
+        🔐 <span>{lang === 'zh' ? '保險箱' : 'Vault'}</span>
+        <span className="badge vault-badge" data-testid="vault-badge">{products.filter((x) => x.isPrivate).length}</span>
+      </button>
+
       <div className="scene-tabs-wrap">
         {sceneMenuOpen && (
           <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
-            {SCENES.map((scene) => (
+            <button type="button" data-testid="scene-cat-home" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'home' ? 'active' : ''}`} aria-pressed={sceneCat === 'home'} onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} }}>
+              🏠 {lang === 'zh' ? '我的家' : 'My Home'}
+            </button>
+            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
+              🎡 {lang === 'zh' ? '遊樂場' : 'Playground'}
+            </button>
+            {sceneCat === 'play' ? (
+              <>
+                <button type="button" data-testid="play-game-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('game'); }}>
+                  🎲 {lang === 'zh' ? '精靈王者棋盤' : 'Elf King Board'}
+                </button>
+                <button type="button" data-testid="play-cards-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('shelf'); }}>
+                  🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
+                </button>
+              </>
+            ) : SCENES.map((scene) => (
               <button
                 key={scene}
                 type="button"
@@ -1773,7 +1945,7 @@ export default function Home() {
           onClick={() => setSceneMenuOpen((v) => !v)}
         >
           <span className="tab-icon"><IconSunset /></span>
-          <span className="tab-main">{daypartLabel}・{SCENE_NAME[lang][selectedScene]}</span>
+          <span className="tab-main">{sceneCat === 'play' ? (lang === 'zh' ? '🎡 遊樂場' : '🎡 Playground') : `${daypartLabel}・${SCENE_NAME[lang][selectedScene]}`}</span>
           <span className="tab-day">{t.dayCount}</span>
           <span className="tab-arrow" aria-hidden="true">›</span>
         </button>
@@ -2216,12 +2388,58 @@ export default function Home() {
                       <div className="dispatch-item"><strong>{linked ? (lang === 'zh' ? 'OpenRouter 已連結・前三免費模型輪替' : 'OpenRouter linked · top-3 free rotation') : (lang === 'zh' ? 'OpenRouter 未連結・免費示範 AI' : 'OpenRouter unlinked · free demo AI')}</strong></div>
                       <div className="dispatch-item">{lang === 'zh' ? '失敗自動重試並備援下一個免費模型' : 'Auto retry and fallback to next free model'}</div>
                       <div className="dispatch-item">{lang === 'zh' ? '費用：免費模型，不花錢' : 'Cost: free models only'}</div>
-                      <div className="dispatch-item">{lang === 'zh' ? '完整派工/評分/成品流程為後續階段' : 'Full dispatch/scoring pipeline is a later stage'}</div>
+                      <div className="dispatch-item">{lang === 'zh' ? '派工→工人製作→監工評分→成品上架' : 'Dispatch → worker → scoring → shelf'}</div>
                     </div>
                   </div>
 
+                  <div className="engineer-section" data-testid="engineer-groups">
+                    {([
+                      { id: 'dispatch', title: lang === 'zh' ? '🚀 派工組' : '🚀 Dispatch', items: [
+                        { icon: '🚀', label: lang === 'zh' ? '派工製作' : 'Dispatch', testid: 'eng-dispatch-btn', onClick: () => void runDispatch() },
+                        { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); showHint(lang === 'zh' ? `任務 ${tasks.length}・成品 ${products.length}` : `Tasks ${tasks.length} · Products ${products.length}`); } },
+                        { icon: '⭐', label: lang === 'zh' ? '監工評分' : 'Score', testid: 'eng-score-btn', onClick: () => { const latest = products[0]; if (latest) void rescoreProduct(latest); else showHint(lang === 'zh' ? '還沒有成品，先派工製作一件' : 'No product yet'); } },
+                        { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => openPanel('shelf') },
+                      ]},
+                      { id: 'tools', title: lang === 'zh' ? '🧰 工具組' : '🧰 Tools', items: [
+                        { icon: '🧰', label: lang === 'zh' ? '工具櫃' : 'Tool Cabinet', testid: 'eng-tools-btn', onClick: () => openPanel('tools') },
+                        { icon: '🔐', label: lang === 'zh' ? '保險箱' : 'Vault', testid: 'eng-vault-btn', onClick: () => openPanel('vault') },
+                        { icon: '🎲', label: lang === 'zh' ? '遊樂場' : 'Playground', testid: 'eng-game-btn', onClick: () => openPanel('game') },
+                        { icon: '📰', label: lang === 'zh' ? '晨報' : 'News', testid: 'eng-news-btn', onClick: () => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); } },
+                      ]},
+                      { id: 'settings', title: lang === 'zh' ? '⚙️ 設定組' : '⚙️ Settings', items: [
+                        { icon: '🧹', label: lang === 'zh' ? '清除串流' : 'Clear stream', testid: 'eng-clear-stream-btn', onClick: () => setStreamLines([]) },
+                        { icon: '🔁', label: lang === 'zh' ? '自動重試' : 'Auto retry', testid: 'eng-autoretry-btn', onClick: () => setAutoRetry((v) => !v) },
+                        { icon: '🛠️', label: lang === 'zh' ? '允許工具' : 'Allow tools', testid: 'eng-allowtools-btn', onClick: () => setAllowTools((v) => !v) },
+                      ]},
+                    ] as const).map((group) => (
+                      <div className="eng-group" key={group.id}>
+                        <button type="button" className="eng-group-head" data-testid={`eng-group-${group.id}`} aria-expanded={!!engGroupOpen[group.id]} onClick={() => setEngGroupOpen((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}>
+                          <span>{group.title}</span><span aria-hidden="true">{engGroupOpen[group.id] ? '▾' : '▸'}</span>
+                        </button>
+                        {engGroupOpen[group.id] && (
+                          <div className="eng-btn-grid">
+                            {group.items.map((item) => (
+                              <button key={item.testid} type="button" className="eng-btn" data-testid={item.testid} disabled={dispatchBusy && item.testid === 'eng-dispatch-btn'} onClick={item.onClick}>
+                                <span className="eng-btn-icon" aria-hidden="true">{item.icon}</span>
+                                <span className="eng-btn-label">{dispatchBusy && item.testid === 'eng-dispatch-btn' ? (lang === 'zh' ? '製作中…' : 'Working…') : item.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {dispatchError && (
+                      <div className="dispatch-error" data-testid="dispatch-error" role="alert">
+                        <p>{dispatchError}</p>
+                        <button type="button" className="task-continue-btn" data-testid="dispatch-retry-btn" disabled={dispatchBusy} onClick={() => void runDispatch(lastDispatchReq)}>
+                          {lang === 'zh' ? '🔁 重試派工' : '🔁 Retry'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="engineer-section">
-                    <p className="engineer-section-title">{t.commandTitle}</p>
+                    <p className="engineer-section-title">{lang === 'zh' ? '需求（一句話）' : 'Request (one sentence)'}</p>
                     <div className="engineer-input-row">
                       <input
                         className="engineer-input"
@@ -2355,7 +2573,100 @@ export default function Home() {
               )}
 
               {panel === 'shelf' && (
-                <div className="simple-panel-text">{t.shelfBody}</div>
+                <div data-testid="shelf-panel">
+                  {products.filter((x) => !x.isPrivate).length === 0 && <div className="simple-panel-text">{lang === 'zh' ? '成品架還是空的。到工程師模式按「派工製作」，成品會出現在這裡。' : 'Shelf is empty. Dispatch a job in Engineer mode.'}</div>}
+                  {products.filter((x) => !x.isPrivate).map((prod) => (
+                    <article key={prod.id} className="product-card" data-testid="product-card">
+                      <button type="button" className="product-head" onClick={() => setOpenProductId(openProductId === prod.id ? null : prod.id)} aria-expanded={openProductId === prod.id}>
+                        <span>🎁 {prod.title}</span>
+                        <span className="product-score">{prod.score !== null ? `⭐ ${prod.score} 分` : (lang === 'zh' ? '評分待重評' : 'Score pending')}</span>
+                      </button>
+                      <p className="product-meta">{prod.createdAt}・{prod.source}{prod.scoreReason ? `・${prod.scoreReason}` : ''}</p>
+                      {openProductId === prod.id && <div className="product-content" data-testid="product-content">{prod.content}</div>}
+                      <div className="task-item-actions">
+                        <button type="button" className="task-continue-btn" data-testid="product-to-vault-btn" onClick={() => moveProduct(prod, true)}>🔐 {lang === 'zh' ? '移入保險箱' : 'To vault'}</button>
+                        {prod.score === null && <button type="button" className="task-done-btn" data-testid="product-rescore-btn" disabled={dispatchBusy} onClick={() => void rescoreProduct(prod)}>⭐ {lang === 'zh' ? '重新評分' : 'Rescore'}</button>}
+                      </div>
+                    </article>
+                  ))}
+                  <div className="engineer-section">
+                    <p className="engineer-section-title">🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}</p>
+                    {cards.length === 0
+                      ? <div className="simple-panel-text">{lang === 'zh' ? '還沒有收藏卡。去遊樂場打贏精靈王者棋盤就能獲得！' : 'No cards yet. Win the board game!'}</div>
+                      : <div className="card-cabinet" data-testid="card-cabinet">{cards.map((c) => <div key={c.name} className="collect-card" data-testid="collect-card">🃏 {c.name}<span>{c.rarity} ×{c.count}</span></div>)}</div>}
+                  </div>
+                </div>
+              )}
+
+              {panel === 'vault' && (
+                <div data-testid="vault-panel">
+                  <p className="news-note">{lang === 'zh' ? '保險箱裡的私人專案不公開、不上成品架，只有你看得到。' : 'Private projects in the vault are not public.'}</p>
+                  {products.filter((x) => x.isPrivate).length === 0 && <div className="simple-panel-text">{lang === 'zh' ? '保險箱是空的。在成品架點「移入保險箱」就能把私人專案鎖進來。' : 'Vault is empty.'}</div>}
+                  {products.filter((x) => x.isPrivate).map((prod) => (
+                    <article key={prod.id} className="product-card" data-testid="vault-product-card">
+                      <button type="button" className="product-head" onClick={() => setOpenProductId(openProductId === prod.id ? null : prod.id)} aria-expanded={openProductId === prod.id}>
+                        <span>🔐 {prod.title}</span>
+                        <span className="product-score">{prod.score !== null ? `⭐ ${prod.score} 分` : (lang === 'zh' ? '評分待重評' : 'Score pending')}</span>
+                      </button>
+                      <p className="product-meta">{prod.createdAt}・{prod.source}</p>
+                      {openProductId === prod.id && <div className="product-content">{prod.content}</div>}
+                      <div className="task-item-actions">
+                        <button type="button" className="task-continue-btn" data-testid="product-from-vault-btn" onClick={() => moveProduct(prod, false)}>🎁 {lang === 'zh' ? '移出到成品架' : 'To shelf'}</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {panel === 'tools' && (
+                <div data-testid="tools-panel">
+                  <p className="news-note">{lang === 'zh' ? '工具櫃：連結前小精靈一定先問你，碰帳號、檔案或錢之前必須你點頭。不會假裝已連結。' : 'Tool cabinet: always asks first, never fakes a link.'}</p>
+                  {TOOL_CARDS.map((tool) => {
+                    const enabled = enabledTools.includes(tool.id);
+                    return (
+                      <article key={tool.id} className="product-card" data-testid={`tool-card-${tool.id}`}>
+                        <div className="product-head" style={{ cursor: 'default' }}>
+                          <span>{tool.icon} {tool.name}</span>
+                          <span className="product-score">{tool.id === 'github' ? (lang === 'zh' ? '未連結' : 'Not linked') : enabled ? (lang === 'zh' ? '已啟用（本機）' : 'Enabled (local)') : (lang === 'zh' ? '未啟用' : 'Off')}</span>
+                        </div>
+                        <p className="product-meta">{tool.plain}</p>
+                        <p className="product-meta">{tool.can}</p>
+                        {toolDetail === tool.id && <div className="product-content" data-testid={`tool-detail-${tool.id}`}>{tool.detail}</div>}
+                        <div className="task-item-actions">
+                          <button type="button" className="task-done-btn" data-testid={`tool-detail-btn-${tool.id}`} onClick={() => setToolDetail(toolDetail === tool.id ? '' : tool.id)}>{lang === 'zh' ? '工程師細節' : 'Details'}</button>
+                          <button type="button" className="task-continue-btn" data-testid={`tool-connect-btn-${tool.id}`} onClick={() => setToolConfirm({ id: tool.id, name: tool.name, perm: tool.perm })}>
+                            {tool.id === 'github' ? (lang === 'zh' ? '連結 GitHub' : 'Link GitHub') : enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              {panel === 'game' && (
+                <div data-testid="game-panel">
+                  <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先打倒對手或先走到第 20 格獲勝。贏了獲得收藏卡放進展示櫃。對手是小精靈，之後開放線上多人。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
+                  <div className="game-board" data-testid="game-board">
+                    <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
+                    <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+                  </div>
+                  <div className="game-cards">
+                    {GAME_CARDS.map((c) => (
+                      <button key={c.id} type="button" data-testid={`game-card-${c.id}`} className={`game-card-btn ${selectedGameCard === c.id ? 'active' : ''}`} aria-pressed={selectedGameCard === c.id} onClick={() => setSelectedGameCard(c.id)}>
+                        <span>{c.name}</span><small>{c.desc}</small>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="task-item-actions">
+                    <button type="button" className="task-continue-btn" data-testid="game-roll-btn" disabled={!!game.over} onClick={playGameTurn}>🎲 {lang === 'zh' ? '擲骰出牌' : 'Roll & play'}</button>
+                    <button type="button" className="task-done-btn" data-testid="game-reset-btn" onClick={() => setGame({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false })}>🔁 {lang === 'zh' ? '重新開始' : 'Restart'}</button>
+                  </div>
+                  {game.over && <div className="simple-panel-text" data-testid="game-result">{game.over === 'win' ? (lang === 'zh' ? '🏆 你贏了！收藏卡已放進展示櫃（成品架下方）。' : '🏆 You win! Card added to cabinet.') : (lang === 'zh' ? '小精靈贏了，再來一局！' : 'Elf wins. Rematch!')}</div>}
+                  <div className="game-log" data-testid="game-log">
+                    {game.log.length === 0 ? <div>{lang === 'zh' ? '選一張牌，按擲骰出牌開始對戰！' : 'Pick a card and roll!'}</div> : game.log.map((l, i) => <div key={i}>{l}</div>)}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -2475,6 +2786,32 @@ export default function Home() {
           </div>
         </div>
       )}
+      {toolConfirm && (
+        <div className="confirm-overlay" data-testid="tool-confirm" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) setToolConfirm(null); }}>
+          <div className="confirm-card">
+            <h3>{lang === 'zh' ? `確認：${toolConfirm.name}` : `Confirm: ${toolConfirm.name}`}</h3>
+            <p>{toolConfirm.perm}</p>
+            <p>{lang === 'zh' ? '碰你的帳號、檔案或錢之前，我一定先問你，不會自己偷偷連。' : 'I will always ask before touching your account, files or money.'}</p>
+            <div className="confirm-actions">
+              <button type="button" className="confirm-cancel" data-testid="tool-confirm-cancel" onClick={() => setToolConfirm(null)}>{lang === 'zh' ? '先不要' : 'Not now'}</button>
+              <button type="button" className="confirm-ok" data-testid="tool-confirm-ok" onClick={() => {
+                const id = toolConfirm.id;
+                setToolConfirm(null);
+                if (id === 'github') {
+                  pushStream(lang === 'zh' ? '使用者確認後開啟 GitHub 官方網站授權（未假裝已連結）' : 'Opening GitHub official site after confirmation');
+                  window.open('https://github.com/', '_blank', 'noopener,noreferrer');
+                  showHint(lang === 'zh' ? '已開啟 GitHub 官方網站，請本人登入授權；完成前顯示未連結' : 'GitHub opened; still shown as not linked until authorized');
+                } else {
+                  const next = enabledTools.includes(id) ? enabledTools.filter((x) => x !== id) : [...enabledTools, id];
+                  setEnabledTools(next);
+                  try { localStorage.setItem('kw_stage2_tools_v1', JSON.stringify(next)); } catch {}
+                  pushStream(`工具櫃：${toolConfirm.name} ${next.includes(id) ? '已啟用（本機）' : '已停用'}`);
+                }
+              }}>{lang === 'zh' ? '我同意，繼續' : 'I agree'}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {confirmState && (
         <div
           className="confirm-overlay"
@@ -2515,6 +2852,12 @@ function panelTitle(panel: PanelName, lang: Lang): string {
       return t.shelfTitle;
     case 'news':
       return lang === 'zh' ? '小精靈晨報' : 'Morning News';
+    case 'vault':
+      return lang === 'zh' ? '保險箱' : 'Vault';
+    case 'tools':
+      return lang === 'zh' ? '工具櫃' : 'Tool Cabinet';
+    case 'game':
+      return lang === 'zh' ? '精靈王者棋盤' : 'Elf King Board';
   }
 }
 
@@ -2535,5 +2878,11 @@ function panelSub(panel: PanelName, lang: Lang): string {
       return t.shelfSub;
     case 'news':
       return lang === 'zh' ? '全球新聞，同步影響這個家' : 'World news shaping this home';
+    case 'vault':
+      return lang === 'zh' ? '私人專案，不公開' : 'Private projects, not public';
+    case 'tools':
+      return lang === 'zh' ? 'Git・Skill・MCP，一句話串接' : 'Git, Skill, MCP in one sentence';
+    case 'game':
+      return lang === 'zh' ? '遊樂場桌遊，對戰小精靈' : 'Playground board game vs the elf';
   }
 }
