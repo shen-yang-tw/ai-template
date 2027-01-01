@@ -485,7 +485,7 @@ async function requestPollinations(prompt: string): Promise<{ text: string | nul
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 40000);
-      const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), { signal: ctrl.signal });
+      const res = await fetch('https://gen.pollinations.ai/text/' + encodeURIComponent(prompt), { signal: ctrl.signal });
       clearTimeout(timer);
       const raw = (await res.text()).trim();
       const blocked = res.status === 402 || res.status === 429 || res.status === 403 || res.status === 404 || raw.includes('Free limit reached');
