@@ -490,7 +490,7 @@ async function requestPollinations(prompt: string): Promise<{ text: string | nul
       const raw = (await res.text()).trim();
       const blocked = res.status === 402 || res.status === 429 || res.status === 403 || res.status === 404 || raw.includes('Free limit reached');
       if (!blocked && res.ok && raw && !raw.startsWith('<')) return { text: raw, attempts };
-      if (blocked) return { text: null, attempts };
+      if (blocked) { if (attempt < 1) { await sleepMs(47000); continue; } return { text: null, attempts }; }
       if (attempt < 1) await sleepMs(1500);
     } catch {
       if (attempt < 1) await sleepMs(1500);
