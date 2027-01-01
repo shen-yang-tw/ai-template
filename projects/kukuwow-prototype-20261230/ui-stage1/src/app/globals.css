@@ -2355,3 +2355,15 @@ img {
 @media (max-width:767px){.brand-pill{padding:3px 10px 3px 4px;gap:4px}}
 /* 訊息框召回小精靈頭像左右反轉（軒羽 2027-01-01 10:46） */
 .elf-recall-btn img{transform:scaleX(-1)}
+
+/* 小精靈靠右中、泡泡完整可見不被生物圈遮（軒羽 2027-01-01 10:53） */
+.sprite-wrap{left:64%;top:20%;z-index:30}
+.sprite-bubbles{width:min(320px,44vw);position:relative;z-index:31}
+.bubble{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.companions{z-index:18}
+.clock-pill{z-index:40}
+@media (max-width:767px){
+  .sprite-wrap{left:69%;top:19%;width:clamp(118px,32vw,160px)}
+  .sprite-bubbles{width:min(238px,60vw)}
+  .bubble-main{padding:10px 14px}
+}
