@@ -1939,9 +1939,9 @@ export default function Home() {
         </button>
       </div>
       <div className="companions">
-        <button type="button" className={`companion-btn${companionBounce.kind === 'cat' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'cat' ? companionBounce.n : 0} data-testid="companion-cat" aria-label={lang === 'zh' ? '點貓咪' : 'Poke cat'} onClick={() => pokeCompanion('cat')}>🐱</button>
-        <button type="button" className={`companion-btn${companionBounce.kind === 'dog' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'dog' ? companionBounce.n : 0} data-testid="companion-dog" aria-label={lang === 'zh' ? '點狗狗' : 'Poke dog'} onClick={() => pokeCompanion('dog')}>🐶</button>
-        <button type="button" className={`companion-btn${companionBounce.kind === 'plant' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'plant' ? companionBounce.n : 0} data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
+        <button type="button" className={`companion-btn${companionBounce.kind === 'cat' ? ' companion-bounce' : ''}`} key={`cat-${companionBounce.kind === 'cat' ? companionBounce.n : 0}`} data-testid="companion-cat" aria-label={lang === 'zh' ? '點貓咪' : 'Poke cat'} onClick={() => pokeCompanion('cat')}>🐱</button>
+        <button type="button" className={`companion-btn${companionBounce.kind === 'dog' ? ' companion-bounce' : ''}`} key={`dog-${companionBounce.kind === 'dog' ? companionBounce.n : 0}`} data-testid="companion-dog" aria-label={lang === 'zh' ? '點狗狗' : 'Poke dog'} onClick={() => pokeCompanion('dog')}>🐶</button>
+        <button type="button" className={`companion-btn${companionBounce.kind === 'plant' ? ' companion-bounce' : ''}`} key={`plant-${companionBounce.kind === 'plant' ? companionBounce.n : 0}`} data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
       </div>
       <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
         <button

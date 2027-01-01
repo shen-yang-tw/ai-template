@@ -2324,3 +2324,10 @@ img {
   .scene-tabs-wrap{left:auto !important;right:8px !important;transform:none !important;width:auto !important;align-items:flex-end}
   .scene-tabs{padding:6px 10px;font-size:12px}
 }
+
+/* 小精靈頭像按鈕無框（軒羽要求）：頭像本身就是按鈕 */
+.elf-recall-btn{border:none;background:transparent;box-shadow:none;padding:0;overflow:visible}
+.elf-recall-btn img{border:none;background:transparent}
+.brand-pill{border:none;background:transparent;box-shadow:none}
+.brand-avatar{border:none;background:transparent;box-shadow:none}
+.elf-poke{border:none;background:transparent;box-shadow:none}
