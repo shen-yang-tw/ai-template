@@ -532,6 +532,18 @@ function parseAiIntent(raw: string): { intent: 'command' | 'chat' | null; reply:
   return { intent: null, reply: '' };
 }
 
+// 保守原則：問句/閒聊/否定意圖一律聊天，不建任務；只有明確交辦動作才算 command。
+function looksLikeChatOnly(text: string): boolean {
+  const t = text.trim();
+  if (/不要(幫我)?(做|建立|新增)|只想聊天|不用做|先不要/.test(t)) return true;
+  const explicitCommand = /(幫我|請你|麻煩你).{0,6}(做|建立|新增|整理|安排|製作|寫|提醒|記下|查一下資料並|訂|買)|提醒我|記得提醒|建立一個|新增一個|做一個|寫一個|整理一下|安排一下/.test(t);
+  if (explicitCommand) return false;
+  if (/[?？]$/.test(t)) return true;
+  if (/^(你是誰|你叫什麼|你好|哈囉|嗨|早安|晚安|謝謝|為什麼|怎麼|什麼|誰|哪裡|哪個|幾點|今天.*(星期|幾號)|可以嗎|是不是|有沒有)/.test(t)) return true;
+  if (/(嗎|呢|是什麼|是誰|為什麼|怎麼樣|好不好)$/.test(t)) return true;
+  return false;
+}
+
 async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'command' | 'chat'; reply: string; source: string; attempts: number; weather?: string; model?: string }> {
   const lower = text.toLowerCase();
   let weatherData = '';
@@ -549,7 +561,7 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     }
   }
   const instruction = lang === 'zh'
-    ? '你是酷酷窩小精靈。判斷是command(要做事/提醒/整理)或chat(問答聊天)。只輸出JSON：{"intent":"command或chat","reply":"chat時繁中最多2句；command時空字串"}'
+    ? '你是酷酷窩小精靈。判斷是command(明確交辦做事/提醒/整理)或chat(問答聊天)。保守原則：問句、閒聊、你是誰、否定不要做，一律chat；不確定一律chat。只輸出JSON：{"intent":"command或chat","reply":"chat時繁中最多2句；command時空字串"}'
     : 'You are Kukuwow helper. Classify command (do/remind/organize) or chat. JSON only: {"intent":"command or chat","reply":"chat: English max 2 sentences; command: empty"}';
   const prompt = `${instruction}${weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : ''}\nUser input: ${text}`;
   const ai = await requestAiText(prompt);
@@ -565,6 +577,12 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     };
   }
   const parsed = parseAiIntent(ai.text);
+  if (parsed.intent === 'command' && looksLikeChatOnly(text)) {
+    const fallback = /你是誰|你叫什麼/.test(text)
+      ? (lang === 'zh' ? '我是酷酷窩的小精靈，住在這個家裡陪你生活、幫你做事。你想先聊聊天，還是交給我一件事？' : 'I am the Kukuwow elf, living here to keep you company and help with tasks.')
+      : (parsed.reply || (lang === 'zh' ? '好，我們先聊天，不建立任務。你想聊什麼？' : 'Okay, let us just chat, no task created.'));
+    return { kind: 'chat', reply: fallback.slice(0, 600), source: ai.source, attempts: ai.attempts, weather: weatherData || undefined, model: ai.model };
+  }
   if (parsed.intent === 'command') {
     return { kind: 'command', reply: '', source: ai.source, attempts: ai.attempts, weather: weatherData || undefined, model: ai.model };
   }
@@ -714,7 +732,7 @@ export default function Home() {
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [introOpen, setIntroOpen] = useState(false);
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
-  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | null>(null);
+  const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [storeHydrated, setStoreHydrated] = useState(false);
   const [aiToastMsg, setAiToastMsg] = useState('');
@@ -1348,6 +1366,33 @@ export default function Home() {
     setChatBusy(false);
   };
 
+  const updateTaskStatus = (id: number, status: string) => {
+    setTasks((prev) => {
+      const next = prev.map((x) => (x.id === id ? { ...x, status } : x));
+      try { localStorage.setItem('kw_stage1_tasks_v1', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
+
+  const continueTask = async (task: TaskItem) => {
+    if (chatBusy) return;
+    setPanel(null);
+    updateTaskStatus(task.id, lang === 'zh' ? '進行中' : 'In progress');
+    const ask = lang === 'zh' ? `繼續處理任務：「${task.title}」` : `Continue task: "${task.title}"`;
+    setMessages((prev) => [...prev, { role: 'user', text: ask }]);
+    setChatBusy(true);
+    showBubble(lang === 'zh' ? `好，我們繼續：「${task.title}」，我想想下一步…` : `Okay, continuing: "${task.title}"…`, '', 0);
+    pushStream(lang === 'zh' ? `繼續任務：${task.title}（狀態→進行中）` : `Continue task: ${task.title}`);
+    const result = await classifyAndReply(lang === 'zh' ? `請接續處理這個未完成任務，告訴我目前進展和下一步具體怎麼做：「${task.title}」` : `Continue this unfinished task and tell me progress and concrete next steps: "${task.title}"`, lang);
+    pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
+    const reply = result.kind === 'command' || !result.reply
+      ? (lang === 'zh' ? `我正在繼續處理「${task.title}」，進展會顯示在訊息紀錄的工程師串流裡。` : `I am continuing "${task.title}"; progress shows in the engineer stream.`)
+      : result.reply;
+    setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
+    showBubble(reply, '', 20000);
+    setChatBusy(false);
+  };
+
   const sendEngineer = async () => {
     const text = engineerInput.trim();
     if (!text || chatBusy) return;
@@ -1394,6 +1439,10 @@ export default function Home() {
         setPurchased((prev) => [...prev, confirmState.name]);
         setShopFeedback(T[lang].shopBought(confirmState.displayName));
       }
+    }
+    if (confirmState.type === 'clearTasks') {
+      setTasks([]);
+      try { localStorage.setItem('kw_stage1_tasks_v1', '[]'); } catch {}
     }
     if (confirmState.type === 'delete') {
       setMessages([]);
@@ -1664,9 +1713,9 @@ export default function Home() {
             <span className="card-icon"><IconClipboard /></span>
             <span className="card-title" data-testid="task-label">{t.taskTitle}</span>
           </div>
-          <span className="badge" data-testid="task-badge">{tasks.length}</span>
+          <span className="badge" data-testid="task-badge">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length}</span>
         </div>
-        <p className="card-body">{tasks.length > 0 ? t.taskPending(tasks.length) : t.taskEmpty}</p>
+        <p className="card-body">{tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length > 0 ? t.taskPending(tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done').length) : tasks.length > 0 ? (lang === 'zh' ? '任務都完成了，點開可以清除' : 'All tasks done — open to clear') : t.taskEmpty}</p>
         <span className="card-link">{t.taskLink}</span>
       </button>
 
@@ -2224,14 +2273,68 @@ export default function Home() {
                 tasks.length === 0 ? (
                   <div className="simple-panel-text">{t.taskEmpty}</div>
                 ) : (
-                  <ul data-testid="task-list" className="task-list">
-                    {tasks.map((task) => (
-                      <li key={task.id} data-testid="task-item" className="task-item">
-                        <span className="task-item-title">{task.title}</span>
-                        <span className="task-item-status">{task.status}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <div className="task-panel-head">
+                      <span>{t.taskPending(tasks.length)}</span>
+                      <button
+                        type="button"
+                        className="chat-clear-btn"
+                        data-testid="task-clear-btn"
+                        onClick={() => setConfirmState({ type: 'clearTasks' })}
+                      >
+                        {lang === 'zh' ? '清除' : 'Clear'}
+                      </button>
+                    </div>
+                    <ul data-testid="task-list" className="task-list">
+                      {tasks.map((task) => (
+                        <li key={task.id} data-testid="task-item" className="task-item">
+                          <div className="task-item-main">
+                          <span className="task-item-title">{task.title}</span>
+                          <span className="task-item-status">{task.status}</span>
+                          <button
+                            type="button"
+                            className="task-delete-btn"
+                            data-testid="task-delete-btn"
+                            aria-label={lang === 'zh' ? `刪除任務：${task.title}` : `Delete task: ${task.title}`}
+                            onClick={() => {
+                              setTasks((prev) => {
+                                const next = prev.filter((x) => x.id !== task.id);
+                                try { localStorage.setItem('kw_stage1_tasks_v1', JSON.stringify(next)); } catch {}
+                                return next;
+                              });
+                            }}
+                          >
+                            ✕
+                          </button>
+                          </div>
+                          {task.status !== '已完成' && task.status !== 'Done' && (
+                            <div className="task-item-actions">
+                              <button
+                                type="button"
+                                className="task-continue-btn"
+                                data-testid="task-continue-btn"
+                                disabled={chatBusy}
+                                onClick={() => void continueTask(task)}
+                              >
+                                {lang === 'zh' ? '▶ 繼續' : '▶ Continue'}
+                              </button>
+                              <button
+                                type="button"
+                                className="task-done-btn"
+                                data-testid="task-done-btn"
+                                onClick={() => {
+                                  updateTaskStatus(task.id, lang === 'zh' ? '已完成' : 'Done');
+                                  showBubble(lang === 'zh' ? `完成了：「${task.title}」🎉` : `Done: "${task.title}" 🎉`, '', 8000);
+                                }}
+                              >
+                                {lang === 'zh' ? '✓ 完成' : '✓ Done'}
+                              </button>
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )
               )}
 
@@ -2367,8 +2470,8 @@ export default function Home() {
           }}
         >
           <div className="confirm-card">
-            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : t.deleteConfirmTitle}</h3>
-            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : t.deleteConfirmBody}</p>
+            <h3>{confirmState.type === 'buy' ? t.buyConfirmTitle : confirmState.type === 'clearTasks' ? (lang === 'zh' ? '清除全部任務？' : 'Clear all tasks?') : t.deleteConfirmTitle}</h3>
+            <p>{confirmState.type === 'buy' ? t.buyConfirmBody(confirmState.displayName, confirmState.price) : confirmState.type === 'clearTasks' ? (lang === 'zh' ? `將清除 ${tasks.length} 個任務，無法復原。訊息紀錄不會受影響。` : `This clears ${tasks.length} task(s) and cannot be undone. Messages are kept.`) : t.deleteConfirmBody}</p>
             <div className="confirm-actions">
               <button type="button" className="confirm-cancel" data-testid="confirm-cancel" onClick={() => setConfirmState(null)}>{t.confirmCancel}</button>
               <button type="button" className="confirm-ok" data-testid="confirm-ok" onClick={confirmOk}>{t.confirmOk}</button>
