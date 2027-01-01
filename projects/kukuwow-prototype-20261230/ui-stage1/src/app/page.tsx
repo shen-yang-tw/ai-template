@@ -471,7 +471,7 @@ async function requestLocalModel(prompt: string): Promise<{ text: string | null;
   const base = cfg.endpoint.replace(/\/+$/, '');
   const url = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
   try {
-    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 30000);
     const res = await fetch(url, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content: prompt }] }) });
     clearTimeout(timer);
     if (!res.ok) return { text: null, attempts: 1 };
@@ -495,7 +495,7 @@ async function requestOpenRouter(prompt: string): Promise<{ text: string | null;
       attempts += 1;
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 45000);
+        const timer = setTimeout(() => ctrl.abort(), 20000);
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
           signal: ctrl.signal,
@@ -527,13 +527,13 @@ async function requestPollinations(prompt: string): Promise<{ text: string | nul
     attempts += 1;
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 40000);
+      const timer = setTimeout(() => ctrl.abort(), 25000);
       const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), { signal: ctrl.signal });
       clearTimeout(timer);
       const raw = (await res.text()).trim();
       const blocked = res.status === 402 || res.status === 429 || res.status === 403 || res.status === 404 || raw.includes('Free limit reached');
       if (!blocked && res.ok && raw && !raw.startsWith('<')) return { text: raw, attempts };
-      if (blocked) { if (attempt < 1) { await sleepMs(47000); continue; } return { text: null, attempts }; }
+      if (blocked) { return { text: null, attempts }; } // 不可無聲等47秒，使用者會以為沒反應
       if (attempt < 1) await sleepMs(1500);
     } catch {
       if (attempt < 1) await sleepMs(1500);
@@ -585,12 +585,18 @@ function parseAiIntent(raw: string): { intent: 'command' | 'chat' | null; reply:
 function looksLikeChatOnly(text: string): boolean {
   const t = text.trim();
   if (/不要(幫我)?(做|建立|新增)|只想聊天|不用做|先不要/.test(t)) return true;
-  const explicitCommand = /(幫我|請你|麻煩你).{0,6}(做|建立|新增|整理|安排|製作|寫|提醒|記下|查一下資料並|訂|買)|提醒我|記得提醒|建立一個|新增一個|做一個|寫一個|整理一下|安排一下/.test(t);
+  const explicitCommand = /(幫我|請你|麻煩你).{0,6}(做|建立|新增|整理|安排|製作|設計|開發|規劃|產生|寫|提醒|記下|訂|買)|提醒我|記得提醒|^(設計|製作|建立|開發|規劃|產生|新增|做|寫|整理|安排)(一個|一下|出|好)?/.test(t);
   if (explicitCommand) return false;
   if (/[?？]$/.test(t)) return true;
   if (/^(你是誰|你叫什麼|你好|哈囉|嗨|早安|晚安|謝謝|為什麼|怎麼|什麼|誰|哪裡|哪個|幾點|今天.*(星期|幾號)|可以嗎|是不是|有沒有)/.test(t)) return true;
   if (/(嗎|呢|是什麼|是誰|為什麼|怎麼樣|好不好)$/.test(t)) return true;
   return false;
+}
+
+function isExplicitCommand(text: string): boolean {
+  const t = text.trim();
+  if (/不要(幫我)?(做|建立|新增|設計)|只想聊天|不用做|先不要/.test(t)) return false;
+  return /(幫我|請你|麻煩你).{0,6}(做|建立|新增|整理|安排|製作|設計|開發|規劃|產生|寫|提醒|記下|訂|買)|提醒我|記得提醒|^(設計|製作|建立|開發|規劃|產生|新增|做|寫|整理|安排)(一個|一下|出|好)?\S+/.test(t);
 }
 
 async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'command' | 'chat'; reply: string; source: string; attempts: number; weather?: string; model?: string }> {
@@ -1518,13 +1524,24 @@ export default function Home() {
 
   const sendChat = async () => {
     const text = chatInput.trim();
-    if (!text || chatBusy) return;
+    if (!text) return;
+    if (chatBusy) { showHint(lang === 'zh' ? '小精靈正在處理上一句，等一下下喔' : 'Still working on the previous message'); return; }
     if (!linked && !hasPendingOrStoredLink()) showAiToast();
+    setElfHidden(false); setElfSad(false); lastInteractRef.current = Date.now();
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setChatInput('');
+    // 明確交辦：立刻建任務+派工，不等 AI 分類，避免無聲等待（軒羽實機：設計一個日曆模組沒反應）
+    if (isExplicitCommand(text)) {
+      setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '進行中' : 'In progress' }]);
+      showBubble(lang === 'zh' ? `收到！「${text}」我馬上派工製作…` : `Got it! Dispatching: "${text}"…`, '', 0);
+      pushStream(lang === 'zh' ? `收到明確交辦：「${text}」，已建立任務並派工` : `Explicit request received, task created and dispatched: ${text}`);
+      await runDispatch(text, true);
+      return;
+    }
     setChatBusy(true);
-    showBubble(lang === 'zh' ? '我想想喔…' : 'Let me think…', '', 0);
+    showBubble(lang === 'zh' ? '收到，我想想喔…' : 'Got it, let me think…', '', 0);
     pushStream(lang === 'zh' ? `收到訊息，判斷意圖中…` : 'Message received, classifying intent…');
+    try {
     const result = await classifyAndReply(text, lang);
     pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
     if (result.kind === 'command') {
@@ -1536,7 +1553,14 @@ export default function Home() {
       setMessages((prev) => [...prev, { role: 'assistant', text: result.reply }]);
       showBubble(result.reply, '', 20000);
     }
-    setChatBusy(false);
+    } catch {
+      const err = lang === 'zh' ? '我剛剛處理時出錯了，請再說一次，我不會假裝沒事。' : 'Something went wrong; please say it again.';
+      setMessages((prev) => [...prev, { role: 'assistant', text: err }]);
+      showBubble(err, '', 20000);
+      pushStream(lang === 'zh' ? '對話處理錯誤，已白話告知使用者' : 'Chat error surfaced to user');
+    } finally {
+      setChatBusy(false);
+    }
   };
 
   const updateTaskStatus = (id: number, status: string) => {
@@ -1630,7 +1654,7 @@ export default function Home() {
     return { score: null, reason: lang === 'zh' ? '監工回覆無法解析，評分待重評' : 'Score reply unparsable; pending' };
   };
 
-  const runDispatch = async (reqText?: string) => {
+  const runDispatch = async (reqText?: string, fromChat = false) => {
     const text = (reqText ?? engineerInput).trim();
     if (!text || dispatchBusy) { if (!text) showHint(lang === 'zh' ? '先在需求欄寫一句話，再按派工製作' : 'Write a request first'); return; }
     setLastDispatchReq(text);
@@ -1649,6 +1673,7 @@ export default function Home() {
       setDispatchError(err);
       pushStream(lang === 'zh' ? `派工失敗：AI 連不上 attempts=${ai.attempts}，等待重試` : `Dispatch failed attempts=${ai.attempts}`);
       showBubble(err, '', 20000);
+      setMessages((prev) => [...prev, { role: 'assistant', text: err + (lang === 'zh' ? ' 任務已保留在任務卡片，點「繼續」可重試。' : ' Task kept; tap Continue to retry.') }]);
       setDispatchBusy(false); setChatBusy(false);
       return;
     }
@@ -1661,7 +1686,7 @@ export default function Home() {
     setTasks((prev) => prev.map((x) => x.title === text ? { ...x, status: lang === 'zh' ? '已完成' : 'Done' } : x));
     pushStream(lang === 'zh' ? `成品已上成品架：「${product.title}」` : `Product on shelf: "${product.title}"`);
     const reply = lang === 'zh' ? `做好了！「${product.title}」已放上成品架${scored.score !== null ? `，監工評分 ${scored.score} 分` : '，評分待重評'}，點成品架就能看。` : `Done! "${product.title}" is on the shelf.`;
-    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
+    setMessages((prev) => fromChat ? [...prev, { role: 'assistant', text: reply }] : [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
     showBubble(reply, '', 20000);
     setEngineerInput('');
     setDispatchBusy(false); setChatBusy(false);
@@ -2230,7 +2255,7 @@ export default function Home() {
           className="send-btn"
           data-testid="send-btn"
           aria-label={t.send}
-          disabled={chatBusy}
+          aria-disabled={chatBusy}
           onClick={sendChat}
         >
           <IconSend />
