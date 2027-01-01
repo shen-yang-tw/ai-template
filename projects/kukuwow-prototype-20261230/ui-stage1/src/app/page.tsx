@@ -455,16 +455,42 @@ function sleepMs(ms: number): Promise<void> {
 
 // 平台指定最優秀穩定的前三個免費模型，輪替起始、失敗自動備援到下一個；絕不用付費模型。
 const FREE_MODELS = ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'] as const;
+function getFreeModels(): string[] {
+  try {
+    const a = JSON.parse(localStorage.getItem('kw_stage2_free_models_v1') || 'null');
+    if (Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === 'string' && x.endsWith(':free'))) return a;
+  } catch {}
+  return [...FREE_MODELS];
+}
+function getLocalModelCfg(): { endpoint: string; model: string; prefer: boolean } {
+  try { const o = JSON.parse(localStorage.getItem('kw_stage2_local_model_v1') || '{}'); return { endpoint: String(o.endpoint || ''), model: String(o.model || ''), prefer: !!o.prefer }; } catch { return { endpoint: '', model: '', prefer: false }; }
+}
+async function requestLocalModel(prompt: string): Promise<{ text: string | null; attempts: number }> {
+  const cfg = getLocalModelCfg();
+  if (!cfg.endpoint || !cfg.model) return { text: null, attempts: 0 };
+  const base = cfg.endpoint.replace(/\/+$/, '');
+  const url = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+  try {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+    const res = await fetch(url, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content: prompt }] }) });
+    clearTimeout(timer);
+    if (!res.ok) return { text: null, attempts: 1 };
+    const json = await res.json().catch(() => null);
+    const content = json?.choices?.[0]?.message?.content;
+    return { text: typeof content === 'string' && content.trim() ? content.trim() : null, attempts: 1 };
+  } catch { return { text: null, attempts: 1 }; }
+}
 let freeModelCursor = Math.floor(Math.random() * FREE_MODELS.length);
 
 async function requestOpenRouter(prompt: string): Promise<{ text: string | null; attempts: number; model?: string }> {
   const key = getStoredOrKey();
   if (!key) return { text: null, attempts: 0 };
   let attempts = 0;
-  const start = freeModelCursor;
-  freeModelCursor = (freeModelCursor + 1) % FREE_MODELS.length;
-  for (let i = 0; i < FREE_MODELS.length; i += 1) {
-    const model = FREE_MODELS[(start + i) % FREE_MODELS.length];
+  const models = getFreeModels();
+  const start = freeModelCursor % models.length;
+  freeModelCursor = (freeModelCursor + 1) % models.length;
+  for (let i = 0; i < models.length; i += 1) {
+    const model = models[(start + i) % models.length];
     for (let retry = 0; retry < 2; retry += 1) {
       attempts += 1;
       try {
@@ -520,6 +546,12 @@ type AiCallResult = { text: string | null; source: string; attempts: number; mod
 
 async function requestAiText(prompt: string): Promise<AiCallResult> {
   let totalAttempts = 0;
+  const localCfg = getLocalModelCfg();
+  if (localCfg.prefer && localCfg.endpoint && localCfg.model) {
+    const local = await requestLocalModel(prompt);
+    totalAttempts += local.attempts;
+    if (local.text) return { text: local.text, source: 'local-model', attempts: totalAttempts, model: localCfg.model };
+  }
   if (getStoredOrKey()) {
     const or = await requestOpenRouter(prompt);
     totalAttempts += or.attempts;
@@ -786,6 +818,12 @@ export default function Home() {
   const [toolConfirm, setToolConfirm] = useState<{ id: string; name: string; perm: string } | null>(null);
   const [game, setGame] = useState<{ php: number; ahp: number; ppos: number; apos: number; log: string[]; over: string; rewarded: boolean }>({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false });
   const [selectedGameCard, setSelectedGameCard] = useState<string>('attack');
+  const [freeModels, setFreeModels] = useState<string[]>([...FREE_MODELS]);
+  const [respec, setRespec] = useState<{ loading: boolean; candidates: string[]; error: string }>({ loading: false, candidates: [], error: '' });
+  const [localEndpoint, setLocalEndpoint] = useState('');
+  const [localModelName, setLocalModelName] = useState('');
+  const [preferLocal, setPreferLocal] = useState(false);
+  const [localStatus, setLocalStatus] = useState('');
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatCardRef = useRef<HTMLDivElement | null>(null);
@@ -879,6 +917,8 @@ export default function Home() {
       if (rawC) { const a = JSON.parse(rawC); if (Array.isArray(a)) setCards(a.filter((x) => x && typeof x.name === 'string')); }
       const rawCat = localStorage.getItem('kw_stage2_scene_cat_v1');
       if (rawCat === 'play' || rawCat === 'home') setSceneCat(rawCat);
+      setFreeModels(getFreeModels());
+      const lc = getLocalModelCfg(); setLocalEndpoint(lc.endpoint); setLocalModelName(lc.model); setPreferLocal(lc.prefer);
       const rawT = localStorage.getItem('kw_stage2_tools_v1');
       if (rawT) { const a = JSON.parse(rawT); if (Array.isArray(a)) setEnabledTools(a.filter((x) => typeof x === 'string')); }
     } catch {}
@@ -1465,6 +1505,55 @@ export default function Home() {
     setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
     showBubble(reply, '', 20000);
     setChatBusy(false);
+  };
+
+  const saveLocalCfg = (endpoint: string, model: string, prefer: boolean) => {
+    try { localStorage.setItem('kw_stage2_local_model_v1', JSON.stringify({ endpoint, model, prefer })); } catch {}
+  };
+  const testLocalModel = async () => {
+    const endpoint = localEndpoint.trim(); const model = localModelName.trim();
+    saveLocalCfg(endpoint, model, preferLocal);
+    if (!endpoint || !model) { setLocalStatus(lang === 'zh' ? '未設定：請填本地端點與模型名稱' : 'Not set'); return; }
+    setLocalStatus(lang === 'zh' ? '測試連線中…資料只送到你填的本地端點' : 'Testing…');
+    const base = endpoint.replace(/\/+$/, '');
+    const url = base.endsWith('/v1') ? `${base}/models` : `${base}/v1/models`;
+    try {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(url, { signal: ctrl.signal }); clearTimeout(timer);
+      setLocalStatus(res.ok ? (lang === 'zh' ? `已連線：${endpoint}（模型 ${model}）` : `Connected: ${endpoint}`) : (lang === 'zh' ? `連不上：端點回應 ${res.status}，請確認 Ollama/LM Studio 已開啟` : `Cannot connect: ${res.status}`));
+      pushStream(res.ok ? `本地端模型已連線：${endpoint} ${model}` : `本地端模型連不上：${endpoint} status=${res.status}`);
+    } catch {
+      setLocalStatus(lang === 'zh' ? '連不上：請確認本地模型軟體已開啟、端點正確（例如 http://localhost:11434）' : 'Cannot connect. Check local model app and endpoint.');
+      pushStream(`本地端模型連不上：${endpoint}`);
+    }
+  };
+  const respecFreeModels = async () => {
+    setRespec({ loading: true, candidates: [], error: '' });
+    pushStream(lang === 'zh' ? '查詢 OpenRouter 目前免費模型清單…' : 'Fetching OpenRouter free models…');
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/models');
+      if (!res.ok) throw new Error(String(res.status));
+      const json = await res.json();
+      const rows = Array.isArray(json?.data) ? json.data : [];
+      const free = rows.filter((m: any) => typeof m?.id === 'string' && (m.id.endsWith(':free') || (Number(m?.pricing?.prompt) === 0 && Number(m?.pricing?.completion) === 0)));
+      const familyScore = (id: string) => /glm|gemma|nemotron|qwen|deepseek|llama/i.test(id) ? 2 : 0;
+      free.sort((a: any, b: any) => (familyScore(b.id) - familyScore(a.id)) || ((b.context_length || 0) - (a.context_length || 0)));
+      const candidates = free.slice(0, 3).map((m: any) => String(m.id).endsWith(':free') ? String(m.id) : `${m.id}:free`);
+      if (candidates.length < 3) throw new Error('not-enough');
+      setRespec({ loading: false, candidates, error: '' });
+      pushStream(`免費模型清單查詢完成，建議前三：${candidates.join('、')}（待使用者確認，未自動套用）`);
+    } catch {
+      setRespec({ loading: false, candidates: [], error: lang === 'zh' ? '查不到免費模型清單（網路或來源忙碌），保留目前指定，不會默默更換。請稍後再試。' : 'Could not fetch free model list; keeping current selection.' });
+      pushStream('免費模型清單查詢失敗，保留舊指定');
+    }
+  };
+  const applyRespec = () => {
+    if (respec.candidates.length !== 3) return;
+    setFreeModels(respec.candidates);
+    try { localStorage.setItem('kw_stage2_free_models_v1', JSON.stringify(respec.candidates)); } catch {}
+    pushStream(`使用者確認，套用新前三免費模型：${respec.candidates.join('、')}`);
+    setRespec({ loading: false, candidates: [], error: '' });
+    showHint(lang === 'zh' ? '已套用新的前三免費模型' : 'New top-3 free models applied');
   };
 
   const scoreWithAi = async (title: string, content: string): Promise<{ score: number | null; reason: string }> => {
@@ -2390,7 +2479,7 @@ export default function Home() {
               {panel === 'engineer' && (
                 <>
                   <div className="engineer-grid" data-testid="free-models">
-                    {FREE_MODELS.map((m, i) => (
+                    {freeModels.map((m, i) => (
                       <div className="model-card" key={m}>
                         <div className="model-top">
                           <p className="model-name">{m}</p>
@@ -2399,6 +2488,20 @@ export default function Home() {
                         <div className="model-meta">{lang === 'zh' ? 'OpenRouter 免費模型，輪替/備援，絕不用付費模型' : 'OpenRouter free model, rotation/fallback, never paid'}</div>
                       </div>
                     ))}
+                    <div className="model-card" data-testid="local-model-card">
+                      <div className="model-top">
+                        <span className="model-status purple">{localEndpoint && localModelName ? (lang === 'zh' ? '企業保密・本地' : 'Private · Local') : (lang === 'zh' ? '未設定' : 'Not set')}</span>
+                        <p className="model-name">{lang === 'zh' ? '本地端模型' : 'Local Model'}</p>
+                      </div>
+                      <div className="model-meta">{lang === 'zh' ? '資料不出公司，適合企業保密。支援 Ollama / LM Studio 相容 API，端點只存你的瀏覽器。' : 'Data stays in your company. Ollama / LM Studio compatible API.'}</div>
+                      <input className="engineer-input local-input" data-testid="local-endpoint-input" type="text" placeholder="http://localhost:11434" aria-label={lang === 'zh' ? '本地端點' : 'Local endpoint'} value={localEndpoint} onChange={(e) => { setLocalEndpoint(e.target.value); saveLocalCfg(e.target.value, localModelName, preferLocal); }} />
+                      <input className="engineer-input local-input" data-testid="local-model-input" type="text" placeholder={lang === 'zh' ? '模型名稱，例如 qwen2.5' : 'Model name'} aria-label={lang === 'zh' ? '本地模型名稱' : 'Local model name'} value={localModelName} onChange={(e) => { setLocalModelName(e.target.value); saveLocalCfg(localEndpoint, e.target.value, preferLocal); }} />
+                      <div className="task-item-actions">
+                        <button type="button" className="task-continue-btn" data-testid="local-test-btn" onClick={() => void testLocalModel()}>{lang === 'zh' ? '測試連線' : 'Test'}</button>
+                        <button type="button" className="task-done-btn" data-testid="local-prefer-btn" aria-pressed={preferLocal} onClick={() => { const next = !preferLocal; setPreferLocal(next); saveLocalCfg(localEndpoint, localModelName, next); showHint(next ? (lang === 'zh' ? '對話/派工優先使用本地模型，資料只送到你的本地端點' : 'Local model preferred') : (lang === 'zh' ? '已取消本地優先' : 'Local preference off')); }}>{preferLocal ? '✓ ' : ''}{lang === 'zh' ? '本地優先' : 'Prefer local'}</button>
+                      </div>
+                      <p className="product-meta" data-testid="local-status">{localStatus || (lang === 'zh' ? '狀態：未設定（填端點與模型後按測試連線）' : 'Status: not set')}</p>
+                    </div>
                     <div className="model-card">
                       <div className="model-top">
                         <p className="model-name">{lang === 'zh' ? '免費示範 AI' : 'Free demo AI'}</p>
@@ -2406,6 +2509,25 @@ export default function Home() {
                       </div>
                       <div className="model-meta">{lang === 'zh' ? '未連結 OpenRouter 時的真 AI 示範，額度有限' : 'Real-AI demo when OpenRouter is unlinked, limited quota'}</div>
                     </div>
+                  </div>
+
+                  <div className="engineer-section" data-testid="respec-section">
+                    <button type="button" className="task-continue-btn" data-testid="respec-btn" disabled={respec.loading} onClick={() => void respecFreeModels()}>
+                      🔄 {respec.loading ? (lang === 'zh' ? '查詢中…' : 'Checking…') : (lang === 'zh' ? '重新指定前三免費模型' : 'Re-select top-3 free models')}
+                    </button>
+                    {respec.error && <div className="dispatch-error" data-testid="respec-error" role="alert">{respec.error}</div>}
+                    {respec.candidates.length === 3 && (
+                      <div className="respec-compare" data-testid="respec-compare">
+                        <p className="engineer-section-title">{lang === 'zh' ? '新舊對照（確認後才套用，不會默默更換）' : 'Compare (applies only after you confirm)'}</p>
+                        {[0, 1, 2].map((i) => (
+                          <p key={i} className="product-meta">{lang === 'zh' ? `優先 ${i + 1}` : `#${i + 1}`}：{freeModels[i]} → <strong>{respec.candidates[i]}</strong></p>
+                        ))}
+                        <div className="task-item-actions">
+                          <button type="button" className="task-continue-btn" data-testid="respec-apply-btn" onClick={applyRespec}>{lang === 'zh' ? '確認套用' : 'Apply'}</button>
+                          <button type="button" className="task-done-btn" data-testid="respec-cancel-btn" onClick={() => setRespec({ loading: false, candidates: [], error: '' })}>{lang === 'zh' ? '保留舊指定' : 'Keep current'}</button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="engineer-section">

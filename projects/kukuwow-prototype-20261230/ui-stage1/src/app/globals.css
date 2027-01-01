@@ -2251,3 +2251,5 @@ img {
 .news-item{width:100%;box-sizing:border-box}
 .news-item-title{overflow-wrap:anywhere;line-height:1.6}
 .news-untranslated{color:#b06a1c;font-size:12px;font-weight:700}
+.local-input{width:100%;box-sizing:border-box;margin-bottom:8px}
+.respec-compare{margin-top:10px;border:1px solid rgba(232,207,168,.9);border-radius:14px;padding:12px;background:rgba(255,255,255,.6)}
