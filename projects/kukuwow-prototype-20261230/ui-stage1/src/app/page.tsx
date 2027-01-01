@@ -783,6 +783,9 @@ export default function Home() {
   const [aiCancelOpen, setAiCancelOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
+  const [voiceReplyOn, setVoiceReplyOn] = useState(true);
+  const [listening, setListening] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState('');
   const [bubbleText, setBubbleText] = useState('');
   const [bubbleSubText, setBubbleSubText] = useState('');
   const [now, setNow] = useState<Date | null>(null);
@@ -839,6 +842,8 @@ export default function Home() {
   const bgmRef = useRef<ReturnType<typeof createBgmController> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const userMutedRef = useRef(false);
+  const recognitionRef = useRef<any>(null);
+  const voiceReplyRef = useRef(true);
   const t = T[lang];
 
   const showHint = (text: string) => {
@@ -867,6 +872,70 @@ export default function Home() {
     if (hideAfterMs > 0) {
       bubbleTimer.current = setTimeout(() => { setBubbleText(''); setBubbleSubText(''); }, hideAfterMs);
     }
+  };
+  const stopVoiceReply = () => { try { window.speechSynthesis?.cancel(); } catch {} };
+  const speakReply = (text: string) => {
+    if (!voiceReplyRef.current || !soundOnRef.current) return;
+    try {
+      const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*#`>]/g, '').trim().slice(0, 300);
+      if (!clean || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
+      u.rate = 1; u.pitch = 1.1;
+      const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh-tw' : 'en')) || window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh' : 'en'));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  };
+  useEffect(() => {
+    try { const v = localStorage.getItem('kw_voice_reply_v1'); if (v !== null) { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; } } catch {}
+    const stopAll = () => { stopVoiceReply(); try { recognitionRef.current?.stop(); } catch {} };
+    const onVis = () => { if (document.hidden) stopAll(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', stopAll);
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', stopAll); stopAll(); };
+  }, []);
+  const startVoiceInput = () => {
+    if (listening) { try { recognitionRef.current?.stop(); } catch {} setListening(false); setVoiceStatus(lang === 'zh' ? '已停止聆聽' : 'Stopped listening'); return; }
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      const msg = lang === 'zh' ? '這個瀏覽器不支援語音辨識，請改用 Chrome，或用打字跟我說。' : 'Speech recognition is not supported in this browser. Please use Chrome or type instead.';
+      setVoiceStatus(msg); showBubble(msg, '', 10000); showHint(msg); return;
+    }
+    stopVoiceReply();
+    setElfHidden(false); setElfSad(false); lastInteractRef.current = Date.now();
+    const rec = new SR();
+    recognitionRef.current = rec;
+    rec.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
+    rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let finalText = '';
+    rec.onstart = () => { setListening(true); const msg = lang === 'zh' ? '正在聽你說，請說話…' : 'Listening, please speak…'; setVoiceStatus(msg); showBubble(msg, '', 0); };
+    rec.onresult = (e: any) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0]?.transcript || '';
+        if (e.results[i].isFinal) finalText += t; else interim += t;
+      }
+      const shown = (finalText + interim).trim();
+      if (shown) { setChatInput(shown); setVoiceStatus((lang === 'zh' ? '聽到：' : 'Heard: ') + shown); showBubble(lang === 'zh' ? '正在聽你說…' : 'Listening…', shown, 0); }
+    };
+    rec.onerror = (e: any) => {
+      setListening(false);
+      const code = e?.error || '';
+      const msg = code === 'not-allowed' || code === 'service-not-allowed'
+        ? (lang === 'zh' ? '麥克風權限被拒絕。請在瀏覽器設定允許麥克風，再點一次麥克風。' : 'Microphone permission denied. Allow it in browser settings and tap again.')
+        : code === 'no-speech'
+        ? (lang === 'zh' ? '沒有聽到聲音，請靠近一點再說一次。' : 'No speech heard. Please try again.')
+        : (lang === 'zh' ? '語音辨識出錯了，請再試一次，或用打字跟我說。' : 'Speech recognition error. Please try again or type.');
+      setVoiceStatus(msg); showBubble(msg, '', 10000); showHint(msg);
+    };
+    rec.onend = () => {
+      setListening(false);
+      const text = finalText.trim();
+      if (text) { setVoiceStatus((lang === 'zh' ? '聽到：' : 'Heard: ') + text); void sendChat(text); }
+    };
+    try { rec.start(); } catch { setListening(false); const msg = lang === 'zh' ? '麥克風啟動失敗，請再點一次。' : 'Microphone failed to start. Tap again.'; setVoiceStatus(msg); showHint(msg); }
   };
   const pushStream = (line: string) => {
     const ts = new Date().toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false });
@@ -1548,8 +1617,8 @@ export default function Home() {
     showBubble(arr[Math.floor(Math.random() * arr.length)], '', 6000);
   };
 
-  const sendChat = async () => {
-    const text = chatInput.trim();
+  const sendChat = async (overrideText?: string) => {
+    const text = (overrideText ?? chatInput).trim();
     if (!text) return;
     if (chatBusy) { showHint(lang === 'zh' ? '小精靈正在處理上一句，等一下下喔' : 'Still working on the previous message'); return; }
     if (!linked && !hasPendingOrStoredLink()) showAiToast();
@@ -1563,7 +1632,7 @@ export default function Home() {
       updateTaskStatus(task.id, lang === 'zh' ? '已取消' : 'Cancelled');
       const msg = lang === 'zh' ? `好，已取消任務：「${task.title}」，狀態顯示已取消，不會派工。` : `Cancelled task: \"${task.title}\"`;
       setMessages((prev) => [...prev, { role: 'assistant', text: msg }]);
-      showBubble(msg, '', 12000);
+      showBubble(msg, '', 12000); speakReply(msg);
       pushStream(lang === 'zh' ? `口說取消任務：${task.title}` : `Spoken cancel task: ${task.title}`);
     };
     if (pendingCancelIds.length > 0) {
@@ -1571,7 +1640,7 @@ export default function Home() {
       if (/^(算了|不取消|不要取消|先不要)/.test(text)) {
         setPendingCancelIds([]);
         const msg = lang === 'zh' ? '好，先不取消，任務都保留。' : 'Okay, nothing cancelled.';
-        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); return;
+        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); speakReply(msg); return;
       }
       const numMatch = text.match(/第?\s*([1-9]\d*)\s*(個|项|項)?/);
       const byNum = numMatch ? candidates[Number(numMatch[1]) - 1] : undefined;
@@ -1579,20 +1648,20 @@ export default function Home() {
       const chosen = byTitle || byNum;
       if (chosen) { doCancelTask(chosen); return; }
       const msg = lang === 'zh' ? `我還不確定要取消哪一個，請說編號或任務名稱：${candidates.map((x, i) => `${i + 1}.「${x.title}」`).join(' ')}，或說「算了」不取消。` : 'Which one? Say the number or title, or say never mind.';
-      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); return;
+      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); speakReply(msg); return;
     }
     const cancelIntent = /(取消|不用做了|不要做了|這個不用做|不用做這個)/.test(text) && (/(任務|這個|它|不用做|不要做)/.test(text));
     if (cancelIntent) {
       if (openTasks.length === 0) {
         const msg = lang === 'zh' ? '目前沒有未完成的任務可以取消。' : 'No open task to cancel.';
-        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); return;
+        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); speakReply(msg); return;
       }
       const named = openTasks.filter((x) => text.includes(x.title));
       if (named.length === 1) { doCancelTask(named[0]); return; }
       if (openTasks.length === 1) { doCancelTask(openTasks[0]); return; }
       setPendingCancelIds(openTasks.map((x) => x.id));
       const msg = lang === 'zh' ? `你有 ${openTasks.length} 個未完成任務，要取消哪一個？請說編號或名稱：${openTasks.map((x, i) => `${i + 1}.「${x.title}」`).join(' ')}` : `Which of the ${openTasks.length} open tasks should I cancel? Say number or title.`;
-      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); return;
+      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); speakReply(msg); return;
     }
     // 明確交辦：立刻建任務+派工，不等 AI 分類，避免無聲等待（軒羽實機：設計一個日曆模組沒反應）
     if (isExplicitCommand(text)) {
@@ -1612,15 +1681,15 @@ export default function Home() {
       setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '待處理' : 'Pending' }]);
       const reply = lang === 'zh' ? `好，我記下來了：「${text}」，會幫你處理。` : `Got it, noted: "${text}". I will take care of it.`;
       setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
-      showBubble(reply, '', 12000);
+      showBubble(reply, '', 12000); speakReply(reply);
     } else {
       setMessages((prev) => [...prev, { role: 'assistant', text: result.reply }]);
-      showBubble(result.reply, '', 20000);
+      showBubble(result.reply, '', 20000); speakReply(result.reply);
     }
     } catch {
       const err = lang === 'zh' ? '我剛剛處理時出錯了，請再說一次，我不會假裝沒事。' : 'Something went wrong; please say it again.';
       setMessages((prev) => [...prev, { role: 'assistant', text: err }]);
-      showBubble(err, '', 20000);
+      showBubble(err, '', 20000); speakReply(err);
       pushStream(lang === 'zh' ? '對話處理錯誤，已白話告知使用者' : 'Chat error surfaced to user');
     } finally {
       setChatBusy(false);
@@ -1730,7 +1799,7 @@ export default function Home() {
       setDispatchError(err);
       setEngResult({ title: lang === 'zh' ? '🚀 派工未完成' : '🚀 Dispatch not completed', lines: [err, lang === 'zh' ? '任務已保留，可按下方重試。' : 'Task kept; retry below.'] });
       pushStream(lang === 'zh' ? `派工失敗：AI 連不上 attempts=${ai.attempts}，等待重試` : `Dispatch failed attempts=${ai.attempts}`);
-      showBubble(err, '', 20000);
+      showBubble(err, '', 20000); if (fromChat) speakReply(err);
       setMessages((prev) => [...prev, { role: 'assistant', text: err + (lang === 'zh' ? ' 任務已保留在任務卡片，點「繼續」可重試。' : ' Task kept; tap Continue to retry.') }]);
       setDispatchBusy(false); setChatBusy(false);
       return;
@@ -1745,7 +1814,7 @@ export default function Home() {
     pushStream(lang === 'zh' ? `成品已上成品架：「${product.title}」` : `Product on shelf: "${product.title}"`);
     const reply = lang === 'zh' ? `做好了！「${product.title}」已放上成品架${scored.score !== null ? `，監工評分 ${scored.score} 分` : '，評分待重評'}，點成品架就能看。` : `Done! "${product.title}" is on the shelf.`;
     setMessages((prev) => fromChat ? [...prev, { role: 'assistant', text: reply }] : [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
-    showBubble(reply, '', 20000);
+    showBubble(reply, '', 20000); if (fromChat) speakReply(reply);
     setEngResult({ title: lang === 'zh' ? '🚀 派工完成' : '🚀 Dispatch done', lines: [reply] });
     setEngineerInput('');
     setDispatchBusy(false); setChatBusy(false);
@@ -2047,7 +2116,7 @@ export default function Home() {
           aria-label={soundOn ? (lang === 'zh' ? '聲音開啟中，點按靜音' : 'Sound on, tap to mute') : (lang === 'zh' ? '靜音中，點按開啟聲音' : 'Muted, tap for sound')}
           onClick={() => {
             if (soundOn) {
-              stopMusic();
+              stopMusic(); stopVoiceReply();
               setSoundOn(false);
               setMusicOn(false);
               userMutedRef.current = true;
@@ -2311,9 +2380,10 @@ export default function Home() {
       )}
 
       <div className="chat-bar">
-        <div className="chat-mic" aria-hidden="true">
+        <button type="button" className={`chat-mic${listening ? ' listening' : ''}`} data-testid="mic-btn" aria-pressed={listening} aria-label={listening ? (lang === 'zh' ? '停止聆聽' : 'Stop listening') : (lang === 'zh' ? '語音輸入，點按開始說話' : 'Voice input, tap to speak')} onClick={startVoiceInput}>
           <IconMic />
-        </div>
+        </button>
+        <span className="sr-only" data-testid="voice-status" role="status" aria-live="polite">{voiceStatus}</span>
         <button
           type="button"
           className="history-toggle"
@@ -2357,7 +2427,7 @@ export default function Home() {
           data-testid="send-btn"
           aria-label={t.send}
           aria-disabled={chatBusy}
-          onClick={sendChat}
+          onClick={() => void sendChat()}
         >
           <IconSend />
         </button>
@@ -2627,6 +2697,16 @@ export default function Home() {
                       <p className="setting-desc">{lang === 'zh' ? '小精靈與介面動畫變安靜' : 'Calmer elf and UI animation'}</p>
                     </div>
                     <button type="button" className={`toggle ${reduceMotion ? 'on' : ''}`} aria-label={lang === 'zh' ? '減少動態' : 'Reduce motion'} aria-pressed={reduceMotion} onClick={() => setReduceMotion((v) => !v)}>
+                      <span className="toggle-knob" />
+                    </button>
+                  </div>
+
+                  <div className="setting-card setting-row" data-testid="setting-voice-reply">
+                    <div>
+                      <p className="setting-label">{lang === 'zh' ? '語音回覆朗讀' : 'Voice reply'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '小精靈用聲音唸出回覆（聲音靜音時不唸）' : 'Elf reads replies aloud (silent when muted)'}</p>
+                    </div>
+                    <button type="button" className={`toggle ${voiceReplyOn ? 'on' : ''}`} data-testid="voice-reply-toggle" aria-label={lang === 'zh' ? '語音回覆朗讀' : 'Voice reply'} aria-pressed={voiceReplyOn} onClick={() => { const next = !voiceReplyOn; setVoiceReplyOn(next); voiceReplyRef.current = next; try { localStorage.setItem('kw_voice_reply_v1', next ? '1' : '0'); } catch {} if (!next) stopVoiceReply(); }}>
                       <span className="toggle-knob" />
                     </button>
                   </div>
