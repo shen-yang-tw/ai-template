@@ -2536,3 +2536,20 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
 @media (max-width:767px){
   main[data-scene-cat='play'] .sprite-wrap{right:2%;top:19%;width:clamp(88px,26vw,118px)}
 }
+
+/* 棋盤格固定高度（軒羽 2027-01-01 13:19）：開始/進行/結束格高一致，結果區預留高度不擠壓 */
+.play-track{flex:none;height:min(348px,42dvh);grid-template-rows:repeat(3,1fr)}
+.play-tile{height:100%;min-height:0;overflow:hidden}
+.play-pieces{height:1.6em;flex:none}
+.game-result-slot{flex:none;height:40px;display:flex;align-items:center}
+.game-result-slot .simple-panel-text{width:100%;margin:0}
+.playground-main .game-board{flex:none}
+.playground-main .game-side{min-height:52px;box-sizing:border-box}
+.playground-main .game-cards{flex:none}
+.playground-main .game-card-btn{min-height:58px;box-sizing:border-box}
+@media (max-width:767px){
+  .play-track{height:288px}
+  .game-result-slot{height:38px}
+  .playground-main .game-side{min-height:48px}
+  .playground-main .game-card-btn{min-height:54px}
+}
