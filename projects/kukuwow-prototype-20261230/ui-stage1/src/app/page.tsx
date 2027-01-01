@@ -2172,7 +2172,7 @@ export default function Home() {
         {sceneMenuOpen && (
           <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
             <div className="scene-cat-row">
-            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} setSceneMenuOpen(false); showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
+            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
               🎡 {lang === 'zh' ? '遊樂場' : 'Playground'}
             </button>
               <span className="scene-cat-divider" aria-hidden="true" />
