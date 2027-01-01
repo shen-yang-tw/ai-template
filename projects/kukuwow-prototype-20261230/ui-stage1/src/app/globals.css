@@ -2412,3 +2412,19 @@ img {
 .ai-toast{justify-content:flex-start}
 .confirm-card{text-align:left}
 .confirm-card h3{text-align:center}
+
+/* 遊樂場主畫面（軒羽定案 2027-01-01）：遊戲直接在主畫面，家的元件隱藏 */
+main[data-scene-cat='play'] .companions,
+main[data-scene-cat='play'] .task-card,
+main[data-scene-cat='play'] .shelf-card,
+main[data-scene-cat='play'] .vault-btn{display:none !important}
+main[data-scene-cat='play'] .elf-float,
+main[data-scene-cat='play'] .elf-shadow{display:none}
+.playground-main{position:absolute;left:50%;transform:translateX(-50%);top:158px;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 320px);overflow-y:auto;background:rgba(255,249,240,.96);border:1px solid rgba(232,207,168,.9);border-radius:24px;padding:16px 18px;box-shadow:var(--shadow-soft);z-index:35;text-align:left}
+.playground-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.playground-head h2{margin:0;font-size:20px;color:var(--brown)}
+.scene-menu-note{font-size:13px;color:#7a5a3a;text-align:left;padding:4px 6px}
+@media (max-width:720px){
+  .playground-main{top:150px;max-height:calc(100dvh - 330px);padding:14px}
+  .playground-head h2{font-size:17px}
+}

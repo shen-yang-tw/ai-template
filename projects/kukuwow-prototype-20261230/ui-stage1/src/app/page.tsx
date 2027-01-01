@@ -1947,7 +1947,7 @@ export default function Home() {
   const newsMood = newsItems.length > 0 ? newsItems[0].mood : 'calm';
 
   return (
-    <main className={`scene-root${highContrast ? ' kw-contrast' : ''}${reduceMotion ? ' kw-reduce-motion' : ''}`} data-daypart={daypart} data-news-mood={newsMood} style={{ ['--kw-font-scale' as string]: fontScale / 100 }} data-music={soundOn ? 'on' : 'off'} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
+    <main className={`scene-root${highContrast ? ' kw-contrast' : ''}${reduceMotion ? ' kw-reduce-motion' : ''}`} data-daypart={daypart} data-news-mood={newsMood} style={{ ['--kw-font-scale' as string]: fontScale / 100 }} data-music={soundOn ? 'on' : 'off'} data-scene-cat={sceneCat} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
       <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
@@ -2168,11 +2168,42 @@ export default function Home() {
         <span className="badge vault-badge" data-testid="vault-badge">{products.filter((x) => x.isPrivate).length}</span>
       </button>
 
+      {sceneCat === 'play' && !panel && (
+        <section className="playground-main" data-testid="playground-main" aria-label={lang === 'zh' ? '遊樂場' : 'Playground'}>
+          <div className="playground-head">
+            <h2>🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <button type="button" className="task-done-btn" data-testid="play-cards-btn" onClick={() => { if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>
+              🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
+            </button>
+          </div>
+          <p className="news-note">{lang === 'zh' ? '擲骰＋出牌，先打倒對手或先走到第 20 格獲勝。贏了獲得收藏卡放進展示櫃。對手是小精靈，之後開放線上多人。' : 'Dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
+          <div className="game-board" data-testid="game-board">
+            <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
+            <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+          </div>
+          <div className="game-cards">
+            {GAME_CARDS.map((c) => (
+              <button key={c.id} type="button" data-testid={`game-card-${c.id}`} className={`game-card-btn ${selectedGameCard === c.id ? 'active' : ''}`} aria-pressed={selectedGameCard === c.id} onClick={() => setSelectedGameCard(c.id)}>
+                <span>{c.name}</span><small>{c.desc}</small>
+              </button>
+            ))}
+          </div>
+          <div className="task-item-actions">
+            <button type="button" className="task-continue-btn" data-testid="game-roll-btn" disabled={!!game.over} onClick={playGameTurn}>🎲 {lang === 'zh' ? '擲骰出牌' : 'Roll & play'}</button>
+            <button type="button" className="task-done-btn" data-testid="game-reset-btn" onClick={() => setGame({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false })}>🔁 {lang === 'zh' ? '重新開始' : 'Restart'}</button>
+          </div>
+          {game.over && <div className="simple-panel-text" data-testid="game-result">{game.over === 'win' ? (lang === 'zh' ? '🏆 你贏了！收藏卡已放進展示櫃。' : '🏆 You win! Card added to cabinet.') : (lang === 'zh' ? '小精靈贏了，再來一局！' : 'Elf wins. Rematch!')}</div>}
+          <div className="game-log" data-testid="game-log">
+            {game.log.length === 0 ? <div>{lang === 'zh' ? '選一張牌，按擲骰出牌開始對戰！' : 'Pick a card and roll!'}</div> : game.log.map((l, i) => <div key={i}>{l}</div>)}
+          </div>
+        </section>
+      )}
+
       <div className="scene-tabs-wrap">
         {sceneMenuOpen && (
           <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
             <div className="scene-cat-row">
-            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
+            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} setSceneMenuOpen(false); showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
               🎡 {lang === 'zh' ? '遊樂場' : 'Playground'}
             </button>
               <span className="scene-cat-divider" aria-hidden="true" />
@@ -2182,14 +2213,7 @@ export default function Home() {
             </div>
             <div className="scene-room-row">
             {sceneCat === 'play' ? (
-              <>
-                <button type="button" data-testid="play-game-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('game'); }}>
-                  🎲 {lang === 'zh' ? '精靈王者棋盤' : 'Elf King Board'}
-                </button>
-                <button type="button" data-testid="play-cards-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>
-                  🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
-                </button>
-              </>
+              <span className="scene-menu-note">{lang === 'zh' ? '已在遊樂場，遊戲就在主畫面；選「我的家」回去選房間。' : 'You are in the playground; the game is on the main screen.'}</span>
             ) : SCENES.map((scene) => (
               <button
                 key={scene}
