@@ -2348,3 +2348,8 @@ img {
   .scene-room-row{gap:6px}
   .scene-menu-btn{padding:7px 11px !important;font-size:13px !important}
 }
+
+/* 左上 logo 母層膠囊框恢復（軒羽 2027-01-01 10:44）：膠囊含頭像+酷酷窩文字，頭像本身無邊框 */
+.brand-pill{background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:6px 16px 6px 8px}
+.brand-avatar,.brand-avatar img{border:none;background:transparent;box-shadow:none}
+@media (max-width:767px){.brand-pill{padding:3px 10px 3px 4px;gap:4px}}
