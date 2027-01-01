@@ -165,16 +165,7 @@ const T = {
     allowTools: '允許工具調用',
     autoRetry: '自動重試',
     logTitle: '執行日誌',
-    logTime: '今天 14:32',
     quotaLabel: '剩餘額度',
-    models: [
-      { name: 'GPT-4o', quota: 82, status: '可派發', color: 'blue' },
-      { name: 'Claude Sonnet', quota: 65, status: '閒置', color: 'orange' },
-      { name: 'Gemini 2.5 Pro', quota: 40, status: '調用中', color: 'purple' },
-      { name: '本地小模型', quota: 100, status: '備用', color: 'green' },
-    ],
-    dispatch: ['已連線・優先 GPT-4o', '延遲 320ms・佇列 0・自動切換 已開啟', '預估成本 NT$ 0.012 / 次', '本次已用 1,240 tokens'],
-    logs: ['[14:32:01] 系統就緒，等待指令', '[14:32:05] 收到指令：整理昨天的檔案', '[14:32:06] 已派發至 GPT-4o，開始處理中…', '[14:32:08] 完成・用時 1.8s・消耗 320 tokens'],
     helpItems: [
       { icon: '📁', color: 'c2', title: '整理內容', desc: '幫你整理檔案、筆記與想法', example: '幫我整理昨天的檔案' },
       { icon: '⏰', color: 'c3', title: '提醒與任務', desc: '記住時間，幫你完成今日任務', example: '明天下午三點提醒我看書' },
@@ -270,16 +261,7 @@ const T = {
     allowTools: 'Allow tool calls',
     autoRetry: 'Auto retry',
     logTitle: 'Run Log',
-    logTime: 'Today 14:32',
     quotaLabel: 'Quota remaining',
-    models: [
-      { name: 'GPT-4o', quota: 82, status: 'Ready', color: 'blue' },
-      { name: 'Claude Sonnet', quota: 65, status: 'Idle', color: 'orange' },
-      { name: 'Gemini 2.5 Pro', quota: 40, status: 'Running', color: 'purple' },
-      { name: 'Local Model', quota: 100, status: 'Standby', color: 'green' },
-    ],
-    dispatch: ['Connected · GPT-4o preferred', 'Latency 320ms · Queue 0 · Auto switch On', 'Estimated cost NT$ 0.012 / call', 'Tokens used 1,240'],
-    logs: ['[14:32:01] System ready, waiting for command', "[14:32:05] Received command: organize yesterday's files", '[14:32:06] Dispatched to GPT-4o, processing…', '[14:32:08] Done · 1.8s · 320 tokens used'],
     helpItems: [
       { icon: '💬', color: 'c1', title: 'Listen to you', desc: 'Tell me what you want to do and I will listen', example: "Say something, e.g. organize yesterday's files" },
       { icon: '📁', color: 'c2', title: 'Organize things', desc: 'Help organize files, notes, and ideas', example: "Organize yesterday's files" },
@@ -2773,7 +2755,7 @@ export default function Home() {
                   <div className="engineer-section">
                     <div className="log-head">
                       <p className="engineer-section-title" style={{ margin: 0 }}>{t.logTitle}</p>
-                      <span className="log-time">{t.logTime}</span>
+                      <span className="log-time" data-testid="log-time">{(() => { const last = streamLines[streamLines.length - 1] || ''; const m = last.match(/^\[(\d{2}:\d{2})(?::\d{2})?\]/); return m ? (lang === 'zh' ? `今天 ${m[1]}` : `Today ${m[1]}`) : (lang === 'zh' ? '尚無紀錄' : 'No records yet'); })()}</span>
                     </div>
                     <div className="log-list" data-testid="engineer-log-list">
                       {streamLines.length === 0 ? (
