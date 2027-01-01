@@ -1773,7 +1773,6 @@ export default function Home() {
     }
     const displayName = lang === 'en' ? item.nameEn : item.name;
     setConfirmState({ type: 'buy', name: item.name, displayName, price: item.price });
-    setPanel(null); setPanelStack([]);
     setAiCardOpen(false);
     setAiCancelOpen(false);
   };
@@ -1819,7 +1818,6 @@ export default function Home() {
     switch (key) {
       case 'account': {
         if (linked) {
-          setPanel(null); setPanelStack([]);
           setAiCardOpen(false);
           setConfirmState(null);
           setAiCancelOpen(true);
@@ -1829,7 +1827,6 @@ export default function Home() {
           setConfirmState(null);
           setSettingsFeedback(lang === 'zh' ? 'AI 帳號連結處理中，請稍候…' : 'Completing AI link, please wait…');
         } else {
-          setPanel(null); setPanelStack([]);
           setConfirmState(null);
           setAiCancelOpen(false);
           setAiCardOpen(true);
@@ -1860,7 +1857,6 @@ export default function Home() {
       }
       case 'delete': {
         setConfirmState({ type: 'delete' });
-        setPanel(null); setPanelStack([]);
         setAiCardOpen(false);
         setAiCancelOpen(false);
         break;
