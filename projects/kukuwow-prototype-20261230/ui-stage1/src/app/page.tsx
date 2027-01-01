@@ -900,7 +900,12 @@ export default function Home() {
 
   const recallElf = () => {
     lastInteractRef.current = Date.now();
-    if (!elfHidden) return;
+    if (!elfHidden) {
+      // 小精靈在時點 Logo/對話框頭：不消失，只聚焦對話框
+      const input = document.querySelector<HTMLInputElement>('.chat-input');
+      if (input) input.focus();
+      return;
+    }
     setElfHidden(false);
     if (!reduceMotion) setElfEntering(true);
     setElfBounce((v) => v + 1);
@@ -954,7 +959,7 @@ export default function Home() {
       const rawC = localStorage.getItem('kw_stage2_cards_v1');
       if (rawC) { const a = JSON.parse(rawC); if (Array.isArray(a)) setCards(a.filter((x) => x && typeof x.name === 'string')); }
       const rawCat = localStorage.getItem('kw_stage2_scene_cat_v1');
-      if (rawCat === 'play' || rawCat === 'home') setSceneCat(rawCat);
+      if (rawCat === 'play' || rawCat === 'home') { setSceneCat(rawCat); if (rawCat === 'play') setElfHidden(true); }
       setFreeModels(getFreeModels());
       const lc = getLocalModelCfg(); setLocalEndpoint(lc.endpoint); setLocalModelName(lc.model); setPreferLocal(lc.prefer);
       const rawT = localStorage.getItem('kw_stage2_tools_v1');
@@ -2031,7 +2036,7 @@ export default function Home() {
         {sceneCat === 'play' ? (
           <div className="play-topbar" data-testid="play-topbar">
             <h2 className="play-top-title">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
-            <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
+            <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); setElfHidden(false); if (!reduceMotion) setElfEntering(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
           </div>
         ) : (<>
         <button
@@ -2216,11 +2221,11 @@ export default function Home() {
         {sceneMenuOpen && (
           <div className="scene-menu" aria-label={lang === 'zh' ? '場景選單' : 'Scene menu'}>
             <div className="scene-cat-row">
-            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} setSceneMenuOpen(false); showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
+            <button type="button" data-testid="scene-cat-play" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'play' ? 'active' : ''}`} aria-pressed={sceneCat === 'play'} onClick={() => { setSceneCat('play'); setElfHidden(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'play'); } catch {} setSceneMenuOpen(false); showHint(lang === 'zh' ? '歡迎來到遊樂場🎡' : 'Welcome to the playground'); }}>
               🎡 {lang === 'zh' ? '遊樂場' : 'Playground'}
             </button>
               <span className="scene-cat-divider" aria-hidden="true" />
-            <button type="button" data-testid="scene-cat-home" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'home' ? 'active' : ''}`} aria-pressed={sceneCat === 'home'} onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} }}>
+            <button type="button" data-testid="scene-cat-home" className={`scene-menu-btn scene-cat-btn ${sceneCat === 'home' ? 'active' : ''}`} aria-pressed={sceneCat === 'home'} onClick={() => { setSceneCat('home'); setElfHidden(false); if (!reduceMotion) setElfEntering(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} }}>
               🏠 {lang === 'zh' ? '我的家' : 'My Home'}
             </button>
             </div>
@@ -2339,7 +2344,7 @@ export default function Home() {
         />
         <button
           type="button"
-          className={`elf-recall-btn${elfHidden ? ' show' : ''}`}
+          className="elf-recall-btn show"
           data-testid="elf-recall-btn"
           aria-label={lang === 'zh' ? '呼叫小精靈' : 'Call the elf'}
           onClick={recallElf}

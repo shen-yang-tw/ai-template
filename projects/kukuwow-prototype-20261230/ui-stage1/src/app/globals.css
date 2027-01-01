@@ -2524,3 +2524,15 @@ main[data-scene-cat='play'] .scene-overlay{background:linear-gradient(180deg,rgb
 @media (max-width:380px){
   main[data-scene-cat='play'] .top-buttons{left:48px}
 }
+
+/* 小精靈召回邏輯修正（軒羽 2027-01-01 13:15）：對話框頭常駐不消失；遊樂場可召回出現 */
+.elf-recall-btn{display:block;flex:none}
+main[data-scene-cat='play'] .elf-float{display:block}
+main[data-scene-cat='play'] .elf-shadow{display:block}
+main[data-scene-cat='play'] .sprite-bubbles{display:block !important}
+main[data-scene-cat='play'] .sprite-wrap{left:auto;right:3%;top:17%;width:clamp(96px,13vw,140px);transform:none;z-index:45;pointer-events:none}
+main[data-scene-cat='play'] .sprite-wrap .elf-poke{pointer-events:auto}
+main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:none}
+@media (max-width:767px){
+  main[data-scene-cat='play'] .sprite-wrap{right:2%;top:19%;width:clamp(88px,26vw,118px)}
+}
