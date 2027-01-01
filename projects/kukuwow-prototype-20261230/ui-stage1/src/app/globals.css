@@ -1141,6 +1141,7 @@ img {
   margin-bottom: 18px;
 }
 
+.engineer-grid .local-model-card{grid-column:1/-1;width:100%;box-sizing:border-box}
 .model-card {
   background: #fffaf2;
   border: 1px solid #efe2cc;
