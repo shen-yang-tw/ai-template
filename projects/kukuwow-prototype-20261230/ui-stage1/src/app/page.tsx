@@ -2353,11 +2353,6 @@ export default function Home() {
                           <button type="button" onClick={() => { closePanel(); showBubble(lang === 'zh' ? `我看到一則新聞：「${n.title.slice(0, 60)}」想跟我聊聊嗎？` : `I saw a headline: "${n.title.slice(0, 60)}" Want to talk about it?`, '', 20000); }}>
                             {lang === 'zh' ? '跟小精靈聊這則' : 'Chat about this'}
                           </button>
-                          {tool.id === 'git' && (
-                            <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
-                              {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
-                            </button>
-                          )}
                         </div>
                       </article>
                     ))}
@@ -2915,6 +2910,11 @@ export default function Home() {
                           <button type="button" className="task-continue-btn" data-testid={`tool-connect-btn-${tool.id}`} onClick={() => setToolConfirm({ id: tool.id, name: tool.name, perm: tool.perm })}>
                             {enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
                           </button>
+                          {tool.id === 'git' && (
+                            <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
+                              {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
+                            </button>
+                          )}
                         </div>
                       </article>
                     );
