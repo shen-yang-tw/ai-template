@@ -2367,3 +2367,10 @@ img {
   .sprite-bubbles{width:min(238px,60vw)}
   .bubble-main{padding:10px 14px}
 }
+
+/* 更正（軒羽 2027-01-01 10:55）：小精靈維持原位置正面，生物圈手機左側垂直排列 */
+.sprite-wrap{left:54%;top:22%}
+@media (max-width:767px){
+  .sprite-wrap{left:60%;top:18%}
+  .companions{flex-direction:column;top:116px;left:12px;gap:8px}
+}
