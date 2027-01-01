@@ -2583,3 +2583,9 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
   .playground-main{padding-top:116px;gap:5px}
   .play-track{min-height:108px}
 }
+@media (max-width:767px){
+  main[data-scene-cat='play'] .clock-pill{top:56px}
+  .play-home-btn{top:42px}
+  .playground-main{padding-top:114px}
+}
+@media (max-height:700px) and (max-width:767px){.playground-main{padding-top:110px}}
