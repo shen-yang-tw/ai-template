@@ -2430,3 +2430,39 @@ main[data-scene-cat='play'] .elf-shadow{display:none}
 }
 
 main[data-scene-cat='play'] .scene-tabs-wrap{display:none !important}
+
+/* 遊樂場全背景遊戲（軒羽更正 2027-01-01）：背景完全就是遊戲，不在卡片裡玩；Logo 主選單與對話框保留 */
+main[data-scene-cat='play'] .brand-pill,
+main[data-scene-cat='play'] .chat-bar{display:flex !important}
+main[data-scene-cat='play'] .scene-bg{filter:saturate(1.18) brightness(1.04)}
+.playground-main{position:absolute;inset:0;left:0;transform:none;width:auto;max-height:none;overflow:hidden;background:linear-gradient(180deg,rgba(135,206,250,.20) 0%,rgba(255,255,255,0) 34%,rgba(88,168,84,.30) 100%);border:none;border-radius:0;box-shadow:none;padding:148px clamp(12px,3vw,40px) calc(108px + env(safe-area-inset-bottom,0px));z-index:12;text-align:left;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.playground-head{margin:0;flex:none}
+.playground-head h2{background:rgba(255,250,241,.92);border-radius:999px;padding:6px 16px;box-shadow:var(--shadow-soft)}
+.playground-main .news-note{flex:none;margin:0;background:rgba(255,250,241,.82);border-radius:999px;padding:5px 14px;width:fit-content;max-width:100%}
+.playground-main .game-board{flex:none;margin:0}
+.playground-main .game-side{background:rgba(255,250,241,.88)}
+.play-track{flex:1 1 auto;min-height:150px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(3,1fr);gap:clamp(5px,1vw,12px)}
+.play-tile{position:relative;border-radius:18px;background:rgba(255,250,241,.58);border:2px dashed rgba(255,255,255,.75);box-shadow:inset 0 -10px 0 rgba(88,168,84,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.play-tile:nth-child(even){background:rgba(255,241,214,.62)}
+.play-tile.start{background:rgba(186,230,253,.72)}
+.play-tile.finish{background:rgba(253,224,71,.72)}
+.play-tile-num{font-weight:800;color:#5b4326;font-size:clamp(11px,1.6vw,16px);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.play-pieces{display:flex;gap:2px;min-height:1.5em;align-items:center}
+.play-piece{font-size:clamp(20px,3.4vw,38px);line-height:1;filter:drop-shadow(0 4px 4px rgba(60,40,20,.35))}
+.playground-main .game-cards{flex:none;margin:0}
+.playground-main .task-item-actions{flex:none}
+.playground-main .game-log{flex:none;margin:0;max-height:64px;background:rgba(255,250,241,.86);padding:8px 14px}
+.playground-main .simple-panel-text{flex:none;background:rgba(255,250,241,.92);border-radius:14px;padding:8px 14px}
+@media (max-width:720px){
+  .playground-main{top:0;padding:146px 10px calc(104px + env(safe-area-inset-bottom,0px));gap:6px}
+  .playground-head h2{font-size:16px;padding:5px 12px}
+  .playground-main .news-note{font-size:12px;border-radius:16px}
+  .playground-main .game-cards{grid-template-columns:repeat(4,1fr);gap:6px}
+  .playground-main .game-card-btn{padding:7px 1px;font-size:12px;border-radius:12px}
+  .playground-main .game-card-btn small{font-size:10px}
+  .playground-main .game-side{padding:7px 9px;font-size:13px}
+  .play-track{gap:5px}
+  .play-tile{border-radius:12px}
+  .playground-main .game-log{max-height:52px;font-size:12px}
+}
+main[data-scene-cat='play'] .clock-pill,main[data-scene-cat='play'] .top-buttons{display:flex !important}

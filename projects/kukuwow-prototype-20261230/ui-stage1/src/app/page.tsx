@@ -2182,6 +2182,17 @@ export default function Home() {
             <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
             <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
           </div>
+          <div className="play-track" data-testid="play-track" aria-label={lang === 'zh' ? '棋盤跑道' : 'Board track'}>
+            {[0,1,2,3,4,5,6,13,12,11,10,9,8,7,14,15,16,17,18,19,20].map((tile) => (
+              <div key={tile} className={`play-tile${tile === 0 ? ' start' : ''}${tile === 20 ? ' finish' : ''}`} data-tile={tile}>
+                <span className="play-tile-num">{tile === 0 ? (lang === 'zh' ? '起點' : 'Start') : tile === 20 ? '🏆20' : tile}</span>
+                <span className="play-pieces">
+                  {game.ppos === tile && <span className="play-piece player" data-testid="play-piece-player" aria-label={lang === 'zh' ? '你的棋子' : 'Your piece'}>🧑</span>}
+                  {game.apos === tile && <span className="play-piece elf" data-testid="play-piece-elf" aria-label={lang === 'zh' ? '小精靈棋子' : 'Elf piece'}>🧚</span>}
+                </span>
+              </div>
+            ))}
+          </div>
           <div className="game-cards">
             {GAME_CARDS.map((c) => (
               <button key={c.id} type="button" data-testid={`game-card-${c.id}`} className={`game-card-btn ${selectedGameCard === c.id ? 'active' : ''}`} aria-pressed={selectedGameCard === c.id} onClick={() => setSelectedGameCard(c.id)}>
