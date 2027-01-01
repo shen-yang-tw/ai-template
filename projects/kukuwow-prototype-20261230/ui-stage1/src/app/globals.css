@@ -2281,3 +2281,14 @@ img {
 .elf-recall-btn{display:none;width:40px;height:40px;min-width:40px;border-radius:50%;border:1px solid rgba(232,207,168,.95);background:rgba(255,250,241,.96);padding:2px;cursor:pointer;overflow:hidden}
 .elf-recall-btn.show{display:block;animation:elfBounce .6s ease}
 .elf-recall-btn img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* 本地端模型卡手機全寬（軒羽驗收）：資料量大，不可半寬擠右欄 */
+@media (max-width:767px){
+  .engineer-grid .local-model-card{grid-column:1/-1;width:100%}
+  .local-model-card .local-input{width:100%;box-sizing:border-box;font-size:15px}
+  .local-model-card .local-input::placeholder{white-space:normal}
+  .local-model-card .task-item-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .local-model-card .task-item-actions button{flex:1 1 140px;white-space:nowrap}
+  /* 資料量大的卡片手機一律全寬：工具櫃/成品/保險箱卡片本為區塊全寬，確保不被 grid 壓縮 */
+  .product-card{width:100%;box-sizing:border-box}
+}

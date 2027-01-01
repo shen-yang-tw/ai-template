@@ -2570,7 +2570,7 @@ export default function Home() {
                         <div className="model-meta">{lang === 'zh' ? 'OpenRouter 免費模型，輪替/備援，絕不用付費模型' : 'OpenRouter free model, rotation/fallback, never paid'}</div>
                       </div>
                     ))}
-                    <div className="model-card" data-testid="local-model-card">
+                    <div className="model-card local-model-card" data-testid="local-model-card">
                       <div className="model-top">
                         <span className="model-status purple">{localEndpoint && localModelName ? (lang === 'zh' ? '企業保密・本地' : 'Private · Local') : (lang === 'zh' ? '未設定' : 'Not set')}</span>
                         <p className="model-name">{lang === 'zh' ? '本地端模型' : 'Local Model'}</p>
