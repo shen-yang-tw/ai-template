@@ -775,6 +775,7 @@ export default function Home() {
   const [introMode, setIntroMode] = useState<'intro' | 'replay'>('intro');
   const [confirmState, setConfirmState] = useState<{type:'buy'; name:string; displayName:string; price:number} | {type:'delete'} | {type:'clearTasks'} | {type:'clearStream'} | {type:'cancelTask'; id:number; title:string} | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [pendingCancelIds, setPendingCancelIds] = useState<number[]>([]);
   const [storeHydrated, setStoreHydrated] = useState(false);
   const [aiToastMsg, setAiToastMsg] = useState('');
   const [showHistory, setShowHistory] = useState(false);
@@ -1550,6 +1551,44 @@ export default function Home() {
     setElfHidden(false); setElfSad(false); lastInteractRef.current = Date.now();
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setChatInput('');
+    // 口說/輸入取消任務（軒羽定案）：單一未完成直接取消，多個先問哪一個，不誤取消
+    const openTasks = tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done' && x.status !== '已取消' && x.status !== 'Cancelled');
+    const doCancelTask = (task: TaskItem) => {
+      setPendingCancelIds([]);
+      updateTaskStatus(task.id, lang === 'zh' ? '已取消' : 'Cancelled');
+      const msg = lang === 'zh' ? `好，已取消任務：「${task.title}」，狀態顯示已取消，不會派工。` : `Cancelled task: \"${task.title}\"`;
+      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]);
+      showBubble(msg, '', 12000);
+      pushStream(lang === 'zh' ? `口說取消任務：${task.title}` : `Spoken cancel task: ${task.title}`);
+    };
+    if (pendingCancelIds.length > 0) {
+      const candidates = openTasks.filter((x) => pendingCancelIds.includes(x.id));
+      if (/^(算了|不取消|不要取消|先不要)/.test(text)) {
+        setPendingCancelIds([]);
+        const msg = lang === 'zh' ? '好，先不取消，任務都保留。' : 'Okay, nothing cancelled.';
+        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); return;
+      }
+      const numMatch = text.match(/第?\s*([1-9]\d*)\s*(個|项|項)?/);
+      const byNum = numMatch ? candidates[Number(numMatch[1]) - 1] : undefined;
+      const byTitle = candidates.find((x) => text.includes(x.title) || x.title.includes(text.replace(/取消|不用做了|不要做了/g, '').trim()) && text.replace(/取消|不用做了|不要做了/g, '').trim().length >= 2);
+      const chosen = byTitle || byNum;
+      if (chosen) { doCancelTask(chosen); return; }
+      const msg = lang === 'zh' ? `我還不確定要取消哪一個，請說編號或任務名稱：${candidates.map((x, i) => `${i + 1}.「${x.title}」`).join(' ')}，或說「算了」不取消。` : 'Which one? Say the number or title, or say never mind.';
+      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); return;
+    }
+    const cancelIntent = /(取消|不用做了|不要做了|這個不用做|不用做這個)/.test(text) && (/(任務|這個|它|不用做|不要做)/.test(text));
+    if (cancelIntent) {
+      if (openTasks.length === 0) {
+        const msg = lang === 'zh' ? '目前沒有未完成的任務可以取消。' : 'No open task to cancel.';
+        setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 8000); return;
+      }
+      const named = openTasks.filter((x) => text.includes(x.title));
+      if (named.length === 1) { doCancelTask(named[0]); return; }
+      if (openTasks.length === 1) { doCancelTask(openTasks[0]); return; }
+      setPendingCancelIds(openTasks.map((x) => x.id));
+      const msg = lang === 'zh' ? `你有 ${openTasks.length} 個未完成任務，要取消哪一個？請說編號或名稱：${openTasks.map((x, i) => `${i + 1}.「${x.title}」`).join(' ')}` : `Which of the ${openTasks.length} open tasks should I cancel? Say number or title.`;
+      setMessages((prev) => [...prev, { role: 'assistant', text: msg }]); showBubble(msg, '', 15000); return;
+    }
     // 明確交辦：立刻建任務+派工，不等 AI 分類，避免無聲等待（軒羽實機：設計一個日曆模組沒反應）
     if (isExplicitCommand(text)) {
       setTasks((prev) => prev.some((t) => t.title === text) ? prev : [...prev, { id: Date.now() + prev.length, title: text, status: lang === 'zh' ? '進行中' : 'In progress' }]);
