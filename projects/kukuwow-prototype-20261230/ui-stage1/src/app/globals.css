@@ -2493,3 +2493,31 @@ main[data-scene-cat='play'] .sprite-bubbles{display:none !important}
 /* 遊樂場背景很淡版（軒羽 2027-01-01 12:57）：背景圖已淡化78%+柔白遮罩，棋盤文字優先 */
 main[data-scene-cat='play'] .scene-bg{filter:none;opacity:.55}
 main[data-scene-cat='play'] .scene-overlay{background:linear-gradient(180deg,rgba(255,250,240,.55),rgba(255,250,240,.35) 45%,rgba(255,250,240,.5))}
+
+/* 遊樂場標題大字無膠囊（軒羽 2027-01-01 13:07）：名稱與左右區別；桌機名稱+Logo靠左、時間列+我的家靠右 */
+.play-top-title{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0;font-size:30px;font-weight:900;letter-spacing:1px;line-height:1.15;color:var(--brown);text-shadow:0 1px 0 rgba(255,250,241,.95),0 2px 10px rgba(255,250,241,.8)}
+@media (min-width:1024px){
+  main[data-scene-cat='play'] .top-buttons{left:218px;right:24px;top:28px}
+  main[data-scene-cat='play'] .play-topbar{width:100%;justify-content:space-between;align-items:center}
+  main[data-scene-cat='play'] .clock-pill{left:auto;right:158px;top:26px}
+  main[data-scene-cat='play'] .playground-main{padding-top:104px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  main[data-scene-cat='play'] .top-buttons{left:218px;right:24px;top:28px}
+  main[data-scene-cat='play'] .play-topbar{width:100%;justify-content:space-between;align-items:center}
+  .play-top-title{font-size:24px}
+  main[data-scene-cat='play'] .clock-pill{left:auto;right:24px;top:88px}
+  main[data-scene-cat='play'] .playground-main{padding-top:150px}
+}
+@media (max-width:767px){
+  main[data-scene-cat='play'] .top-buttons{left:6px;right:6px;top:10px}
+  main[data-scene-cat='play'] .play-topbar{width:100%;align-items:flex-start}
+  .play-top-title{font-size:24px;text-align:left;margin-top:42px}
+  .play-home-btn{position:absolute;right:0;top:94px;padding:8px 10px}
+  main[data-scene-cat='play'] .clock-pill{top:104px;left:6px;right:auto;gap:5px;padding:4px 5px 4px 9px;max-width:calc(100vw - 104px)}
+  main[data-scene-cat='play'] .clock-main{gap:5px;flex-wrap:nowrap}
+  main[data-scene-cat='play'] .clock-date{font-size:10px;white-space:nowrap}
+  main[data-scene-cat='play'] .clock-time{font-size:13px}
+  main[data-scene-cat='play'] .news-btn{padding:4px 8px;font-size:11px}
+  main[data-scene-cat='play'] .playground-main{padding-top:152px}
+}
