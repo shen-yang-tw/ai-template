@@ -747,6 +747,9 @@ export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [panelStack, setPanelStack] = useState<PanelName[]>([]);
+  const panelBodyRef = useRef<HTMLDivElement | null>(null);
+  const panelScrollRef = useRef<Record<string, number>>({});
+  const panelRestoringUntilRef = useRef(0);
   const [soundOn, setSoundOn] = useState(true);
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
@@ -1471,6 +1474,19 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKey);
   }, [confirmState]);
 
+  useEffect(() => {
+    if (!panel) return;
+    const el = panelBodyRef.current;
+    if (!el) return;
+    const saved = panelScrollRef.current[panel] ?? 0;
+    panelRestoringUntilRef.current = Date.now() + 250;
+    const restore = () => { el.scrollTop = saved; };
+    restore();
+    const raf = requestAnimationFrame(restore);
+    const timer = setTimeout(restore, 60);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+  }, [panel]);
+
   const closeModals = () => {
     setPanel(null);
     setPanelStack([]);
@@ -1482,6 +1498,7 @@ export default function Home() {
     setShowHistory(false);
   };
   const openPanel = (name: PanelName) => {
+    if (panel && panelBodyRef.current) panelScrollRef.current[panel] = panelBodyRef.current.scrollTop;
     if (panel && panel !== name) setPanelStack((prev) => [...prev, panel]);
     setPanel(name);
     setConfirmState(null);
@@ -1492,7 +1509,8 @@ export default function Home() {
     setShowHistory(false);
   };
   const closePanel = () => {
-    // 子卡片關閉回到上一層（如工程師卡片），逐層返回，不直接退出全部
+    if (panel && panelBodyRef.current) panelScrollRef.current[panel] = panelBodyRef.current.scrollTop;
+    // 子卡片關閉回到上一層（如工程師卡片），逐層返回，不直接退出全部；返回時恢復上一層捲動位置
     setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null);
     setPanelStack((prev) => prev.slice(0, -1));
   };
@@ -2317,7 +2335,7 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="panel-body">
+            <div className="panel-body" ref={panelBodyRef} onScroll={(e) => { if (panel && Date.now() > panelRestoringUntilRef.current) panelScrollRef.current[panel] = e.currentTarget.scrollTop; }}>
                 {panel === 'news' && (
                 <div className="news-panel" data-testid="news-panel">
                   <div className="news-cats">
