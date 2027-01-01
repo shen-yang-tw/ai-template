@@ -1783,7 +1783,7 @@ export default function Home() {
       let admg = adice + 1;
       if (card === 'defend') admg = Math.max(0, admg - 3);
       php -= admg; apos += adice;
-      log.push(`🧚 小精靈擲出 ${adice}，你 -${admg} 血，小精靈走到第 ${apos} 格`);
+      log.push(`小精靈擲出 ${adice}，你 -${admg} 血，小精靈走到第 ${apos} 格`);
     }
     php = Math.min(20, php);
     let over = '';
@@ -2185,7 +2185,7 @@ export default function Home() {
           <p className="news-note play-note">{lang === 'zh' ? '擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Dice + cards. Reach tile 20 or KO the elf to win a card.'}</p>
           <div className="game-board" data-testid="game-board">
             <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-            <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+            <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/elf-front.png`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
           </div>
           <div className="play-track" data-testid="play-track" aria-label={lang === 'zh' ? '棋盤跑道' : 'Board track'}>
             {[0,1,2,3,4,5,6,13,12,11,10,9,8,7,14,15,16,17,18,19,20].map((tile) => (
@@ -2193,7 +2193,7 @@ export default function Home() {
                 <span className="play-tile-num">{tile === 0 ? (lang === 'zh' ? '起點' : 'Start') : tile === 20 ? '🏆20' : tile}</span>
                 <span className="play-pieces">
                   {game.ppos === tile && <span className="play-piece player" data-testid="play-piece-player" aria-label={lang === 'zh' ? '你的棋子' : 'Your piece'}>🧑</span>}
-                  {game.apos === tile && <span className="play-piece elf" data-testid="play-piece-elf" aria-label={lang === 'zh' ? '小精靈棋子' : 'Elf piece'}>🧚</span>}
+                  {game.apos === tile && <span className="play-piece elf" data-testid="play-piece-elf" aria-label={lang === 'zh' ? '小精靈棋子' : 'Elf piece'}><img className="play-piece-img" src={`${BASE}/assets/elves/elf-front.png`} alt="" /></span>}
                 </span>
               </div>
             ))}
@@ -3043,7 +3043,7 @@ export default function Home() {
                   <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
                   <div className="game-board" data-testid="game-board">
                     <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-                    <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+                    <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/elf-front.png`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
                   </div>
                   <div className="game-cards">
                     {GAME_CARDS.map((c) => (
