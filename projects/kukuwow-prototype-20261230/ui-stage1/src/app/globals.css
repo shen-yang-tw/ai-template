@@ -2510,14 +2510,17 @@ main[data-scene-cat='play'] .scene-overlay{background:linear-gradient(180deg,rgb
   main[data-scene-cat='play'] .playground-main{padding-top:150px}
 }
 @media (max-width:767px){
-  main[data-scene-cat='play'] .top-buttons{left:6px;right:6px;top:10px}
-  main[data-scene-cat='play'] .play-topbar{width:100%;align-items:flex-start}
-  .play-top-title{font-size:24px;text-align:left;margin-top:42px}
-  .play-home-btn{position:absolute;right:0;top:94px;padding:8px 10px}
-  main[data-scene-cat='play'] .clock-pill{top:104px;left:6px;right:auto;gap:5px;padding:4px 5px 4px 9px;max-width:calc(100vw - 104px)}
+  main[data-scene-cat='play'] .top-buttons{left:86px;right:6px;top:14px}
+  main[data-scene-cat='play'] .play-topbar{width:100%;align-items:center}
+  .play-top-title{font-size:min(20px,5.6vw);text-align:left;margin-top:0;white-space:nowrap}
+  .play-home-btn{position:absolute;right:0;top:50px;padding:8px 10px}
+  main[data-scene-cat='play'] .clock-pill{top:64px;left:6px;right:auto;gap:5px;padding:4px 5px 4px 9px;max-width:calc(100vw - 104px)}
   main[data-scene-cat='play'] .clock-main{gap:5px;flex-wrap:nowrap}
   main[data-scene-cat='play'] .clock-date{font-size:10px;white-space:nowrap}
   main[data-scene-cat='play'] .clock-time{font-size:13px}
   main[data-scene-cat='play'] .news-btn{padding:4px 8px;font-size:11px}
-  main[data-scene-cat='play'] .playground-main{padding-top:176px}
+  main[data-scene-cat='play'] .playground-main{padding-top:150px}
+}
+@media (max-width:380px){
+  main[data-scene-cat='play'] .top-buttons{left:48px}
 }
