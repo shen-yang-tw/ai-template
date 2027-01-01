@@ -2489,3 +2489,7 @@ main[data-scene-cat='play'] .sprite-bubbles{display:none !important}
   .playground-main .task-item-actions button{padding:9px 12px;font-size:14px}
   .playground-main .game-log{height:48px;max-height:48px;font-size:12px;padding:7px 12px}
 }
+
+/* 遊樂場背景很淡版（軒羽 2027-01-01 12:57）：背景圖已淡化78%+柔白遮罩，棋盤文字優先 */
+main[data-scene-cat='play'] .scene-bg{filter:none;opacity:.55}
+main[data-scene-cat='play'] .scene-overlay{background:linear-gradient(180deg,rgba(255,250,240,.55),rgba(255,250,240,.35) 45%,rgba(255,250,240,.5))}

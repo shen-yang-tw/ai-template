@@ -1967,7 +1967,7 @@ export default function Home() {
         className="scene-bg"
         data-scene={selectedScene}
         key={`${sceneCat}-${selectedScene}`}
-        style={{ backgroundImage: `url(${BASE}${sceneCat === 'play' ? SCENE_BG['庭院'] : SCENE_BG[selectedScene]})` }}
+        style={{ backgroundImage: `url(${BASE}${sceneCat === 'play' ? '/assets/scenes/playground.webp' : SCENE_BG[selectedScene]})` }}
         aria-hidden="true"
         onClick={() => setSceneMenuOpen(false)}
       />
