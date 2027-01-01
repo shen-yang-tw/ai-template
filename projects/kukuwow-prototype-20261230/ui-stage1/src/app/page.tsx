@@ -2571,6 +2571,13 @@ export default function Home() {
                         <div className="model-meta">{lang === 'zh' ? 'OpenRouter 免費模型，輪替/備援，絕不用付費模型' : 'OpenRouter free model, rotation/fallback, never paid'}</div>
                       </div>
                     ))}
+                    <div className="model-card" data-testid="demo-model-card">
+                      <div className="model-top">
+                        <p className="model-name">{lang === 'zh' ? '免費示範 AI' : 'Free demo AI'}</p>
+                        <span className="model-status green">{linked ? (lang === 'zh' ? '備援' : 'Fallback') : (lang === 'zh' ? '未連結時使用' : 'When unlinked')}</span>
+                      </div>
+                      <div className="model-meta">{lang === 'zh' ? '未連結 OpenRouter 時的真 AI 示範，額度有限' : 'Real-AI demo when OpenRouter is unlinked, limited quota'}</div>
+                    </div>
                     <div className="model-card local-model-card" data-testid="local-model-card">
                       <div className="model-top">
                         <span className="model-status purple">{localEndpoint && localModelName ? (lang === 'zh' ? '企業保密・本地' : 'Private · Local') : (lang === 'zh' ? '未設定' : 'Not set')}</span>
@@ -2584,13 +2591,6 @@ export default function Home() {
                         <button type="button" className="task-done-btn" data-testid="local-prefer-btn" aria-pressed={preferLocal} onClick={() => { const next = !preferLocal; setPreferLocal(next); saveLocalCfg(localEndpoint, localModelName, next); showHint(next ? (lang === 'zh' ? '對話/派工優先使用本地模型，資料只送到你的本地端點' : 'Local model preferred') : (lang === 'zh' ? '已取消本地優先' : 'Local preference off')); }}>{preferLocal ? '✓ ' : ''}{lang === 'zh' ? '本地優先' : 'Prefer local'}</button>
                       </div>
                       <p className="product-meta" data-testid="local-status">{localStatus || (lang === 'zh' ? '狀態：未設定（填端點與模型後按測試連線）' : 'Status: not set')}</p>
-                    </div>
-                    <div className="model-card">
-                      <div className="model-top">
-                        <p className="model-name">{lang === 'zh' ? '免費示範 AI' : 'Free demo AI'}</p>
-                        <span className="model-status green">{linked ? (lang === 'zh' ? '備援' : 'Fallback') : (lang === 'zh' ? '未連結時使用' : 'When unlinked')}</span>
-                      </div>
-                      <div className="model-meta">{lang === 'zh' ? '未連結 OpenRouter 時的真 AI 示範，額度有限' : 'Real-AI demo when OpenRouter is unlinked, limited quota'}</div>
                     </div>
                   </div>
 
