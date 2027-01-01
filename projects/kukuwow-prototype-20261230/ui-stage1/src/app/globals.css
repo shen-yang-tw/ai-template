@@ -2386,3 +2386,9 @@ img {
 
 /* 面板返回上一層按鈕（軒羽 2027-01-01 11:05） */
 .panel-back{border:1px solid rgba(232,207,168,.9);background:rgba(255,250,241,.96);color:var(--brown);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.eng-btn{border-bottom:3px solid #f08a2e}
+.eng-btn:active{background:#fff1e0}
+.eng-result-card{margin:10px 6px;padding:12px 14px;border-radius:16px;background:#fff7ea;border:1.5px solid #f0c297;color:var(--brown);text-align:left}
+.eng-result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.eng-result-close{border:none;background:transparent;font-size:16px;cursor:pointer;color:var(--brown);padding:2px 6px}
+.eng-result-line{margin:4px 0;font-size:14px;line-height:1.6;word-break:break-word}

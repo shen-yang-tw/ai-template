@@ -801,6 +801,8 @@ export default function Home() {
   const [dispatchError, setDispatchError] = useState('');
   const [lastDispatchReq, setLastDispatchReq] = useState('');
   const [engGroupOpen, setEngGroupOpen] = useState<Record<string, boolean>>({ dispatch: true, tools: true, settings: false });
+  const [engResult, setEngResult] = useState<{ title: string; lines: string[] } | null>(null);
+  const engineerInputRef = useRef<HTMLInputElement | null>(null);
   const [openProductId, setOpenProductId] = useState<number | null>(null);
   const [toolDetail, setToolDetail] = useState('');
   const [enabledTools, setEnabledTools] = useState<string[]>([]);
@@ -1655,11 +1657,12 @@ export default function Home() {
 
   const runDispatch = async (reqText?: string, fromChat = false) => {
     const text = (reqText ?? engineerInput).trim();
-    if (!text || dispatchBusy) { if (!text) showHint(lang === 'zh' ? '先在需求欄寫一句話，再按派工製作' : 'Write a request first'); return; }
+    if (!text || dispatchBusy) { if (!text) { setEngResult({ title: lang === 'zh' ? '🚀 派工製作' : '🚀 Dispatch', lines: [lang === 'zh' ? '還沒有需求。請先在下方「需求（一句話）」寫下想做什麼，再按一次派工製作。' : 'No request yet. Write one below first.'] }); engineerInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => engineerInputRef.current?.focus(), 350); } return; }
     setLastDispatchReq(text);
     setDispatchError('');
     setDispatchBusy(true);
     setChatBusy(true);
+    setEngResult({ title: lang === 'zh' ? '🚀 派工製作中' : '🚀 Dispatching', lines: [lang === 'zh' ? `需求：「${text}」` : `Request: "${text}"`, lang === 'zh' ? '狀態：工人製作中，完成後監工評分，成品會上成品架。' : 'Status: worker making it, then scoring and shelf.'] });
     pushStream(lang === 'zh' ? `小精靈收到需求：「${text}」` : `Elf received request: "${text}"`);
     pushStream(lang === 'zh' ? '派工給工人（免費模型前三輪替/備援，絕不用付費）…' : 'Dispatching to worker (top-3 free models)…');
     showBubble(lang === 'zh' ? `好，我派工製作：「${text}」，等我一下…` : `Dispatching: "${text}"…`, '', 0);
@@ -1670,6 +1673,7 @@ export default function Home() {
     if (!ai.text) {
       const err = lang === 'zh' ? '工人 AI 連不上（免費模型忙碌或額度用完），成品沒有完成，我不會假裝做好。請按重試，或到設定連結 OpenRouter。' : 'Worker AI unavailable; product NOT completed. Please retry or link OpenRouter.';
       setDispatchError(err);
+      setEngResult({ title: lang === 'zh' ? '🚀 派工未完成' : '🚀 Dispatch not completed', lines: [err, lang === 'zh' ? '任務已保留，可按下方重試。' : 'Task kept; retry below.'] });
       pushStream(lang === 'zh' ? `派工失敗：AI 連不上 attempts=${ai.attempts}，等待重試` : `Dispatch failed attempts=${ai.attempts}`);
       showBubble(err, '', 20000);
       setMessages((prev) => [...prev, { role: 'assistant', text: err + (lang === 'zh' ? ' 任務已保留在任務卡片，點「繼續」可重試。' : ' Task kept; tap Continue to retry.') }]);
@@ -1687,6 +1691,7 @@ export default function Home() {
     const reply = lang === 'zh' ? `做好了！「${product.title}」已放上成品架${scored.score !== null ? `，監工評分 ${scored.score} 分` : '，評分待重評'}，點成品架就能看。` : `Done! "${product.title}" is on the shelf.`;
     setMessages((prev) => fromChat ? [...prev, { role: 'assistant', text: reply }] : [...prev, { role: 'user', text }, { role: 'assistant', text: reply }]);
     showBubble(reply, '', 20000);
+    setEngResult({ title: lang === 'zh' ? '🚀 派工完成' : '🚀 Dispatch done', lines: [reply] });
     setEngineerInput('');
     setDispatchBusy(false); setChatBusy(false);
   };
@@ -1698,6 +1703,7 @@ export default function Home() {
     const scored = await scoreWithAi(prod.title, prod.content);
     saveProducts(products.map((x) => x.id === prod.id ? { ...x, score: scored.score, scoreReason: scored.reason } : x));
     pushStream(scored.score !== null ? `監工評分 ${scored.score} 分：${scored.reason}` : `評分仍待重評：${scored.reason}`);
+    setEngResult({ title: lang === 'zh' ? '⭐ 監工評分' : '⭐ Score', lines: [lang === 'zh' ? `成品：「${prod.title}」` : `Product: "${prod.title}"`, scored.score !== null ? (lang === 'zh' ? `分數：${scored.score} 分` : `Score: ${scored.score}`) : (lang === 'zh' ? '分數：待重評（不假造分數）' : 'Score pending'), scored.reason] });
     setDispatchBusy(false);
   };
 
@@ -2658,13 +2664,13 @@ export default function Home() {
 
                   <div className="engineer-section" data-testid="engineer-groups">
                     {([
-                      { id: 'dispatch', title: lang === 'zh' ? '🚀 派工組' : '🚀 Dispatch', items: [
+                      { id: 'dispatch', title: lang === 'zh' ? '🚀 派工' : '🚀 Dispatch', items: [
                         { icon: '🚀', label: lang === 'zh' ? '派工製作' : 'Dispatch', testid: 'eng-dispatch-btn', onClick: () => void runDispatch() },
-                        { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); showHint(lang === 'zh' ? `任務 ${tasks.length}・成品 ${products.length}` : `Tasks ${tasks.length} · Products ${products.length}`); } },
-                        { icon: '⭐', label: lang === 'zh' ? '監工評分' : 'Score', testid: 'eng-score-btn', onClick: () => { const latest = products[0]; if (latest) void rescoreProduct(latest); else showHint(lang === 'zh' ? '還沒有成品，先派工製作一件' : 'No product yet'); } },
-                        { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => (products.filter((x) => !x.isPrivate).length === 0 && cards.length === 0) ? emptyHint('成品架目前是 0 件。先寫一句需求按「派工製作」。', 'Shelf empty (0). Dispatch first.') : openPanel('shelf') },
+                        { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { const open = tasks.filter((x) => x.status !== '已完成' && x.status !== 'Done'); const lines = lang === 'zh' ? [`目前狀態：${dispatchBusy ? '派工製作中…' : '閒置'}`, `任務：共 ${tasks.length} 個，未完成 ${open.length} 個`, ...open.slice(0, 5).map((x) => `・「${x.title}」${x.status}`), `成品架：${products.filter((x) => !x.isPrivate).length} 件，保險箱：${products.filter((x) => x.isPrivate).length} 件`] : [`Status: ${dispatchBusy ? 'dispatching…' : 'idle'}`, `Tasks: ${tasks.length}, open ${open.length}`, `Shelf: ${products.filter((x) => !x.isPrivate).length}, vault: ${products.filter((x) => x.isPrivate).length}`]; setEngResult({ title: lang === 'zh' ? '📋 目前進度' : '📋 Progress', lines }); pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); } },
+                        { icon: '⭐', label: lang === 'zh' ? '監工評分' : 'Score', testid: 'eng-score-btn', onClick: () => { const latest = products[0]; if (!latest) { setEngResult({ title: lang === 'zh' ? '⭐ 監工評分' : '⭐ Score', lines: [lang === 'zh' ? '目前沒有成品，也就沒有評分。先在下方寫一句需求，按「派工製作」完成一件成品後，監工會評分。' : 'No product yet, so no score. Dispatch one first.'] }); return; } setEngResult({ title: lang === 'zh' ? '⭐ 監工評分中' : '⭐ Scoring', lines: [lang === 'zh' ? `正在評分：「${latest.title}」…` : `Scoring: "${latest.title}"…`, latest.score !== null && latest.score !== undefined ? (lang === 'zh' ? `上次分數：${latest.score} 分` : `Last score: ${latest.score}`) : (lang === 'zh' ? '上次：待重評' : 'Last: pending')] }); void rescoreProduct(latest); } },
+                        { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => { const shelfCount = products.filter((x) => !x.isPrivate).length; if (shelfCount === 0 && cards.length === 0) { setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? '成品架目前是 0 件，沒有可上架的成品。先在下方寫一句需求，按「派工製作」，完成後會自動上架。' : 'Shelf is empty (0). Dispatch a job first.'] }); return; } setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? `成品架已有 ${shelfCount} 件、收藏卡 ${cards.length} 張，已為你打開成品架。` : `Shelf has ${shelfCount} items; opening shelf.`] }); openPanel('shelf'); } },
                       ]},
-                      { id: 'tools', title: lang === 'zh' ? '🧰 工具組' : '🧰 Tools', items: [
+                      { id: 'tools', title: lang === 'zh' ? '🧰 工具' : '🧰 Tools', items: [
                         { icon: '🧰', label: lang === 'zh' ? '工具櫃' : 'Tool Cabinet', testid: 'eng-tools-btn', onClick: () => openPanel('tools') },
                         { icon: '🔐', label: lang === 'zh' ? '保險箱' : 'Vault', testid: 'eng-vault-btn', onClick: () => products.filter((x) => x.isPrivate).length === 0 ? emptyHint('保險箱目前是 0 件。成品完成後在成品架移入。', 'Vault empty (0).') : openPanel('vault') },
                         { icon: '🎲', label: lang === 'zh' ? '遊樂場' : 'Playground', testid: 'eng-game-btn', onClick: () => openPanel('game') },
@@ -2687,6 +2693,12 @@ export default function Home() {
                         )}
                       </div>
                     ))}
+                    {engResult && (
+                      <div className="eng-result-card" data-testid="eng-result-card" role="status">
+                        <div className="eng-result-head"><strong>{engResult.title}</strong><button type="button" className="eng-result-close" data-testid="eng-result-close" aria-label={lang === 'zh' ? '關閉結果' : 'Close result'} onClick={() => setEngResult(null)}>✕</button></div>
+                        {engResult.lines.map((line, i) => <p key={i} className="eng-result-line">{line}</p>)}
+                      </div>
+                    )}
                     {dispatchError && (
                       <div className="dispatch-error" data-testid="dispatch-error" role="alert">
                         <p>{dispatchError}</p>
@@ -2701,6 +2713,8 @@ export default function Home() {
                     <p className="engineer-section-title">{lang === 'zh' ? '需求（一句話）' : 'Request (one sentence)'}</p>
                     <div className="engineer-input-row">
                       <input
+                        ref={engineerInputRef}
+                        data-testid="engineer-request-input"
                         className="engineer-input"
                         type="text"
                         placeholder={t.commandPlaceholder}
