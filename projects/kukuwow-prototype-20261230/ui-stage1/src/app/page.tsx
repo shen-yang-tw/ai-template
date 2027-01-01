@@ -765,6 +765,7 @@ async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]
 export default function Home() {
   const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   const [panel, setPanel] = useState<PanelName | null>(null);
+  const [panelStack, setPanelStack] = useState<PanelName[]>([]);
   const [soundOn, setSoundOn] = useState(true);
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
@@ -1357,7 +1358,7 @@ export default function Home() {
     const handler = (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (panel && !target.closest('.panel-sheet')) setPanel(null);
+      if (panel && !target.closest('.panel-sheet')) { setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null); setPanelStack((prev) => prev.slice(0, -1)); }
       if (aiCardOpen && !target.closest('.ai-card')) {
         setAiCardOpen(false);
         setAiCancelOpen(false);
@@ -1375,7 +1376,7 @@ export default function Home() {
     return () => {
       document.removeEventListener('click', handler, true);
     };
-  }, [panel, aiCardOpen, aiCancelOpen, confirmState, introOpen, introMode]);
+  }, [panel, panelStack, aiCardOpen, aiCancelOpen, confirmState, introOpen, introMode]);
 
   useEffect(() => {
     if (!showHistory) return;
@@ -1471,11 +1472,11 @@ export default function Home() {
   useEffect(() => {
     if (!panel) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPanel(null);
+      if (e.key === 'Escape') { setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null); setPanelStack((prev) => prev.slice(0, -1)); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [panel]);
+  }, [panel, panelStack]);
 
   useEffect(() => {
     if (!confirmState) return;
@@ -1488,6 +1489,7 @@ export default function Home() {
 
   const closeModals = () => {
     setPanel(null);
+    setPanelStack([]);
     setConfirmState(null);
     setAiCardOpen(false);
     setAiCancelOpen(false);
@@ -1496,6 +1498,7 @@ export default function Home() {
     setShowHistory(false);
   };
   const openPanel = (name: PanelName) => {
+    if (panel && panel !== name) setPanelStack((prev) => [...prev, panel]);
     setPanel(name);
     setConfirmState(null);
     setAiCardOpen(false);
@@ -1504,7 +1507,11 @@ export default function Home() {
     setSceneMenuOpen(false);
     setShowHistory(false);
   };
-  const closePanel = () => setPanel(null);
+  const closePanel = () => {
+    // 子卡片關閉回到上一層（如工程師卡片），逐層返回，不直接退出全部
+    setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null);
+    setPanelStack((prev) => prev.slice(0, -1));
+  };
 
   const emptyHint = (msgZh: string, msgEn: string) => {
     showBubble(lang === 'zh' ? msgZh : msgEn, '', 7000);
@@ -1583,7 +1590,7 @@ export default function Home() {
 
   const continueTask = async (task: TaskItem) => {
     if (chatBusy) return;
-    setPanel(null);
+    setPanel(null); setPanelStack([]);
     updateTaskStatus(task.id, lang === 'zh' ? '進行中' : 'In progress');
     const ask = lang === 'zh' ? `繼續處理任務：「${task.title}」` : `Continue task: "${task.title}"`;
     setMessages((prev) => [...prev, { role: 'user', text: ask }]);
@@ -1784,7 +1791,7 @@ export default function Home() {
     }
     const displayName = lang === 'en' ? item.nameEn : item.name;
     setConfirmState({ type: 'buy', name: item.name, displayName, price: item.price });
-    setPanel(null);
+    setPanel(null); setPanelStack([]);
     setAiCardOpen(false);
     setAiCancelOpen(false);
   };
@@ -1830,7 +1837,7 @@ export default function Home() {
     switch (key) {
       case 'account': {
         if (linked) {
-          setPanel(null);
+          setPanel(null); setPanelStack([]);
           setAiCardOpen(false);
           setConfirmState(null);
           setAiCancelOpen(true);
@@ -1840,7 +1847,7 @@ export default function Home() {
           setConfirmState(null);
           setSettingsFeedback(lang === 'zh' ? 'AI 帳號連結處理中，請稍候…' : 'Completing AI link, please wait…');
         } else {
-          setPanel(null);
+          setPanel(null); setPanelStack([]);
           setConfirmState(null);
           setAiCancelOpen(false);
           setAiCardOpen(true);
@@ -1871,7 +1878,7 @@ export default function Home() {
       }
       case 'delete': {
         setConfirmState({ type: 'delete' });
-        setPanel(null);
+        setPanel(null); setPanelStack([]);
         setAiCardOpen(false);
         setAiCancelOpen(false);
         break;
@@ -2011,7 +2018,7 @@ export default function Home() {
           data-testid="replay-btn"
           aria-label={t.replay}
           onClick={() => {
-            setPanel(null);
+            setPanel(null); setPanelStack([]);
             setConfirmState(null);
             setAiCardOpen(false);
             setAiCancelOpen(false);
@@ -2313,6 +2320,11 @@ export default function Home() {
                   <p className="panel-sub">{panelSub(panel, lang)}</p>
                 </div>
               </div>
+              {panelStack.length > 0 && (
+                <button type="button" className="panel-back" data-testid="panel-back" aria-label={lang === 'zh' ? '返回上一層' : 'Back'} onClick={closePanel}>
+                  ‹ {lang === 'zh' ? '返回' : 'Back'}
+                </button>
+              )}
               <button type="button" className="panel-close" aria-label={t.close} onClick={closePanel}>
                 <IconClose />
               </button>

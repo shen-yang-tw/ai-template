@@ -2383,3 +2383,6 @@ img {
 .sprite-wrap.elf-entering{animation:elfEnter 1.4s ease-out}
 @keyframes elfEnter{0%{transform:translateX(calc(-50% + 42vw));opacity:0}25%{opacity:1}100%{transform:translateX(-50%);opacity:1}}
 .kw-reduce-motion .sprite-wrap.elf-entering{animation:none}
+
+/* 面板返回上一層按鈕（軒羽 2027-01-01 11:05） */
+.panel-back{border:1px solid rgba(232,207,168,.9);background:rgba(255,250,241,.96);color:var(--brown);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
