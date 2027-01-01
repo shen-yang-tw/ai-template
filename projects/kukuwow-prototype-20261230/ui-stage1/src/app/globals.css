@@ -2589,3 +2589,5 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
   .playground-main{padding-top:114px}
 }
 @media (max-height:700px) and (max-width:767px){.playground-main{padding-top:110px}}
+@media (max-width:767px){.playground-main{padding-top:108px}}
+@media (max-height:700px) and (max-width:767px){.playground-main{padding-top:104px}}
