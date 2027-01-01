@@ -2553,3 +2553,33 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
   .playground-main .game-side{min-height:48px}
   .playground-main .game-card-btn{min-height:54px}
 }
+
+/* 遊樂場空間距離修正（軒羽 2027-01-01 13:27）：一屏完整不重疊，棋盤依可視高度分配、格高同裝置固定等高；Logo與標題拉開間距 */
+.playground-main{height:100dvh;max-height:100dvh;overflow:hidden;gap:7px;padding-top:112px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.play-track{flex:1 1 auto;min-height:132px;max-height:336px;height:auto}
+.playground-main .play-note{flex:none}
+.playground-main .game-side{min-height:46px}
+.playground-main .game-card-btn{min-height:50px}
+.game-result-slot{height:36px}
+.playground-main .game-log{height:44px;max-height:44px;flex:none}
+@media (max-width:767px){
+  main[data-scene-cat='play'] .top-buttons{left:106px;right:6px}
+  .play-top-title{font-size:min(19px,5.3vw)}
+  .playground-main{padding:122px 10px calc(84px + env(safe-area-inset-bottom,0px));gap:6px}
+  .playground-main .play-note{font-size:12px;line-height:1.35;padding:4px 12px}
+  .playground-main .game-board{gap:8px}
+  .playground-main .game-side{min-height:44px;padding:5px 9px;font-size:13px}
+  .play-track{min-height:126px;max-height:288px;gap:5px}
+  .play-piece{font-size:clamp(18px,5.6vw,24px)}
+  .playground-main .game-cards{gap:6px}
+  .playground-main .game-card-btn{min-height:48px;padding:5px 1px;font-size:12px}
+  .playground-main .task-item-actions{gap:7px}
+  .playground-main .task-item-actions button{padding:8px 12px;font-size:14px;min-height:38px}
+  .game-result-slot{height:34px}
+  .game-result-slot .simple-panel-text{padding:6px 12px;font-size:13px}
+  .playground-main .game-log{height:42px;max-height:42px;font-size:12px;line-height:1.45;padding:6px 12px}
+}
+@media (max-height:700px) and (max-width:767px){
+  .playground-main{padding-top:116px;gap:5px}
+  .play-track{min-height:108px}
+}
