@@ -2172,6 +2172,7 @@ export default function Home() {
         <section className="playground-main" data-testid="playground-main" aria-label={lang === 'zh' ? '遊樂場' : 'Playground'}>
           <div className="playground-head">
             <h2>🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <button type="button" className="task-done-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
             <button type="button" className="task-done-btn" data-testid="play-cards-btn" onClick={() => { if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>
               🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
             </button>
