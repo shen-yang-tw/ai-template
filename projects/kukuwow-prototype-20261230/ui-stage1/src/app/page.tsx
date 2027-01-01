@@ -1349,7 +1349,7 @@ export default function Home() {
     const handler = (e: Event) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (panel && !target.closest('.panel-sheet')) { setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null); setPanelStack((prev) => prev.slice(0, -1)); }
+      if (panel && !target.closest('.panel-sheet') && !target.closest('.confirm-overlay') && !target.closest('.ai-card-overlay')) { setPanel(panelStack.length ? panelStack[panelStack.length - 1] : null); setPanelStack((prev) => prev.slice(0, -1)); }
       if (aiCardOpen && !target.closest('.ai-card')) {
         setAiCardOpen(false);
         setAiCancelOpen(false);
