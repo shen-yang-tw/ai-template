@@ -2292,3 +2292,11 @@ img {
   /* 資料量大的卡片手機一律全寬：工具櫃/成品/保險箱卡片本為區塊全寬，確保不被 grid 壓縮 */
   .product-card{width:100%;box-sizing:border-box}
 }
+
+/* Toast 位置修正（軒羽驗收）：提示膠囊移畫面下方，不蓋日期時間列 */
+.hint-bar{top:auto;bottom:calc(152px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100vw - 32px));height:auto;min-height:38px;max-height:none;padding:8px 18px;white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.5;z-index:145;animation:hintIn .25s ease}
+@keyframes hintIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.kw-reduce-motion .hint-bar{animation:none}
+@media (max-width:767px){
+  .hint-bar{top:auto;bottom:calc(148px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin-inline:0;font-size:13px;padding:7px 16px}
+}
