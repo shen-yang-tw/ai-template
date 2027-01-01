@@ -1935,7 +1935,7 @@ export default function Home() {
             key={elfBounce}
             data-testid="sprite"
             className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
-            src={`${BASE}/assets/sprite.webp`}
+            src={`${BASE}/assets/elves/elf-front.png`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
