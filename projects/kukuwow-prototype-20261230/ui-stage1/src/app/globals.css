@@ -2269,3 +2269,5 @@ img {
 .companions{position:absolute;left:50%;transform:translateX(-50%);bottom:-46px;display:flex;gap:10px;z-index:16}
 .companion-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,207,168,.95);background:rgba(255,250,241,.95);font-size:22px;cursor:pointer;box-shadow:var(--shadow-soft)}
 .companion-btn:active{transform:scale(1.15)}
+.history-toggle{position:relative}
+.history-badge{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;font-size:11px;padding:0 5px}

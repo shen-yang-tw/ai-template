@@ -1460,6 +1460,10 @@ export default function Home() {
   };
   const closePanel = () => setPanel(null);
 
+  const emptyHint = (msgZh: string, msgEn: string) => {
+    showBubble(lang === 'zh' ? msgZh : msgEn, '', 7000);
+    showHint(lang === 'zh' ? msgZh : msgEn);
+  };
   const pokeElf = () => {
     elfClickCount.current += 1;
     setElfBounce((v) => v + 1);
@@ -2008,7 +2012,9 @@ export default function Home() {
         className="task-card"
         data-testid="task-card"
         aria-label={t.taskTitle}
-        onClick={() => openPanel('task')}
+        onClick={() => tasks.length === 0
+          ? emptyHint('目前沒有任務（0）。跟小精靈說一句你想做的事，就會變成任務喔。', 'No tasks yet (0). Tell the elf what you want to do.')
+          : openPanel('task')}
       >
         <div className="card-head">
           <div className="card-title-row">
@@ -2026,7 +2032,9 @@ export default function Home() {
         className="shelf-card"
         data-testid="shelf-card"
         aria-label={t.shelfTitle}
-        onClick={() => openPanel('shelf')}
+        onClick={() => (products.filter((x) => !x.isPrivate).length === 0 && cards.length === 0)
+          ? emptyHint(engineerMode ? '成品架目前是 0 件。到工程師模式按「派工製作」，成品會出現在這裡。' : '成品架目前是 0 件。跟小精靈說你想做什麼，成品會出現在這裡。', 'Shelf is empty (0). Tell the elf what to make.')
+          : openPanel('shelf')}
       >
         <div className="card-head">
           <div className="card-title-row">
@@ -2039,7 +2047,9 @@ export default function Home() {
         <span className="card-link">{t.shelfLink}</span>
       </button>
 
-      <button type="button" className="vault-btn" data-testid="vault-btn" aria-label={lang === 'zh' ? '保險箱' : 'Vault'} onClick={() => openPanel('vault')}>
+      <button type="button" className="vault-btn" data-testid="vault-btn" aria-label={lang === 'zh' ? '保險箱' : 'Vault'} onClick={() => products.filter((x) => x.isPrivate).length === 0
+          ? emptyHint('保險箱目前是 0 件。成品完成後，在成品架點「移入保險箱」就能把私人專案鎖進來。', 'Vault is empty (0). Move a finished product here from the shelf.')
+          : openPanel('vault')}>
         🔐 <span>{lang === 'zh' ? '保險箱' : 'Vault'}</span>
         <span className="badge vault-badge" data-testid="vault-badge">{products.filter((x) => x.isPrivate).length}</span>
       </button>
@@ -2058,7 +2068,7 @@ export default function Home() {
                 <button type="button" data-testid="play-game-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('game'); }}>
                   🎲 {lang === 'zh' ? '精靈王者棋盤' : 'Elf King Board'}
                 </button>
-                <button type="button" data-testid="play-cards-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); openPanel('shelf'); }}>
+                <button type="button" data-testid="play-cards-btn" className="scene-menu-btn" onClick={() => { setSceneMenuOpen(false); if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>
                   🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
                 </button>
               </>
@@ -2149,9 +2159,10 @@ export default function Home() {
           data-testid="history-toggle"
           aria-label={lang === 'zh' ? '顯示或隱藏訊息紀錄' : 'Toggle message history'}
           aria-expanded={showHistory}
-          onClick={() => setShowHistory((v) => !v)}
+          onClick={() => { if (!showHistory && messages.length === 0) { emptyHint('訊息紀錄目前是 0 則。跟小精靈說一句話，對話就會記在這裡。', 'No messages yet (0). Say something to the elf.'); return; } setShowHistory((v) => !v); }}
         >
           <span aria-hidden="true">💬</span>
+          <span className="badge history-badge" data-testid="history-badge">{messages.length}</span>
         </button>
         <input
           data-testid="chat-input"
@@ -2579,11 +2590,11 @@ export default function Home() {
                         { icon: '🚀', label: lang === 'zh' ? '派工製作' : 'Dispatch', testid: 'eng-dispatch-btn', onClick: () => void runDispatch() },
                         { icon: '📋', label: lang === 'zh' ? '查進度' : 'Progress', testid: 'eng-progress-btn', onClick: () => { pushStream(`進度：任務 ${tasks.length} 個、成品 ${products.filter((x) => !x.isPrivate).length} 件、保險箱 ${products.filter((x) => x.isPrivate).length} 件`); showHint(lang === 'zh' ? `任務 ${tasks.length}・成品 ${products.length}` : `Tasks ${tasks.length} · Products ${products.length}`); } },
                         { icon: '⭐', label: lang === 'zh' ? '監工評分' : 'Score', testid: 'eng-score-btn', onClick: () => { const latest = products[0]; if (latest) void rescoreProduct(latest); else showHint(lang === 'zh' ? '還沒有成品，先派工製作一件' : 'No product yet'); } },
-                        { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => openPanel('shelf') },
+                        { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => (products.filter((x) => !x.isPrivate).length === 0 && cards.length === 0) ? emptyHint('成品架目前是 0 件。先寫一句需求按「派工製作」。', 'Shelf empty (0). Dispatch first.') : openPanel('shelf') },
                       ]},
                       { id: 'tools', title: lang === 'zh' ? '🧰 工具組' : '🧰 Tools', items: [
                         { icon: '🧰', label: lang === 'zh' ? '工具櫃' : 'Tool Cabinet', testid: 'eng-tools-btn', onClick: () => openPanel('tools') },
-                        { icon: '🔐', label: lang === 'zh' ? '保險箱' : 'Vault', testid: 'eng-vault-btn', onClick: () => openPanel('vault') },
+                        { icon: '🔐', label: lang === 'zh' ? '保險箱' : 'Vault', testid: 'eng-vault-btn', onClick: () => products.filter((x) => x.isPrivate).length === 0 ? emptyHint('保險箱目前是 0 件。成品完成後在成品架移入。', 'Vault empty (0).') : openPanel('vault') },
                         { icon: '🎲', label: lang === 'zh' ? '遊樂場' : 'Playground', testid: 'eng-game-btn', onClick: () => openPanel('game') },
                         { icon: '📰', label: lang === 'zh' ? '晨報' : 'News', testid: 'eng-news-btn', onClick: () => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); } },
                       ]},
