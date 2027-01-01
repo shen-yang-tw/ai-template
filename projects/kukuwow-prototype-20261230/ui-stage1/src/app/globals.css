@@ -2606,3 +2606,6 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
 @media (min-width:1024px){main[data-scene-cat='play'] .playground-main{padding-top:100px}}
 
 @media (min-width:1024px){main[data-scene-cat='play'] .playground-main{padding-top:84px}}
+
+.game-elf-avatar{width:26px;height:26px;vertical-align:-7px}
+.play-piece-img{width:auto;height:clamp(38px,11vw,52px);max-width:44px}
