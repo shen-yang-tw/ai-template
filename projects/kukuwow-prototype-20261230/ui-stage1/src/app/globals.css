@@ -2353,3 +2353,5 @@ img {
 .brand-pill{background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:6px 16px 6px 8px}
 .brand-avatar,.brand-avatar img{border:none;background:transparent;box-shadow:none}
 @media (max-width:767px){.brand-pill{padding:3px 10px 3px 4px;gap:4px}}
+/* 訊息框召回小精靈頭像左右反轉（軒羽 2027-01-01 10:46） */
+.elf-recall-btn img{transform:scaleX(-1)}
