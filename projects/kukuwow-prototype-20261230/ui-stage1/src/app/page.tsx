@@ -28,8 +28,7 @@ const GAME_CARDS = [
   { id: 'steal', name: '🐱 偷襲卡', desc: '傷害 +2 並前進 2 格' },
 ] as const;
 const TOOL_CARDS = [
-  { id: 'github', icon: '🐙', name: 'GitHub', plain: '把作品存到你的 GitHub，版本不會弄丟', can: '能做：存版本、備份作品、分享連結', detail: '工程師細節：commit 版本快照、diff 差異、branch 試作坊、Pull Request 送審、CI/CD 自動檢查與部署。連結走 GitHub 官方授權，密碼不經過平台。', perm: '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' },
-  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版', detail: '工程師細節：commit / diff / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案。' },
+  { id: 'git', icon: '🌿', name: 'Git 版本控制', plain: '每一次修改都拍一張快照，隨時回到昨天', can: '能做：存版本、看歷史、回復舊版、備份到 GitHub 分享連結', detail: '工程師細節：commit 版本快照 / diff 差異 / branch（試作坊）/ merge / conflict 由小精靈帶你選保留哪一邊；Pull Request 送審、CI/CD 自動檢查與部署。連結 GitHub 走官方授權，密碼不經過平台。', perm: '只在本機瀏覽器記錄版本資訊，不碰你的檔案；連結 GitHub 時將開啟官方網站由你本人登入授權，不會假裝已連結。' },
   { id: 'skill', icon: '✨', name: '技能 Skill', plain: '小精靈學會的本事，一張卡一個本事', can: '能做：做試算表、整理文件、剪影片等本事', detail: '工程師細節：Skill 名稱與版本、來源、權限範圍可查看，可啟用/停用。', perm: '啟用技能前先問你；技能要碰帳號、檔案或錢時會再次確認。' },
   { id: 'mcp', icon: '🔌', name: 'MCP 萬用插座', plain: '插上就能用外面的工具，不用學新工具', can: '能做：串接信箱、試算表、行事曆等外部工具', detail: '工程師細節：MCP server、工具清單、權限範圍、來源可信度可查看。', perm: '連接 MCP 前先問你；碰帳號、檔案或錢前必須你點頭。' },
 ] as const;
@@ -805,6 +804,7 @@ export default function Home() {
   const engineerInputRef = useRef<HTMLInputElement | null>(null);
   const [openProductId, setOpenProductId] = useState<number | null>(null);
   const [toolDetail, setToolDetail] = useState('');
+  const [selectedTool, setSelectedTool] = useState('');
   const [enabledTools, setEnabledTools] = useState<string[]>([]);
   const [toolConfirm, setToolConfirm] = useState<{ id: string; name: string; perm: string } | null>(null);
   const [game, setGame] = useState<{ php: number; ahp: number; ppos: number; apos: number; log: string[]; over: string; rewarded: boolean }>({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false });
@@ -2353,6 +2353,11 @@ export default function Home() {
                           <button type="button" onClick={() => { closePanel(); showBubble(lang === 'zh' ? `我看到一則新聞：「${n.title.slice(0, 60)}」想跟我聊聊嗎？` : `I saw a headline: "${n.title.slice(0, 60)}" Want to talk about it?`, '', 20000); }}>
                             {lang === 'zh' ? '跟小精靈聊這則' : 'Chat about this'}
                           </button>
+                          {tool.id === 'git' && (
+                            <button type="button" className="task-done-btn" data-testid="tool-github-btn" onClick={() => setToolConfirm({ id: 'github', name: 'GitHub', perm: lang === 'zh' ? '將開啟 GitHub 官方網站由你本人登入授權；平台不會拿到你的密碼，也不會假裝已連結。' : 'Opens GitHub official site for you to authorize; never fakes a link.' })}>
+                              {lang === 'zh' ? '連結 GitHub' : 'Link GitHub'}
+                            </button>
+                          )}
                         </div>
                       </article>
                     ))}
@@ -2671,7 +2676,9 @@ export default function Home() {
                         { icon: '📦', label: lang === 'zh' ? '打包上架' : 'Shelf', testid: 'eng-shelf-btn', onClick: () => { const shelfCount = products.filter((x) => !x.isPrivate).length; if (shelfCount === 0 && cards.length === 0) { setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? '成品架目前是 0 件，沒有可上架的成品。先在下方寫一句需求，按「派工製作」，完成後會自動上架。' : 'Shelf is empty (0). Dispatch a job first.'] }); return; } setEngResult({ title: lang === 'zh' ? '📦 打包上架' : '📦 Shelf', lines: [lang === 'zh' ? `成品架已有 ${shelfCount} 件、收藏卡 ${cards.length} 張，已為你打開成品架。` : `Shelf has ${shelfCount} items; opening shelf.`] }); openPanel('shelf'); } },
                       ]},
                       { id: 'tools', title: lang === 'zh' ? '🧰 工具' : '🧰 Tools', items: [
-                        { icon: '🧰', label: lang === 'zh' ? '工具櫃' : 'Tool Cabinet', testid: 'eng-tools-btn', onClick: () => openPanel('tools') },
+                        { icon: '🌿', label: lang === 'zh' ? 'Git 版本控制' : 'Git', testid: 'eng-tool-git-btn', onClick: () => { setSelectedTool('git'); setToolDetail('git'); openPanel('tools'); } },
+                        { icon: '✨', label: lang === 'zh' ? '技能 Skill' : 'Skill', testid: 'eng-tool-skill-btn', onClick: () => { setSelectedTool('skill'); setToolDetail('skill'); openPanel('tools'); } },
+                        { icon: '🔌', label: lang === 'zh' ? 'MCP 萬用插座' : 'MCP', testid: 'eng-tool-mcp-btn', onClick: () => { setSelectedTool('mcp'); setToolDetail('mcp'); openPanel('tools'); } },
                       ]},
                     ] as const).map((group) => (
                       <div className="eng-group" key={group.id}>
@@ -2891,14 +2898,14 @@ export default function Home() {
 
               {panel === 'tools' && (
                 <div data-testid="tools-panel">
-                  <p className="news-note">{lang === 'zh' ? '工具櫃：連結前小精靈一定先問你，碰帳號、檔案或錢之前必須你點頭。不會假裝已連結。' : 'Tool cabinet: always asks first, never fakes a link.'}</p>
-                  {TOOL_CARDS.map((tool) => {
+                  <p className="news-note">{lang === 'zh' ? '連結前小精靈一定先問你，碰帳號、檔案或錢之前必須你點頭。不會假裝已連結。' : 'Always asks first, never fakes a link.'}</p>
+                  {TOOL_CARDS.filter((tool) => !selectedTool || tool.id === selectedTool).map((tool) => {
                     const enabled = enabledTools.includes(tool.id);
                     return (
                       <article key={tool.id} className="product-card" data-testid={`tool-card-${tool.id}`}>
                         <div className="product-head" style={{ cursor: 'default' }}>
                           <span>{tool.icon} {tool.name}</span>
-                          <span className="product-score">{tool.id === 'github' ? (lang === 'zh' ? '未連結' : 'Not linked') : enabled ? (lang === 'zh' ? '已啟用（本機）' : 'Enabled (local)') : (lang === 'zh' ? '未啟用' : 'Off')}</span>
+                          <span className="product-score">{enabled ? (lang === 'zh' ? '已啟用（本機）' : 'Enabled (local)') : (lang === 'zh' ? '未啟用' : 'Off')}</span>
                         </div>
                         <p className="product-meta">{tool.plain}</p>
                         <p className="product-meta">{tool.can}</p>
@@ -2906,7 +2913,7 @@ export default function Home() {
                         <div className="task-item-actions">
                           <button type="button" className="task-done-btn" data-testid={`tool-detail-btn-${tool.id}`} onClick={() => setToolDetail(toolDetail === tool.id ? '' : tool.id)}>{lang === 'zh' ? (engineerMode ? '工程師細節' : '更多細節') : 'Details'}</button>
                           <button type="button" className="task-continue-btn" data-testid={`tool-connect-btn-${tool.id}`} onClick={() => setToolConfirm({ id: tool.id, name: tool.name, perm: tool.perm })}>
-                            {tool.id === 'github' ? (lang === 'zh' ? '連結 GitHub' : 'Link GitHub') : enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
+                            {enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
                           </button>
                         </div>
                       </article>
@@ -3076,7 +3083,7 @@ export default function Home() {
                   const next = enabledTools.includes(id) ? enabledTools.filter((x) => x !== id) : [...enabledTools, id];
                   setEnabledTools(next);
                   try { localStorage.setItem('kw_stage2_tools_v1', JSON.stringify(next)); } catch {}
-                  pushStream(`工具櫃：${toolConfirm.name} ${next.includes(id) ? '已啟用（本機）' : '已停用'}`);
+                  pushStream(`工具：${toolConfirm.name} ${next.includes(id) ? '已啟用（本機）' : '已停用'}`);
                 }
               }}>{lang === 'zh' ? '我同意，繼續' : 'I agree'}</button>
             </div>
@@ -3126,7 +3133,7 @@ function panelTitle(panel: PanelName, lang: Lang): string {
     case 'vault':
       return lang === 'zh' ? '保險箱' : 'Vault';
     case 'tools':
-      return lang === 'zh' ? '工具櫃' : 'Tool Cabinet';
+      return lang === 'zh' ? '工具' : 'Tools';
     case 'game':
       return lang === 'zh' ? '精靈王者棋盤' : 'Elf King Board';
   }
