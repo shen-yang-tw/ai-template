@@ -825,6 +825,7 @@ export default function Home() {
   const [preferLocal, setPreferLocal] = useState(false);
   const [localStatus, setLocalStatus] = useState('');
   const [elfBounce, setElfBounce] = useState(0);
+  const [companionBounce, setCompanionBounce] = useState<{ kind: string; n: number }>({ kind: "", n: 0 });
   const [elfHidden, setElfHidden] = useState(false);
   const [elfSad, setElfSad] = useState(false);
   const lastInteractRef = useRef(Date.now());
@@ -1505,7 +1506,7 @@ export default function Home() {
     showBubble(lines[elfClickCount.current % lines.length], '', 6000);
   };
   const pokeCompanion = (kind: string) => {
-    setElfBounce((v) => v + 1);
+    setCompanionBounce((v) => ({ kind, n: v.n + 1 }));
     const lines: Record<string, string[]> = {
       cat: ['喵～貓咪蹭了蹭你的手。', '喵喵！貓咪開心地搖尾巴。'],
       plant: ['盆栽輕輕搖了搖葉子，好像在跟你打招呼。', '植物說：記得幫我澆水喔。'],
@@ -1917,11 +1918,6 @@ export default function Home() {
           <span className="elf-sparkle s3" aria-hidden="true">✦</span>{elfSad && <span className="elf-sad-face" data-testid="elf-sad-face" aria-hidden="true">🥺</span>}
           </button>
         </div>
-        <div className="companions">
-          <button type="button" className="companion-btn" data-testid="companion-cat" aria-label={lang === 'zh' ? '點貓咪' : 'Poke cat'} onClick={() => pokeCompanion('cat')}>🐱</button>
-          <button type="button" className="companion-btn" data-testid="companion-dog" aria-label={lang === 'zh' ? '點狗狗' : 'Poke dog'} onClick={() => pokeCompanion('dog')}>🐶</button>
-          <button type="button" className="companion-btn" data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
-        </div>
         <div className="elf-shadow" aria-hidden="true" />
       </div>
 
@@ -1941,6 +1937,11 @@ export default function Home() {
         <button type="button" className="news-btn" data-testid="news-btn" aria-label={lang === 'zh' ? '小精靈晨報' : 'Morning news'} onClick={() => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); }}>
           📰 {lang === 'zh' ? '晨報' : 'News'}
         </button>
+      </div>
+      <div className="companions">
+        <button type="button" className={`companion-btn${companionBounce.kind === 'cat' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'cat' ? companionBounce.n : 0} data-testid="companion-cat" aria-label={lang === 'zh' ? '點貓咪' : 'Poke cat'} onClick={() => pokeCompanion('cat')}>🐱</button>
+        <button type="button" className={`companion-btn${companionBounce.kind === 'dog' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'dog' ? companionBounce.n : 0} data-testid="companion-dog" aria-label={lang === 'zh' ? '點狗狗' : 'Poke dog'} onClick={() => pokeCompanion('dog')}>🐶</button>
+        <button type="button" className={`companion-btn${companionBounce.kind === 'plant' ? ' companion-bounce' : ''}`} key={companionBounce.kind === 'plant' ? companionBounce.n : 0} data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
       </div>
       <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
         <button

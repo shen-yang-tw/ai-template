@@ -2300,3 +2300,27 @@ img {
 @media (max-width:767px){
   .hint-bar{top:auto;bottom:calc(148px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin-inline:0;font-size:13px;padding:7px 16px}
 }
+
+/* 觸控修正（軒羽實機驗收）：sprite-wrap pointer-events:none 擋住實機觸控，子按鈕必須恢復 */
+.elf-poke,.companion-btn{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sprite-bubbles,.elf-shadow,.elf-sparkle{pointer-events:none}
+.companion-bounce{animation:elfBounce .6s ease}
+.kw-reduce-motion .companion-bounce{animation:none}
+/* 生物小圈圈移日期列下方齊左，不遮主畫面主體 */
+.companions{position:absolute;top:158px;left:24px;right:auto;bottom:auto;transform:none;z-index:18;display:flex;gap:8px}
+.companion-btn{width:42px;height:42px;font-size:21px}
+/* 浮動物件靠邊縮小 */
+.task-card{width:220px;padding:14px}
+.shelf-card{width:210px;padding:14px}
+@media (max-width:767px){
+  .companions{top:116px;left:12px;gap:7px}
+  .companion-btn{width:40px;height:40px;font-size:20px}
+  .task-card{width:64px;min-width:64px;right:8px;padding:8px 4px;border-radius:16px}
+  .shelf-card{width:64px;min-width:64px;left:8px;padding:8px 4px;border-radius:16px}
+  .task-card .card-icon,.shelf-card .card-icon{width:24px;height:24px}
+  .task-card .card-icon svg,.shelf-card .card-icon svg{width:24px;height:24px}
+  .task-card .card-title,.shelf-card .card-title{font-size:10px}
+  .vault-btn{left:8px;padding:7px 11px;font-size:13px}
+  .scene-tabs-wrap{left:auto !important;right:8px !important;transform:none !important;width:auto !important;align-items:flex-end}
+  .scene-tabs{padding:6px 10px;font-size:12px}
+}
