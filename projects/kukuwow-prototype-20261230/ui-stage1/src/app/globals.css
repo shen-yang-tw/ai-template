@@ -2253,3 +2253,19 @@ img {
 .news-untranslated{color:#b06a1c;font-size:12px;font-weight:700}
 .local-input{width:100%;box-sizing:border-box;margin-bottom:8px}
 .respec-compare{margin-top:10px;border:1px solid rgba(232,207,168,.9);border-radius:14px;padding:12px;background:rgba(255,255,255,.6)}
+
+/* 面板捲動修正：內容區可捲、捲軸可見、底部不被吃掉 */
+.panel-sheet{min-height:0}
+.panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:48px;scrollbar-width:auto;scrollbar-color:#c9a876 #f7ecd9}
+.panel-body::-webkit-scrollbar{width:10px;display:block}
+.panel-body::-webkit-scrollbar-track{background:#f7ecd9;border-radius:999px}
+.panel-body::-webkit-scrollbar-thumb{background:#c9a876;border-radius:999px;border:2px solid #f7ecd9}
+.news-list{padding-bottom:24px}
+/* 小精靈點擊回應 */
+.elf-poke{background:none;border:none;padding:0;cursor:pointer;position:relative;display:block}
+.elf-bounce{animation:elfBounce .6s ease}
+@keyframes elfBounce{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-26px) rotate(-6deg)}55%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-12px) rotate(-3deg)}100%{transform:translateY(0) rotate(0)}}
+.kw-reduce-motion .elf-bounce{animation:none}
+.companions{position:absolute;left:50%;transform:translateX(-50%);bottom:-46px;display:flex;gap:10px;z-index:16}
+.companion-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,207,168,.95);background:rgba(255,250,241,.95);font-size:22px;cursor:pointer;box-shadow:var(--shadow-soft)}
+.companion-btn:active{transform:scale(1.15)}

@@ -618,7 +618,7 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     return {
       kind: 'chat',
       reply: lang === 'zh'
-        ? '我剛剛試了幾次都連不上 AI（免費模型忙碌或額度用完）。請稍後再問我一次；到設定連結你的 OpenRouter，回答會更穩定。'
+        ? '我剛剛試了幾次都連不上 AI（現在有點忙碌）。請稍後再問我一次；到設定連結你的 AI 帳號，回答會更穩定。'
         : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.',
       source: 'error',
       attempts: ai.attempts,
@@ -824,6 +824,8 @@ export default function Home() {
   const [localModelName, setLocalModelName] = useState('');
   const [preferLocal, setPreferLocal] = useState(false);
   const [localStatus, setLocalStatus] = useState('');
+  const [elfBounce, setElfBounce] = useState(0);
+  const elfClickCount = useRef(0);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aiToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatCardRef = useRef<HTMLDivElement | null>(null);
@@ -926,9 +928,10 @@ export default function Home() {
   const saveProducts = (next: ProductItem[]) => { setProducts(next); try { localStorage.setItem('kw_stage2_products_v1', JSON.stringify(next)); } catch {} };
   const saveCards = (next: CardItem[]) => { setCards(next); try { localStorage.setItem('kw_stage2_cards_v1', JSON.stringify(next)); } catch {} };
 
-  const loadNews = async () => {
+  const loadNews = async (catsOverride?: Record<NewsCat, boolean>) => {
     setNewsLoading(true);
-    const cats = NEWS_CATS.filter((c) => newsCatsOn[c.id]);
+    const catsOn = catsOverride || newsCatsOn;
+    const cats = NEWS_CATS.filter((c) => catsOn[c.id]);
     const results: NewsItem[] = [];
     for (const c of cats) {
       const items = await fetchNewsCat(c);
@@ -1457,6 +1460,28 @@ export default function Home() {
   };
   const closePanel = () => setPanel(null);
 
+  const pokeElf = () => {
+    elfClickCount.current += 1;
+    setElfBounce((v) => v + 1);
+    const hourNow = new Date().getHours();
+    const lines = lang === 'zh' ? [
+      hourNow < 11 ? '早安！今天想一起做什麼？' : hourNow < 17 ? '哈囉，我在這裡陪你喔！' : hourNow < 22 ? '晚上好，今天辛苦了，休息一下吧。' : '夜深了，我陪你，記得早點睡喔。',
+      '嘿嘿，被你點到了！', '我在聽，說一句話給我吧。', '今天也要一起把家變溫暖喔。',
+      '想看晨報，還是去遊樂場玩一局？', '你點我，我就跳一下給你看！',
+    ] : ['Hello! I am here with you.', 'Hehe, you poked me!', 'I am listening, say something.'];
+    showBubble(lines[elfClickCount.current % lines.length], '', 6000);
+  };
+  const pokeCompanion = (kind: string) => {
+    setElfBounce((v) => v + 1);
+    const lines: Record<string, string[]> = {
+      cat: ['喵～貓咪蹭了蹭你的手。', '喵喵！貓咪開心地搖尾巴。'],
+      plant: ['盆栽輕輕搖了搖葉子，好像在跟你打招呼。', '植物說：記得幫我澆水喔。'],
+      dog: ['汪！狗狗興奮地跳了起來。', '狗狗搖著尾巴看著你。'],
+    };
+    const arr = lines[kind] || lines.cat;
+    showBubble(arr[Math.floor(Math.random() * arr.length)], '', 6000);
+  };
+
   const sendChat = async () => {
     const text = chatInput.trim();
     if (!text || chatBusy) return;
@@ -1500,7 +1525,7 @@ export default function Home() {
     const result = await classifyAndReply(lang === 'zh' ? `請接續處理這個未完成任務，告訴我目前進展和下一步具體怎麼做：「${task.title}」` : `Continue this unfinished task and tell me progress and concrete next steps: "${task.title}"`, lang);
     pushStream(`AI source=${result.source}${result.model ? ` model=${result.model}` : ''} attempts=${result.attempts} intent=${result.kind}`);
     const reply = result.kind === 'command' || !result.reply
-      ? (lang === 'zh' ? `我正在繼續處理「${task.title}」，進展會顯示在訊息紀錄的工程師串流裡。` : `I am continuing "${task.title}"; progress shows in the engineer stream.`)
+      ? (lang === 'zh' ? engineerMode ? `我正在繼續處理「${task.title}」，進展會顯示在訊息紀錄的工程師串流裡。` : `我正在繼續處理「${task.title}」，好了會告訴你。` : `I am continuing "${task.title}"; progress shows in the engineer stream.`)
       : result.reply;
     setMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
     showBubble(reply, '', 20000);
@@ -1846,15 +1871,23 @@ export default function Home() {
           {bubbleSubText && <div className="bubble bubble-sub" data-testid="bubble-sub">{bubbleSubText}</div>}
         </div>
         <div className="elf-float">
+          <button type="button" className="elf-poke" data-testid="elf-poke" aria-label={lang === 'zh' ? '點小精靈' : 'Poke the elf'} onClick={pokeElf}>
           <img
+            key={elfBounce}
             data-testid="sprite"
-            className="sprite-img"
+            className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
             src={`${BASE}/assets/sprite.webp`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
           <span className="elf-sparkle s2" aria-hidden="true">✦</span>
           <span className="elf-sparkle s3" aria-hidden="true">✦</span>
+          </button>
+        </div>
+        <div className="companions">
+          <button type="button" className="companion-btn" data-testid="companion-cat" aria-label={lang === 'zh' ? '點貓咪' : 'Poke cat'} onClick={() => pokeCompanion('cat')}>🐱</button>
+          <button type="button" className="companion-btn" data-testid="companion-dog" aria-label={lang === 'zh' ? '點狗狗' : 'Poke dog'} onClick={() => pokeCompanion('dog')}>🐶</button>
+          <button type="button" className="companion-btn" data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
         </div>
         <div className="elf-shadow" aria-hidden="true" />
       </div>
@@ -2200,7 +2233,7 @@ export default function Home() {
                 <div className="news-panel" data-testid="news-panel">
                   <div className="news-cats">
                     {NEWS_CATS.map((c) => (
-                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} onClick={() => setNewsCatsOn((prev) => ({ ...prev, [c.id]: !prev[c.id] }))}>
+                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} onClick={() => { const next = { ...newsCatsOn, [c.id]: !newsCatsOn[c.id] }; setNewsCatsOn(next); void loadNews(next); }}>
                         {lang === 'zh' ? c.zh : c.en}
                       </button>
                     ))}
@@ -2215,11 +2248,11 @@ export default function Home() {
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
                   {newsLoading && <div className="simple-panel-text" data-testid="news-loading">{lang === 'zh' ? '小精靈正在讀今天的新聞…' : 'Reading today\'s news…'}</div>}
-                  {!newsLoading && newsItems.length === 0 && (
+                  {!newsLoading && newsItems.filter((n) => newsCatsOn[n.cat]).length === 0 && (
                     <div className="simple-panel-text" data-testid="news-empty">{lang === 'zh' ? '目前讀不到新聞（來源忙碌或類別全關）。請稍後按「更新晨報」再試，我不會編造新聞給你。' : 'No news could be read right now. Please refresh later; I will not fabricate news.'}</div>
                   )}
                   <div className="news-list">
-                    {newsItems.map((n, i) => (
+                    {newsItems.filter((n) => newsCatsOn[n.cat]).map((n, i) => (
                       <article key={`${n.url}-${i}`} className="news-item" data-testid="news-item">
                         <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}・{lang === 'zh' ? (MOOD_ZH[n.mood] || n.mood) : n.mood}</div>
                         {lang === 'zh' && newsZh[n.title]
@@ -2414,10 +2447,10 @@ export default function Home() {
 
                   <div className="setting-card setting-row" data-testid="setting-engineer-mode">
                     <div>
-                      <p className="setting-label">{lang === 'zh' ? '工程師模式' : 'Engineer mode'}</p>
-                      <p className="setting-desc">{lang === 'zh' ? '關閉後隱藏工程師按鈕與指令串流紀錄' : 'Hide engineer button and command stream'}</p>
+                      <p className="setting-label">{lang === 'zh' ? (engineerMode ? '工程師模式' : '進階模式') : (engineerMode ? 'Engineer mode' : 'Advanced mode')}</p>
+                      <p className="setting-desc">{lang === 'zh' ? (engineerMode ? '關閉後隱藏工程師按鈕與指令串流紀錄' : '開啟後顯示進階工具按鈕與紀錄') : (engineerMode ? 'Hide engineer button and command stream' : 'Show advanced tools and records')}</p>
                     </div>
-                    <button type="button" className={`toggle ${engineerMode ? 'on' : ''}`} data-testid="engineer-mode-toggle" aria-label={lang === 'zh' ? '工程師模式' : 'Engineer mode'} aria-pressed={engineerMode} onClick={() => setEngineerMode((v) => !v)}>
+                    <button type="button" className={`toggle ${engineerMode ? 'on' : ''}`} data-testid="engineer-mode-toggle" aria-label={lang === 'zh' ? (engineerMode ? '工程師模式' : '進階模式') : 'Advanced mode'} aria-pressed={engineerMode} onClick={() => setEngineerMode((v) => !v)}>
                       <span className="toggle-knob" />
                     </button>
                   </div>
@@ -2722,14 +2755,14 @@ export default function Home() {
 
               {panel === 'shelf' && (
                 <div data-testid="shelf-panel">
-                  {products.filter((x) => !x.isPrivate).length === 0 && <div className="simple-panel-text">{lang === 'zh' ? '成品架還是空的。到工程師模式按「派工製作」，成品會出現在這裡。' : 'Shelf is empty. Dispatch a job in Engineer mode.'}</div>}
+                  {products.filter((x) => !x.isPrivate).length === 0 && <div className="simple-panel-text">{lang === 'zh' ? engineerMode ? '成品架還是空的。到工程師模式按「派工製作」，成品會出現在這裡。' : '成品架還是空的。跟小精靈說你想做什麼，成品會出現在這裡。' : engineerMode ? 'Shelf is empty. Dispatch a job in Engineer mode.' : 'Shelf is empty. Tell the elf what you want to make.'}</div>}
                   {products.filter((x) => !x.isPrivate).map((prod) => (
                     <article key={prod.id} className="product-card" data-testid="product-card">
                       <button type="button" className="product-head" onClick={() => setOpenProductId(openProductId === prod.id ? null : prod.id)} aria-expanded={openProductId === prod.id}>
                         <span>🎁 {prod.title}</span>
                         <span className="product-score">{prod.score !== null ? `⭐ ${prod.score} 分` : (lang === 'zh' ? '評分待重評' : 'Score pending')}</span>
                       </button>
-                      <p className="product-meta">{prod.createdAt}・{prod.source}{prod.scoreReason ? `・${prod.scoreReason}` : ''}</p>
+                      <p className="product-meta">{prod.createdAt}{engineerMode ? `・${prod.source}` : ''}{prod.scoreReason ? `・${prod.scoreReason}` : ''}</p>
                       {openProductId === prod.id && <div className="product-content" data-testid="product-content">{prod.content}</div>}
                       <div className="task-item-actions">
                         <button type="button" className="task-continue-btn" data-testid="product-to-vault-btn" onClick={() => moveProduct(prod, true)}>🔐 {lang === 'zh' ? '移入保險箱' : 'To vault'}</button>
@@ -2756,7 +2789,7 @@ export default function Home() {
                         <span>🔐 {prod.title}</span>
                         <span className="product-score">{prod.score !== null ? `⭐ ${prod.score} 分` : (lang === 'zh' ? '評分待重評' : 'Score pending')}</span>
                       </button>
-                      <p className="product-meta">{prod.createdAt}・{prod.source}</p>
+                      <p className="product-meta">{prod.createdAt}{engineerMode ? `・${prod.source}` : ''}</p>
                       {openProductId === prod.id && <div className="product-content">{prod.content}</div>}
                       <div className="task-item-actions">
                         <button type="button" className="task-continue-btn" data-testid="product-from-vault-btn" onClick={() => moveProduct(prod, false)}>🎁 {lang === 'zh' ? '移出到成品架' : 'To shelf'}</button>
@@ -2779,9 +2812,9 @@ export default function Home() {
                         </div>
                         <p className="product-meta">{tool.plain}</p>
                         <p className="product-meta">{tool.can}</p>
-                        {toolDetail === tool.id && <div className="product-content" data-testid={`tool-detail-${tool.id}`}>{tool.detail}</div>}
+                        {toolDetail === tool.id && <div className="product-content" data-testid={`tool-detail-${tool.id}`}>{engineerMode ? tool.detail : tool.detail.replace('工程師細節：', '細節：')}</div>}
                         <div className="task-item-actions">
-                          <button type="button" className="task-done-btn" data-testid={`tool-detail-btn-${tool.id}`} onClick={() => setToolDetail(toolDetail === tool.id ? '' : tool.id)}>{lang === 'zh' ? '工程師細節' : 'Details'}</button>
+                          <button type="button" className="task-done-btn" data-testid={`tool-detail-btn-${tool.id}`} onClick={() => setToolDetail(toolDetail === tool.id ? '' : tool.id)}>{lang === 'zh' ? (engineerMode ? '工程師細節' : '更多細節') : 'Details'}</button>
                           <button type="button" className="task-continue-btn" data-testid={`tool-connect-btn-${tool.id}`} onClick={() => setToolConfirm({ id: tool.id, name: tool.name, perm: tool.perm })}>
                             {tool.id === 'github' ? (lang === 'zh' ? '連結 GitHub' : 'Link GitHub') : enabled ? (lang === 'zh' ? '停用' : 'Disable') : (lang === 'zh' ? '啟用' : 'Enable')}
                           </button>
