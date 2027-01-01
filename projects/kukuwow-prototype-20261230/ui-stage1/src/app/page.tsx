@@ -2028,6 +2028,12 @@ export default function Home() {
         <button type="button" className={`companion-btn${companionBounce.kind === 'plant' ? ' companion-bounce' : ''}`} key={`plant-${companionBounce.kind === 'plant' ? companionBounce.n : 0}`} data-testid="companion-plant" aria-label={lang === 'zh' ? '點盆栽' : 'Poke plant'} onClick={() => pokeCompanion('plant')}>🪴</button>
       </div>
       <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
+        {sceneCat === 'play' ? (
+          <div className="play-topbar" data-testid="play-topbar">
+            <h2 className="play-top-title">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
+          </div>
+        ) : (<>
         <button
           type="button"
           className="top-round"
@@ -2119,6 +2125,7 @@ export default function Home() {
           <span className="icon"><IconGear /></span>
           <span className="label">{t.settings}</span>
         </button>
+        </>)}
       </div>
 
       <button
@@ -2170,14 +2177,7 @@ export default function Home() {
 
       {sceneCat === 'play' && !panel && (
         <section className="playground-main" data-testid="playground-main" aria-label={lang === 'zh' ? '遊樂場' : 'Playground'}>
-          <div className="playground-head">
-            <h2>🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
-            <button type="button" className="task-done-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
-            <button type="button" className="task-done-btn" data-testid="play-cards-btn" onClick={() => { if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>
-              🃏 {lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）
-            </button>
-          </div>
-          <p className="news-note">{lang === 'zh' ? '擲骰＋出牌，先打倒對手或先走到第 20 格獲勝。贏了獲得收藏卡放進展示櫃。對手是小精靈，之後開放線上多人。' : 'Dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
+          <p className="news-note play-note">{lang === 'zh' ? '擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Dice + cards. Reach tile 20 or KO the elf to win a card.'}</p>
           <div className="game-board" data-testid="game-board">
             <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
             <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
@@ -2203,6 +2203,7 @@ export default function Home() {
           <div className="task-item-actions">
             <button type="button" className="task-continue-btn" data-testid="game-roll-btn" disabled={!!game.over} onClick={playGameTurn}>🎲 {lang === 'zh' ? '擲骰出牌' : 'Roll & play'}</button>
             <button type="button" className="task-done-btn" data-testid="game-reset-btn" onClick={() => setGame({ php: 20, ahp: 20, ppos: 0, apos: 0, log: [], over: '', rewarded: false })}>🔁 {lang === 'zh' ? '重新開始' : 'Restart'}</button>
+            <button type="button" className="task-done-btn play-cards-btn" data-testid="play-cards-btn" onClick={() => { if (cards.length === 0 && products.filter((x) => !x.isPrivate).length === 0) emptyHint('收藏展示櫃目前是 0 張。打贏精靈王者棋盤就能獲得收藏卡！', 'Card cabinet empty (0). Win the board game!'); else openPanel('shelf'); }}>🃏 {lang === 'zh' ? '展示櫃' : 'Cabinet'}（{cards.reduce((a, c) => a + c.count, 0)}）</button>
           </div>
           {game.over && <div className="simple-panel-text" data-testid="game-result">{game.over === 'win' ? (lang === 'zh' ? '🏆 你贏了！收藏卡已放進展示櫃。' : '🏆 You win! Card added to cabinet.') : (lang === 'zh' ? '小精靈贏了，再來一局！' : 'Elf wins. Rematch!')}</div>}
           <div className="game-log" data-testid="game-log">
@@ -3032,7 +3033,7 @@ export default function Home() {
 
               {panel === 'game' && (
                 <div data-testid="game-panel">
-                  <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先打倒對手或先走到第 20 格獲勝。贏了獲得收藏卡放進展示櫃。對手是小精靈，之後開放線上多人。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
+                  <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
                   <div className="game-board" data-testid="game-board">
                     <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
                     <div className="game-side">🧚 {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>

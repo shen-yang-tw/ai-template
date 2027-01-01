@@ -2467,3 +2467,25 @@ main[data-scene-cat='play'] .scene-bg{filter:saturate(1.18) brightness(1.04)}
 }
 main[data-scene-cat='play'] .clock-pill,main[data-scene-cat='play'] .top-buttons{display:flex !important}
 main[data-scene-cat='play'] .sprite-bubbles{display:none !important}
+
+/* 遊樂場介面整理（軒羽 2027-01-01 12:55）：名稱+我的家移六按鈕區，六按鈕僅回家顯示；Logo/時間列/對話框保留；底部紀錄不被對話框遮 */
+.play-topbar{display:flex;align-items:center;gap:8px}
+.play-top-title{margin:0;background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:9px 16px;font-size:16px;color:var(--brown);white-space:nowrap}
+.play-home-btn{border:1px solid rgba(232,207,168,.9);background:rgba(255,250,241,.94);color:#3f7a3a;border-radius:999px;padding:9px 16px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:var(--shadow-soft);white-space:nowrap;touch-action:manipulation}
+.playground-main{padding-top:150px;padding-bottom:calc(118px + env(safe-area-inset-bottom,0px));gap:7px}
+.playground-main .play-note{font-size:13px;padding:5px 14px}
+.playground-main .game-log{height:54px;max-height:54px;overflow-y:auto;overflow-x:hidden;line-height:1.55;scrollbar-width:auto;flex:none}
+.playground-main .task-item-actions{display:flex;gap:8px;flex-wrap:nowrap}
+.playground-main .task-item-actions button{white-space:nowrap}
+@media (max-width:720px){
+  .play-top-title{font-size:13px;padding:8px 10px}
+  .play-home-btn{font-size:13px;padding:8px 10px}
+  .playground-main{padding:114px 10px calc(112px + env(safe-area-inset-bottom,0px));gap:6px}
+  .playground-main .play-note{font-size:12px;padding:4px 12px}
+  .playground-main .game-side{padding:6px 9px;font-size:13px}
+  .game-bar{margin-top:5px;height:8px}
+  .play-track{min-height:120px}
+  .playground-main .game-card-btn{padding:6px 1px}
+  .playground-main .task-item-actions button{padding:9px 12px;font-size:14px}
+  .playground-main .game-log{height:48px;max-height:48px;font-size:12px;padding:7px 12px}
+}
