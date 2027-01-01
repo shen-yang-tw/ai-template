@@ -2130,7 +2130,7 @@ export default function Home() {
                       <p className="setting-label">{lang === 'zh' ? '工程師模式' : 'Engineer mode'}</p>
                       <p className="setting-desc">{lang === 'zh' ? '關閉後隱藏工程師按鈕與指令串流紀錄' : 'Hide engineer button and command stream'}</p>
                     </div>
-                    <button type="button" className={`toggle ${engineerMode ? 'on' : ''}`} data-testid="engineer-mode-toggle" aria-label={lang === 'zh' ? '工程師模式' : 'Engineer mode'} aria-pressed={engineerMode} onClick={() => { setEngineerMode((v) => !v); if (engineerMode && panel === 'engineer') setPanel(null); }}>
+                    <button type="button" className={`toggle ${engineerMode ? 'on' : ''}`} data-testid="engineer-mode-toggle" aria-label={lang === 'zh' ? '工程師模式' : 'Engineer mode'} aria-pressed={engineerMode} onClick={() => setEngineerMode((v) => !v)}>
                       <span className="toggle-knob" />
                     </button>
                   </div>
