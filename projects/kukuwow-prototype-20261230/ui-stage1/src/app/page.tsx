@@ -833,6 +833,7 @@ export default function Home() {
   const [elfBounce, setElfBounce] = useState(0);
   const [companionBounce, setCompanionBounce] = useState<{ kind: string; n: number }>({ kind: "", n: 0 });
   const [elfHidden, setElfHidden] = useState(false);
+  const [elfEntering, setElfEntering] = useState(true);
   const [elfSad, setElfSad] = useState(false);
   const lastInteractRef = useRef(Date.now());
   const elfClickCount = useRef(0);
@@ -911,9 +912,18 @@ export default function Home() {
     lastInteractRef.current = Date.now();
     if (!elfHidden) return;
     setElfHidden(false);
+    if (!reduceMotion) setElfEntering(true);
     setElfBounce((v) => v + 1);
     showBubble(lang === 'zh' ? '我回來了！想我了嗎？' : 'I am back! Missed me?', '', 6000);
   };
+
+  // 進場動畫：右側滑入（看左方側面圖）→定位後切正面；減少動態直接正面
+  useEffect(() => {
+    if (!elfEntering) return;
+    if (reduceMotion) { setElfEntering(false); return; }
+    const t = setTimeout(() => setElfEntering(false), 1400);
+    return () => clearTimeout(t);
+  }, [elfEntering, reduceMotion]);
 
   // 開場暫時提示：只顯示幾秒就消失，不常駐擋畫面
   useEffect(() => {
@@ -1924,7 +1934,7 @@ export default function Home() {
         <div className="ai-toast" data-testid="ai-toast" role="status" aria-live="polite">{aiToastMsg}</div>
       )}
 
-      <div className={`sprite-wrap${elfHidden ? ' elf-hidden' : ''}${elfSad ? ' elf-sad' : ''}`} data-testid="sprite-wrap" data-elf-hidden={elfHidden ? 'true' : 'false'}>
+      <div className={`sprite-wrap${elfHidden ? ' elf-hidden' : ''}${elfSad ? ' elf-sad' : ''}${elfEntering && !reduceMotion ? ' elf-entering' : ''}`} data-testid="sprite-wrap" data-elf-hidden={elfHidden ? 'true' : 'false'}>
         <div className="sprite-bubbles" aria-live="polite">
           {bubbleText && <div className="bubble bubble-main" data-testid="bubble-main">{bubbleText}</div>}
           {bubbleSubText && <div className="bubble bubble-sub" data-testid="bubble-sub">{bubbleSubText}</div>}
@@ -1935,7 +1945,7 @@ export default function Home() {
             key={elfBounce}
             data-testid="sprite"
             className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
-            src={`${BASE}/assets/elves/elf-front.png`}
+            src={`${BASE}/assets/elves/${elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png'}`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
