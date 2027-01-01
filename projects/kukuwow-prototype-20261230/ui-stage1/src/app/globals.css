@@ -2374,3 +2374,7 @@ img {
   .sprite-wrap{left:60%;top:18%}
   .companions{flex-direction:column;top:116px;left:12px;gap:8px}
 }
+
+/* 小精靈回覆文字齊左（軒羽 2027-01-01 10:57）：泡泡與訊息紀錄回覆左對齊 */
+.bubble,.bubble-main,.bubble-sub{text-align:left}
+.chat-msg{text-align:left}
