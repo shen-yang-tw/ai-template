@@ -2239,3 +2239,15 @@ img {
   .model-card{padding:12px}
   .model-name{font-size:14px}
 }
+
+/* 晨報版面修正：標題整行、卡片滿寬 */
+.panel-header{width:100%;box-sizing:border-box}
+.panel-title-wrap{min-width:0;flex:1}
+.panel-title{white-space:nowrap}
+.panel-sub{white-space:normal}
+.news-panel{width:100%;box-sizing:border-box}
+.news-cats{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.news-list{width:100%}
+.news-item{width:100%;box-sizing:border-box}
+.news-item-title{overflow-wrap:anywhere;line-height:1.6}
+.news-untranslated{color:#b06a1c;font-size:12px;font-weight:700}

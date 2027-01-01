@@ -80,9 +80,9 @@ type ShopItem = (typeof SHOP_ITEMS)[number];
 
 const T = {
   zh: {
-    soundOn: '關閉聲音',
-    soundOff: '開啟聲音',
-    replay: '觀看說明',
+    soundOn: '聲音',
+    soundOff: '靜音',
+    replay: '說明',
     help: '幫助',
     shop: '商店',
     engineer: '工程師',
@@ -176,19 +176,18 @@ const T = {
     dispatch: ['已連線・優先 GPT-4o', '延遲 320ms・佇列 0・自動切換 已開啟', '預估成本 NT$ 0.012 / 次', '本次已用 1,240 tokens'],
     logs: ['[14:32:01] 系統就緒，等待指令', '[14:32:05] 收到指令：整理昨天的檔案', '[14:32:06] 已派發至 GPT-4o，開始處理中…', '[14:32:08] 完成・用時 1.8s・消耗 320 tokens'],
     helpItems: [
-      { icon: '💬', color: 'c1', title: '聽你說話', desc: '說出你想做的事，我會認真聽著', example: '說一句話，例如：幫我整理昨天的檔案' },
       { icon: '📁', color: 'c2', title: '整理內容', desc: '幫你整理檔案、筆記與想法', example: '幫我整理昨天的檔案' },
       { icon: '⏰', color: 'c3', title: '提醒與任務', desc: '記住時間，幫你完成今日任務', example: '明天下午三點提醒我看書' },
       { icon: '🔎', color: 'c4', title: '幫你找資料', desc: '查詢資訊、找找靈感與做法', example: '今晚吃什麼好？幫我想一下' },
-      { icon: '☕', color: 'c5', title: '陪你聊天', desc: '想聊聊、想放鬆，我都在這裡', example: '陪我聊聊天，說說今天的事' },
+      { icon: '💬', color: 'c1', title: '聽你說話・陪你聊天', desc: '說出你想做的事我認真聽；想聊聊、想放鬆，我都在這裡', example: '說一句話，例如：幫我整理昨天的檔案／陪我聊聊天' },
       { icon: '🏠', color: 'c6', title: '照顧小窩', desc: '一起把「酷酷窩」變得更溫暖', example: '客廳可以換個新氛圍嗎？' },
     ],
     shopCats: { '全部': '全部', '家具': '家具', '裝飾': '裝飾', '燈具': '燈具', '寵物': '寵物', '特效': '特效' } as Record<string, string>,
   },
   en: {
-    soundOn: 'Sound Off',
-    soundOff: 'Sound On',
-    replay: 'How to Play',
+    soundOn: 'Sound',
+    soundOff: 'Muted',
+    replay: 'Guide',
     help: 'Help',
     shop: 'Shop',
     engineer: 'Engineer',
@@ -286,7 +285,6 @@ const T = {
       { icon: '📁', color: 'c2', title: 'Organize things', desc: 'Help organize files, notes, and ideas', example: "Organize yesterday's files" },
       { icon: '⏰', color: 'c3', title: 'Reminders & tasks', desc: "Remember time and help finish today's tasks", example: 'Remind me to read at 3pm tomorrow' },
       { icon: '🔎', color: 'c4', title: 'Find info', desc: 'Look up info, ideas, and how-tos', example: 'What should I eat tonight? Give me ideas' },
-      { icon: '☕', color: 'c5', title: 'Chat with you', desc: 'Want to chat or relax? I am here', example: 'Chat with me about today' },
       { icon: '🏠', color: 'c6', title: 'Care for home', desc: 'Make "KukuWow" warmer together', example: 'Can we refresh the living room vibe?' },
     ],
     shopCats: { '全部': 'All', '家具': 'Furniture', '裝飾': 'Decor', '燈具': 'Lighting', '寵物': 'Pets', '特效': 'FX' } as Record<string, string>,
@@ -661,6 +659,7 @@ async function startOpenRouterOAuth() {
 
 type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance';
 type NewsItem = { title: string; source: string; date: string; url: string; cat: NewsCat; mood: string };
+const MOOD_ZH: Record<string, string> = { calm: '平靜', alert: '警戒', festive: '節慶', weather: '天氣' };
 const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
   { id: 'world', zh: '全球', en: 'World', query: '(world OR international)' },
   { id: 'taiwan', zh: '台灣', en: 'Taiwan', query: 'Taiwan' },
@@ -771,6 +770,8 @@ export default function Home() {
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
+  const [newsZh, setNewsZh] = useState<Record<string, string>>({});
+  const [newsTranslating, setNewsTranslating] = useState(false);
   const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -894,6 +895,29 @@ export default function Home() {
       results.push(...items);
     }
     setNewsItems(results);
+    // 英文標題中文翻譯：免費 AI 批次翻譯 + 快取；失敗誠實顯示原文並標示未翻譯
+    if (lang === 'zh') {
+      let cache: Record<string, string> = {};
+      try { cache = JSON.parse(localStorage.getItem('kw_stage2_news_zh_v1') || '{}'); } catch {}
+      setNewsZh(cache);
+      const need = results.map((r) => r.title).filter((t) => t && !/[\u4e00-\u9fff]/.test(t) && !cache[t]);
+      if (need.length > 0) {
+        setNewsTranslating(true);
+        const ai = await requestAiText(`把以下英文新聞標題翻成繁體中文，只輸出JSON陣列（字串陣列，順序相同，不要其他文字）：${JSON.stringify(need.slice(0, 8))}`);
+        if (ai.text) {
+          try {
+            const m = ai.text.match(/\[[\s\S]*\]/);
+            const arr = JSON.parse(m ? m[0] : ai.text);
+            if (Array.isArray(arr)) {
+              need.slice(0, 8).forEach((t, i) => { if (typeof arr[i] === 'string' && arr[i].trim()) cache[t] = arr[i].trim(); });
+              setNewsZh({ ...cache });
+              try { localStorage.setItem('kw_stage2_news_zh_v1', JSON.stringify(cache)); } catch {}
+            }
+          } catch {}
+        }
+        setNewsTranslating(false);
+      }
+    }
     setNewsFetchedAt(new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }));
     setNewsLoading(false);
     if (results.length > 0) {
@@ -1769,7 +1793,7 @@ export default function Home() {
           className="top-round"
           data-testid="sound-btn"
           aria-pressed={soundOn}
-          aria-label={soundOn ? t.soundOn : t.soundOff}
+          aria-label={soundOn ? (lang === 'zh' ? '聲音開啟中，點按靜音' : 'Sound on, tap to mute') : (lang === 'zh' ? '靜音中，點按開啟聲音' : 'Muted, tap for sound')}
           onClick={() => {
             if (soundOn) {
               stopMusic();
@@ -2066,6 +2090,23 @@ export default function Home() {
                 {panel === 'help' && (
                   <div className="panel-title-icon" aria-hidden="true"><IconHelp /></div>
                 )}
+              {panel === 'task' && (
+                  <div className="panel-title-icon" aria-hidden="true"><IconClipboard /></div>
+                )}
+                {panel === 'shelf' && (
+                  <div className="panel-title-icon" aria-hidden="true"><IconGift /></div>
+                )}
+                <div>
+                  <h2 className="panel-title">{panelTitle(panel, lang)}</h2>
+                  <p className="panel-sub">{panelSub(panel, lang)}</p>
+                </div>
+              </div>
+              <button type="button" className="panel-close" aria-label={t.close} onClick={closePanel}>
+                <IconClose />
+              </button>
+            </div>
+
+            <div className="panel-body">
                 {panel === 'news' && (
                 <div className="news-panel" data-testid="news-panel">
                   <div className="news-cats">
@@ -2091,8 +2132,10 @@ export default function Home() {
                   <div className="news-list">
                     {newsItems.map((n, i) => (
                       <article key={`${n.url}-${i}`} className="news-item" data-testid="news-item">
-                        <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}・{n.mood}</div>
-                        <p className="news-item-title">{n.title}</p>
+                        <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}・{lang === 'zh' ? (MOOD_ZH[n.mood] || n.mood) : n.mood}</div>
+                        {lang === 'zh' && newsZh[n.title]
+                          ? (<><p className="news-item-title" data-testid="news-title-zh">{newsZh[n.title]}</p><p className="news-item-meta">{n.title}</p></>)
+                          : (<p className="news-item-title">{n.title}{lang === 'zh' && !/[\u4e00-\u9fff]/.test(n.title) ? <span className="news-untranslated" data-testid="news-untranslated">（{newsTranslating ? '翻譯中…' : '未翻譯'}）</span> : null}</p>)}
                         <p className="news-item-meta">{n.source}{n.date ? `・${n.date}` : ''}</p>
                         <div className="news-item-actions">
                           {n.url && <a href={n.url} target="_blank" rel="noreferrer">{lang === 'zh' ? '看原文' : 'Source'}</a>}
@@ -2106,23 +2149,6 @@ export default function Home() {
                 </div>
               )}
 
-              {panel === 'task' && (
-                  <div className="panel-title-icon" aria-hidden="true"><IconClipboard /></div>
-                )}
-                {panel === 'shelf' && (
-                  <div className="panel-title-icon" aria-hidden="true"><IconGift /></div>
-                )}
-                <div>
-                  <h2 className="panel-title">{panelTitle(panel, lang)}</h2>
-                  <p className="panel-sub">{panelSub(panel, lang)}</p>
-                </div>
-              </div>
-              <button type="button" className="panel-close" aria-label={t.close} onClick={closePanel}>
-                <IconClose />
-              </button>
-            </div>
-
-            <div className="panel-body">
               {panel === 'shop' && (
                 <>
                   <div className="shop-cats" aria-label={lang === 'zh' ? '商品分類' : 'Categories'}>
