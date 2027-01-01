@@ -549,8 +549,8 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     }
   }
   const instruction = lang === 'zh'
-    ? '你是意圖分類器與酷酷窩小精靈。判斷輸入是「指令」(要助手執行/建立任務/提醒/安排/預約/下載/整理等)或「聊天」(問答/閒聊/諮詢)。只輸出JSON，不要其他文字，格式：{"intent":"command"或"chat","reply":"chat時用繁體中文最多2句親切回覆；command時空字串"}'
-    : 'You classify intent and act as Kukuwow helper. Decide if the input is a command (asks assistant to perform/create/remind/schedule/download/organize a task) or chat (question/small talk). Output JSON only: {"intent":"command" or "chat","reply":"for chat reply in English max 2 sentences; for command empty string"}';
+    ? '你是酷酷窩小精靈。判斷是command(要做事/提醒/整理)或chat(問答聊天)。只輸出JSON：{"intent":"command或chat","reply":"chat時繁中最多2句；command時空字串"}'
+    : 'You are Kukuwow helper. Classify command (do/remind/organize) or chat. JSON only: {"intent":"command or chat","reply":"chat: English max 2 sentences; command: empty"}';
   const prompt = `${instruction}${weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : ''}\nUser input: ${text}`;
   const ai = await requestAiText(prompt);
   if (!ai.text) {
