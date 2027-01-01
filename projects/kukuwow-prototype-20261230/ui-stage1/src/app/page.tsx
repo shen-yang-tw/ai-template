@@ -884,7 +884,7 @@ export default function Home() {
       u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
       u.rate = 1; u.pitch = 1.1;
       const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh-tw' : 'en')) || window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh' : 'en'));
-      if (v) u.voice = v;
+      try { if (v) u.voice = v; } catch {}
       window.speechSynthesis.speak(u);
     } catch {}
   };

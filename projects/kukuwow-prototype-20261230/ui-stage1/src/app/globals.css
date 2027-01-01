@@ -2604,3 +2604,5 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
 @media (max-width:767px){main[data-scene-cat='play'] .playground-main{padding-top:102px}}
 @media (max-height:700px) and (max-width:767px){main[data-scene-cat='play'] .playground-main{padding-top:100px}}
 @media (min-width:1024px){main[data-scene-cat='play'] .playground-main{padding-top:100px}}
+
+@media (min-width:1024px){main[data-scene-cat='play'] .playground-main{padding-top:84px}}
