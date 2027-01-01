@@ -636,24 +636,56 @@ function newsMood(title: string): string {
   if (/雨|雪|天氣|rain|snow|weather/i.test(title)) return 'weather';
   return 'calm';
 }
-async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]> {
-  const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(cat.query)}&mode=ArtList&maxrecords=6&sort=DateDesc&format=json`;
+async function fetchJson(url: string): Promise<any | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
-    if (!res.ok) return [];
-    const json = await res.json().catch(() => null);
-    const arts = Array.isArray(json?.articles) ? json.articles : [];
-    return arts.filter((a: any) => a && typeof a.title === 'string' && a.title.trim()).slice(0, 5).map((a: any) => ({
-      title: String(a.title).trim(),
-      source: typeof a.domain === 'string' ? a.domain : 'GDELT',
-      date: typeof a.seendate === 'string' ? a.seendate : '',
-      url: typeof a.url === 'string' ? a.url : '',
+    if (!res.ok) return null;
+    return await res.json().catch(() => null);
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+function stripHtml(x: string): string { return x.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+
+// 真實來源（皆可瀏覽器直連、CORS 開放）：全球=英文維基 In the news、科技/財經=Hacker News、台灣=中文維基最新更新。
+// 讀不到就回空陣列，介面誠實顯示，不假造新聞。之後可換成正式新聞 API，接口不變。
+async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]> {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  if (cat.id === 'world') {
+    const json = await fetchJson(`https://api.wikimedia.org/feed/v1/wikipedia/en/featured/${yyyy}/${mm}/${dd}`);
+    const news = Array.isArray(json?.news) ? json.news : [];
+    return news.slice(0, 5).map((n: any) => {
+      const title = stripHtml(String(n?.story || ''));
+      const link = Array.isArray(n?.links) && n.links[0]?.content_urls?.desktop?.page ? String(n.links[0].content_urls.desktop.page) : 'https://en.wikipedia.org/wiki/Portal:Current_events';
+      return { title, source: 'Wikipedia In the news', date: `${yyyy}-${mm}-${dd}`, url: link, cat: cat.id, mood: newsMood(title) };
+    }).filter((n: NewsItem) => n.title);
+  }
+  if (cat.id === 'taiwan') {
+    const json = await fetchJson('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent('台灣') + '&srsort=last_edit_desc&srlimit=5&format=json&origin=*');
+    const rows = Array.isArray(json?.query?.search) ? json.query.search : [];
+    return rows.map((x: any) => ({
+      title: `${String(x.title || '')}：${stripHtml(String(x.snippet || '')).slice(0, 80)}`,
+      source: '中文維基百科最新更新',
+      date: String(x.timestamp || '').slice(0, 10),
+      url: `https://zh.wikipedia.org/wiki/${encodeURIComponent(String(x.title || ''))}`,
       cat: cat.id,
-      mood: newsMood(String(a.title)),
-    }));
-  } catch { return []; } finally { clearTimeout(timer); }
+      mood: newsMood(String(x.title || '')),
+    })).filter((n: NewsItem) => n.title.length > 2);
+  }
+  const q = cat.id === 'tech' ? 'tags=front_page' : 'query=' + encodeURIComponent('economy markets') + '&tags=story';
+  const json = await fetchJson(`https://hn.algolia.com/api/v1/search?${q}&hitsPerPage=5`);
+  const hits = Array.isArray(json?.hits) ? json.hits : [];
+  return hits.filter((h: any) => h && typeof h.title === 'string' && h.title.trim()).map((h: any) => ({
+    title: String(h.title).trim(),
+    source: 'Hacker News',
+    date: String(h.created_at || '').slice(0, 10),
+    url: typeof h.url === 'string' && h.url ? h.url : `https://news.ycombinator.com/item?id=${h.objectID}`,
+    cat: cat.id,
+    mood: newsMood(String(h.title)),
+  }));
 }
 
 export default function Home() {
@@ -792,7 +824,6 @@ export default function Home() {
     for (const c of cats) {
       const items = await fetchNewsCat(c);
       results.push(...items);
-      await sleepMs(1200); // GDELT 限流：間隔請求
     }
     setNewsItems(results);
     setNewsFetchedAt(new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }));
