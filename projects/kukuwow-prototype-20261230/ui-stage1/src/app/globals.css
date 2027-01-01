@@ -2466,3 +2466,4 @@ main[data-scene-cat='play'] .scene-bg{filter:saturate(1.18) brightness(1.04)}
   .playground-main .game-log{max-height:52px;font-size:12px}
 }
 main[data-scene-cat='play'] .clock-pill,main[data-scene-cat='play'] .top-buttons{display:flex !important}
+main[data-scene-cat='play'] .sprite-bubbles{display:none !important}
