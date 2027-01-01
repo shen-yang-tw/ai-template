@@ -2401,3 +2401,14 @@ img {
 .git-guide-official-btn{opacity:.85}
 
 .task-item-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#7a5a3a;}
+
+/* 軒羽定案 2027-01-01：所有訊息文字靠左，不齊中；按鈕標籤/標題維持原設計 */
+.bubble,.bubble-main,.bubble-sub,.hint-bar,.ai-toast,.chat-msg,.chat-empty,.chat-busy,
+.settings-feedback,.panel-footnote,.panel-sub,.confirm-card p,.intro-card p,.intro-elf-line,
+.simple-panel-text,.eng-result-card,.eng-result-line,.news-item,.news-note,.shop-note,
+.product-content,.log-line,.task-item-meta,.ai-card p,.engineer-stream-empty,.card-body{
+  text-align:left !important;
+}
+.ai-toast{justify-content:flex-start}
+.confirm-card{text-align:left}
+.confirm-card h3{text-align:center}
