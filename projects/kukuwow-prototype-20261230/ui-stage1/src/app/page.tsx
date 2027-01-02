@@ -666,7 +666,7 @@ async function streamChatReply(text: string, lang: Lang, onDelta: (chunk: string
     } catch {}
   }
   const prompt = (lang === 'zh'
-    ? '你是酷酷窩小精靈，住在使用者家裡陪他生活。你有專屬聲音，可以用語音跟使用者對話，回答也會被念出來；絕對不要說自己沒有實體聲音、沒有聲音或只能用文字聊天。用繁體中文自然聊天，最多3句，每句要短並用句號分句，先講重點，不要列清單，不要提自己是模型。'
+    ? '你是酷酷窩小精靈，住在使用者家裡陪他生活。你有專屬聲音，可以用語音跟使用者對話，回答也會被念出來；絕對不要說自己沒有實體聲音、沒有聲音或只能用文字聊天。用繁體中文自然口語一整段聊天，最多3句，不要刻意切成短句，先講重點，不要列清單，不要提自己是模型。'
     : 'You are the Kukuwow elf living with the user. You have your own dedicated voice and can talk with the user by voice; your replies are read aloud. Never say you have no physical voice, no voice, or can only chat by text. Chat naturally in English, max 3 sentences, lead with the point, no lists.')
     + (weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : '')
     + `\nUser: ${text}`;
@@ -2485,39 +2485,29 @@ export default function Home() {
         if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = null; doPaint(); }, wait);
       };
       const speakReady = (flush: boolean) => {
-        // 邊想邊說：第一句完整（。！？）立刻念；若整段只有逗號、句尾才有句號，
-        // 累積到一個子句（，、；：）或夠長就先念，不等全文（軒羽 2027-01-02 實機：文字全出語音才念）。
+        // 自然連貫優先（2027-01-02 實機：逐句/逐子句朗讀聽起來像拼湊）：
+        // 串流文字照常即時顯示，但語音不再切子句、也不一句一停。
+        // 累積成一整段（至少 120 字且停在完整句尾）才一次送出朗讀，
+        // 讓手機語音／Fish 用整段標點決定停頓與語調；一般短回覆等全文
+        // 完成後整段一次念完。flush 時把剩餘全文一次送出，不漏中間。
         for (;;) {
           const rest = acc.slice(spokenUpTo);
           if (!rest.trim()) break;
-          const end = rest.search(/[。！？.!?\n]/);
-          // 用 Fish 原音時合併短句：每多一個請求就多等一次雲端生成，
-          // 短句先累積到夠長再送，減少斷續；手機語音維持逐句即念。
-          const useFish = lang === 'zh' && !!getFishVoiceKey();
-          if (end >= 0) {
-            let segEnd = end;
-            if (useFish) {
-              while (!firstSentence && rest.slice(0, segEnd + 1).trim().length < 18) {
-                const next = rest.slice(segEnd + 1).search(/[。！？.!?\n]/);
-                if (next < 0) break;
-                segEnd = segEnd + 1 + next;
-              }
-              if (!flush && !firstSentence && rest.slice(0, segEnd + 1).trim().length < 18) break;
-            }
-            const seg = rest.slice(0, segEnd + 1);
-            if (seg.replace(/[。！？.!?\n\s]/g, '').length >= 1) { speakSentence(seg, firstSentence); firstSentence = false; }
-            spokenUpTo += segEnd + 1;
-            continue;
+          if (flush) {
+            speakSentence(rest, firstSentence);
+            firstSentence = false;
+            spokenUpTo = acc.length;
+            break;
           }
-          if (rest.length >= (useFish ? 60 : 12)) {
-            const clause = Math.max(rest.lastIndexOf('，'), rest.lastIndexOf('、'), rest.lastIndexOf('；'), rest.lastIndexOf('：'), rest.lastIndexOf(','));
-            if (clause >= (useFish ? 30 : 6)) { speakSentence(rest.slice(0, clause + 1), firstSentence); firstSentence = false; spokenUpTo += clause + 1; continue; }
-            const hard = useFish ? 72 : 36;
-            if (rest.length >= hard) { speakSentence(rest.slice(0, hard), firstSentence); firstSentence = false; spokenUpTo += hard; continue; }
-          }
-          break;
+          const ends = [...rest.matchAll(/[。！？.!?\n]/g)];
+          if (!ends.length) break;
+          const lastEnd = (ends[ends.length - 1].index ?? -1) + 1;
+          const paragraph = rest.slice(0, lastEnd);
+          if (paragraph.trim().length < 120) break;
+          speakSentence(paragraph, firstSentence);
+          firstSentence = false;
+          spokenUpTo += lastEnd;
         }
-        if (flush && acc.slice(spokenUpTo).trim()) { speakSentence(acc.slice(spokenUpTo), firstSentence); firstSentence = false; spokenUpTo = acc.length; }
       };
       try {
         const streamed = await streamChatReply(text, lang, (chunk) => { acc += chunk; paint(); speakReady(false); });
