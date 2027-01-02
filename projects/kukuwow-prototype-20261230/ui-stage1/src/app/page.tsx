@@ -160,7 +160,6 @@ const T = {
     bgmStatusPlaying: '背景音樂播放中',
     bgmStatusWaiting: '背景音樂已開啟（等待首次互動）',
     bgmStatusOff: '背景音樂已關閉',
-    sceneSwitched: (s: string) => `已切換場景：${s}`,
     bubbleMain: '換你說一句話，我在聽。',
     bubbleSub: '正在聽你說',
     introDone: '看完了，開始吧',
@@ -256,7 +255,6 @@ const T = {
     bgmStatusPlaying: 'Background music playing',
     bgmStatusWaiting: 'Background music on (waiting for first interaction)',
     bgmStatusOff: 'Background music off',
-    sceneSwitched: (s: string) => `Switched scene: ${s}`,
     bubbleMain: "Say something, I'm listening.",
     bubbleSub: 'Listening to you',
     introDone: "Done, let's start",
@@ -1095,7 +1093,6 @@ export default function Home() {
     setSelectedScene(next);
     try { localStorage.setItem('kw_stage1_scene_v1', next); } catch {}
     setSceneMenuOpen(false);
-    showHint(T[lang].sceneSwitched(SCENE_NAME[lang][next]));
   };
   const showAiToast = () => {
     if (linked || hasPendingOrStoredLink()) return;
@@ -2953,7 +2950,6 @@ export default function Home() {
                   setSelectedScene(scene);
                   try { localStorage.setItem('kw_stage1_scene_v1', scene); } catch {}
                   setSceneMenuOpen(false);
-                  showHint(T[lang].sceneSwitched(SCENE_NAME[lang][scene]));
                 }}
               >
                 {SCENE_NAME[lang][scene]}
