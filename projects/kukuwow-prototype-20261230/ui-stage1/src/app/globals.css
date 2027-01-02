@@ -2643,10 +2643,11 @@ html,body{height:100dvh;background:#efe2c8}
 .news-cats .news-cat-arrow:disabled{opacity:.3;cursor:default;}
 
 
-/* 遊樂場終點站圖示（軒羽 2027-01-02）：獎盃移到數字下一行並放到格內最大 */
-.play-tile.finish{justify-content:flex-start;padding-top:3px}
-.play-finish-icon{display:block;margin-top:1px;font-size:min(10.8vw,76px);line-height:.95;filter:drop-shadow(0 4px 4px rgba(122,90,58,.35))}
-.play-tile.finish .play-pieces{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);z-index:2}
+/* 遊樂場終點站（軒羽 2027-01-02）：編號與旁邊格子同排版置中對齊、固定不動（棋子區預留同高，棋子到終點也不擠動編號）；獎盃絕對定位貼底、放到編號下方可用空間最大，不參與排版 */
+.play-tile.finish{container-type:size}
+.play-finish-icon{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);display:block;font-size:min(10.8vw,76px,52cqh);line-height:.95;filter:drop-shadow(0 4px 4px rgba(122,90,58,.35))}
+.play-tile.finish .play-tile-num{position:relative;z-index:2}
+.play-tile.finish .play-pieces{position:relative;z-index:3}
 
 /* 真實在線人數（軒羽 2027-01-02）：我的家 Logo 下方、遊樂場標題右邊 */
 .brand-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
