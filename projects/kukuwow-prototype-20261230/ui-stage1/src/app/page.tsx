@@ -820,7 +820,7 @@ async function startOpenRouterOAuth() {
   }
 }
 
-type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance';
+type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance' | 'entertainment' | 'sports' | 'health' | 'life' | 'international' | 'society';
 type NewsItem = { title: string; source: string; date: string; url: string; cat: NewsCat; mood: string };
 const MOOD_ZH: Record<string, string> = { calm: '平靜', alert: '警戒', festive: '節慶', weather: '天氣' };
 const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
@@ -828,6 +828,12 @@ const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
   { id: 'taiwan', zh: '台灣', en: 'Taiwan', query: 'Taiwan' },
   { id: 'tech', zh: '科技', en: 'Tech', query: '(technology OR AI)' },
   { id: 'finance', zh: '財經', en: 'Finance', query: '(economy OR markets)' },
+  { id: 'entertainment', zh: '娛樂', en: 'Entertainment', query: '娛樂 電影 音樂' },
+  { id: 'sports', zh: '運動', en: 'Sports', query: '運動 體育 比賽' },
+  { id: 'health', zh: '健康', en: 'Health', query: '健康 醫療' },
+  { id: 'life', zh: '生活', en: 'Life', query: '生活 旅遊 美食' },
+  { id: 'international', zh: '國際', en: 'International', query: '國際 外交' },
+  { id: 'society', zh: '社會', en: 'Society', query: '社會 事件' },
 ];
 function newsMood(title: string): string {
   if (/地震|颱風|災|火災|戰爭|攻擊|earthquake|typhoon|war|attack/i.test(title)) return 'alert';
@@ -870,7 +876,7 @@ async function convertNewsItems(items: NewsItem[]): Promise<NewsItem[]> {
   })));
 }
 
-// 真實來源（皆可瀏覽器直連、CORS 開放）：全球=英文維基 In the news、科技/財經=Hacker News、台灣=中文維基最新更新。
+// 真實來源（皆可瀏覽器直連、CORS 開放）：全球=英文維基 In the news、科技/財經=Hacker News、台灣/娛樂/運動/健康/生活/國際/社會=中文維基最新更新（依類別關鍵字）。
 // 讀不到就回空陣列，介面誠實顯示，不假造新聞。之後可換成正式新聞 API，接口不變。
 async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]> {
   const today = new Date();
@@ -886,8 +892,8 @@ async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]
       return { title, source: 'Wikipedia In the news', date: `${yyyy}-${mm}-${dd}`, url: link, cat: cat.id, mood: newsMood(title) };
     }).filter((n: NewsItem) => n.title);
   }
-  if (cat.id === 'taiwan') {
-    const json = await fetchJson('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent('台灣') + '&srsort=last_edit_desc&srlimit=5&format=json&origin=*');
+  if (cat.id !== 'tech' && cat.id !== 'finance') {
+    const json = await fetchJson('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cat.id === 'taiwan' ? '台灣' : cat.query) + '&srsort=last_edit_desc&srlimit=5&format=json&origin=*');
     const rows = Array.isArray(json?.query?.search) ? json.query.search : [];
     return rows.map((x: any) => ({
       title: `${String(x.title || '')}：${stripHtml(String(x.snippet || '')).slice(0, 80)}`,
@@ -967,7 +973,7 @@ export default function Home() {
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
   const [newsZh, setNewsZh] = useState<Record<string, string>>({});
   const [newsTranslating, setNewsTranslating] = useState(false);
-  const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false });
+  const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false, entertainment: true, sports: true, health: false, life: false, international: false, society: false });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
   const [sceneCat, setSceneCat] = useState<'home' | 'play'>('home');
@@ -1227,11 +1233,8 @@ export default function Home() {
     setNewsLoading(true);
     const catsOn = catsOverride || newsCatsOn;
     const cats = NEWS_CATS.filter((c) => catsOn[c.id]);
-    const results: NewsItem[] = [];
-    for (const c of cats) {
-      const items = await fetchNewsCat(c);
-      results.push(...items);
-    }
+    const perCat = await Promise.all(cats.map((c) => fetchNewsCat(c)));
+    const results: NewsItem[] = perCat.flat();
     const convertedResults = await convertNewsItems(results);
     results.splice(0, results.length, ...convertedResults);
     setNewsItems(results);
