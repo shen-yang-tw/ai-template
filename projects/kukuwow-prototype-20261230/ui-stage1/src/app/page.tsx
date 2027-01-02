@@ -1401,12 +1401,12 @@ export default function Home() {
       try { source.start(); } catch (error) { reject(error); }
     });
   };
-  const enqueueElfSpeech = (clean: string, force = false) => {
+  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false) => {
     // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
     // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
     const mode = elfVoiceModeRef.current;
-    if (!(lang === 'zh' && getFishVoiceKey())) {
+    if (forceBrowser || !(lang === 'zh' && getFishVoiceKey())) {
       // 手機語音也必須串行排隊：一句念完才送下一句。舊版每句同時
       // 送進 speechSynthesis，排隊中的中間句 2.5 秒沒開始就被看門狗
       // cancel() 整串取消，只剩前面跟後面（2027-01-02 實機）。
@@ -1490,6 +1490,12 @@ export default function Home() {
     }
     setFishVoiceStatus('正在產生試聽…');
     enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true);
+  };
+  const testBrowserVoice = () => {
+    primeElfSpeech();
+    stopVoiceReply();
+    setFishVoiceStatus('正在播放手機內建台灣語音…');
+    enqueueElfSpeech('哈囉，我是小精靈。這是手機內建台灣語音，整段話一起念，你聽聽看是不是台灣腔。', true, true);
   };
   useEffect(() => {
     // 預設自動開啟語音：沒存過設定就直接寫入開啟＋預設聲音，
@@ -3680,6 +3686,9 @@ export default function Home() {
                       </button>
                       <button type="button" className="task-continue-btn" data-testid="fish-voice-test-btn" onClick={testFishVoice}>
                         {lang === 'zh' ? '試聽專屬聲音' : 'Test elf voice'}
+                      </button>
+                      <button type="button" className="task-continue-btn" data-testid="elf-browser-voice-test-btn" onClick={testBrowserVoice}>
+                        {lang === 'zh' ? '試聽手機內建台灣語音' : 'Test built-in Taiwan voice'}
                       </button>
                       {fishVoiceLinked && (
                         <button type="button" className="task-done-btn" data-testid="fish-voice-clear-btn" onClick={clearFishVoiceKey}>
