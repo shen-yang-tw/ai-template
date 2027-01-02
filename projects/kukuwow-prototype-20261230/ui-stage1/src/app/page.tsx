@@ -544,6 +544,97 @@ async function requestAiText(prompt: string): Promise<AiCallResult> {
   return { text: null, source: 'error', attempts: totalAttempts };
 }
 
+
+// 串流回答（軒羽 2027-01-02）：模型邊產生邊回傳片段，泡泡即時顯示、語音分句朗讀，不等全部完成。
+// 只用前三免費模型輪替或本地模型，絕不偷用付費；未連結示範 AI 無串流端點，誠實分段顯示。
+async function readSseStream(res: Response, onDelta: (chunk: string) => void): Promise<string> {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = ''; let full = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop() || '';
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t.startsWith('data:')) continue;
+      const data = t.slice(5).trim();
+      if (!data || data === '[DONE]') continue;
+      try {
+        const j = JSON.parse(data);
+        const delta = j?.choices?.[0]?.delta?.content;
+        if (typeof delta === 'string' && delta) { full += delta; onDelta(delta); }
+      } catch {}
+    }
+  }
+  return full.trim();
+}
+
+async function streamChatReply(text: string, lang: Lang, onDelta: (chunk: string) => void): Promise<{ text: string | null; source: string; model?: string }> {
+  let weatherData = '';
+  if (/天氣|weather/i.test(text)) {
+    const city = /台中|taichung/i.test(text) ? 'Taichung' : /高雄|kaohsiung/i.test(text) ? 'Kaohsiung' : 'Taipei';
+    try {
+      const wr = await fetch(`https://wttr.in/${city}?format=j1`, { headers: { Accept: 'application/json' } });
+      const wj = await wr.json().catch(() => null);
+      const cc = wj?.current_condition?.[0];
+      if (wr.ok && cc) weatherData = `${city} ${cc.temp_C}C ${cc.weatherDesc?.[0]?.value || ''} humidity ${cc.humidity}%`;
+    } catch {}
+  }
+  const prompt = (lang === 'zh'
+    ? '你是酷酷窩小精靈，住在使用者家裡陪他生活。用繁體中文自然聊天，最多3句，先講重點，不要列清單，不要提自己是模型。'
+    : 'You are the Kukuwow elf living with the user. Chat naturally in English, max 3 sentences, lead with the point, no lists.')
+    + (weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : '')
+    + `\nUser: ${text}`;
+  const localCfg = getLocalModelCfg();
+  if (localCfg.prefer && localCfg.endpoint && localCfg.model) {
+    try {
+      const base = localCfg.endpoint.replace(/\/+$/, '');
+      const url = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+      const res = await fetch(url, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: localCfg.model, stream: true, messages: [{ role: 'user', content: prompt }] }) });
+      if (res.ok) { const full = await readSseStream(res, onDelta); clearTimeout(timer); if (full) return { text: full, source: 'local-model-stream', model: localCfg.model }; }
+      clearTimeout(timer);
+    } catch {}
+  }
+  const key = getStoredOrKey();
+  if (key) {
+    const models = getFreeModels();
+    const start = freeModelCursor % models.length;
+    freeModelCursor = (freeModelCursor + 1) % models.length;
+    for (let i = 0; i < models.length; i += 1) {
+      const model = models[(start + i) % models.length];
+      let emitted = false;
+      try {
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST', signal: ctrl.signal,
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, stream: true, messages: [{ role: 'user', content: prompt }], max_tokens: 400 }),
+        });
+        if (res.ok) {
+          const full = await readSseStream(res, (c) => { emitted = true; onDelta(c); });
+          clearTimeout(timer);
+          if (full) return { text: full, source: 'openrouter-stream', model };
+        } else { clearTimeout(timer); if (res.status === 401 || res.status === 403) break; }
+      } catch { if (emitted) break; }
+      if (emitted) break; // 已顯示部分內容，不換模型重來，避免泡泡跳變
+    }
+    return { text: null, source: 'error' };
+  }
+  const poll = await requestPollinations(prompt);
+  if (poll.text) {
+    // 示範 AI 無串流：取得全文後分句顯示（誠實標示來源，非真串流）
+    const parts = poll.text.match(/[^。！？.!?\n]+[。！？.!?]?/g) || [poll.text];
+    for (const part of parts) { onDelta(part); await sleepMs(120); }
+    return { text: poll.text, source: 'pollinations-demo-chunked' };
+  }
+  return { text: null, source: 'error' };
+}
+
 function parseAiIntent(raw: string): { intent: 'command' | 'chat' | null; reply: string } {
   const start = raw.indexOf('{');
   const end = raw.lastIndexOf('}');
@@ -874,6 +965,20 @@ export default function Home() {
     }
   };
   const stopVoiceReply = () => { try { window.speechSynthesis?.cancel(); } catch {} };
+  const speakSentence = (text: string, first: boolean) => {
+    if (!voiceReplyRef.current || !soundOnRef.current) return;
+    try {
+      const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*#`>]/g, '').trim().slice(0, 300);
+      if (!clean || !('speechSynthesis' in window)) return;
+      if (first) window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
+      u.rate = 1; u.pitch = 1.1;
+      const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh-tw' : 'en')) || window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh' : 'en'));
+      try { if (v) u.voice = v; } catch {}
+      window.speechSynthesis.speak(u);
+    } catch {}
+  };
   const speakReply = (text: string) => {
     if (!voiceReplyRef.current || !soundOnRef.current) return;
     try {
@@ -1673,6 +1778,45 @@ export default function Home() {
     }
     setChatBusy(true);
     showBubble(lang === 'zh' ? '收到，我想想喔…' : 'Got it, let me think…', '', 0);
+    if (looksLikeChatOnly(text)) {
+      // 串流聊天：泡泡邊產生邊顯示，語音分句朗讀（軒羽 2027-01-02）
+      pushStream(lang === 'zh' ? '收到訊息，串流回答中…' : 'Message received, streaming reply…');
+      setMessages((prev) => [...prev, { role: 'assistant', text: '' }]);
+      let acc = ''; let spokenUpTo = 0; let firstSentence = true; let lastPaint = 0;
+      const paint = () => {
+        const now = Date.now(); if (now - lastPaint < 60) return; lastPaint = now;
+        showBubble(acc, '', 0);
+        setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: acc }; return next; });
+      };
+      const speakReady = (flush: boolean) => {
+        const rest = acc.slice(spokenUpTo);
+        const re = /[^。！？.!?\n]+[。！？.!?]/g; let m: RegExpExecArray | null; let consumed = 0;
+        while ((m = re.exec(rest)) !== null) { speakSentence(m[0], firstSentence); firstSentence = false; consumed = re.lastIndex; }
+        spokenUpTo += consumed;
+        if (flush && acc.slice(spokenUpTo).trim()) { speakSentence(acc.slice(spokenUpTo), firstSentence); firstSentence = false; spokenUpTo = acc.length; }
+      };
+      try {
+        const streamed = await streamChatReply(text, lang, (chunk) => { acc += chunk; paint(); speakReady(false); });
+        pushStream(`AI source=${streamed.source}${streamed.model ? ` model=${streamed.model}` : ''} intent=chat stream=1`);
+        if (streamed.text) {
+          acc = streamed.text.slice(0, 600);
+          showBubble(acc, '', 20000);
+          setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: acc }; return next; });
+          speakReady(true);
+        } else {
+          const err = acc.trim()
+            ? (lang === 'zh' ? `${acc.trim()}（後面連不上了，請再問我一次，我會接著回答。）` : `${acc.trim()} (Connection lost; please ask again.)`)
+            : (lang === 'zh' ? '我剛剛試了幾次都連不上 AI（現在有點忙碌）。請稍後再問我一次；到設定連結你的 AI 帳號，回答會更穩定。' : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.');
+          setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: err }; return next; });
+          showBubble(err, '', 20000); speakReply(err);
+        }
+      } catch {
+        const err = lang === 'zh' ? '我剛剛處理時出錯了，請再說一次，我不會假裝沒事。' : 'Something went wrong; please say it again.';
+        setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: err }; return next; });
+        showBubble(err, '', 20000); speakReply(err);
+      } finally { setChatBusy(false); }
+      return;
+    }
     pushStream(lang === 'zh' ? `收到訊息，判斷意圖中…` : 'Message received, classifying intent…');
     try {
     const result = await classifyAndReply(text, lang);
