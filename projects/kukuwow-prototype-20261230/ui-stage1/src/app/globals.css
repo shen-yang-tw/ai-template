@@ -2641,3 +2641,9 @@ html,body{height:100dvh;background:#efe2c8}
 .news-cats .news-cat-sort{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;}
 .news-cats .news-cat-arrow{appearance:none;border:0;background:rgba(255,255,255,.55);color:inherit;border-radius:999px;width:34px;height:34px;font-size:13px;line-height:1;cursor:pointer;touch-action:manipulation;}
 .news-cats .news-cat-arrow:disabled{opacity:.3;cursor:default;}
+
+
+/* 遊樂場終點站圖示（軒羽 2027-01-02）：獎盃移到數字下一行並放到格內最大 */
+.play-tile.finish{justify-content:flex-start;padding-top:3px}
+.play-finish-icon{display:block;margin-top:1px;font-size:min(11.5vw,76px);line-height:.95;filter:drop-shadow(0 4px 4px rgba(122,90,58,.35))}
+.play-tile.finish .play-pieces{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);z-index:2}
