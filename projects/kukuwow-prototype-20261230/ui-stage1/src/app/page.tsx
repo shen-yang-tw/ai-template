@@ -1243,7 +1243,7 @@ export default function Home() {
         try { window.speechSynthesis.resume(); } catch {}
         const utterance = makeElfUtterance(clean);
         if (!utterance) {
-          setFishVoiceStatus('這台手機沒有台灣語音，請保存 Fish 金鑰用小女孩原音。');
+          setFishVoiceStatus('這台手機沒有內建台灣語音，請保存 Fish 金鑰用雲端聲音。');
           finish();
           return;
         }
@@ -1422,12 +1422,12 @@ export default function Home() {
           if (generation !== elfSpeechGenerationRef.current) return;
           await playFishBuffer(audioData, generation, mode);
           if (generation === elfSpeechGenerationRef.current) {
-            setFishVoiceStatus(mode === 'custom' ? '自訂聲音已連線。' : '預設聲音已連線。');
+            setFishVoiceStatus(mode === 'custom' ? '自訂克隆雲端聲已連線。' : '預設雲端小女孩版已連線。');
           }
           return;
         } catch {
           if (generation !== elfSpeechGenerationRef.current) return;
-          setFishVoiceStatus('Fish 連不上，先用手機語音。');
+          setFishVoiceStatus('Fish 雲端連不上，先用手機內建台灣語音。');
         }
         await speakWithBrowser(clean, generation);
       });
@@ -1465,14 +1465,14 @@ export default function Home() {
     try { localStorage.removeItem(ELF_FISH_KEY_STORAGE); } catch {}
     setFishVoiceKeyInput('');
     setFishVoiceLinked(false);
-    setFishVoiceStatus('金鑰已清除，改用手機語音。');
+    setFishVoiceStatus('金鑰已清除，改用手機內建台灣語音。');
   };
   const testFishVoice = () => {
     if (fishVoiceKeyInput.trim() && !saveFishVoiceKey()) return;
     primeElfAudio(); primeElfSpeech();
     stopVoiceReply();
     if (!getFishVoiceKey()) {
-      setFishVoiceStatus('沒金鑰，先用手機語音試聽。');
+      setFishVoiceStatus('沒金鑰，先用手機內建台灣語音試聽。');
       enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true);
       return;
     }
@@ -3641,13 +3641,13 @@ export default function Home() {
                       <p className="setting-label">{lang === 'zh' ? '小精靈專屬聲音' : 'Elf voice'}</p>
                       <p className="setting-desc">
                         {lang === 'zh'
-                          ? '選預設或自訂聲音，開啟就自動出聲，不必切換。貼上 Fish 金鑰只存這台裝置；沒金鑰就用手機語音。'
-                          : 'Preset or custom voice, speaking automatically without switching. A Fish key stays on this device; without one, the device voice is used.'}
+                          ? '預設＝雲端小女孩版（需金鑰）；自訂＝你的克隆雲端聲（需金鑰）；沒金鑰＝手機內建台灣語音（不用金鑰）。金鑰只存這台裝置。'
+                          : 'Preset = cloud girl voice (key needed); Custom = your cloned cloud voice (key needed); No key = built-in Taiwan device voice (no key). The key stays on this device.'}
                       </p>
                     </div>
                     <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceMode === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音（雲端小女孩版，需金鑰）。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（克隆雲端聲，需金鑰）。'); }}>{elfVoiceMode === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
                     </div>
                     <input
                       className="engineer-input fish-voice-input"
@@ -3678,7 +3678,7 @@ export default function Home() {
                     <p className="fish-voice-status" data-testid="fish-voice-status" role="status" aria-live="polite">
                       {fishVoiceStatus || (fishVoiceLinked
                         ? (lang === 'zh' ? '狀態：已保存金鑰。' : 'Status: key saved; elf voice is preferred.')
-                        : (lang === 'zh' ? '狀態：未保存金鑰，用手機語音。' : 'Status: no Fish key saved; using the device voice.'))}
+                        : (lang === 'zh' ? '狀態：未保存金鑰，用手機內建台灣語音（不用金鑰）。' : 'Status: no key saved; using the built-in Taiwan device voice (no key needed).'))}
                     </p>
                   </div>
 
