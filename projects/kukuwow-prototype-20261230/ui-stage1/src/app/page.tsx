@@ -3006,7 +3006,17 @@ export default function Home() {
                         <p className="news-item-meta">{n.source}{n.date ? `・${n.date}` : ''}</p>
                         <div className="news-item-actions">
                           {n.url && <a href={n.url} target="_blank" rel="noreferrer">{lang === 'zh' ? '看原文' : 'Source'}</a>}
-                          <button type="button" onClick={() => { closePanel(); showBubble(lang === 'zh' ? `我看到一則新聞：「${n.title.slice(0, 60)}」想跟我聊聊嗎？` : `I saw a headline: "${n.title.slice(0, 60)}" Want to talk about it?`, '', 20000); }}>
+                          <button type="button" data-testid="news-chat-btn" onClick={() => {
+                            // 跟小精靈聊這則（軒羽 2027-01-02 實機點擊沒反應）：
+                            // 1) 小精靈閒置隱藏時泡泡一起透明，必須先召回；2) 關閉全部面板不只退一層；
+                            // 3) 直接送出聊天問題真的開始聊，不只跳一句泡泡讓人以為沒反應。
+                            const displayTitle = (lang === 'zh' && newsZh[n.title]) ? newsZh[n.title] : n.title;
+                            setElfHidden(false); setElfSad(false); lastInteractRef.current = Date.now();
+                            setPanel(null); setPanelStack([]);
+                            void sendChat(lang === 'zh'
+                              ? `我想聊這則新聞：「${displayTitle.slice(0, 120)}」（來源：${n.source}）。你覺得這則新聞在說什麼？`
+                              : `I want to talk about this news: "${displayTitle.slice(0, 120)}" (source: ${n.source}). What do you think it means?`);
+                          }}>
                             {lang === 'zh' ? '跟小精靈聊這則' : 'Chat about this'}
                           </button>
                         </div>
