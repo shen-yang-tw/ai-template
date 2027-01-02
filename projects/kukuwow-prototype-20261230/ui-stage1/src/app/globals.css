@@ -2629,3 +2629,6 @@ html,body{height:100dvh;background:#efe2c8}
 /* 泡泡右緣灰條是捲軸（軒羽 2027-01-02 截圖）：保留可捲動，隱藏捲軸外觀 */
 .bubble-main{scrollbar-width:none;-ms-overflow-style:none}
 .bubble-main::-webkit-scrollbar{display:none;width:0;height:0}
+
+.news-cats .shop-cat-btn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.news-cats .news-cat-dragging{opacity:.75;transform:scale(1.08);box-shadow:0 6px 16px rgba(122,90,58,.35);position:relative;z-index:2;}

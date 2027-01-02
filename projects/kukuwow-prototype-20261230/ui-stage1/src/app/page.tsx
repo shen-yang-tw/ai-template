@@ -993,6 +993,9 @@ export default function Home() {
   const [newsTranslateLeft, setNewsTranslateLeft] = useState(0);
   const [newsTranslateReason, setNewsTranslateReason] = useState('');
   const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false, entertainment: true, sports: true, health: false, life: false, international: false, society: false });
+  const [newsCatOrder, setNewsCatOrder] = useState<NewsCat[]>(NEWS_CATS.map((c) => c.id));
+  const [newsCatDragging, setNewsCatDragging] = useState<NewsCat | null>(null);
+  const newsDragRef = useRef<{ id: NewsCat | null; timer: number; active: boolean; suppressClick: boolean; startX: number; startY: number }>({ id: null, timer: 0, active: false, suppressClick: false, startX: 0, startY: 0 });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
   const [sceneCat, setSceneCat] = useState<'home' | 'play'>('home');
@@ -1253,6 +1256,15 @@ export default function Home() {
       }
       const rawCats = localStorage.getItem('kw_stage1_news_cats_v1');
       if (rawCats) setNewsCatsOn((prev) => ({ ...prev, ...JSON.parse(rawCats) }));
+      const rawOrder = localStorage.getItem('kw_stage1_news_cat_order_v1');
+      if (rawOrder) {
+        const saved = JSON.parse(rawOrder);
+        if (Array.isArray(saved)) {
+          const valid = saved.filter((id: string) => NEWS_CATS.some((c) => c.id === id)) as NewsCat[];
+          const missing = NEWS_CATS.map((c) => c.id).filter((id) => !valid.includes(id));
+          setNewsCatOrder([...valid, ...missing]);
+        }
+      }
     } catch {}
   }, []);
   useEffect(() => {
@@ -1261,6 +1273,9 @@ export default function Home() {
   useEffect(() => {
     try { localStorage.setItem('kw_stage1_news_cats_v1', JSON.stringify(newsCatsOn)); } catch {}
   }, [newsCatsOn]);
+  useEffect(() => {
+    try { localStorage.setItem('kw_stage1_news_cat_order_v1', JSON.stringify(newsCatOrder)); } catch {}
+  }, [newsCatOrder]);
 
   // 第二階段持久化：成品/保險箱、卡牌收藏、場景大類、工具啟用
   useEffect(() => {
@@ -1323,10 +1338,51 @@ export default function Home() {
     }
   };
 
+  const moveNewsCat = (id: NewsCat, targetId: NewsCat) => {
+    if (id === targetId) return;
+    setNewsCatOrder((prev) => {
+      const next = prev.filter((x) => x !== id);
+      const idx = next.indexOf(targetId);
+      if (idx < 0) return prev;
+      next.splice(idx, 0, id);
+      return next;
+    });
+  };
+  const newsCatPointerDown = (id: NewsCat) => (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button > 0) return;
+    const d = newsDragRef.current;
+    d.id = id; d.active = false; d.startX = e.clientX; d.startY = e.clientY;
+    window.clearTimeout(d.timer);
+    d.timer = window.setTimeout(() => {
+      d.active = true;
+      setNewsCatDragging(id);
+      try { navigator.vibrate?.(30); } catch {}
+    }, 380);
+  };
+  const newsCatPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = newsDragRef.current;
+    if (!d.id) return;
+    if (!d.active) {
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 12) window.clearTimeout(d.timer);
+      return;
+    }
+    e.preventDefault();
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-news-cat]') as HTMLElement | null;
+    const targetId = el?.dataset.newsCat as NewsCat | undefined;
+    if (targetId && targetId !== d.id) moveNewsCat(d.id, targetId);
+  };
+  const newsCatPointerEnd = () => {
+    const d = newsDragRef.current;
+    window.clearTimeout(d.timer);
+    if (d.active) d.suppressClick = true;
+    d.id = null; d.active = false;
+    setNewsCatDragging(null);
+  };
+
   const loadNews = async (catsOverride?: Record<NewsCat, boolean>) => {
     setNewsLoading(true);
     const catsOn = catsOverride || newsCatsOn;
-    const cats = NEWS_CATS.filter((c) => catsOn[c.id]);
+    const cats = newsCatOrder.map((id) => NEWS_CATS.find((c) => c.id === id)).filter((c): c is (typeof NEWS_CATS)[number] => !!c && catsOn[c.id]);
     const perCat = await Promise.all(cats.map((c) => fetchNewsCat(c)));
     const results: NewsItem[] = perCat.flat();
     const convertedResults = await convertNewsItems(results);
@@ -2827,8 +2883,14 @@ export default function Home() {
                 {panel === 'news' && (
                 <div className="news-panel" data-testid="news-panel">
                   <div className="news-cats">
-                    {NEWS_CATS.map((c) => (
-                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} onClick={() => { const next = { ...newsCatsOn, [c.id]: !newsCatsOn[c.id] }; setNewsCatsOn(next); void loadNews(next); }}>
+                    <button type="button" className={`shop-cat-btn ${NEWS_CATS.every((c) => newsCatsOn[c.id]) ? 'active' : ''}`} aria-pressed={NEWS_CATS.every((c) => newsCatsOn[c.id])} data-testid="news-cat-all" onClick={() => { const next = Object.fromEntries(NEWS_CATS.map((c) => [c.id, true])) as Record<NewsCat, boolean>; setNewsCatsOn(next); void loadNews(next); }}>
+                      {lang === 'zh' ? '全部' : 'All'}
+                    </button>
+                    {newsCatOrder.map((id) => NEWS_CATS.find((c) => c.id === id)).filter((c): c is (typeof NEWS_CATS)[number] => !!c).map((c) => (
+                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''} ${newsCatDragging === c.id ? 'news-cat-dragging' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} data-news-cat={c.id} title={lang === 'zh' ? '長按拖曳排序' : 'Long-press to drag'}
+                        onPointerDown={newsCatPointerDown(c.id)} onPointerMove={newsCatPointerMove} onPointerUp={newsCatPointerEnd} onPointerCancel={newsCatPointerEnd}
+                        onKeyDown={(e) => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const idx = newsCatOrder.indexOf(c.id); const target = newsCatOrder[idx + (e.key === 'ArrowLeft' ? -1 : 1)]; if (target) moveNewsCat(c.id, target); }}
+                        onClick={() => { if (newsDragRef.current.suppressClick) { newsDragRef.current.suppressClick = false; return; } const next = { ...newsCatsOn, [c.id]: !newsCatsOn[c.id] }; setNewsCatsOn(next); void loadNews(next); }}>
                         {lang === 'zh' ? c.zh : c.en}
                       </button>
                     ))}
@@ -2838,7 +2900,7 @@ export default function Home() {
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。'
+                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。長按標籤可拖曳排序，「全部」固定第一個。'
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
