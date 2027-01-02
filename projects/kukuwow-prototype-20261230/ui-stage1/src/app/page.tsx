@@ -504,7 +504,7 @@ async function requestLocalModel(prompt: string): Promise<{ text: string | null;
 }
 let freeModelCursor = Math.floor(Math.random() * FREE_MODELS.length);
 
-async function requestOpenRouter(prompt: string): Promise<{ text: string | null; attempts: number; model?: string }> {
+async function requestOpenRouter(prompt: string, maxTokens = 400): Promise<{ text: string | null; attempts: number; model?: string }> {
   const key = getStoredOrKey();
   if (!key) return { text: null, attempts: 0 };
   let attempts = 0;
@@ -522,7 +522,7 @@ async function requestOpenRouter(prompt: string): Promise<{ text: string | null;
           method: 'POST',
           signal: ctrl.signal,
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 400 }),
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens }),
         });
         clearTimeout(timer);
         if (res.ok) {
@@ -566,7 +566,7 @@ async function requestPollinations(prompt: string): Promise<{ text: string | nul
 
 type AiCallResult = { text: string | null; source: string; attempts: number; model?: string };
 
-async function requestAiText(prompt: string): Promise<AiCallResult> {
+async function requestAiText(prompt: string, maxTokens = 400): Promise<AiCallResult> {
   let totalAttempts = 0;
   const localCfg = getLocalModelCfg();
   if (localCfg.prefer && localCfg.endpoint && localCfg.model) {
@@ -575,7 +575,7 @@ async function requestAiText(prompt: string): Promise<AiCallResult> {
     if (local.text) return { text: local.text, source: 'local-model', attempts: totalAttempts, model: localCfg.model };
   }
   if (getStoredOrKey()) {
-    const or = await requestOpenRouter(prompt);
+    const or = await requestOpenRouter(prompt, maxTokens);
     totalAttempts += or.attempts;
     if (or.text) return { text: or.text, source: 'openrouter', attempts: totalAttempts, model: or.model };
   }
@@ -585,6 +585,23 @@ async function requestAiText(prompt: string): Promise<AiCallResult> {
   return { text: null, source: 'error', attempts: totalAttempts };
 }
 
+
+
+// 新聞翻譯回傳容錯解析：JSON 陣列、Markdown 包裹、編號逐行都接受；只收含中文的譯文。
+function parseNewsTranslations(raw: string): string[] {
+  const cleaned = raw.replace(/```(?:json)?/gi, '').trim();
+  const start = cleaned.indexOf('[');
+  const end = cleaned.lastIndexOf(']');
+  if (start >= 0 && end > start) {
+    try {
+      const arr = JSON.parse(cleaned.slice(start, end + 1));
+      if (Array.isArray(arr)) return arr.map((x) => (typeof x === 'string' ? x.trim() : ''));
+    } catch {}
+  }
+  return cleaned.split(/\n+/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)、])\s*/, '').replace(/^["「『]|["」』]$/g, '').trim())
+    .filter((line) => /[\u4e00-\u9fff]/.test(line));
+}
 
 // 串流回答（軒羽 2027-01-02）：模型邊產生邊回傳片段，泡泡即時顯示、語音分句朗讀，不等全部完成。
 // 只用前三免費模型輪替或本地模型，絕不偷用付費；未連結示範 AI 無串流端點，誠實分段顯示。
@@ -973,6 +990,8 @@ export default function Home() {
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
   const [newsZh, setNewsZh] = useState<Record<string, string>>({});
   const [newsTranslating, setNewsTranslating] = useState(false);
+  const [newsTranslateLeft, setNewsTranslateLeft] = useState(0);
+  const [newsTranslateReason, setNewsTranslateReason] = useState('');
   const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false, entertainment: true, sports: true, health: false, life: false, international: false, society: false });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -1261,6 +1280,49 @@ export default function Home() {
   const saveProducts = (next: ProductItem[]) => { setProducts(next); try { localStorage.setItem('kw_stage2_products_v1', JSON.stringify(next)); } catch {} };
   const saveCards = (next: CardItem[]) => { setCards(next); try { localStorage.setItem('kw_stage2_cards_v1', JSON.stringify(next)); } catch {} };
 
+  // 英文新聞翻譯（2027-01-02 修）：全部英文標題分批翻（舊版只翻前 8 則、其餘永遠未翻譯），
+  // 失敗自動重試三輪並縮小批次（4→2→1），每批成功立刻更新畫面與快取；全失敗誠實顯示原因與重試按鈕。
+  const translateNewsTitles = async (items: NewsItem[], initialCache: Record<string, string>) => {
+    const cache: Record<string, string> = { ...initialCache };
+    const need = Array.from(new Set(items.map((r) => r.title).filter((t) => t && !/[\u4e00-\u9fff]/.test(t) && !cache[t])));
+    if (need.length === 0) { setNewsTranslateLeft(0); setNewsTranslateReason(''); return; }
+    setNewsTranslating(true);
+    setNewsTranslateLeft(need.length);
+    let reason = '免費翻譯服務忙碌或連不上';
+    try {
+      for (const batchSize of [4, 2, 1]) {
+        let remaining = need.filter((t) => !cache[t]);
+        if (remaining.length === 0) break;
+        for (let i = 0; i < remaining.length; i += batchSize) {
+          const batch = remaining.slice(i, i + batchSize);
+          const prompt = `你是翻譯員。把以下 ${batch.length} 則英文新聞標題逐則翻成台灣繁體中文。只輸出 JSON 字串陣列，長度必須是 ${batch.length}，順序相同，不要解釋、不要 Markdown：\n${JSON.stringify(batch)}`;
+          const ai = await requestAiText(prompt, 900);
+          if (!ai.text) { reason = '免費翻譯服務忙碌或連不上'; continue; }
+          const arr = parseNewsTranslations(ai.text);
+          let got = 0;
+          for (let j = 0; j < batch.length; j += 1) {
+            const zh = typeof arr[j] === 'string' ? arr[j].trim() : '';
+            if (zh && /[\u4e00-\u9fff]/.test(zh) && zh !== batch[j]) { cache[batch[j]] = await toZhTw(zh); got += 1; }
+          }
+          if (got === 0) reason = '翻譯回傳格式不正確';
+          if (got > 0) {
+            setNewsZh({ ...cache });
+            try { localStorage.setItem('kw_stage2_news_zh_v1', JSON.stringify(cache)); } catch {}
+            setNewsTranslateLeft(need.filter((t) => !cache[t]).length);
+          }
+        }
+        remaining = need.filter((t) => !cache[t]);
+        if (remaining.length === 0) break;
+        await sleepMs(1500);
+      }
+    } finally {
+      const left = need.filter((t) => !cache[t]).length;
+      setNewsTranslateLeft(left);
+      setNewsTranslateReason(left > 0 ? reason : '');
+      setNewsTranslating(false);
+    }
+  };
+
   const loadNews = async (catsOverride?: Record<NewsCat, boolean>) => {
     setNewsLoading(true);
     const catsOn = catsOverride || newsCatsOn;
@@ -1279,25 +1341,7 @@ export default function Home() {
         if (typeof value === 'string') cache[key] = await toZhTw(value);
       }));
       setNewsZh(cache);
-      const need = results.map((r) => r.title).filter((t) => t && !/[\u4e00-\u9fff]/.test(t) && !cache[t]);
-      if (need.length > 0) {
-        setNewsTranslating(true);
-        const ai = await requestAiText(`把以下英文新聞標題翻成繁體中文，只輸出JSON陣列（字串陣列，順序相同，不要其他文字）：${JSON.stringify(need.slice(0, 8))}`);
-        if (ai.text) {
-          try {
-            const m = ai.text.match(/\[[\s\S]*\]/);
-            const arr = JSON.parse(m ? m[0] : ai.text);
-            if (Array.isArray(arr)) {
-              await Promise.all(need.slice(0, 8).map(async (t, i) => {
-                if (typeof arr[i] === 'string' && arr[i].trim()) cache[t] = await toZhTw(arr[i].trim());
-              }));
-              setNewsZh({ ...cache });
-              try { localStorage.setItem('kw_stage2_news_zh_v1', JSON.stringify(cache)); } catch {}
-            }
-          } catch {}
-        }
-        setNewsTranslating(false);
-      }
+      await translateNewsTitles(results, cache);
     }
     setNewsFetchedAt(new Date().toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false }));
     setNewsLoading(false);
@@ -2798,6 +2842,15 @@ export default function Home() {
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
+                  {lang === 'zh' && newsTranslating && (
+                    <p className="news-note" data-testid="news-translating">英文新聞翻譯中，還剩 {newsTranslateLeft} 則，翻好會自動換成中文。</p>
+                  )}
+                  {lang === 'zh' && !newsTranslating && newsTranslateLeft > 0 && (
+                    <p className="news-note" data-testid="news-translate-failed">
+                      有 {newsTranslateLeft} 則英文新聞還沒翻好（{newsTranslateReason || '翻譯失敗'}），先顯示原文。{' '}
+                      <button type="button" className="shop-cat-btn" data-testid="news-retranslate" onClick={() => void translateNewsTitles(newsItems, newsZh)}>重新翻譯</button>
+                    </p>
+                  )}
                   {newsLoading && <div className="simple-panel-text" data-testid="news-loading">{lang === 'zh' ? '小精靈正在讀今天的新聞…' : 'Reading today\'s news…'}</div>}
                   {!newsLoading && newsItems.filter((n) => newsCatsOn[n.cat]).length === 0 && (
                     <div className="simple-panel-text" data-testid="news-empty">{lang === 'zh' ? '目前讀不到新聞（來源忙碌或類別全關）。請稍後按「更新晨報」再試，我不會編造新聞給你。' : 'No news could be read right now. Please refresh later; I will not fabricate news.'}</div>
