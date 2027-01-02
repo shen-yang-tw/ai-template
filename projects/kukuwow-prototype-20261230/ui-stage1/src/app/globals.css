@@ -720,6 +720,7 @@ img {
   width: 36px;
   height: 36px;
   display: block;
+  overflow: visible;
 }
 
 .panel-title {
