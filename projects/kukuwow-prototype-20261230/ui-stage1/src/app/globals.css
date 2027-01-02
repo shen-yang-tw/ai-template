@@ -2700,7 +2700,8 @@ html,body{height:100dvh;background:#efe2c8}
 .fish-voice-input{width:100%;box-sizing:border-box;min-height:46px}
 .fish-voice-actions{display:flex;gap:10px;flex-wrap:wrap}
 .fish-voice-actions button{min-height:44px;padding:8px 16px}
-.fish-voice-status{margin:0;color:#7a5a3a;font-size:13px;line-height:1.6}
+.fish-voice-status{margin:0;color:#7a5a3a;font-size:13px;line-height:1.6;text-align:left}
+.fish-voice-status-main{text-align:left;font-size:14px;font-weight:700;color:#8a4b12}
 
 
 .elf-voice-toggle{display:flex;gap:8px;background:transparent;border:0;border-radius:0;padding:0}
