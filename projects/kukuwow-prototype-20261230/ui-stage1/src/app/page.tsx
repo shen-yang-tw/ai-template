@@ -2286,7 +2286,7 @@ export default function Home() {
             key={elfBounce}
             data-testid="sprite"
             className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
-            src={`${BASE}/assets/elves/${elfSad ? 'elf-sad.png' : elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png?v=20270102-wing4'}`}
+            src={`${BASE}/assets/elves/${elfSad ? 'elf-sad.png' : elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png?v=20270102-wing5'}`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
@@ -2480,7 +2480,7 @@ export default function Home() {
                 <span className="play-tile-num">{tile === 0 ? (lang === 'zh' ? '起點' : 'Start') : tile === 20 ? '🏆20' : tile}</span>
                 <span className="play-pieces">
                   {game.ppos === tile && <span className="play-piece player" data-testid="play-piece-player" aria-label={lang === 'zh' ? '你的棋子' : 'Your piece'}>🧑</span>}
-                  {game.apos === tile && <span className="play-piece elf" data-testid="play-piece-elf" aria-label={lang === 'zh' ? '小精靈棋子' : 'Elf piece'}><img className="play-piece-img" src={`${BASE}/assets/elves/elf-front.png?v=20270102-wing4`} alt="" /></span>}
+                  {game.apos === tile && <span className="play-piece elf" data-testid="play-piece-elf" aria-label={lang === 'zh' ? '小精靈棋子' : 'Elf piece'}><img className="play-piece-img" src={`${BASE}/assets/elves/elf-front.png?v=20270102-wing5`} alt="" /></span>}
                 </span>
               </div>
             ))}
