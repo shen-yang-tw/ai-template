@@ -14,6 +14,7 @@ const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
 const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
 const ELF_VOICE_MODE_STORAGE = 'kw_elf_voice_mode_v1';
+const DEVICE_VOICE_STORAGE = 'kw_device_voice_uri_v1';
 // 注意：不可再做清除金鑰的重置，會改變原本正常的出聲路徑。
 // 手機語音本身正常；核心是初始狀態必須自動啟動語音、不需切換。
 const ELF_FISH_PITCH = 1;
@@ -1009,6 +1010,8 @@ export default function Home() {
   const [fishVoiceLinked, setFishVoiceLinked] = useState(false);
   const [fishVoiceStatus, setFishVoiceStatus] = useState('');
   const [elfVoiceMode, setElfVoiceMode] = useState<'preset' | 'custom'>('preset');
+  const [deviceVoices, setDeviceVoices] = useState<{ name: string; lang: string; voiceURI: string }[]>([]);
+  const [deviceVoiceURI, setDeviceVoiceURI] = useState('');
   const [bubbleText, setBubbleText] = useState('');
   const [bubbleSubText, setBubbleSubText] = useState('');
   const [now, setNow] = useState<Date | null>(null);
@@ -1089,6 +1092,7 @@ export default function Home() {
   const elfAudioSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const elfAudioElementRef = useRef<HTMLAudioElement | null>(null);
   const elfVoiceModeRef = useRef<'preset' | 'custom'>('preset');
+  const deviceVoiceURIRef = useRef('');
   elfVoiceModeRef.current = elfVoiceMode;
   const elfSpeechQueueRef = useRef<Promise<void>>(Promise.resolve());
   const elfSpeechGenerationRef = useRef(0);
@@ -1134,6 +1138,21 @@ export default function Home() {
   const getFishVoiceKey = () => {
     try { return localStorage.getItem(ELF_FISH_KEY_STORAGE)?.trim() || ''; } catch { return ''; }
   };
+  const refreshDeviceVoices = () => {
+    try {
+      const list = window.speechSynthesis?.getVoices() || [];
+      const chinese = list.filter((v) => {
+        const l = (v.lang || '').toLowerCase().replace(/_/g, '-');
+        return l.startsWith('zh') || /chinese|中文|國語|普通話|普通话|粵語|粤语/.test((v.name || '').toLowerCase());
+      });
+      const seen = new Set<string>();
+      setDeviceVoices(chinese.filter((v) => {
+        const k = v.voiceURI + '|' + v.name + '|' + v.lang;
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      }).map((v) => ({ name: v.name, lang: v.lang, voiceURI: v.voiceURI })));
+    } catch {}
+  };
   const primeElfAudio = () => {
     try {
       const AudioCtor = window.AudioContext || (window as any).webkitAudioContext;
@@ -1170,8 +1189,14 @@ export default function Home() {
       window.speechSynthesis.resume();
     } catch {}
   };
-  const pickElfVoice = () => {
+  const pickElfVoice = (voiceURI?: string) => {
     const voices = window.speechSynthesis.getVoices();
+    const wantedURI = voiceURI || deviceVoiceURIRef.current;
+    if (wantedURI) {
+      const chosen = voices.find((x) => x.voiceURI === wantedURI);
+      if (chosen) return { voice: chosen, boyLike: false };
+      if (voiceURI) return { voice: undefined, boyLike: false };
+    }
     if (lang !== 'zh') return { voice: voices.find((x) => x.lang?.toLowerCase().startsWith('en')), boyLike: false };
     // 證明標準（2027-01-02 實機質疑大陸女聲）：只接受 lang 明確是
     // zh-TW／zh-Hant-TW 的語音，不再用名稱含台灣就放行其他 zh 語音；
@@ -1205,8 +1230,8 @@ export default function Home() {
     // 選不到台灣語音就回傳無語音，由呼叫端如實提示，不用大陸女聲充數。
     return { voice: undefined, boyLike: false };
   };
-  const makeElfUtterance = (clean: string) => {
-    const picked = pickElfVoice();
+  const makeElfUtterance = (clean: string, voiceURI?: string) => {
+    const picked = pickElfVoice(voiceURI);
     // 中文模式選不到台灣語音就不念：不指定 voice 時瀏覽器可能用
     // 大陸腔預設女聲，這是絕對禁止的路徑。
     if (lang === 'zh' && !picked.voice) return null;
@@ -1217,7 +1242,7 @@ export default function Home() {
     if (lang === 'zh' && (!picked.voice || u.voice !== picked.voice)) return null;
     if (lang === 'zh') {
       u.rate = 1;
-      u.pitch = elfVoiceModeRef.current === 'custom' && getFishVoiceKey() ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
+      u.pitch = voiceURI || deviceVoiceURIRef.current ? 1 : (elfVoiceModeRef.current === 'custom' && getFishVoiceKey() ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35));
       u.volume = 1;
     } else {
       u.rate = 1;
@@ -1225,11 +1250,11 @@ export default function Home() {
     }
     return u;
   };
-  const speakWithBrowser = async (clean: string, generation: number) => {
+  const speakWithBrowser = async (clean: string, generation: number, voiceURI?: string) => {
     if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return;
     // 語音清單尚未載入時先等 voiceschanged（最多 1.5 秒），
     // 否則指定 zh-TW 卻沒有實際 voice，Android Chrome 會直接無聲。
-    if (window.speechSynthesis.getVoices().length === 0 || (lang === 'zh' && !pickElfVoice().voice)) {
+    if (window.speechSynthesis.getVoices().length === 0 || (lang === 'zh' && !pickElfVoice(voiceURI).voice)) {
       await new Promise<void>((resolve) => {
         const done = () => { try { window.speechSynthesis.removeEventListener?.('voiceschanged', done); } catch {} resolve(); };
         try { window.speechSynthesis.addEventListener?.('voiceschanged', done); } catch {}
@@ -1248,7 +1273,7 @@ export default function Home() {
       const finish = () => { if (!settled) { settled = true; window.clearInterval(poll); resolve(); } };
       try {
         try { window.speechSynthesis.resume(); } catch {}
-        const utterance = makeElfUtterance(clean);
+        const utterance = makeElfUtterance(clean, voiceURI);
         if (!utterance) {
           setFishVoiceStatus('這台手機沒有內建台灣語音，請保存 Fish 金鑰用雲端聲音。');
           finish();
@@ -1401,7 +1426,7 @@ export default function Home() {
       try { source.start(); } catch (error) { reject(error); }
     });
   };
-  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false) => {
+  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false, voiceURI?: string) => {
     // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
     // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
@@ -1415,7 +1440,7 @@ export default function Home() {
         .then(async () => {
           if (generation !== elfSpeechGenerationRef.current) return;
           if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
-          await speakWithBrowser(clean, generation);
+          await speakWithBrowser(clean, generation, voiceURI);
         });
       return;
     }
@@ -1441,7 +1466,7 @@ export default function Home() {
           if (generation !== elfSpeechGenerationRef.current) return;
           setFishVoiceStatus('Fish 雲端連不上，先用手機內建語音。');
         }
-        await speakWithBrowser(clean, generation);
+        await speakWithBrowser(clean, generation, voiceURI);
       });
   };
   const speakSentence = (text: string, first: boolean) => {
@@ -1491,6 +1516,22 @@ export default function Home() {
     setFishVoiceStatus('正在產生試聽…');
     enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true);
   };
+  const testDeviceVoice = (voice: { name: string; lang: string; voiceURI: string }) => {
+    primeElfSpeech();
+    stopVoiceReply();
+    setFishVoiceStatus(lang === 'zh' ? `正在試聽手機內建語音「${voice.name}」（${voice.lang}）…` : `Testing built-in device voice "${voice.name}" (${voice.lang})...`);
+    enqueueElfSpeech('哈囉，我是小精靈。這是手機內建語音，整段話一起念，你聽聽看喜不喜歡這個聲音。', true, true, voice.voiceURI);
+  };
+  const selectDeviceVoice = (voice: { name: string; lang: string; voiceURI: string }) => {
+    setDeviceVoiceURI(voice.voiceURI); deviceVoiceURIRef.current = voice.voiceURI;
+    try { localStorage.setItem(DEVICE_VOICE_STORAGE, voice.voiceURI); } catch {}
+    setFishVoiceStatus(lang === 'zh' ? `已選定手機內建語音「${voice.name}」（${voice.lang}），沒金鑰時用這個聲音。` : `Selected built-in device voice "${voice.name}" (${voice.lang}) for use without a key.`);
+  };
+  const clearDeviceVoice = () => {
+    setDeviceVoiceURI(''); deviceVoiceURIRef.current = '';
+    try { localStorage.removeItem(DEVICE_VOICE_STORAGE); } catch {}
+    setFishVoiceStatus(lang === 'zh' ? '已恢復預設選擇，沒金鑰時用手機內建語音。' : 'Back to the default built-in device voice choice.');
+  };
   const testBrowserVoice = () => {
     primeElfSpeech();
     stopVoiceReply();
@@ -1506,12 +1547,14 @@ export default function Home() {
       else { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; }
     } catch { setVoiceReplyOn(true); voiceReplyRef.current = true; }
     setFishVoiceLinked(!!getFishVoiceKey());
+    try { const savedVoice = localStorage.getItem(DEVICE_VOICE_STORAGE) || ''; setDeviceVoiceURI(savedVoice); deviceVoiceURIRef.current = savedVoice; } catch {}
+    refreshDeviceVoices();
     try {
       const storedMode = localStorage.getItem(ELF_VOICE_MODE_STORAGE);
       if (storedMode === 'custom' && getFishVoiceKey()) { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; }
       else { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; if (storedMode !== 'preset') localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); }
     } catch { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; }
-    const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} };
+    const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} refreshDeviceVoices(); };
     preloadVoices();
     try { window.speechSynthesis?.addEventListener?.('voiceschanged', preloadVoices); } catch {}
     const stopAll = () => { stopVoiceReply(); micWantedRef.current = false; setListening(false); try { recognitionRef.current?.stop(); } catch {} };
@@ -2895,6 +2938,7 @@ export default function Home() {
   const daypartLabel = lang === 'zh'
     ? { morning: '早晨', day: '白天', evening: '傍晚', night: '夜晚' }[daypart]
     : { morning: 'Morning', day: 'Daytime', evening: 'Evening', night: 'Night' }[daypart];
+  useEffect(() => { if (panel === 'settings') refreshDeviceVoices(); }, [panel]);
   const newsEdition = newsEditionOf(now ?? new Date());
   const newsEditionLabel = lang === 'zh' ? NEWS_EDITION_ZH[newsEdition] : NEWS_EDITION_EN[newsEdition];
   // 換時段（晨報→午報→晚報）時，若新聞面板開著，內容自動跟著更新，不用手動按。
@@ -3704,6 +3748,22 @@ export default function Home() {
                         ? (lang === 'zh' ? '狀態：已保存金鑰。' : 'Status: key saved; elf voice is preferred.')
                         : (lang === 'zh' ? '狀態：未保存金鑰，用手機內建語音（不用金鑰）。' : 'Status: no key saved; using the built-in device voice (no key needed).'))}
                     </p>
+                    <div data-testid="device-voice-list">
+                      <p className="setting-label">{lang === 'zh' ? '手機內建語音選項' : 'Built-in device voice options'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '以下是這台手機實際列出的中文語音，每台手機不一樣。點試聽分辨，選定後會保存，沒金鑰時用選定的聲音。' : 'These are the Chinese voices this device actually lists; options vary by device. Test each one, then select to save it for use without a key.'}</p>
+                      {deviceVoices.length === 0 ? (
+                        <p className="fish-voice-status">{lang === 'zh' ? '這台手機目前沒有列出中文語音。' : 'This device does not list any Chinese voices right now.'}</p>
+                      ) : deviceVoices.map((voice) => (
+                        <div key={voice.voiceURI + voice.name + voice.lang} className="device-voice-row">
+                          <span className="device-voice-name">{deviceVoiceURI === voice.voiceURI ? '● ' : '○ '}{voice.name}（{voice.lang}）</span>
+                          <button type="button" className="task-continue-btn" data-testid="device-voice-test-btn" onClick={() => testDeviceVoice(voice)}>{lang === 'zh' ? '試聽' : 'Test'}</button>
+                          <button type="button" className="task-continue-btn" data-testid="device-voice-select-btn" aria-pressed={deviceVoiceURI === voice.voiceURI} onClick={() => selectDeviceVoice(voice)}>{deviceVoiceURI === voice.voiceURI ? (lang === 'zh' ? '已選定' : 'Selected') : (lang === 'zh' ? '選定' : 'Select')}</button>
+                        </div>
+                      ))}
+                      {deviceVoiceURI && (
+                        <button type="button" className="task-done-btn" data-testid="device-voice-clear-btn" onClick={clearDeviceVoice}>{lang === 'zh' ? '恢復預設選擇' : 'Back to default choice'}</button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="setting-card setting-row" data-testid="setting-engineer-mode">

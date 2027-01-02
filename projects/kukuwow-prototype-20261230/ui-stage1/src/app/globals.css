@@ -2708,3 +2708,7 @@ html,body{height:100dvh;background:#efe2c8}
 .elf-voice-option.selected{background:#e8842c;color:#fff;box-shadow:0 2px 8px rgba(232,132,44,.45)}
 .elf-voice-option:disabled{background:#e5e0d8;color:#aaa093;cursor:not-allowed;box-shadow:none;opacity:.65}
 .fish-voice-actions button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+
+.device-voice-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #ead9bd}
+.device-voice-name{flex:1 1 160px;font-size:14px;color:#5b4632;word-break:break-word}
+.device-voice-row button{min-height:44px;padding:8px 14px}
