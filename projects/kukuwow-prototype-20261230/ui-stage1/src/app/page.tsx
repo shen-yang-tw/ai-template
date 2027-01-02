@@ -1414,9 +1414,14 @@ export default function Home() {
 
   useEffect(() => {
     const pauseMusicForHide = () => {
-      if (!musicOnRef.current) return;
-      resumeMusicRef.current = true;
-      try { bgmRef.current?.stop(); } catch {}
+      // kw-media-release-v1：就算音樂已被暫停也要釋放，否則播放通知會留著。
+      const wasPlaying = musicOnRef.current || !!bgmRef.current?.isRunning();
+      if (wasPlaying) resumeMusicRef.current = true;
+      try {
+        if (!bgmRef.current && audioRef.current) bgmRef.current = createBgmController(audioRef.current);
+        bgmRef.current?.stop();
+      } catch {}
+      stopVoiceReply();
       setMusicOn(false);
       musicOnRef.current = false;
     };
@@ -1448,12 +1453,16 @@ export default function Home() {
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
+    document.addEventListener('freeze', onPageHide);
+    window.addEventListener('beforeunload', onPageHide);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
+      document.removeEventListener('freeze', onPageHide);
+      window.removeEventListener('beforeunload', onPageHide);
     };
   }, []);
 
@@ -2231,7 +2240,7 @@ export default function Home() {
 
   return (
     <main className={`scene-root${highContrast ? ' kw-contrast' : ''}${reduceMotion ? ' kw-reduce-motion' : ''}`} data-daypart={daypart} data-news-mood={newsMood} style={{ ['--kw-font-scale' as string]: fontScale / 100 }} data-music={soundOn ? 'on' : 'off'} data-scene-cat={sceneCat} data-layer-open={panel || aiCardOpen || aiCancelOpen || confirmState || introOpen || authCallbackPending ? 'true' : 'false'} onPointerDownCapture={handleFirstGesture}>
-      <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="auto" className="sr-only" aria-hidden="true" />
+      <audio data-testid="bgm-audio" ref={audioRef} src={`${BASE}/assets/audio/meditation-impromptu-02.mp3`} loop preload="none" className="sr-only" aria-hidden="true" />
       <span data-testid="bgm-status" className="sr-only">{musicOn ? t.bgmStatusPlaying : (soundOn ? t.bgmStatusWaiting : t.bgmStatusOff)}</span>
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria} onClick={(e) => { if (e.target === e.currentTarget) handleIntroDone(); }}>
