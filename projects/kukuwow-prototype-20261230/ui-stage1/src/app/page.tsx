@@ -953,6 +953,9 @@ export default function Home() {
   const [musicOn, setMusicOn] = useState(false);
   const [sceneMenuOpen, setSceneMenuOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState<(typeof SCENES)[number]>('客廳');
+  const [sceneSwipeDx, setSceneSwipeDx] = useState(0);
+  const sceneTouchRef = useRef<{ x: number; y: number } | null>(null);
+
   const [volume, setVolume] = useState(40);
   const [notifyOn, setNotifyOn] = useState(true);
   const [allowTools, setAllowTools] = useState(true);
@@ -1067,6 +1070,15 @@ export default function Home() {
     }, 3200);
   };
 
+  const switchSceneBySwipe = (dir: 1 | -1) => {
+    if (sceneCat !== 'home') return;
+    const idx = SCENES.indexOf(selectedScene);
+    const next = SCENES[(idx + dir + SCENES.length) % SCENES.length];
+    setSelectedScene(next);
+    try { localStorage.setItem('kw_stage1_scene_v1', next); } catch {}
+    setSceneMenuOpen(false);
+    showHint(T[lang].sceneSwitched(SCENE_NAME[lang][next]));
+  };
   const showAiToast = () => {
     if (linked || hasPendingOrStoredLink()) return;
     const msg = lang === 'zh'
@@ -2499,9 +2511,13 @@ export default function Home() {
         className="scene-bg"
         data-scene={selectedScene}
         key={`${sceneCat}-${selectedScene}`}
-        style={{ backgroundImage: `url(${BASE}${sceneCat === 'play' ? '/assets/scenes/playground.webp' : SCENE_BG[selectedScene]})` }}
+        style={{ backgroundImage: `url(${BASE}${sceneCat === 'play' ? '/assets/scenes/playground.webp' : SCENE_BG[selectedScene]})`, transform: sceneSwipeDx ? `translateX(${sceneSwipeDx}px)` : undefined, transition: sceneSwipeDx ? 'none' : 'transform .25s ease' }}
         aria-hidden="true"
         onClick={() => setSceneMenuOpen(false)}
+        onTouchStart={(e) => { const t = e.touches[0]; sceneTouchRef.current = { x: t.clientX, y: t.clientY }; }}
+        onTouchMove={(e) => { const st = sceneTouchRef.current; if (!st || sceneCat !== 'home') return; const t = e.touches[0]; const dx = t.clientX - st.x; const dy = t.clientY - st.y; if (Math.abs(dx) > Math.abs(dy)) setSceneSwipeDx(Math.max(-90, Math.min(90, dx * 0.45))); }}
+        onTouchEnd={(e) => { const st = sceneTouchRef.current; sceneTouchRef.current = null; setSceneSwipeDx(0); if (!st || sceneCat !== 'home') return; const t = e.changedTouches[0]; const dx = t.clientX - st.x; const dy = t.clientY - st.y; if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.4) switchSceneBySwipe(dx < 0 ? 1 : -1); }}
+        onTouchCancel={() => { sceneTouchRef.current = null; setSceneSwipeDx(0); }}
       />
       <div className="scene-overlay" aria-hidden="true" />
 
