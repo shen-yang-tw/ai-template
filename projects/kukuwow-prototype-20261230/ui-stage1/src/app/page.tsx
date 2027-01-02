@@ -4,24 +4,28 @@ import { useEffect, useRef, useState } from 'react';
 import { createBgmController } from '../lib/bgm';
 import { startPresence, formatPresenceCount, type PresenceCounts } from '../lib/presence';
 
-// elf-voice-default-girl-v2（2027-01-02 實機根因）：
-// 預設小精靈聲音＝克隆中間版（音調 0.99、低音 +1.5dB）；自訂聲音同為克隆聲。
+// 自訂聲音正確流程：使用者錄製或上傳聲音檔後，才建立克隆聲音。
+// 預設＝雲端小女孩版（需金鑰）；沒金鑰用手機內建語音。
 // Fish 免費模型實測生成約 25 秒，舊版 8 秒逾時就放棄並退回手機女聲，
 // 又逐句等播完才抓下一句，所以慢、斷續、又變女人聲。修法：逾時拉長、
 // 逐句一進佇列就平行預抓、短句合併減少請求、音檔快取重播免等。
 // 公開預覽是靜態網站，API 金鑰絕不寫進程式；沒金鑰才用手機語音。
-const ELF_FISH_DEFAULT_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
-const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
+const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
+// 既有使用者先前已上傳建立的自訂聲音；只在舊版已保存金鑰的裝置
+// 一次性遷移為既有保存值，新使用者必須錄製或上傳後才建立。
+const ELF_FISH_LEGACY_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
+const ELF_CUSTOM_VOICE_STORAGE = 'kw_elf_custom_voice_id_v1';
+const ELF_CUSTOM_VOICE_MIGRATION = 'kw_elf_custom_voice_migrated_v1';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
 const ELF_VOICE_MODE_STORAGE = 'kw_elf_voice_mode_v1';
 // 注意：不可再做清除金鑰的重置，會改變原本正常的出聲路徑。
 // 手機語音本身正常；核心是初始狀態必須自動啟動語音、不需切換。
-const ELF_FISH_PITCH = 0.99;
+const ELF_FISH_PITCH = 1.0;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
 const ELF_FISH_BASS_HZ = 150;
 const ELF_FISH_TIMEOUT_MS = 60000;
-const ELF_VOICE_CACHE = 'kw-elf-voice-v2';
+const ELF_VOICE_CACHE = 'kw-elf-voice-v3';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
@@ -1009,6 +1013,15 @@ export default function Home() {
   const [fishVoiceLinked, setFishVoiceLinked] = useState(false);
   const [fishVoiceStatus, setFishVoiceStatus] = useState('');
   const [elfVoiceMode, setElfVoiceMode] = useState<'preset' | 'custom'>('preset');
+  const [customVoiceId, setCustomVoiceId] = useState('');
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceSampleUrl, setVoiceSampleUrl] = useState('');
+  const [voiceSampleName, setVoiceSampleName] = useState('');
+  const [voiceCreating, setVoiceCreating] = useState(false);
+  const voiceSampleRef = useRef<Blob | null>(null);
+  const voiceRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceRecordStreamRef = useRef<MediaStream | null>(null);
+  const resumeMicAfterRecordRef = useRef(false);
   const [bubbleText, setBubbleText] = useState('');
   const [bubbleSubText, setBubbleSubText] = useState('');
   const [now, setNow] = useState<Date | null>(null);
@@ -1134,6 +1147,10 @@ export default function Home() {
   const getFishVoiceKey = () => {
     try { return localStorage.getItem(ELF_FISH_KEY_STORAGE)?.trim() || ''; } catch { return ''; }
   };
+  const getCustomVoiceId = () => {
+    try { return localStorage.getItem(ELF_CUSTOM_VOICE_STORAGE)?.trim() || ''; } catch { return ''; }
+  };
+  const customVoiceReady = () => !!getFishVoiceKey() && !!getCustomVoiceId();
   const primeElfAudio = () => {
     try {
       const AudioCtor = window.AudioContext || (window as any).webkitAudioContext;
@@ -1186,7 +1203,7 @@ export default function Home() {
     const scored = taiwanVoices.map((voice) => {
       const name = (voice.name || '').toLowerCase();
       let score = 0;
-      if (elfVoiceModeRef.current === 'custom' && getFishVoiceKey()) {
+      if (elfVoiceModeRef.current === 'custom' && customVoiceReady()) {
         if (/yun[- ]?jhe/.test(name)) score += 120;
         if (/boy|child|kid|young|男孩|少年|小男孩/.test(name)) score += 90;
         if (/male|\bman\b|男聲|男生|男性/.test(name)) score += 70;
@@ -1217,7 +1234,7 @@ export default function Home() {
     if (lang === 'zh' && (!picked.voice || u.voice !== picked.voice)) return null;
     if (lang === 'zh') {
       u.rate = 1;
-      u.pitch = elfVoiceModeRef.current === 'custom' && getFishVoiceKey() ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
+      u.pitch = elfVoiceModeRef.current === 'custom' && customVoiceReady() ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
       u.volume = 1;
     } else {
       u.rate = 1;
@@ -1286,7 +1303,8 @@ export default function Home() {
     const key = getFishVoiceKey();
     if (!key || lang !== 'zh') throw new Error('Fish voice key not linked');
     // 音檔快取：同一句重播（例如試聽）直接播，不必再等雲端生成。
-    const cacheKey = `https://kw-elf-voice.local/${mode}/${encodeURIComponent(clean)}`;
+    const voiceId = mode === 'custom' ? getCustomVoiceId() : ELF_FISH_DEFAULT_VOICE_ID;
+    const cacheKey = `https://kw-elf-voice.local/${mode}/${voiceId}/${encodeURIComponent(clean)}`;
     try {
       const cache = await caches.open(ELF_VOICE_CACHE);
       const hit = await cache.match(cacheKey);
@@ -1312,7 +1330,7 @@ export default function Home() {
           },
           body: JSON.stringify({
             text: `[cute, cheerful, playful] ${clean}`,
-            reference_id: mode === 'custom' ? ELF_FISH_CUSTOM_VOICE_ID : ELF_FISH_DEFAULT_VOICE_ID,
+            reference_id: voiceId,
             format: 'mp3',
           }),
           signal: controller.signal,
@@ -1342,7 +1360,7 @@ export default function Home() {
   };
   const playFishBuffer = async (audioData: ArrayBuffer, generation: number, mode: 'preset' | 'custom') => {
     if (generation !== elfSpeechGenerationRef.current) return;
-    // 預設與自訂同為克隆中間版（0.99＋低音）：Web Audio 的
+    // 自訂克隆聲 0.99＋低音、預設小女孩版原速：Web Audio 的
     // AudioContext 若被瀏覽器暫停，resume 逾時就改 audio 元素，
     // 不可等到使用者下一次點擊才出聲（2027-01-02 實機）。
     const playWithElement = async () => {
@@ -1387,7 +1405,7 @@ export default function Home() {
       source.playbackRate.value = mode === 'custom' ? ELF_FISH_CUSTOM_PITCH : ELF_FISH_PITCH;
       bass.type = 'lowshelf';
       bass.frequency.value = ELF_FISH_BASS_HZ;
-      bass.gain.value = ELF_FISH_BASS_DB;
+      bass.gain.value = mode === 'custom' ? ELF_FISH_BASS_DB : 0;
       gain.gain.value = 0.95;
       source.connect(bass);
       bass.connect(gain);
@@ -1400,11 +1418,11 @@ export default function Home() {
       try { source.start(); } catch (error) { reject(error); }
     });
   };
-  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false) => {
+  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false, forceMode?: 'preset' | 'custom') => {
     // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
     // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
-    const mode = elfVoiceModeRef.current === 'custom' && getFishVoiceKey() ? 'custom' : 'preset';
+    const mode = forceMode === 'custom' && customVoiceReady() ? 'custom' : (elfVoiceModeRef.current === 'custom' && customVoiceReady() ? 'custom' : 'preset');
     if (forceBrowser || !(lang === 'zh' && getFishVoiceKey())) {
       // 手機語音也必須串行排隊：一句念完才送下一句。舊版每句同時
       // 送進 speechSynthesis，排隊中的中間句 2.5 秒沒開始就被看門狗
@@ -1433,7 +1451,7 @@ export default function Home() {
           if (generation !== elfSpeechGenerationRef.current) return;
           await playFishBuffer(audioData, generation, mode);
           if (generation === elfSpeechGenerationRef.current) {
-            setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設克隆雲端聲。');
+            setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設雲端小女孩版。');
           }
           return;
         } catch {
@@ -1481,14 +1499,102 @@ export default function Home() {
     setFishVoiceStatus('金鑰已清除，自訂聲音已停用，改用手機內建語音。');
   };
   const testFishVoice = () => {
-    if (!getFishVoiceKey()) {
-      setFishVoiceStatus(lang === 'zh' ? '專屬聲音尚未設定：先貼上並保存 Fish 金鑰，才能試聽專屬聲音。' : 'Elf voice is not set up yet: paste and save the Fish key first to test it.');
+    if (!customVoiceReady()) {
+      setFishVoiceStatus(lang === 'zh' ? '自訂聲音尚未建立：先錄製或上傳聲音並建立完成，才能試聽專屬聲音。' : 'Custom voice is not created yet: record or upload a voice and finish creating it first.');
       return;
     }
     primeElfAudio(); primeElfSpeech();
     stopVoiceReply();
     setFishVoiceStatus('正在產生試聽…');
-    enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true);
+    enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true, false, 'custom');
+  };
+  const setVoiceSample = (blob: Blob, name: string) => {
+    voiceSampleRef.current = blob;
+    setVoiceSampleName(name);
+    setVoiceSampleUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
+    setFishVoiceStatus('聲音已準備好，可先試聽，再按「建立自訂聲音」。');
+  };
+  const startVoiceRecording = async () => {
+    if (voiceRecording) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setFishVoiceStatus('這個瀏覽器不支援錄音，請改用上傳聲音檔。');
+      return;
+    }
+    // 錄音與對話麥克風不要同時開：先停對話聆聽，錄完再恢復。
+    resumeMicAfterRecordRef.current = micWantedRef.current;
+    if (micWantedRef.current) {
+      micWantedRef.current = false;
+      if (micRestartTimerRef.current) { clearTimeout(micRestartTimerRef.current); micRestartTimerRef.current = null; }
+      try { recognitionRef.current?.stop(); } catch {}
+      setListening(false);
+    }
+    stopVoiceReply();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceRecordStreamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        voiceRecordStreamRef.current = null;
+        voiceRecorderRef.current = null;
+        setVoiceRecording(false);
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size) setVoiceSample(blob, '錄音聲音檔');
+        else setFishVoiceStatus('沒有錄到聲音，請再錄一次。');
+        if (resumeMicAfterRecordRef.current) { resumeMicAfterRecordRef.current = false; window.setTimeout(() => startVoiceInput(), 300); }
+      };
+      voiceRecorderRef.current = recorder;
+      recorder.start();
+      setVoiceRecording(true);
+      setFishVoiceStatus('錄音中…念完下面那句，再按停止錄音。');
+    } catch {
+      setFishVoiceStatus('麥克風打不開，請允許麥克風，或改用上傳聲音檔。');
+      if (resumeMicAfterRecordRef.current) { resumeMicAfterRecordRef.current = false; window.setTimeout(() => startVoiceInput(), 300); }
+    }
+  };
+  const stopVoiceRecording = () => { try { voiceRecorderRef.current?.stop(); } catch {} };
+  const createCustomVoice = async () => {
+    const key = getFishVoiceKey();
+    const sample = voiceSampleRef.current;
+    if (!key) { setFishVoiceStatus('先貼上並保存 Fish 金鑰，才能建立自訂聲音。'); return; }
+    if (!sample) { setFishVoiceStatus('先錄製或上傳聲音，才能建立自訂聲音。'); return; }
+    setVoiceCreating(true);
+    setFishVoiceStatus('正在建立自訂聲音…');
+    try {
+      const form = new FormData();
+      form.append('type', 'tts');
+      form.append('title', '小精靈自訂聲音');
+      form.append('train_mode', 'fast');
+      form.append('visibility', 'private');
+      const ext = sample.type.includes('mp4') || sample.type.includes('m4a') ? 'm4a' : sample.type.includes('mpeg') || sample.type.includes('mp3') ? 'mp3' : sample.type.includes('wav') ? 'wav' : sample.type.includes('ogg') ? 'ogg' : 'webm';
+      form.append('voices', sample, voiceSampleName && voiceSampleName.includes('.') ? voiceSampleName : `voice-sample.${ext}`);
+      const response = await fetch('https://api.fish.audio/model', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}` },
+        body: form,
+      });
+      const data = await response.json().catch(() => ({} as any));
+      if (!response.ok) throw new Error(`建立失敗（${response.status}）${data?.message || data?.detail || ''}`);
+      const id = String(data?._id || data?.id || '').trim();
+      if (!id) throw new Error('建立失敗：雲端沒有回傳聲音編號。');
+      try { localStorage.setItem(ELF_CUSTOM_VOICE_STORAGE, id); } catch {}
+      setCustomVoiceId(id);
+      setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom';
+      try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {}
+      setFishVoiceStatus('自訂聲音建立完成，已選用，可按試聽專屬聲音。');
+    } catch (error) {
+      setFishVoiceStatus(error instanceof Error ? error.message : '建立自訂聲音失敗，請再試一次。');
+    } finally { setVoiceCreating(false); }
+  };
+  const clearCustomVoice = () => {
+    stopVoiceReply();
+    try { localStorage.removeItem(ELF_CUSTOM_VOICE_STORAGE); } catch {}
+    setCustomVoiceId('');
+    setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset';
+    try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {}
+    setFishVoiceStatus('自訂聲音已清除，回到未設定；重新錄製或上傳才能再建立。');
   };
   const testBrowserVoice = () => {
     primeElfSpeech();
@@ -1505,10 +1611,18 @@ export default function Home() {
       else { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; }
     } catch { setVoiceReplyOn(true); voiceReplyRef.current = true; }
     setFishVoiceLinked(!!getFishVoiceKey());
+    try {
+      if (!localStorage.getItem(ELF_CUSTOM_VOICE_MIGRATION)) {
+        // 舊版已保存金鑰的裝置：先前已上傳建立的聲音視為既有保存值。
+        if (getFishVoiceKey() && !getCustomVoiceId()) localStorage.setItem(ELF_CUSTOM_VOICE_STORAGE, ELF_FISH_LEGACY_CUSTOM_VOICE_ID);
+        localStorage.setItem(ELF_CUSTOM_VOICE_MIGRATION, '1');
+      }
+    } catch {}
+    setCustomVoiceId(getCustomVoiceId());
     try { localStorage.removeItem('kw_device_voice_uri_v1'); } catch {}
     try {
       const storedMode = localStorage.getItem(ELF_VOICE_MODE_STORAGE);
-      if (storedMode === 'custom' && getFishVoiceKey()) { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; }
+      if (storedMode === 'custom' && customVoiceReady()) { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; }
       else { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; if (storedMode !== 'preset') localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); }
     } catch { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; }
     const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} };
@@ -3659,16 +3773,16 @@ export default function Home() {
                       <p className="setting-label">{lang === 'zh' ? '小精靈專屬聲音' : 'Elf voice'}</p>
                       <p className="setting-desc">
                         {lang === 'zh'
-                          ? '預設＝克隆雲端聲（需金鑰）；自訂＝你的克隆雲端聲（需金鑰，未設定不可點）；沒金鑰＝手機內建語音（不用金鑰）。金鑰只存這台裝置。'
-                          : 'Preset = cloned cloud voice (key needed); Custom = your cloned cloud voice (key needed; not set up = not tappable); No key = built-in device voice (no key). The key stays on this device.'}
+                          ? '預設＝雲端小女孩版（需金鑰）；自訂＝先錄製或上傳你的聲音，建立後才能用；沒金鑰＝手機內建語音。金鑰只存這台裝置。'
+                          : 'Preset = cloud girl voice (key needed); Custom = record or upload your voice first, then create it; No key = built-in device voice. The key stays on this device.'}
                       </p>
                     </div>
                     <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音（克隆雲端聲，需金鑰）。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
-                      <button type="button" disabled={!fishVoiceLinked} aria-disabled={!fishVoiceLinked} title={!fishVoiceLinked ? (lang === 'zh' ? '尚未設定：先保存 Fish 金鑰' : 'Not set up yet: save the Fish key first') : undefined} className={'elf-voice-option' + (elfVoiceMode === 'custom' && fishVoiceLinked ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom' && fishVoiceLinked} onClick={() => { if (!fishVoiceLinked) return; setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（克隆雲端聲，需金鑰）。'); }}>{elfVoiceMode === 'custom' && fishVoiceLinked ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音（雲端小女孩版，需金鑰）。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
+                      <button type="button" disabled={!(fishVoiceLinked && customVoiceId)} aria-disabled={!(fishVoiceLinked && customVoiceId)} title={!(fishVoiceLinked && customVoiceId) ? (lang === 'zh' ? '尚未建立：先錄製或上傳聲音並建立' : 'Not created yet: record or upload a voice first') : undefined} className={'elf-voice-option' + (elfVoiceMode === 'custom' && fishVoiceLinked && customVoiceId ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom' && fishVoiceLinked && !!customVoiceId} onClick={() => { if (!(fishVoiceLinked && customVoiceId)) return; setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（克隆雲端聲，需金鑰）。'); }}>{elfVoiceMode === 'custom' && fishVoiceLinked && customVoiceId ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
                     </div>
-                    {!fishVoiceLinked && (
-                      <p className="fish-voice-status" data-testid="elf-voice-custom-hint">{lang === 'zh' ? '自訂聲音尚未設定：先貼上並保存 Fish 金鑰，才能點選自訂聲音與試聽專屬聲音。' : 'Custom voice is not set up yet: paste and save the Fish key first to select it or test the elf voice.'}</p>
+                    {!(fishVoiceLinked && customVoiceId) && (
+                      <p className="fish-voice-status" data-testid="elf-voice-custom-hint">{lang === 'zh' ? '自訂聲音尚未建立：保存金鑰後，錄製或上傳聲音並建立完成，才能點選自訂聲音與試聽專屬聲音。' : 'Custom voice is not created yet: save the key, then record or upload a voice and finish creating it.'}</p>
                     )}
                     <input
                       className="engineer-input fish-voice-input"
@@ -3687,7 +3801,7 @@ export default function Home() {
                       <button type="button" className="task-continue-btn" data-testid="fish-voice-save-btn" onClick={saveFishVoiceKey}>
                         {lang === 'zh' ? '保存金鑰' : 'Save key'}
                       </button>
-                      <button type="button" disabled={!fishVoiceLinked} aria-disabled={!fishVoiceLinked} title={!fishVoiceLinked ? (lang === 'zh' ? '尚未設定：先保存 Fish 金鑰' : 'Not set up yet: save the Fish key first') : undefined} className="task-continue-btn" data-testid="fish-voice-test-btn" onClick={testFishVoice}>
+                      <button type="button" disabled={!(fishVoiceLinked && customVoiceId)} aria-disabled={!(fishVoiceLinked && customVoiceId)} title={!(fishVoiceLinked && customVoiceId) ? (lang === 'zh' ? '尚未建立：先錄製或上傳聲音並建立' : 'Not created yet: record or upload a voice first') : undefined} className="task-continue-btn" data-testid="fish-voice-test-btn" onClick={testFishVoice}>
                         {lang === 'zh' ? '試聽專屬聲音' : 'Test elf voice'}
                       </button>
                       <button type="button" className="task-continue-btn" data-testid="elf-browser-voice-test-btn" onClick={testBrowserVoice}>
@@ -3699,6 +3813,27 @@ export default function Home() {
                         </button>
                       )}
                     </div>
+                    <p className="fish-voice-status">{lang === 'zh' ? '錄製自己的聲音：念「哈囉，我是小精靈，今天也要陪你一起生活喔，有什麼需要告訴我一聲就好。」' : 'Record your voice: say a short greeting sentence.'}</p>
+                    <div className="fish-voice-actions">
+                      {voiceRecording ? (
+                        <button type="button" className="task-continue-btn" data-testid="elf-voice-record-stop-btn" onClick={stopVoiceRecording}>{lang === 'zh' ? '停止錄音' : 'Stop recording'}</button>
+                      ) : (
+                        <button type="button" className="task-continue-btn" data-testid="elf-voice-record-btn" onClick={() => void startVoiceRecording()}>{voiceSampleUrl ? (lang === 'zh' ? '重新錄製' : 'Record again') : (lang === 'zh' ? '開始錄製' : 'Start recording')}</button>
+                      )}
+                      <label className="task-continue-btn elf-voice-upload-label">
+                        {lang === 'zh' ? '上傳聲音檔' : 'Upload voice file'}
+                        <input type="file" accept="audio/*" data-testid="elf-voice-upload-input" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) setVoiceSample(f, f.name); e.target.value = ''; }} />
+                      </label>
+                      <button type="button" disabled={!fishVoiceLinked || !voiceSampleUrl || voiceCreating || voiceRecording} className="task-continue-btn" data-testid="elf-voice-create-btn" onClick={() => void createCustomVoice()}>
+                        {voiceCreating ? (lang === 'zh' ? '建立中…' : 'Creating…') : (lang === 'zh' ? '建立自訂聲音' : 'Create custom voice')}
+                      </button>
+                      {!!customVoiceId && (
+                        <button type="button" className="task-done-btn" data-testid="elf-voice-clear-custom-btn" onClick={clearCustomVoice}>{lang === 'zh' ? '清除自訂聲音' : 'Clear custom voice'}</button>
+                      )}
+                    </div>
+                    {voiceSampleUrl && (
+                      <audio className="elf-voice-sample" data-testid="elf-voice-sample-audio" controls src={voiceSampleUrl} />
+                    )}
                     <p className="fish-voice-status" data-testid="fish-voice-status" role="status" aria-live="polite">
                       {fishVoiceStatus || (fishVoiceLinked
                         ? (lang === 'zh' ? '狀態：已保存金鑰。' : 'Status: key saved; elf voice is preferred.')

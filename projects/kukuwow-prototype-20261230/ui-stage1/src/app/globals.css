@@ -2709,3 +2709,5 @@ html,body{height:100dvh;background:#efe2c8}
 .elf-voice-option:disabled{background:#e5e0d8;color:#aaa093;cursor:not-allowed;box-shadow:none;opacity:.65}
 .fish-voice-actions button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
 
+.elf-voice-upload-label{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;cursor:pointer}
+.elf-voice-sample{width:100%}
