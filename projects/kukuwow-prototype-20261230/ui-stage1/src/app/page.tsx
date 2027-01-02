@@ -1136,6 +1136,7 @@ export default function Home() {
       return;
     }
     setElfHidden(false);
+    setElfSad(false);
     if (!reduceMotion) setElfEntering(true);
     setElfBounce((v) => v + 1);
     showBubble(lang === 'zh' ? '我回來了！想我了嗎？' : 'I am back! Missed me?', '', 6000);
@@ -2276,12 +2277,12 @@ export default function Home() {
             key={elfBounce}
             data-testid="sprite"
             className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
-            src={`${BASE}/assets/elves/${elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png'}`}
+            src={`${BASE}/assets/elves/${elfSad ? 'elf-sad.png' : elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png'}`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
           <span className="elf-sparkle s2" aria-hidden="true">✦</span>
-          <span className="elf-sparkle s3" aria-hidden="true">✦</span>{elfSad && <span className="elf-sad-face" data-testid="elf-sad-face" aria-hidden="true">🥺</span>}
+          <span className="elf-sparkle s3" aria-hidden="true">✦</span>
           </button>
         </div>
         <div className="elf-shadow" aria-hidden="true" />
