@@ -2979,7 +2979,7 @@ export default function Home() {
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? `小精靈會挑新聞跟你聊；現在是${newsEditionLabel}（早上晨報、中午午報、晚上晚報，換時段內容自動更新）；每則都標來源與日期，讀不到就誠實顯示，不假造。「全球」就是國際新聞（已合併，不再分國際）；標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。`
+                      ? `小精靈會挑新聞跟你聊；現在是${newsEditionLabel}（早上晨報、中午午報、晚上晚報，換時段內容自動更新）；每則都標來源與日期，讀不到就誠實顯示，不假造。標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。`
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
