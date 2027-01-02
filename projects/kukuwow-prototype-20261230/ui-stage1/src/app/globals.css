@@ -333,7 +333,7 @@ img {
 
 .card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
@@ -350,12 +350,16 @@ img {
   height: 28px;
   color: #7a5a3a;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .card-icon svg {
   width: 28px;
   height: 28px;
   display: block;
+  overflow: visible;
 }
 
 .card-title {
@@ -696,7 +700,7 @@ img {
   padding: 20px 24px 14px;
   border-bottom: 1px solid #f0e2cc;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   background: var(--cream-panel);
@@ -704,7 +708,7 @@ img {
 
 .panel-title-wrap {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 
@@ -713,7 +717,9 @@ img {
   height: 36px;
   color: #7a5a3a;
   flex-shrink: 0;
-  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .panel-title-icon svg {
