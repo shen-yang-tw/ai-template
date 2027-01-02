@@ -33,6 +33,8 @@ export default function RootLayout({
     var cat=localStorage.getItem("kw_stage2_scene_cat_v1")==="play"?"play":"home";
     document.documentElement.dataset.kwInitialScene=scene;
     document.documentElement.dataset.kwInitialSceneCat=cat;
+    window.__kwInitialScene=scene;
+    window.__kwInitialSceneCat=cat;
     if(cat==="play"||scene!=="客廳"){
       var bg="${basePath}"+(cat==="play"?"/assets/scenes/playground.webp":scenes[scene]);
       var st=document.createElement("style");st.id="kw-initial-scene-override";

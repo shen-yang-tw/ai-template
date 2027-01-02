@@ -1906,17 +1906,35 @@ export default function Home() {
     });
   }, [soundOn, musicOn, volume]);
 
-  // 刷新閃爍修復：layout 的 同步 inline 腳本已先套保存場景背景；
+  // 刷新閃爍修復：layout 的同步 inline 腳本已先套保存場景背景；
   // React 狀態同步到保存場景後才移除覆蓋，移除前後背景相同、不閃爍。
+  // 場景名修復（2027-01-02）：手機上 html dataset 可能在 hydration 時被清掉，
+  // 只靠 dataset 比對會讓暫藏場景名的覆蓋樣式永遠不移除。改同時讀 window
+  // 備份，並在首次掛載後兩個影格無條件移除作保險；此時保存場景已由掛載
+  // effect 同步完成，背景與右下膠囊場景名都會是正確值。
   useEffect(() => {
     try {
-      const initScene = document.documentElement.dataset.kwInitialScene;
-      const initCat = document.documentElement.dataset.kwInitialSceneCat;
+      const w = window as unknown as { __kwInitialScene?: string; __kwInitialSceneCat?: string };
+      const initScene = w.__kwInitialScene ?? document.documentElement.dataset.kwInitialScene;
+      const initCat = w.__kwInitialSceneCat ?? document.documentElement.dataset.kwInitialSceneCat;
       if (initScene === selectedScene && initCat === sceneCat) {
         document.getElementById('kw-initial-scene-override')?.remove();
       }
     } catch {}
   }, [selectedScene, sceneCat]);
+
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        document.getElementById('kw-initial-scene-override')?.remove();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, []);
 
   useEffect(() => {
     try {
