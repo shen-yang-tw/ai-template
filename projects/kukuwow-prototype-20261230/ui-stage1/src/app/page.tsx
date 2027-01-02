@@ -1006,6 +1006,7 @@ export default function Home() {
   const [newsCatDragging, setNewsCatDragging] = useState<NewsCat | null>(null);
   const [newsCatPressing, setNewsCatPressing] = useState<NewsCat | null>(null);
   const [newsCatSortMode, setNewsCatSortMode] = useState(false);
+  const [newsNoteShown, setNewsNoteShown] = useState(true);
   const newsDragRef = useRef<{ id: NewsCat | null; timer: number; active: boolean; suppressClick: boolean; startX: number; startY: number; cleanup: (() => void) | null }>({ id: null, timer: 0, active: false, suppressClick: false, startX: 0, startY: 0, cleanup: null });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
@@ -1269,6 +1270,8 @@ export default function Home() {
         if (typeof o.reduceMotion === 'boolean') setReduceMotion(o.reduceMotion);
         if (typeof o.engineerMode === 'boolean') setEngineerMode(o.engineerMode);
       }
+      const rawNote = localStorage.getItem('kw_stage1_news_note_v1');
+      if (rawNote !== null) setNewsNoteShown(rawNote === '1');
       const rawCats = localStorage.getItem('kw_stage1_news_cats_v1');
       if (rawCats) setNewsCatsOn((prev) => ({ ...prev, ...JSON.parse(rawCats) }));
       const rawOrder = localStorage.getItem('kw_stage1_news_cat_order_v1');
@@ -1291,6 +1294,9 @@ export default function Home() {
   useEffect(() => {
     try { localStorage.setItem('kw_stage1_news_cat_order_v1', JSON.stringify(newsCatOrder)); } catch {}
   }, [newsCatOrder]);
+  useEffect(() => {
+    try { localStorage.setItem('kw_stage1_news_note_v1', newsNoteShown ? '1' : '0'); } catch {}
+  }, [newsNoteShown]);
 
   // 第二階段持久化：成品/保險箱、卡牌收藏、場景大類、工具啟用
   useEffect(() => {
@@ -2977,12 +2983,19 @@ export default function Home() {
                       {newsLoading ? (lang === 'zh' ? '讀取中…' : 'Loading…') : (lang === 'zh' ? `更新${newsEditionLabel}` : 'Refresh')}
                     </button>
                   </div>
-                  <p className="news-note">
-                    {lang === 'zh'
-                      ? `小精靈會挑新聞跟你聊；現在是${newsEditionLabel}（早上晨報、中午午報、晚上晚報，換時段內容自動更新）；每則都標來源與日期，讀不到就誠實顯示，不假造。標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。`
-                      : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
-                    {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
-                  </p>
+                  <div className="news-note-toggle-row">
+                    <button type="button" className="news-note-toggle" data-testid="news-note-toggle" aria-expanded={newsNoteShown} onClick={() => setNewsNoteShown((v) => !v)}>
+                      {newsNoteShown ? (lang === 'zh' ? '隱藏說明 ▴' : 'Hide notes ▴') : (lang === 'zh' ? '顯示說明 ▾' : 'Show notes ▾')}
+                    </button>
+                    {newsFetchedAt ? <span className="news-note-updated">{lang === 'zh' ? '更新於' : 'Updated'} {newsFetchedAt}</span> : null}
+                  </div>
+                  {newsNoteShown && (
+                    <p className="news-note" data-testid="news-note">
+                      {lang === 'zh'
+                        ? `小精靈會挑新聞跟你聊；現在是${newsEditionLabel}（早上晨報、中午午報、晚上晚報，換時段內容自動更新）；每則都標來源與日期，讀不到就誠實顯示，不假造。標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。`
+                        : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
+                    </p>
+                  )}
                   {lang === 'zh' && newsTranslating && (
                     <p className="news-note" data-testid="news-translating">英文新聞翻譯中，還剩 {newsTranslateLeft} 則，翻好會自動換成中文。</p>
                   )}
