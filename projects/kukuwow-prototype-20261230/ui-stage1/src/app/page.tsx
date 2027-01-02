@@ -38,10 +38,10 @@ const SHOP_CATS = ['全部', '家具', '裝飾', '燈具', '寵物', '特效'] a
 
 const SCENE_BG: Record<(typeof SCENES)[number], string> = {
   客廳: '/assets/room.webp',
-  臥室: '/assets/scenes/bedroom.webp?v=20270102-scenes2',
+  臥室: '/assets/scenes/bedroom.webp?v=20270102-scenes3',
   廚房: '/assets/scenes/kitchen.webp',
-  浴室: '/assets/scenes/bathroom.webp?v=20270102-scenes2',
-  庭院: '/assets/scenes/courtyard.webp?v=20270102-scenes2',
+  浴室: '/assets/scenes/bathroom.webp?v=20270102-scenes3',
+  庭院: '/assets/scenes/courtyard.webp?v=20270102-scenes3',
 };
 
 const SCENE_NAME: Record<Lang, Record<(typeof SCENES)[number], string>> = {
@@ -1750,7 +1750,7 @@ export default function Home() {
   useEffect(() => {
     ['bedroom', 'kitchen', 'bathroom', 'courtyard'].forEach((name) => {
       const img = new Image();
-      img.src = `${BASE}/assets/scenes/${name}.webp?v=20270102-scenes2`;
+      img.src = `${BASE}/assets/scenes/${name}.webp?v=20270102-scenes3`;
     });
   }, [BASE]);
 

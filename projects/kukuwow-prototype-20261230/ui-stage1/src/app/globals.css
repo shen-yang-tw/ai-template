@@ -94,7 +94,7 @@ img {
 }
 
 /* 浴室拱窗在右側，手機直式裁切時往右靠，讓窗戶與浴缸入鏡 */
-.scene-bg[data-scene="浴室"] { background-position: 84% center; }
+.scene-bg[data-scene="浴室"] { background-position: 38% center; }
 
 .scene-overlay {
   position: absolute;
