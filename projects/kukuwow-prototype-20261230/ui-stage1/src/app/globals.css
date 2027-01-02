@@ -2617,3 +2617,7 @@ html,body{height:100dvh;background:#efe2c8}
 .scene-root{position:fixed;inset:0;height:100dvh;max-height:100dvh}
 .link-ai-btn{flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:var(--orange);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--shadow-soft);white-space:nowrap}
 @media(max-width:767px){.link-ai-btn{padding:7px 10px;font-size:12px}}
+
+/* 泡泡右緣灰條是捲軸（軒羽 2027-01-02 截圖）：保留可捲動，隱藏捲軸外觀 */
+.bubble-main{scrollbar-width:none;-ms-overflow-style:none}
+.bubble-main::-webkit-scrollbar{display:none;width:0;height:0}

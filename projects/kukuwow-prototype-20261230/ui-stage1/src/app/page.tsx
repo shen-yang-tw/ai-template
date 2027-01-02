@@ -595,7 +595,11 @@ async function readSseStream(res: Response, onDelta: (chunk: string) => void): P
   let buf = ''; let full = '';
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      const t = buf.trim();
+      if (t.startsWith('data:')) { const data = t.slice(5).trim(); if (data && data !== '[DONE]') { try { const j = JSON.parse(data); const c = j?.choices?.[0]?.delta?.content ?? j?.choices?.[0]?.text; const delta = typeof c === 'string' ? c : Array.isArray(c) ? c.map((x: any) => x?.text || '').join('') : ''; if (delta) { full += delta; onDelta(delta); } } catch {} } }
+      break;
+    }
     buf += decoder.decode(value, { stream: true });
     const lines = buf.split('\n');
     buf = lines.pop() || '';
@@ -606,8 +610,9 @@ async function readSseStream(res: Response, onDelta: (chunk: string) => void): P
       if (!data || data === '[DONE]') continue;
       try {
         const j = JSON.parse(data);
-        const delta = j?.choices?.[0]?.delta?.content;
-        if (typeof delta === 'string' && delta) { full += delta; onDelta(delta); }
+        const c = j?.choices?.[0]?.delta?.content ?? j?.choices?.[0]?.text;
+        const delta = typeof c === 'string' ? c : Array.isArray(c) ? c.map((x: any) => x?.text || '').join('') : '';
+        if (delta) { full += delta; onDelta(delta); }
       } catch {}
     }
   }
@@ -703,7 +708,10 @@ function looksLikeChatOnly(text: string): boolean {
   if (/[?？]$/.test(t)) return true;
   if (/^(你是誰|你叫什麼|你好|哈囉|嗨|早安|晚安|謝謝|為什麼|怎麼|什麼|誰|哪裡|哪個|幾點|今天.*(星期|幾號)|可以嗎|是不是|有沒有)/.test(t)) return true;
   if (/(嗎|呢|是什麼|是誰|為什麼|怎麼樣|好不好)$/.test(t)) return true;
-  return false;
+  // 只有帶隱含需求（需要/想要某個東西、請人幫忙）才走意圖分類建任務；一般陳述直接串流聊天，
+  // 否則多數日常句子走非串流路徑，使用者看不到邊想邊說（軒羽 2027-01-02 實機）。
+  if (/(我需要|我想要|希望你|能不能幫|可以幫我|幫忙|做一個|弄一個|給我一個|幫我弄|幫我處理)/.test(t)) return false;
+  return true;
 }
 
 function isExplicitCommand(text: string): boolean {
@@ -1813,11 +1821,16 @@ export default function Home() {
       // 串流聊天：泡泡邊產生邊顯示，語音分句朗讀（軒羽 2027-01-02）
       pushStream(lang === 'zh' ? '收到訊息，串流回答中…' : 'Message received, streaming reply…');
       setMessages((prev) => [...prev, { role: 'assistant', text: '' }]);
-      let acc = ''; let spokenUpTo = 0; let firstSentence = true; let lastPaint = 0;
-      const paint = () => {
-        const now = Date.now(); if (now - lastPaint < 60) return; lastPaint = now;
+      let acc = ''; let spokenUpTo = 0; let firstSentence = true; let lastPaint = 0; let paintTimer: ReturnType<typeof setTimeout> | null = null;
+      const doPaint = () => {
+        lastPaint = Date.now();
         showBubble(acc, '', 0);
         setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: acc }; return next; });
+      };
+      const paint = () => {
+        const wait = 40 - (Date.now() - lastPaint);
+        if (wait <= 0) { if (paintTimer) { clearTimeout(paintTimer); paintTimer = null; } doPaint(); return; }
+        if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = null; doPaint(); }, wait);
       };
       const speakReady = (flush: boolean) => {
         const rest = acc.slice(spokenUpTo);
