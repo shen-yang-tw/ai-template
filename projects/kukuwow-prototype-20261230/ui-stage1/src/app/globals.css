@@ -2609,3 +2609,11 @@ main[data-scene-cat='play'] .sprite-wrap.elf-hidden{opacity:0;pointer-events:non
 
 .game-elf-avatar{width:26px;height:26px;vertical-align:-7px}
 .play-piece-img{width:auto;height:clamp(38px,11vw,52px);max-width:44px}
+
+/* 2027-01-02 軒羽截圖：手機鍵盤彈出時下方米色色塊。根因：版面高度用 100dvh，
+   鍵盤彈出時可視區縮小但場景沒跟著填滿，露出 body 米色底。
+   修法：場景固定填滿可視區（fixed inset 0 + dvh），html/body 同高同底色，鍵盤開關都無色塊。 */
+html,body{height:100dvh;background:#efe2c8}
+.scene-root{position:fixed;inset:0;height:100dvh;max-height:100dvh}
+.link-ai-btn{flex:0 0 auto;align-self:center;padding:8px 12px;border-radius:999px;background:var(--orange);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--shadow-soft);white-space:nowrap}
+@media(max-width:767px){.link-ai-btn{padding:7px 10px;font-size:12px}}

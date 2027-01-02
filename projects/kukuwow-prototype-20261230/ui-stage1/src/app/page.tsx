@@ -400,25 +400,66 @@ function IconClose() {
 }
 
 const OR_KEY_STORAGE = 'kw_stage1_or_key_v1';
-
+// 連結一次永遠記住（軒羽定案）：鑰匙同時存多個位置互為備份，任一處還在就自動修復其他處；
+// 程式更新不換 key 名稱。鑰匙只准使用者親自按「取消連結」時刪除，驗證失敗/忙碌絕不自動刪。
+const OR_KEY_BACKUPS = ['kw_or_key_backup_v1', 'kukuwow_or_key_v1'];
+function idbOrKey(mode: 'get' | 'put' | 'del', value?: string): Promise<string> {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('kukuwow-link-v1', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch {} };
+      req.onerror = () => resolve('');
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          const tx = db.transaction('kv', mode === 'get' ? 'readonly' : 'readwrite');
+          const store = tx.objectStore('kv');
+          const op = mode === 'get' ? store.get('or_key') : mode === 'put' ? store.put(value || '', 'or_key') : store.delete('or_key');
+          op.onsuccess = () => resolve(mode === 'get' && typeof op.result === 'string' ? op.result : '');
+          op.onerror = () => resolve('');
+        } catch { resolve(''); }
+      };
+    } catch { resolve(''); }
+  });
+}
 function getStoredOrKey(): string {
   try {
-    return localStorage.getItem(OR_KEY_STORAGE) || sessionStorage.getItem(OR_KEY_STORAGE) || '';
+    const found = localStorage.getItem(OR_KEY_STORAGE)
+      || OR_KEY_BACKUPS.map((k) => localStorage.getItem(k)).find(Boolean)
+      || sessionStorage.getItem(OR_KEY_STORAGE) || '';
+    if (found) {
+      // 自我修復：任何一處還在，就把其他處補回來，狀態與實際一致
+      try { if (localStorage.getItem(OR_KEY_STORAGE) !== found) localStorage.setItem(OR_KEY_STORAGE, found); } catch {}
+      for (const k of OR_KEY_BACKUPS) { try { if (localStorage.getItem(k) !== found) localStorage.setItem(k, found); } catch {} }
+      try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
+    }
+    return found;
   } catch {
     return '';
   }
 }
-
+async function restoreOrKeyFromBackup(): Promise<string> {
+  const existing = getStoredOrKey();
+  if (existing) { void idbOrKey('put', existing); return existing; }
+  const fromIdb = await idbOrKey('get');
+  if (fromIdb) { saveOrKey(fromIdb); return fromIdb; }
+  return '';
+}
 function saveOrKey(key: string) {
   try { localStorage.setItem(OR_KEY_STORAGE, key); } catch {}
+  for (const k of OR_KEY_BACKUPS) { try { localStorage.setItem(k, key); } catch {} }
   try { sessionStorage.setItem(OR_KEY_STORAGE, key); } catch {}
   try { localStorage.setItem('kw_stage1_ai_connected_v1', '1'); } catch {}
+  void idbOrKey('put', key);
+  try { void navigator.storage?.persist?.(); } catch {}
 }
-
 function clearOrKey() {
+  // 只准使用者親自確認取消連結時呼叫
   try { localStorage.removeItem(OR_KEY_STORAGE); } catch {}
+  for (const k of OR_KEY_BACKUPS) { try { localStorage.removeItem(k); } catch {} }
   try { sessionStorage.removeItem(OR_KEY_STORAGE); } catch {}
   try { localStorage.setItem('kw_stage1_ai_connected_v1', '0'); } catch {}
+  void idbOrKey('del');
 }
 
 function hasPendingOrStoredLink(): boolean {
@@ -619,7 +660,7 @@ async function streamChatReply(text: string, lang: Lang, onDelta: (chunk: string
           const full = await readSseStream(res, (c) => { emitted = true; onDelta(c); });
           clearTimeout(timer);
           if (full) return { text: full, source: 'openrouter-stream', model };
-        } else { clearTimeout(timer); if (res.status === 401 || res.status === 403) break; }
+        } else { clearTimeout(timer); /* 401/403 也換下一個免費模型試，鑰匙保留不刪 */ }
       } catch { if (emitted) break; }
       if (emitted) break; // 已顯示部分內容，不換模型重來，避免泡泡跳變
     }
@@ -696,8 +737,12 @@ async function classifyAndReply(text: string, lang: Lang): Promise<{ kind: 'comm
     return {
       kind: 'chat',
       reply: lang === 'zh'
-        ? '我剛剛試了幾次都連不上 AI（現在有點忙碌）。請稍後再問我一次；到設定連結你的 AI 帳號，回答會更穩定。'
-        : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.',
+        ? (getStoredOrKey()
+          ? '你的 AI 帳號有連結，只是現在模型忙碌、試了幾次都沒回應。請稍後再問我一次，不用重新連結。'
+          : '目前還沒連結 AI 帳號，免費示範 AI 現在也忙碌。請稍後再問，或按對話框旁的「連結 AI」連結你的帳號，回答會更穩定。')
+        : (getStoredOrKey()
+          ? 'Your AI account is linked; the models are just busy right now. Please ask again in a moment — no need to re-link.'
+          : 'No AI account linked yet and the free demo AI is busy. Please try again later or tap Link AI beside the chat box.'),
       source: 'error',
       attempts: ai.attempts,
       weather: weatherData || undefined,
@@ -1220,7 +1265,6 @@ export default function Home() {
     const run = async () => {
       if (oauthHandledRef.current) return;
       oauthHandledRef.current = true;
-      const clearStoredLink = () => { clearOrKey(); };
       try {
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
@@ -1259,10 +1303,10 @@ export default function Home() {
           } catch {
             // fall through to failure feedback
           }
-          setLinked(false);
-          clearStoredLink();
+          // 授權回傳失敗不准刪掉原本已連結的鑰匙（之前就是這樣把連結弄丟）
+          setLinked(!!getStoredOrKey());
           const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
-          setSettingsFeedback(savedLang === 'en' ? 'Authorization was not confirmed. Please re-authorize.' : '授權回傳未確認或失敗，請重新授權。');
+          setSettingsFeedback(savedLang === 'en' ? 'Authorization was not confirmed. Your previous link (if any) is kept.' : '這次授權回傳未確認；原本的連結有保留，不用擔心。');
           try { window.history.replaceState({}, '', window.location.pathname); } catch {}
           try { sessionStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
           try { localStorage.removeItem('kw_stage1_or_pkce_v1'); } catch {}
@@ -1273,22 +1317,19 @@ export default function Home() {
         setAuthCallbackPending(false);
       }
       try {
-        const key = getStoredOrKey();
+        // 先同步以鑰匙是否存在決定狀態，再背景驗證；驗證失敗只提示、絕不刪鑰匙
+        const key = (await restoreOrKeyFromBackup()) || getStoredOrKey();
+        setLinked(!!key);
         if (key) {
+          saveOrKey(key);
           const keyState = await validateOpenRouterKey(key);
-          if (keyState !== 'invalid') {
-            saveOrKey(key);
-            setLinked(true);
-          } else {
-            setLinked(false);
-            clearOrKey();
+          if (keyState === 'invalid') {
+            const savedLang = (() => { try { return localStorage.getItem('kw_stage1_lang_v1'); } catch { return null; } })();
+            setSettingsFeedback(savedLang === 'en' ? 'Link key is kept, but validation did not pass. You can re-authorize in Settings if replies keep failing.' : '連結鑰匙有保留，只是這次驗證沒通過；如果一直沒回應，可到設定按重新授權。');
           }
-        } else {
-          setLinked(false);
-          clearOrKey();
         }
       } catch {
-        setLinked(false);
+        setLinked(!!getStoredOrKey());
       }
     };
     void run();
@@ -1297,20 +1338,10 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     const refreshLink = async () => {
-      const key = getStoredOrKey();
-      if (!key) {
-        if (active) setLinked(false);
-        return;
-      }
-      const keyState = await validateOpenRouterKey(key);
+      const key = (await restoreOrKeyFromBackup()) || getStoredOrKey();
       if (!active) return;
-      if (keyState !== 'invalid') {
-        saveOrKey(key);
-        setLinked(true);
-      } else {
-        setLinked(false);
-        clearOrKey();
-      }
+      setLinked(!!key); // 鑰匙在 = 已連結；忙碌/驗證失敗不改狀態、不刪鑰匙
+      if (key) saveOrKey(key);
     };
     const onVisible = () => { if (document.visibilityState === 'visible') void refreshLink(); };
     const onFocus = () => { void refreshLink(); };
@@ -1806,7 +1837,9 @@ export default function Home() {
         } else {
           const err = acc.trim()
             ? (lang === 'zh' ? `${acc.trim()}（後面連不上了，請再問我一次，我會接著回答。）` : `${acc.trim()} (Connection lost; please ask again.)`)
-            : (lang === 'zh' ? '我剛剛試了幾次都連不上 AI（現在有點忙碌）。請稍後再問我一次；到設定連結你的 AI 帳號，回答會更穩定。' : 'AI is temporarily unavailable after retries. Please try again later or link OpenRouter in Settings.');
+            : (lang === 'zh'
+              ? (getStoredOrKey() ? '你的 AI 帳號有連結，只是現在模型忙碌、試了幾次都沒回應。請稍後再問我一次，不用重新連結。' : '目前還沒連結 AI 帳號，免費示範 AI 現在也忙碌。請稍後再問，或按對話框旁的「連結 AI」連結你的帳號，回答會更穩定。')
+              : (getStoredOrKey() ? 'Your AI account is linked; the models are just busy right now. Please ask again in a moment — no need to re-link.' : 'No AI account linked yet and the free demo AI is busy. Please try again later or tap Link AI beside the chat box.'));
           setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: err }; return next; });
           showBubble(err, '', 20000); speakReply(err);
         }
@@ -2556,6 +2589,16 @@ export default function Home() {
             }
           }}
         />
+        {!linked && !hasPendingOrStoredLink() && (
+          <button
+            type="button"
+            className="link-ai-btn"
+            data-testid="link-ai-btn"
+            onClick={() => { setAiCancelOpen(false); setConfirmState(null); setAiCardOpen(true); }}
+          >
+            {lang === 'zh' ? '連結 AI' : 'Link AI'}
+          </button>
+        )}
         <button
           type="button"
           className="elf-recall-btn show"
