@@ -995,7 +995,9 @@ export default function Home() {
   const [newsCatsOn, setNewsCatsOn] = useState<Record<NewsCat, boolean>>({ world: true, taiwan: true, tech: true, finance: false, entertainment: true, sports: true, health: false, life: false, international: false, society: false });
   const [newsCatOrder, setNewsCatOrder] = useState<NewsCat[]>(NEWS_CATS.map((c) => c.id));
   const [newsCatDragging, setNewsCatDragging] = useState<NewsCat | null>(null);
-  const newsDragRef = useRef<{ id: NewsCat | null; timer: number; active: boolean; suppressClick: boolean; startX: number; startY: number }>({ id: null, timer: 0, active: false, suppressClick: false, startX: 0, startY: 0 });
+  const [newsCatPressing, setNewsCatPressing] = useState<NewsCat | null>(null);
+  const [newsCatSortMode, setNewsCatSortMode] = useState(false);
+  const newsDragRef = useRef<{ id: NewsCat | null; timer: number; active: boolean; suppressClick: boolean; startX: number; startY: number; cleanup: (() => void) | null }>({ id: null, timer: 0, active: false, suppressClick: false, startX: 0, startY: 0, cleanup: null });
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
   const [sceneCat, setSceneCat] = useState<'home' | 'play'>('home');
@@ -1338,45 +1340,74 @@ export default function Home() {
     }
   };
 
-  const moveNewsCat = (id: NewsCat, targetId: NewsCat) => {
+  const moveNewsCat = (id: NewsCat, targetId: NewsCat, after = false) => {
     if (id === targetId) return;
     setNewsCatOrder((prev) => {
       const next = prev.filter((x) => x !== id);
       const idx = next.indexOf(targetId);
       if (idx < 0) return prev;
-      next.splice(idx, 0, id);
+      next.splice(after ? idx + 1 : idx, 0, id);
       return next;
     });
   };
+  const moveNewsCatStep = (id: NewsCat, dir: -1 | 1) => {
+    setNewsCatOrder((prev) => {
+      const idx = prev.indexOf(id);
+      const swap = idx + dir;
+      if (idx < 0 || swap < 0 || swap >= prev.length) return prev;
+      const next = [...prev];
+      [next[idx], next[swap]] = [next[swap], next[idx]];
+      return next;
+    });
+  };
+  // 觸控拖曳（真手機可靠版）：短按放開＝開關篩選；按住移動超過 12px 或靜止按住 300ms＝開始拖曳。
+  // 用 window 層級 pointer 事件 + setPointerCapture，手指滑出小標籤也持續追蹤；不再因手指微動取消。
   const newsCatPointerDown = (id: NewsCat) => (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button > 0) return;
     const d = newsDragRef.current;
+    d.cleanup?.();
     d.id = id; d.active = false; d.startX = e.clientX; d.startY = e.clientY;
-    window.clearTimeout(d.timer);
-    d.timer = window.setTimeout(() => {
+    setNewsCatPressing(id);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    const activate = () => {
+      if (d.active || d.id !== id) return;
       d.active = true;
       setNewsCatDragging(id);
       try { navigator.vibrate?.(30); } catch {}
-    }, 380);
-  };
-  const newsCatPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const d = newsDragRef.current;
-    if (!d.id) return;
-    if (!d.active) {
-      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 12) window.clearTimeout(d.timer);
-      return;
-    }
-    e.preventDefault();
-    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-news-cat]') as HTMLElement | null;
-    const targetId = el?.dataset.newsCat as NewsCat | undefined;
-    if (targetId && targetId !== d.id) moveNewsCat(d.id, targetId);
-  };
-  const newsCatPointerEnd = () => {
-    const d = newsDragRef.current;
+    };
     window.clearTimeout(d.timer);
-    if (d.active) d.suppressClick = true;
-    d.id = null; d.active = false;
-    setNewsCatDragging(null);
+    d.timer = window.setTimeout(activate, 300);
+    const onMove = (ev: PointerEvent) => {
+      if (d.id !== id) return;
+      if (!d.active) {
+        if (Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) > 12) activate();
+        else return;
+      }
+      ev.preventDefault();
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('[data-news-cat]') as HTMLElement | null;
+      const targetId = el?.dataset.newsCat as NewsCat | undefined;
+      if (el && targetId && targetId !== d.id) {
+        const r = el.getBoundingClientRect();
+        moveNewsCat(d.id, targetId, ev.clientX > r.left + r.width / 2);
+      }
+    };
+    const onEnd = () => {
+      window.clearTimeout(d.timer);
+      if (d.active) {
+        d.suppressClick = true;
+        window.setTimeout(() => { d.suppressClick = false; }, 400);
+      }
+      d.id = null; d.active = false; d.cleanup = null;
+      setNewsCatDragging(null);
+      setNewsCatPressing(null);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+    };
+    d.cleanup = onEnd;
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
   };
 
   const loadNews = async (catsOverride?: Record<NewsCat, boolean>) => {
@@ -2886,21 +2917,30 @@ export default function Home() {
                     <button type="button" className={`shop-cat-btn ${NEWS_CATS.every((c) => newsCatsOn[c.id]) ? 'active' : ''}`} aria-pressed={NEWS_CATS.every((c) => newsCatsOn[c.id])} data-testid="news-cat-all" onClick={() => { const next = Object.fromEntries(NEWS_CATS.map((c) => [c.id, true])) as Record<NewsCat, boolean>; setNewsCatsOn(next); void loadNews(next); }}>
                       {lang === 'zh' ? '全部' : 'All'}
                     </button>
-                    {newsCatOrder.map((id) => NEWS_CATS.find((c) => c.id === id)).filter((c): c is (typeof NEWS_CATS)[number] => !!c).map((c) => (
-                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''} ${newsCatDragging === c.id ? 'news-cat-dragging' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} data-news-cat={c.id} title={lang === 'zh' ? '長按拖曳排序' : 'Long-press to drag'}
-                        onPointerDown={newsCatPointerDown(c.id)} onPointerMove={newsCatPointerMove} onPointerUp={newsCatPointerEnd} onPointerCancel={newsCatPointerEnd}
-                        onKeyDown={(e) => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const idx = newsCatOrder.indexOf(c.id); const target = newsCatOrder[idx + (e.key === 'ArrowLeft' ? -1 : 1)]; if (target) moveNewsCat(c.id, target); }}
+                    {newsCatOrder.map((id) => NEWS_CATS.find((c) => c.id === id)).filter((c): c is (typeof NEWS_CATS)[number] => !!c).map((c, idx) => newsCatSortMode ? (
+                      <span key={c.id} className={`shop-cat-btn news-cat-sort ${newsCatsOn[c.id] ? 'active' : ''}`} data-testid={`news-cat-${c.id}`} data-news-cat={c.id}>
+                        <button type="button" className="news-cat-arrow" data-testid={`news-cat-left-${c.id}`} aria-label={`${lang === 'zh' ? c.zh : c.en} ${lang === 'zh' ? '往前移' : 'move earlier'}`} disabled={idx === 0} onClick={() => moveNewsCatStep(c.id, -1)}>◀</button>
+                        <span>{lang === 'zh' ? c.zh : c.en}</span>
+                        <button type="button" className="news-cat-arrow" data-testid={`news-cat-right-${c.id}`} aria-label={`${lang === 'zh' ? c.zh : c.en} ${lang === 'zh' ? '往後移' : 'move later'}`} disabled={idx === newsCatOrder.length - 1} onClick={() => moveNewsCatStep(c.id, 1)}>▶</button>
+                      </span>
+                    ) : (
+                      <button key={c.id} type="button" className={`shop-cat-btn ${newsCatsOn[c.id] ? 'active' : ''} ${newsCatDragging === c.id ? 'news-cat-dragging' : ''} ${newsCatPressing === c.id ? 'news-cat-pressing' : ''}`} aria-pressed={newsCatsOn[c.id]} data-testid={`news-cat-${c.id}`} data-news-cat={c.id} title={lang === 'zh' ? '按住拖曳排序' : 'Press and drag to reorder'}
+                        onPointerDown={newsCatPointerDown(c.id)} onContextMenu={(e) => e.preventDefault()}
+                        onKeyDown={(e) => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); moveNewsCatStep(c.id, e.key === 'ArrowLeft' ? -1 : 1); }}
                         onClick={() => { if (newsDragRef.current.suppressClick) { newsDragRef.current.suppressClick = false; return; } const next = { ...newsCatsOn, [c.id]: !newsCatsOn[c.id] }; setNewsCatsOn(next); void loadNews(next); }}>
                         {lang === 'zh' ? c.zh : c.en}
                       </button>
                     ))}
+                    <button type="button" className={`shop-cat-btn ${newsCatSortMode ? 'active' : ''}`} aria-pressed={newsCatSortMode} data-testid="news-cat-sort-toggle" onClick={() => setNewsCatSortMode((v) => !v)}>
+                      {newsCatSortMode ? (lang === 'zh' ? '完成排序' : 'Done') : (lang === 'zh' ? '調整順序' : 'Reorder')}
+                    </button>
                     <button type="button" className="shop-cat-btn" data-testid="news-refresh" disabled={newsLoading} onClick={() => void loadNews()}>
                       {newsLoading ? (lang === 'zh' ? '讀取中…' : 'Loading…') : (lang === 'zh' ? '更新晨報' : 'Refresh')}
                     </button>
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。長按標籤可拖曳排序，「全部」固定第一個。'
+                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。'
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>

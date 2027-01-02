@@ -2632,3 +2632,8 @@ html,body{height:100dvh;background:#efe2c8}
 
 .news-cats .shop-cat-btn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 .news-cats .news-cat-dragging{opacity:.75;transform:scale(1.08);box-shadow:0 6px 16px rgba(122,90,58,.35);position:relative;z-index:2;}
+
+.news-cats .news-cat-pressing{transform:scale(1.05);}
+.news-cats .news-cat-sort{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;}
+.news-cats .news-cat-arrow{appearance:none;border:0;background:rgba(255,255,255,.55);color:inherit;border-radius:999px;width:34px;height:34px;font-size:13px;line-height:1;cursor:pointer;touch-action:manipulation;}
+.news-cats .news-cat-arrow:disabled{opacity:.3;cursor:default;}
