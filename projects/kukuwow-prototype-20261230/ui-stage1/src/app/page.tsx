@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createBgmController } from '../lib/bgm';
 import { startPresence, formatPresenceCount, type PresenceCounts } from '../lib/presence';
 
-// elf-voice-default-girl-v1（2027-01-02 定案）：
+// elf-voice-default-girl-v2（2027-01-02 實機根因）：
 // 預設小精靈聲音＝Fish 小女孩版、正常速度；克隆聲只作自訂聲音。
-// 公開預覽是靜態網站，API 金鑰絕不寫進程式；有金鑰時用 Fish 預設聲，
-// 沒金鑰或 Fish 失敗時改用手機台灣女聲接近小女孩，確保仍能出聲。
+// Fish 免費模型實測生成約 25 秒，舊版 8 秒逾時就放棄並退回手機女聲，
+// 又逐句等播完才抓下一句，所以慢、斷續、又變女人聲。修法：逾時拉長、
+// 逐句一進佇列就平行預抓、短句合併減少請求、音檔快取重播免等。
+// 公開預覽是靜態網站，API 金鑰絕不寫進程式；沒金鑰才用手機語音。
 const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
 const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
@@ -16,6 +18,8 @@ const ELF_FISH_PITCH = 1;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
 const ELF_FISH_BASS_HZ = 150;
+const ELF_FISH_TIMEOUT_MS = 60000;
+const ELF_VOICE_CACHE = 'kw-elf-voice-v1';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
@@ -1221,88 +1225,123 @@ export default function Home() {
     } catch { finish(); }
     });
   };
-  const playFishSpeech = async (clean: string, generation: number) => {
+  const fetchFishSpeech = async (clean: string, generation: number, mode: 'preset' | 'custom'): Promise<ArrayBuffer> => {
     const key = getFishVoiceKey();
     if (!key || lang !== 'zh') throw new Error('Fish voice key not linked');
-    const controller = new AbortController();
-    elfSpeechAbortRef.current.add(controller);
-    const timeout = window.setTimeout(() => { try { controller.abort(); } catch {} }, 8000);
+    // 音檔快取：同一句重播（例如試聽）直接播，不必再等雲端生成。
+    const cacheKey = `https://kw-elf-voice.local/${mode}/${encodeURIComponent(clean)}`;
     try {
-      const response = await fetch('https://api.fish.audio/v1/tts', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-          // 固定免費模型；不可省略，Fish 會把省略或打錯的模型當付費模型處理。
-          model: 's3-pro-free',
-        },
-        body: JSON.stringify({
-          text: elfVoiceMode === 'custom' ? `[cute, cheerful, playful] ${clean}` : clean,
-          reference_id: elfVoiceMode === 'custom' ? ELF_FISH_CUSTOM_VOICE_ID : ELF_FISH_DEFAULT_VOICE_ID,
-          format: 'mp3',
-        }),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error(`Fish TTS ${response.status}`);
-      const audioData = await response.arrayBuffer();
-      if (generation !== elfSpeechGenerationRef.current) return;
-      const context = primeElfAudio();
-      if (!context) throw new Error('Web Audio unavailable');
-      await context.resume();
-      const buffer = await context.decodeAudioData(audioData.slice(0));
-      if (generation !== elfSpeechGenerationRef.current) return;
-      await new Promise<void>((resolve, reject) => {
-        const source = context.createBufferSource();
-        const bass = context.createBiquadFilter();
-        const gain = context.createGain();
-        source.buffer = buffer;
-        // 預設小女孩版正常速度 1.0；自訂克隆中間版維持 0.99 與低音 +1.5。
-        source.playbackRate.value = elfVoiceMode === 'custom' ? ELF_FISH_CUSTOM_PITCH : ELF_FISH_PITCH;
-        bass.type = 'lowshelf';
-        bass.frequency.value = ELF_FISH_BASS_HZ;
-        bass.gain.value = elfVoiceMode === 'custom' ? ELF_FISH_BASS_DB : 0;
-        gain.gain.value = 0.95;
-        source.connect(bass);
-        bass.connect(gain);
-        gain.connect(context.destination);
-        elfAudioSourceRef.current = source;
-        source.onended = () => {
-          if (elfAudioSourceRef.current === source) elfAudioSourceRef.current = null;
-          resolve();
-        };
-        try { source.start(); } catch (error) { reject(error); }
-      });
-    } finally {
-      window.clearTimeout(timeout);
-      elfSpeechAbortRef.current.delete(controller);
+      const cache = await caches.open(ELF_VOICE_CACHE);
+      const hit = await cache.match(cacheKey);
+      if (hit) return await hit.arrayBuffer();
+    } catch {}
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (generation !== elfSpeechGenerationRef.current) throw new Error('cancelled');
+      const controller = new AbortController();
+      elfSpeechAbortRef.current.add(controller);
+      const startedAt = Date.now();
+      // Fish 免費模型實測約 25 秒才生成完；逾時必須比它長，
+      // 否則每次都放棄原音、退回手機女聲（2027-01-02 實機）。
+      const timeout = window.setTimeout(() => { try { controller.abort(); } catch {} }, ELF_FISH_TIMEOUT_MS);
+      try {
+        const response = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            // 固定免費模型；不可省略，Fish 會把省略或打錯的模型當付費模型處理。
+            model: 's3-pro-free',
+          },
+          body: JSON.stringify({
+            text: mode === 'custom' ? `[cute, cheerful, playful] ${clean}` : clean,
+            reference_id: mode === 'custom' ? ELF_FISH_CUSTOM_VOICE_ID : ELF_FISH_DEFAULT_VOICE_ID,
+            format: 'mp3',
+          }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Fish TTS ${response.status}`);
+        const audioData = await response.arrayBuffer();
+        try {
+          const cache = await caches.open(ELF_VOICE_CACHE);
+          await cache.put(cacheKey, new Response(audioData.slice(0), { headers: { 'Content-Type': 'audio/mpeg' } }));
+        } catch {}
+        return audioData;
+      } catch (error) {
+        lastError = error;
+        if (generation !== elfSpeechGenerationRef.current) throw error;
+        // 快速失敗（連不上/被限流）才重試一次；等很久才失敗就不再疊加等待。
+        if (attempt === 0 && Date.now() - startedAt < 10000) {
+          await new Promise((resolve) => window.setTimeout(resolve, 1500));
+          continue;
+        }
+        throw error;
+      } finally {
+        window.clearTimeout(timeout);
+        elfSpeechAbortRef.current.delete(controller);
+      }
     }
+    throw lastError instanceof Error ? lastError : new Error('Fish TTS failed');
+  };
+  const playFishBuffer = async (audioData: ArrayBuffer, generation: number, mode: 'preset' | 'custom') => {
+    if (generation !== elfSpeechGenerationRef.current) return;
+    const context = primeElfAudio();
+    if (!context) throw new Error('Web Audio unavailable');
+    await context.resume();
+    const buffer = await context.decodeAudioData(audioData.slice(0));
+    if (generation !== elfSpeechGenerationRef.current) return;
+    await new Promise<void>((resolve, reject) => {
+      const source = context.createBufferSource();
+      const bass = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = buffer;
+      // 預設小女孩版正常速度 1.0；自訂克隆中間版維持 0.99 與低音 +1.5。
+      source.playbackRate.value = mode === 'custom' ? ELF_FISH_CUSTOM_PITCH : ELF_FISH_PITCH;
+      bass.type = 'lowshelf';
+      bass.frequency.value = ELF_FISH_BASS_HZ;
+      bass.gain.value = mode === 'custom' ? ELF_FISH_BASS_DB : 0;
+      gain.gain.value = 0.95;
+      source.connect(bass);
+      bass.connect(gain);
+      gain.connect(context.destination);
+      elfAudioSourceRef.current = source;
+      source.onended = () => {
+        if (elfAudioSourceRef.current === source) elfAudioSourceRef.current = null;
+        resolve();
+      };
+      try { source.start(); } catch (error) { reject(error); }
+    });
   };
   const enqueueElfSpeech = (clean: string, force = false) => {
-    // 世代在真正執行時取最新值：試聽/回覆會先 stopVoiceReply 加世代，
-    // 若在此先捕捉舊世代，排隊工作會被自己取消而完全無聲（2027-01-02 實機）。
+    // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
+    // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
-    // 預設聲音＝選定的小女孩版（Fish 預設聲）；自訂＝克隆聲。
-    // 有金鑰就走 Fish 選定聲音；沒金鑰才用手機台灣女聲備援。
+    const mode = elfVoiceMode;
     if (!(lang === 'zh' && getFishVoiceKey())) {
       if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
       return;
     }
+    // 平行預抓：句子一進佇列就立刻向 Fish 要音檔，不等上一句播完；
+    // 播放仍依序排隊，所以後面的句子多半已備好，不會一句一停頓。
+    setFishVoiceStatus('小精靈聲音產生中…');
+    const prefetched = fetchFishSpeech(clean, generation, mode);
+    prefetched.catch(() => {});
     elfSpeechQueueRef.current = elfSpeechQueueRef.current
       .catch(() => {})
       .then(async () => {
-        const generation = elfSpeechGenerationRef.current;
+        if (generation !== elfSpeechGenerationRef.current) return;
         if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
-        if (lang === 'zh' && getFishVoiceKey()) {
-          try {
-            await playFishSpeech(clean, generation);
-            if (generation === elfSpeechGenerationRef.current) {
-              setFishVoiceStatus(elfVoiceMode === 'custom' ? '自訂聲音已連線。' : '預設聲音已連線。');
-            }
-            return;
-          } catch {
-            if (generation !== elfSpeechGenerationRef.current) return;
-            setFishVoiceStatus('Fish 連不上，先用手機語音。');
+        try {
+          const audioData = await prefetched;
+          if (generation !== elfSpeechGenerationRef.current) return;
+          await playFishBuffer(audioData, generation, mode);
+          if (generation === elfSpeechGenerationRef.current) {
+            setFishVoiceStatus(mode === 'custom' ? '自訂聲音已連線。' : '預設聲音已連線。');
           }
+          return;
+        } catch {
+          if (generation !== elfSpeechGenerationRef.current) return;
+          setFishVoiceStatus('Fish 連不上，先用手機語音。');
         }
         await speakWithBrowser(clean, generation);
       });
@@ -2356,16 +2395,29 @@ export default function Home() {
           const rest = acc.slice(spokenUpTo);
           if (!rest.trim()) break;
           const end = rest.search(/[。！？.!?\n]/);
+          // 用 Fish 原音時合併短句：每多一個請求就多等一次雲端生成，
+          // 短句先累積到夠長再送，減少斷續；手機語音維持逐句即念。
+          const useFish = lang === 'zh' && !!getFishVoiceKey();
           if (end >= 0) {
-            const seg = rest.slice(0, end + 1);
+            let segEnd = end;
+            if (useFish) {
+              while (rest.slice(0, segEnd + 1).trim().length < 18) {
+                const next = rest.slice(segEnd + 1).search(/[。！？.!?\n]/);
+                if (next < 0) break;
+                segEnd = segEnd + 1 + next;
+              }
+              if (!flush && rest.slice(0, segEnd + 1).trim().length < 18) break;
+            }
+            const seg = rest.slice(0, segEnd + 1);
             if (seg.replace(/[。！？.!?\n\s]/g, '').length >= 1) { speakSentence(seg, firstSentence); firstSentence = false; }
-            spokenUpTo += end + 1;
+            spokenUpTo += segEnd + 1;
             continue;
           }
-          if (rest.length >= 12) {
+          if (rest.length >= (useFish ? 60 : 12)) {
             const clause = Math.max(rest.lastIndexOf('，'), rest.lastIndexOf('、'), rest.lastIndexOf('；'), rest.lastIndexOf('：'), rest.lastIndexOf(','));
-            if (clause >= 6) { speakSentence(rest.slice(0, clause + 1), firstSentence); firstSentence = false; spokenUpTo += clause + 1; continue; }
-            if (rest.length >= 36) { speakSentence(rest.slice(0, 36), firstSentence); firstSentence = false; spokenUpTo += 36; continue; }
+            if (clause >= (useFish ? 30 : 6)) { speakSentence(rest.slice(0, clause + 1), firstSentence); firstSentence = false; spokenUpTo += clause + 1; continue; }
+            const hard = useFish ? 72 : 36;
+            if (rest.length >= hard) { speakSentence(rest.slice(0, hard), firstSentence); firstSentence = false; spokenUpTo += hard; continue; }
           }
           break;
         }
