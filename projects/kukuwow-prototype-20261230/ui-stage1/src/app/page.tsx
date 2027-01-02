@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createBgmController } from '../lib/bgm';
+import { startPresence, type PresenceCounts } from '../lib/presence';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
 
@@ -1000,6 +1001,10 @@ export default function Home() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [cards, setCards] = useState<CardItem[]>([]);
   const [sceneCat, setSceneCat] = useState<'home' | 'play'>('home');
+  const sceneCatRef = useRef<'home' | 'play'>('home');
+  sceneCatRef.current = sceneCat;
+  const [presence, setPresence] = useState<PresenceCounts>({ home: 0, play: 0, total: 0, connected: false });
+  useEffect(() => startPresence(() => sceneCatRef.current, setPresence), []);
   const [dispatchBusy, setDispatchBusy] = useState(false);
   const [dispatchError, setDispatchError] = useState('');
   const [lastDispatchReq, setLastDispatchReq] = useState('');
@@ -2512,6 +2517,7 @@ export default function Home() {
         <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
+          <span className="brand-presence" data-testid="presence-home">{presence.connected ? `🟢 ${lang === 'zh' ? `在線 ${presence.total} 人` : `${presence.total} online`}` : (lang === 'zh' ? '🟢 在線人數連線中…' : '🟢 Connecting…')}</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
       </button>
@@ -2533,7 +2539,8 @@ export default function Home() {
       <div className="top-buttons" aria-label={lang === 'zh' ? '頂部功能' : 'Top actions'}>
         {sceneCat === 'play' ? (
           <div className="play-topbar" data-testid="play-topbar">
-            <h2 className="play-top-title">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <h2 className="play-top-title play-top-title-small">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <span className="play-presence" data-testid="presence-play">{presence.connected ? `🟢 ${lang === 'zh' ? `${presence.play} 人在遊樂場` : `${presence.play} in playground`}` : (lang === 'zh' ? '🟢 連線中…' : '🟢 Connecting…')}</span>
             <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); setElfHidden(false); if (!reduceMotion) setElfEntering(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
           </div>
         ) : (<>
