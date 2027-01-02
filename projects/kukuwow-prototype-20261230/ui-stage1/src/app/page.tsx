@@ -2245,7 +2245,7 @@ export default function Home() {
       {introOpen && (
         <div className="intro-overlay" data-testid="intro-overlay" role="dialog" aria-modal="true" aria-label={t.introAria} onClick={(e) => { if (e.target === e.currentTarget) handleIntroDone(); }}>
           <div className="intro-stack">
-            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/head-02.png`} alt="小精靈頭部" /></div>
+            <div className="intro-head" data-testid="intro-head"><img data-testid="intro-head-img" src={`${BASE}/assets/elves/head-02.png?v=20270102-elfall`} alt="小精靈頭部" /></div>
             <div className="intro-card">
               <h2>酷酷窩</h2>
               <p data-testid="intro-elf-line" className="intro-elf-line">{INTRO_ELF_LINE}</p>
@@ -2286,7 +2286,7 @@ export default function Home() {
             key={elfBounce}
             data-testid="sprite"
             className={`sprite-img${elfBounce > 0 ? ' elf-bounce' : ''}`}
-            src={`${BASE}/assets/elves/${elfSad ? 'elf-sad.png' : elfEntering && !reduceMotion ? 'elf-side-left.png' : 'elf-front.png?v=20270102-wing6'}`}
+            src={`${BASE}/assets/elves/${elfSad ? 'elf-sad.png?v=20270102-elfall' : elfEntering && !reduceMotion ? 'elf-side-left.png?v=20270102-elfall' : 'elf-front.png?v=20270102-wing6'}`}
             alt="小精靈"
           />
           <span className="elf-sparkle s1" aria-hidden="true">✦</span>
@@ -2298,7 +2298,7 @@ export default function Home() {
       </div>
 
       <button type="button" className="brand-pill" data-testid="brand-pill" aria-label={lang === 'zh' ? '酷酷窩' : 'Kukuwow'} onClick={recallElf}>
-        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png`} alt="小精靈頭像" /></div>
+        <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
@@ -2472,7 +2472,7 @@ export default function Home() {
           <p className="news-note play-note">{lang === 'zh' ? '擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Dice + cards. Reach tile 20 or KO the elf to win a card.'}</p>
           <div className="game-board" data-testid="game-board">
             <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-            <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+            <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
           </div>
           <div className="play-track" data-testid="play-track" aria-label={lang === 'zh' ? '棋盤跑道' : 'Board track'}>
             {[0,1,2,3,4,5,6,13,12,11,10,9,8,7,14,15,16,17,18,19,20].map((tile) => (
@@ -2647,7 +2647,7 @@ export default function Home() {
           aria-label={lang === 'zh' ? '呼叫小精靈' : 'Call the elf'}
           onClick={recallElf}
         >
-          <img src={`${BASE}/assets/elves/head-01.png`} alt="" aria-hidden="true" />
+          <img src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -3351,7 +3351,7 @@ export default function Home() {
                   <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
                   <div className="game-board" data-testid="game-board">
                     <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-                    <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+                    <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
                   </div>
                   <div className="game-cards">
                     {GAME_CARDS.map((c) => (
