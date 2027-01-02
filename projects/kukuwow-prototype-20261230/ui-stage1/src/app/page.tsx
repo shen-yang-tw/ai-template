@@ -1906,6 +1906,18 @@ export default function Home() {
     });
   }, [soundOn, musicOn, volume]);
 
+  // 刷新閃爍修復：layout 的 同步 inline 腳本已先套保存場景背景；
+  // React 狀態同步到保存場景後才移除覆蓋，移除前後背景相同、不閃爍。
+  useEffect(() => {
+    try {
+      const initScene = document.documentElement.dataset.kwInitialScene;
+      const initCat = document.documentElement.dataset.kwInitialSceneCat;
+      if (initScene === selectedScene && initCat === sceneCat) {
+        document.getElementById('kw-initial-scene-override')?.remove();
+      }
+    } catch {}
+  }, [selectedScene, sceneCat]);
+
   useEffect(() => {
     try {
       const savedScene = localStorage.getItem('kw_stage1_scene_v1');
