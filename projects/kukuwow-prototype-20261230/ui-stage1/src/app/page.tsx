@@ -1196,16 +1196,17 @@ export default function Home() {
       return { voice, score, boyLike: score >= 70 };
     }).sort((a, b) => b.score - a.score);
     if (scored[0]) return scored[0];
-    // 無聲根因修復：部分 Android Chrome 沒有 zh-TW 語音清單，舊版不指定 voice
-    // 又指定 zh-TW 會直接無聲。依序退到任一中文語音、系統預設語音，確保出聲。
-    const anyChinese = voices.find((x) => (x.lang || '').toLowerCase().startsWith('zh'));
-    const fallback = anyChinese || voices.find((x) => x.default) || voices[0];
-    return { voice: fallback, boyLike: false };
+    // 硬性規則（2027-01-02 實機）：絕不退到 zh-CN 大陸腔成熟女人聲。
+    // 選不到台灣語音就回傳無語音，由呼叫端如實提示，不用大陸女聲充數。
+    return { voice: undefined, boyLike: false };
   };
   const makeElfUtterance = (clean: string) => {
+    const picked = pickElfVoice();
+    // 中文模式選不到台灣語音就不念：不指定 voice 時瀏覽器可能用
+    // 大陸腔預設女聲，這是絕對禁止的路徑。
+    if (lang === 'zh' && !picked.voice) return null;
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
-    const picked = pickElfVoice();
     try { if (picked.voice) u.voice = picked.voice; } catch {}
     if (lang === 'zh') {
       u.rate = 1;
@@ -1241,6 +1242,11 @@ export default function Home() {
       try {
         try { window.speechSynthesis.resume(); } catch {}
         const utterance = makeElfUtterance(clean);
+        if (!utterance) {
+          setFishVoiceStatus('這台手機沒有台灣語音，請保存 Fish 金鑰用小女孩原音。');
+          finish();
+          return;
+        }
         utterance.onstart = () => { started = true; };
         utterance.onend = finish;
         utterance.onerror = finish;
