@@ -2652,6 +2652,24 @@ html,body{height:100dvh;background:#efe2c8}
 /* 真實在線人數（軒羽 2027-01-02）：我的家 Logo 下方、遊樂場標題右邊 */
 .brand-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .brand-presence{font-size:10px;font-weight:700;color:#3f7a3a;white-space:nowrap}
-.play-presence{flex:none;background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:5px 10px;font-size:12px;font-weight:800;color:#3f7a3a;white-space:nowrap}
 .play-top-title-small{font-size:20px !important}
-@media (max-width:767px){.play-top-title-small{font-size:min(14px,4vw) !important}.play-presence{font-size:11px;padding:4px 8px}}
+@media (max-width:767px){.play-top-title-small{font-size:min(14px,4vw) !important}}
+
+/* 人數統一 Logo 下方一處＋多位數防擠（軒羽 2027-01-02 定案）：遊樂場標題右邊人數已移除，
+   只留 Logo 下方；人數欄固定寬度預留（大數字用萬／億縮寫，精確數在 title），
+   人數再多膠囊也不往右長、不擠旁邊按鈕；手機頂部按鈕略縮給預留寬度讓位，版面一次定死 */
+.brand-presence{display:block;width:78px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.play-topbar{min-width:0}
+.play-top-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:767px){
+  .brand-presence{width:74px;max-width:74px;font-size:9.5px}
+  .brand-pill{padding-right:8px}
+  main[data-scene-cat='play'] .top-buttons{left:130px}
+}
+@media (max-width:480px){
+  .top-buttons{gap:4px;right:4px}
+  .top-round{width:38px;min-width:38px}
+}
+@media (max-width:380px){
+  main[data-scene-cat='play'] .top-buttons{left:56px}
+}

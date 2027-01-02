@@ -3,6 +3,24 @@ export type PresenceArea = 'home' | 'play';
 export type PresenceCounts = { home: number; play: number; total: number; connected: boolean };
 
 const TOPIC = 'kw9f3a/presence/v1';
+
+// 人數多位數縮寫（軒羽 2027-01-02 防擠版面）：顯示寬度有上限，精確人數放 title。
+// 一萬以下照實顯示；以上用萬／億／兆（英文 K/M/B/T），小於 100 帶一位小數、100 以上整數，
+// 所以最寬只到「9999萬」這種長度，不會隨人數一直往右長。
+export function formatPresenceCount(n: number, lang: 'zh' | 'en'): string {
+  const v = Math.max(0, Math.floor(n));
+  const units = lang === 'zh'
+    ? [{ at: 1e12, div: 1e12, label: '兆' }, { at: 1e8, div: 1e8, label: '億' }, { at: 1e4, div: 1e4, label: '萬' }]
+    : [{ at: 1e12, div: 1e12, label: 'T' }, { at: 1e9, div: 1e9, label: 'B' }, { at: 1e6, div: 1e6, label: 'M' }, { at: 1e3, div: 1e3, label: 'K' }];
+  for (const u of units) {
+    if (v >= u.at) {
+      const x = v / u.div;
+      const shown = x < 100 ? String(Math.floor(x * 10) / 10) : String(Math.floor(x));
+      return shown + u.label;
+    }
+  }
+  return String(v);
+}
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 
 function encLen(n: number): number[] { const out: number[] = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; out.push(b); } while (n > 0); return out; }
