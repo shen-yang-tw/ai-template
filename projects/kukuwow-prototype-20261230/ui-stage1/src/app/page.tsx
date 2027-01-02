@@ -38,10 +38,10 @@ const SHOP_CATS = ['全部', '家具', '裝飾', '燈具', '寵物', '特效'] a
 
 const SCENE_BG: Record<(typeof SCENES)[number], string> = {
   客廳: '/assets/room.webp',
-  臥室: '/assets/scenes/bedroom.webp',
+  臥室: '/assets/scenes/bedroom.webp?v=20270102-scenes2',
   廚房: '/assets/scenes/kitchen.webp',
-  浴室: '/assets/scenes/bathroom.webp',
-  庭院: '/assets/scenes/courtyard.webp',
+  浴室: '/assets/scenes/bathroom.webp?v=20270102-scenes2',
+  庭院: '/assets/scenes/courtyard.webp?v=20270102-scenes2',
 };
 
 const SCENE_NAME: Record<Lang, Record<(typeof SCENES)[number], string>> = {
@@ -849,7 +849,6 @@ const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
   { id: 'sports', zh: '運動', en: 'Sports', query: '運動 體育 比賽' },
   { id: 'health', zh: '健康', en: 'Health', query: '健康 醫療' },
   { id: 'life', zh: '生活', en: 'Life', query: '生活 旅遊 美食' },
-  { id: 'international', zh: '國際', en: 'International', query: '國際 外交' },
   { id: 'society', zh: '社會', en: 'Society', query: '社會 事件' },
 ];
 function newsMood(title: string): string {
@@ -1377,6 +1376,9 @@ export default function Home() {
     };
     window.clearTimeout(d.timer);
     d.timer = window.setTimeout(activate, 300);
+    const dragEl = e.currentTarget as HTMLButtonElement;
+    let dropTarget: { id: NewsCat; after: boolean } | null = null;
+    let highlighted: HTMLElement | null = null;
     const onMove = (ev: PointerEvent) => {
       if (d.id !== id) return;
       if (!d.active) {
@@ -1384,15 +1386,26 @@ export default function Home() {
         else return;
       }
       ev.preventDefault();
+      // 視覺狀態：標籤放大、陰影、跟著手指移動（不是套件問題，是先前沒做跟隨）
+      dragEl.style.transform = `translate(${ev.clientX - d.startX}px, ${ev.clientY - d.startY}px) scale(1.18)`;
+      dragEl.style.zIndex = '50';
+      dragEl.style.position = 'relative';
+      dragEl.style.pointerEvents = 'none';
       const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('[data-news-cat]') as HTMLElement | null;
       const targetId = el?.dataset.newsCat as NewsCat | undefined;
+      if (highlighted && highlighted !== el) highlighted.classList.remove('news-cat-drop-target');
       if (el && targetId && targetId !== d.id) {
         const r = el.getBoundingClientRect();
-        moveNewsCat(d.id, targetId, ev.clientX > r.left + r.width / 2);
-      }
+        dropTarget = { id: targetId, after: ev.clientX > r.left + r.width / 2 };
+        highlighted = el;
+        el.classList.add('news-cat-drop-target');
+      } else { dropTarget = null; highlighted = null; }
     };
     const onEnd = () => {
       window.clearTimeout(d.timer);
+      if (d.active && dropTarget) moveNewsCat(id, dropTarget.id, dropTarget.after);
+      highlighted?.classList.remove('news-cat-drop-target');
+      dragEl.style.transform = ''; dragEl.style.zIndex = ''; dragEl.style.position = ''; dragEl.style.pointerEvents = '';
       if (d.active) {
         d.suppressClick = true;
         window.setTimeout(() => { d.suppressClick = false; }, 400);
@@ -1737,7 +1750,7 @@ export default function Home() {
   useEffect(() => {
     ['bedroom', 'kitchen', 'bathroom', 'courtyard'].forEach((name) => {
       const img = new Image();
-      img.src = `${BASE}/assets/scenes/${name}.webp`;
+      img.src = `${BASE}/assets/scenes/${name}.webp?v=20270102-scenes2`;
     });
   }, [BASE]);
 
@@ -2940,7 +2953,7 @@ export default function Home() {
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。'
+                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。「全球」就是國際新聞（已合併，不再分國際）；標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。'
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
