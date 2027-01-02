@@ -1173,10 +1173,15 @@ export default function Home() {
   const pickElfVoice = () => {
     const voices = window.speechSynthesis.getVoices();
     if (lang !== 'zh') return { voice: voices.find((x) => x.lang?.toLowerCase().startsWith('en')), boyLike: false };
+    // 證明標準（2027-01-02 實機質疑大陸女聲）：只接受 lang 明確是
+    // zh-TW／zh-Hant-TW 的語音，不再用名稱含台灣就放行其他 zh 語音；
+    // 名稱帶大陸語音特徵者即使 lang 標錯也排除。選不到就不出聲提示。
     const taiwanVoices = voices.filter((x) => {
       const voiceLang = (x.lang || '').toLowerCase().replace(/_/g, '-');
       const name = (x.name || '').toLowerCase();
-      return voiceLang === 'zh-tw' || voiceLang.startsWith('zh-tw-') || voiceLang === 'zh-hant-tw' || voiceLang.startsWith('zh-hant-tw-') || (voiceLang.startsWith('zh') && /taiwan|臺灣|台灣/.test(name));
+      const isTaiwanLang = voiceLang === 'zh-tw' || voiceLang.startsWith('zh-tw-') || voiceLang === 'zh-hant-tw' || voiceLang.startsWith('zh-hant-tw-');
+      const mainlandLabel = /zh-cn|china|mainland|xiaoxiao|yaoyao|yunxi|yunyang|xiaoyi|普通話|普通话|大陸|大陆|簡體|简体/.test(name);
+      return isTaiwanLang && !mainlandLabel;
     });
     const scored = taiwanVoices.map((voice) => {
       const name = (voice.name || '').toLowerCase();
@@ -1208,6 +1213,8 @@ export default function Home() {
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
     try { if (picked.voice) u.voice = picked.voice; } catch {}
+    // 指定語音若沒真的套上，瀏覽器可能改用預設大陸女聲：寧可不出聲。
+    if (lang === 'zh' && (!picked.voice || u.voice !== picked.voice)) return null;
     if (lang === 'zh') {
       u.rate = 1;
       u.pitch = elfVoiceModeRef.current === 'custom' ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
@@ -1222,7 +1229,7 @@ export default function Home() {
     if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return;
     // 語音清單尚未載入時先等 voiceschanged（最多 1.5 秒），
     // 否則指定 zh-TW 卻沒有實際 voice，Android Chrome 會直接無聲。
-    if (window.speechSynthesis.getVoices().length === 0) {
+    if (window.speechSynthesis.getVoices().length === 0 || (lang === 'zh' && !pickElfVoice().voice)) {
       await new Promise<void>((resolve) => {
         const done = () => { try { window.speechSynthesis.removeEventListener?.('voiceschanged', done); } catch {} resolve(); };
         try { window.speechSynthesis.addEventListener?.('voiceschanged', done); } catch {}
@@ -1246,6 +1253,11 @@ export default function Home() {
           setFishVoiceStatus('這台手機沒有內建台灣語音，請保存 Fish 金鑰用雲端聲音。');
           finish();
           return;
+        }
+        const actualVoice = utterance.voice;
+        if (lang === 'zh' && actualVoice) {
+          const notCloud = getFishVoiceKey() ? '' : (elfVoiceModeRef.current === 'custom' ? '未保存金鑰，這不是克隆聲。' : '未保存金鑰，這不是雲端小女孩版。');
+          setFishVoiceStatus(`目前實際聲音：手機內建台灣語音「${actualVoice.name}」（${actualVoice.lang}）。${notCloud}`);
         }
         utterance.onstart = () => { started = true; };
         utterance.onend = finish;
@@ -1422,7 +1434,7 @@ export default function Home() {
           if (generation !== elfSpeechGenerationRef.current) return;
           await playFishBuffer(audioData, generation, mode);
           if (generation === elfSpeechGenerationRef.current) {
-            setFishVoiceStatus(mode === 'custom' ? '自訂克隆雲端聲已連線。' : '預設雲端小女孩版已連線。');
+            setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設雲端小女孩版。');
           }
           return;
         } catch {
