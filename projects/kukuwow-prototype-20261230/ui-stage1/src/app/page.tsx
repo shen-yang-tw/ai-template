@@ -4,15 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { createBgmController } from '../lib/bgm';
 import { startPresence, formatPresenceCount, type PresenceCounts } from '../lib/presence';
 
-// elf-voice-default-tw-young-v1（2027-01-02 定案）：
-// 預設小精靈聲音＝Fish 公開台灣年輕男聲調高版；克隆聲只作自訂聲音。
+// elf-voice-default-girl-v1（2027-01-02 定案）：
+// 預設小精靈聲音＝Fish 小女孩版、正常速度；克隆聲只作自訂聲音。
 // 公開預覽是靜態網站，API 金鑰絕不寫進程式；有金鑰時用 Fish 預設聲，
-// 沒金鑰或 Fish 失敗時改用手機台灣年輕男聲調高，確保仍能出聲。
-const ELF_FISH_DEFAULT_VOICE_ID = 'f6d2bc657fc74343bac02327e7f5e1cd';
+// 沒金鑰或 Fish 失敗時改用手機台灣女聲接近小女孩，確保仍能出聲。
+const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
 const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
 const ELF_VOICE_MODE_STORAGE = 'kw_elf_voice_mode_v1';
-const ELF_FISH_PITCH = 1.12;
+const ELF_FISH_PITCH = 1;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
 const ELF_FISH_BASS_HZ = 150;
@@ -1151,7 +1151,7 @@ export default function Home() {
     .trim()
     .slice(0, 300);
   // 手機語音備援：只選台灣中文語音，絕不退回 zh-CN 大陸腔；
-  // 優先年輕男聲（例如 YunJhe），避開已知成熟女聲，再以音高/語速接近可愛小男孩。
+  // 預設優先台灣女聲接近小女孩；自訂維持年輕男聲備援。
   const primeElfSpeech = () => {
     try {
       if (!('speechSynthesis' in window)) return;
@@ -1170,12 +1170,18 @@ export default function Home() {
     const scored = taiwanVoices.map((voice) => {
       const name = (voice.name || '').toLowerCase();
       let score = 0;
-      if (/yun[- ]?jhe/.test(name)) score += 120;
-      if (/boy|child|kid|young|男孩|少年|小男孩/.test(name)) score += 90;
-      if (/male|\bman\b|男聲|男生|男性/.test(name)) score += 70;
+      if (elfVoiceMode === 'custom') {
+        if (/yun[- ]?jhe/.test(name)) score += 120;
+        if (/boy|child|kid|young|男孩|少年|小男孩/.test(name)) score += 90;
+        if (/male|\bman\b|男聲|男生|男性/.test(name)) score += 70;
+        if (/female|woman|girl|女聲|女生|女性|hsiao[- ]?(chen|yu)|meijia|ting[- ]?ting|xiaoxiao|yaoyao/.test(name)) score -= 100;
+      } else {
+        if (/girl|child|kid|young|女孩|少女|小女孩/.test(name)) score += 120;
+        if (/female|woman|女聲|女生|女性|hsiao[- ]?(chen|yu)|meijia|ting[- ]?ting/.test(name)) score += 90;
+        if (/yun[- ]?jhe|male|\bman\b|男聲|男生|男性/.test(name)) score -= 100;
+      }
       if (/google/.test(name)) score += 8;
       if (voice.localService) score += 4;
-      if (/female|woman|girl|女聲|女生|女性|hsiao[- ]?(chen|yu)|meijia|ting[- ]?ting|xiaoxiao|yaoyao/.test(name)) score -= 100;
       return { voice, score, boyLike: score >= 70 };
     }).sort((a, b) => b.score - a.score);
     if (scored[0]) return scored[0];
@@ -1191,8 +1197,8 @@ export default function Home() {
     const picked = pickElfVoice();
     try { if (picked.voice) u.voice = picked.voice; } catch {}
     if (lang === 'zh') {
-      u.rate = 1.06;
-      u.pitch = picked.boyLike ? 1.25 : 1.55;
+      u.rate = 1;
+      u.pitch = elfVoiceMode === 'custom' ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
       u.volume = 1;
     } else {
       u.rate = 1;
@@ -1231,7 +1237,7 @@ export default function Home() {
           model: 's3-pro-free',
         },
         body: JSON.stringify({
-          text: elfVoiceMode === 'custom' ? `[cute, cheerful, playful] ${clean}` : `[cheerful young boy, natural Taiwan Mandarin, playful] ${clean}`,
+          text: elfVoiceMode === 'custom' ? `[cute, cheerful, playful] ${clean}` : clean,
           reference_id: elfVoiceMode === 'custom' ? ELF_FISH_CUSTOM_VOICE_ID : ELF_FISH_DEFAULT_VOICE_ID,
           format: 'mp3',
         }),
@@ -1250,7 +1256,7 @@ export default function Home() {
         const bass = context.createBiquadFilter();
         const gain = context.createGain();
         source.buffer = buffer;
-        // 預設台灣年輕男聲調高 1.12；自訂克隆中間版維持 0.99 與低音 +1.5。
+        // 預設小女孩版正常速度 1.0；自訂克隆中間版維持 0.99 與低音 +1.5。
         source.playbackRate.value = elfVoiceMode === 'custom' ? ELF_FISH_CUSTOM_PITCH : ELF_FISH_PITCH;
         bass.type = 'lowshelf';
         bass.frequency.value = ELF_FISH_BASS_HZ;
@@ -1273,8 +1279,8 @@ export default function Home() {
   };
   const enqueueElfSpeech = (clean: string, force = false) => {
     const generation = elfSpeechGenerationRef.current;
-    // 預設聲音＝選定的台灣年輕男聲調高版（Fish 預設聲）；自訂＝克隆聲。
-    // 有金鑰就走 Fish 選定聲音，絕不退回手機女人聲；沒金鑰才用手機年輕男聲調高備援。
+    // 預設聲音＝選定的小女孩版（Fish 預設聲）；自訂＝克隆聲。
+    // 有金鑰就走 Fish 選定聲音；沒金鑰才用手機台灣女聲備援。
     if (!(lang === 'zh' && getFishVoiceKey())) {
       if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
       return;
