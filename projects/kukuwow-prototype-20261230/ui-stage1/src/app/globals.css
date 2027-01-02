@@ -2653,4 +2653,4 @@ html,body{height:100dvh;background:#efe2c8}
 .brand-presence{font-size:10px;font-weight:700;color:#3f7a3a;white-space:nowrap}
 .play-presence{flex:none;background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:5px 10px;font-size:12px;font-weight:800;color:#3f7a3a;white-space:nowrap}
 .play-top-title-small{font-size:20px !important}
-@media (max-width:767px){.play-top-title-small{font-size:min(16px,4.6vw) !important}.play-presence{font-size:11px;padding:4px 8px}}
+@media (max-width:767px){.play-top-title-small{font-size:min(14px,4vw) !important}.play-presence{font-size:11px;padding:4px 8px}}

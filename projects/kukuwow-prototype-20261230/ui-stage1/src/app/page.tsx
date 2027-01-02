@@ -2540,7 +2540,7 @@ export default function Home() {
         {sceneCat === 'play' ? (
           <div className="play-topbar" data-testid="play-topbar">
             <h2 className="play-top-title play-top-title-small">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
-            <span className="play-presence" data-testid="presence-play">{presence.connected ? `🟢 ${lang === 'zh' ? `${presence.play} 人在遊樂場` : `${presence.play} in playground`}` : (lang === 'zh' ? '🟢 連線中…' : '🟢 Connecting…')}</span>
+            <span className="play-presence" data-testid="presence-play">{presence.connected ? `🟢 ${lang === 'zh' ? `遊樂場${presence.play}人` : `${presence.play} in playground`}` : (lang === 'zh' ? '🟢 連線中…' : '🟢 Connecting…')}</span>
             <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); setElfHidden(false); if (!reduceMotion) setElfEntering(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
           </div>
         ) : (<>
