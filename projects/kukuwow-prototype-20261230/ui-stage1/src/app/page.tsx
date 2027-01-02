@@ -1085,6 +1085,9 @@ export default function Home() {
   const voiceReplyRef = useRef(true);
   const elfAudioContextRef = useRef<AudioContext | null>(null);
   const elfAudioSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const elfAudioElementRef = useRef<HTMLAudioElement | null>(null);
+  const elfVoiceModeRef = useRef<'preset' | 'custom'>('preset');
+  elfVoiceModeRef.current = elfVoiceMode;
   const elfSpeechQueueRef = useRef<Promise<void>>(Promise.resolve());
   const elfSpeechGenerationRef = useRef(0);
   const elfSpeechAbortRef = useRef<Set<AbortController>>(new Set());
@@ -1145,6 +1148,8 @@ export default function Home() {
     }
     elfSpeechAbortRef.current.clear();
     try { elfAudioSourceRef.current?.stop(); } catch {}
+    try { elfAudioElementRef.current?.pause(); elfAudioElementRef.current?.removeAttribute('src'); elfAudioElementRef.current?.load(); } catch {}
+    elfAudioElementRef.current = null;
     try { elfAudioSourceRef.current?.disconnect(); } catch {}
     elfAudioSourceRef.current = null;
     try { window.speechSynthesis?.cancel(); } catch {}
@@ -1174,7 +1179,7 @@ export default function Home() {
     const scored = taiwanVoices.map((voice) => {
       const name = (voice.name || '').toLowerCase();
       let score = 0;
-      if (elfVoiceMode === 'custom') {
+      if (elfVoiceModeRef.current === 'custom') {
         if (/yun[- ]?jhe/.test(name)) score += 120;
         if (/boy|child|kid|young|男孩|少年|小男孩/.test(name)) score += 90;
         if (/male|\bman\b|男聲|男生|男性/.test(name)) score += 70;
@@ -1202,7 +1207,7 @@ export default function Home() {
     try { if (picked.voice) u.voice = picked.voice; } catch {}
     if (lang === 'zh') {
       u.rate = 1;
-      u.pitch = elfVoiceMode === 'custom' ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
+      u.pitch = elfVoiceModeRef.current === 'custom' ? (picked.boyLike ? 1.25 : 1.55) : (picked.boyLike ? 1.2 : 1.35);
       u.volume = 1;
     } else {
       u.rate = 1;
@@ -1285,9 +1290,35 @@ export default function Home() {
   };
   const playFishBuffer = async (audioData: ArrayBuffer, generation: number, mode: 'preset' | 'custom') => {
     if (generation !== elfSpeechGenerationRef.current) return;
+    // 預設聲音不需音效處理，直接用 audio 元素播放：Web Audio 的
+    // AudioContext 若被瀏覽器暫停，await resume() 可能一直等到使用者
+    // 下一次點擊才出聲（2027-01-02 實機：點了預設聲音才聽到）。
+    const playWithElement = async () => {
+      const url = URL.createObjectURL(new Blob([audioData], { type: 'audio/mpeg' }));
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const el = new Audio(url);
+          elfAudioElementRef.current = el;
+          el.playbackRate = mode === 'custom' ? ELF_FISH_CUSTOM_PITCH : 1;
+          try { (el as any).preservesPitch = false; } catch {}
+          el.onended = () => resolve();
+          el.onerror = () => reject(new Error('audio element failed'));
+          el.play().catch(reject);
+        });
+      } finally {
+        if (elfAudioElementRef.current?.src === url) elfAudioElementRef.current = null;
+        URL.revokeObjectURL(url);
+      }
+    };
+    if (mode === 'preset') { await playWithElement(); return; }
     const context = primeElfAudio();
-    if (!context) throw new Error('Web Audio unavailable');
-    await context.resume();
+    if (!context) { await playWithElement(); return; }
+    // resume 不可無限等：逾時仍暫停就改用 audio 元素，確保自動出聲。
+    await Promise.race([
+      context.resume().catch(() => {}),
+      new Promise((resolve) => window.setTimeout(resolve, 800)),
+    ]);
+    if (context.state !== 'running') { await playWithElement(); return; }
     const buffer = await context.decodeAudioData(audioData.slice(0));
     if (generation !== elfSpeechGenerationRef.current) return;
     await new Promise<void>((resolve, reject) => {
@@ -1295,11 +1326,10 @@ export default function Home() {
       const bass = context.createBiquadFilter();
       const gain = context.createGain();
       source.buffer = buffer;
-      // 預設小女孩版正常速度 1.0；自訂克隆中間版維持 0.99 與低音 +1.5。
-      source.playbackRate.value = mode === 'custom' ? ELF_FISH_CUSTOM_PITCH : ELF_FISH_PITCH;
+      source.playbackRate.value = ELF_FISH_CUSTOM_PITCH;
       bass.type = 'lowshelf';
       bass.frequency.value = ELF_FISH_BASS_HZ;
-      bass.gain.value = mode === 'custom' ? ELF_FISH_BASS_DB : 0;
+      bass.gain.value = ELF_FISH_BASS_DB;
       gain.gain.value = 0.95;
       source.connect(bass);
       bass.connect(gain);
@@ -1316,7 +1346,7 @@ export default function Home() {
     // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
     // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
-    const mode = elfVoiceMode;
+    const mode = elfVoiceModeRef.current;
     if (!(lang === 'zh' && getFishVoiceKey())) {
       if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
       return;
@@ -1394,9 +1424,19 @@ export default function Home() {
     enqueueElfSpeech('哈囉哈囉！我是小精靈，今天也要陪你一起生活喔！有什麼需要，告訴我一聲就好啦！', true);
   };
   useEffect(() => {
-    try { const v = localStorage.getItem('kw_voice_reply_v1'); if (v !== null) { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; } } catch {}
+    // 預設自動開啟語音：沒存過設定就直接寫入開啟＋預設聲音，
+    // 不必先進設定點一次才出聲（2027-01-02 實機）。
+    try {
+      const v = localStorage.getItem('kw_voice_reply_v1');
+      if (v === null) { localStorage.setItem('kw_voice_reply_v1', '1'); setVoiceReplyOn(true); voiceReplyRef.current = true; }
+      else { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; }
+    } catch { setVoiceReplyOn(true); voiceReplyRef.current = true; }
     setFishVoiceLinked(!!getFishVoiceKey());
-    try { if (localStorage.getItem(ELF_VOICE_MODE_STORAGE) === 'custom') setElfVoiceMode('custom'); } catch {}
+    try {
+      const storedMode = localStorage.getItem(ELF_VOICE_MODE_STORAGE);
+      if (storedMode === 'custom') { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; }
+      else { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; if (storedMode !== 'preset') localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); }
+    } catch { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; }
     const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} };
     preloadVoices();
     try { window.speechSynthesis?.addEventListener?.('voiceschanged', preloadVoices); } catch {}
@@ -2401,12 +2441,12 @@ export default function Home() {
           if (end >= 0) {
             let segEnd = end;
             if (useFish) {
-              while (rest.slice(0, segEnd + 1).trim().length < 18) {
+              while (!firstSentence && rest.slice(0, segEnd + 1).trim().length < 18) {
                 const next = rest.slice(segEnd + 1).search(/[。！？.!?\n]/);
                 if (next < 0) break;
                 segEnd = segEnd + 1 + next;
               }
-              if (!flush && rest.slice(0, segEnd + 1).trim().length < 18) break;
+              if (!flush && !firstSentence && rest.slice(0, segEnd + 1).trim().length < 18) break;
             }
             const seg = rest.slice(0, segEnd + 1);
             if (seg.replace(/[。！？.!?\n\s]/g, '').length >= 1) { speakSentence(seg, firstSentence); firstSentence = false; }
@@ -3561,7 +3601,7 @@ export default function Home() {
                     </div>
                     <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
                       <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceMode === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceModeRef.current === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceModeRef.current === 'custom'} onClick={() => { setElfVoiceMode('custom'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceModeRef.current === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
                     </div>
                     <input
                       className="engineer-input fish-voice-input"
