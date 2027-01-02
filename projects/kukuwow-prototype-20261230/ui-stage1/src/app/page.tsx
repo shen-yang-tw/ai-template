@@ -24,7 +24,9 @@ const ELF_FISH_PITCH = 1.0;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
 const ELF_FISH_BASS_HZ = 150;
-const ELF_FISH_TIMEOUT_MS = 60000;
+// 單次逾時 40 秒（免費模型實測約 25 秒）；逾時或失敗自動重試一次，
+// 仍失敗就退回手機內建語音，不讓使用者無限等（2027-01-02 實機卡住）。
+const ELF_FISH_TIMEOUT_MS = 40000;
 const ELF_VOICE_CACHE = 'kw-elf-voice-v3';
 
 const INTRO_ELF_LINE = '哈囉！你是不是覺得現實生活中好像有太多AI工具一直不斷出現，而且還一直在持續增加，甚至還需要一直不斷地學習這些新工具，但是從現在開始，你不用再浪費時間了！這些你通通都可以不用學！就讓小精靈我來替你學習這些AI工具，你只要告訴我一聲，你有什麼需求，我就可以使用魔法變出來喔！你要永遠記得：「AI工具一直換，這個家永遠不會！而且一直在這裡陪伴你成長生活 、一起變老！」';
@@ -1107,6 +1109,9 @@ export default function Home() {
   const elfSpeechQueueRef = useRef<Promise<void>>(Promise.resolve());
   const elfSpeechGenerationRef = useRef(0);
   const elfSpeechAbortRef = useRef<Set<AbortController>>(new Set());
+  const elfVoiceProgressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const elfVoiceProgressOwnerRef = useRef<object | null>(null);
+  const elfFishAttemptRef = useRef(0);
   const t = T[lang];
   chatBusyRef.current = chatBusy;
 
@@ -1161,8 +1166,38 @@ export default function Home() {
       return elfAudioContextRef.current;
     } catch { return null; }
   };
+  const clearElfVoiceProgress = (owner?: object) => {
+    if (owner && elfVoiceProgressOwnerRef.current !== owner) return;
+    if (elfVoiceProgressTimerRef.current) { clearInterval(elfVoiceProgressTimerRef.current); elfVoiceProgressTimerRef.current = null; }
+    elfVoiceProgressOwnerRef.current = null;
+  };
+  // 產生中狀態必須一直更新已等秒數，不可停在同一句讓使用者以為卡死；
+  // 世代被取消時自動清掉狀態，不留「產生中…」假象。
+  const startElfVoiceProgress = (generation: number) => {
+    clearElfVoiceProgress();
+    const owner = {};
+    elfVoiceProgressOwnerRef.current = owner;
+    elfFishAttemptRef.current = 0;
+    const startedAt = Date.now();
+    const tick = () => {
+      if (elfVoiceProgressOwnerRef.current !== owner) return;
+      if (generation !== elfSpeechGenerationRef.current) {
+        clearElfVoiceProgress(owner);
+        setFishVoiceStatus((prev) => (prev.includes('產生中') || prev.includes('正在產生') ? '' : prev));
+        return;
+      }
+      const sec = Math.floor((Date.now() - startedAt) / 1000);
+      const retryNote = elfFishAttemptRef.current > 0 ? '，自動重試一次' : '';
+      setFishVoiceStatus(`小精靈聲音產生中…（已等 ${sec} 秒${retryNote}）`);
+    };
+    tick();
+    elfVoiceProgressTimerRef.current = setInterval(tick, 1000);
+    return owner;
+  };
   const stopVoiceReply = () => {
     elfSpeechGenerationRef.current += 1;
+    clearElfVoiceProgress();
+    setFishVoiceStatus((prev) => (prev.includes('產生中') || prev.includes('正在產生') || prev.includes('正在播放手機內建語音') ? '' : prev));
     for (const controller of elfSpeechAbortRef.current) {
       try { controller.abort(); } catch {}
     }
@@ -1243,8 +1278,8 @@ export default function Home() {
     }
     return u;
   };
-  const speakWithBrowser = async (clean: string, generation: number) => {
-    if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return;
+  const speakWithBrowser = async (clean: string, generation: number): Promise<boolean> => {
+    if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return false;
     // 語音清單尚未載入時先等 voiceschanged（最多 1.5 秒），
     // 否則指定 zh-TW 卻沒有實際 voice，Android Chrome 會直接無聲。
     if (window.speechSynthesis.getVoices().length === 0 || (lang === 'zh' && !pickElfVoice().voice)) {
@@ -1254,7 +1289,8 @@ export default function Home() {
         window.setTimeout(done, 1500);
       });
     }
-    if (generation !== elfSpeechGenerationRef.current) return;
+    if (generation !== elfSpeechGenerationRef.current) return false;
+    let spoke = false;
     const attempt = (retry: boolean) => new Promise<void>((resolve) => {
       let settled = false; let started = false;
       const startedAt = Date.now();
@@ -1268,6 +1304,7 @@ export default function Home() {
         try { window.speechSynthesis.resume(); } catch {}
         const utterance = makeElfUtterance(clean);
         if (!utterance) {
+          spoke = false;
           setFishVoiceStatus('這台手機沒有手機內建語音，請保存 Fish 金鑰用雲端聲音。');
           finish();
           return;
@@ -1277,6 +1314,7 @@ export default function Home() {
           const notCloud = getFishVoiceKey() ? '' : '未保存金鑰，這不是克隆雲端聲。';
           setFishVoiceStatus(`目前實際聲音：手機內建語音「${actualVoice.name}」（${actualVoice.lang}）。${notCloud}`);
         }
+        spoke = true;
         utterance.onstart = () => { started = true; };
         utterance.onend = finish;
         utterance.onerror = finish;
@@ -1299,6 +1337,7 @@ export default function Home() {
       } catch { finish(); }
     });
     await attempt(true);
+    return spoke;
   };
   const fetchFishSpeech = async (clean: string, generation: number, mode: 'preset' | 'custom', voiceIdOverride = ''): Promise<ArrayBuffer> => {
     const key = getFishVoiceKey();
@@ -1307,12 +1346,16 @@ export default function Home() {
     const voiceId = voiceIdOverride || (mode === 'custom' ? getCustomVoiceId() : ELF_FISH_DEFAULT_VOICE_ID);
     const cacheKey = `https://kw-elf-voice.local/${mode}/${voiceId}/${encodeURIComponent(clean)}`;
     try {
-      const cache = await caches.open(ELF_VOICE_CACHE);
-      const hit = await cache.match(cacheKey);
+      // 快取讀取也要有逾時：快取卡住不可拖住整個產生流程。
+      const hit = await Promise.race([
+        (async () => { const cache = await caches.open(ELF_VOICE_CACHE); return cache.match(cacheKey); })(),
+        new Promise<undefined>((resolve) => window.setTimeout(() => resolve(undefined), 2000)),
+      ]);
       if (hit) return await hit.arrayBuffer();
     } catch {}
     let lastError: unknown = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
+      elfFishAttemptRef.current = attempt;
       if (generation !== elfSpeechGenerationRef.current) throw new Error('cancelled');
       const controller = new AbortController();
       elfSpeechAbortRef.current.add(controller);
@@ -1336,22 +1379,34 @@ export default function Home() {
           }),
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`Fish TTS ${response.status}`);
+        if (!response.ok) throw new Error(`雲端聲音產生失敗（${response.status}）`);
         const audioData = await response.arrayBuffer();
+        if (!audioData.byteLength) throw new Error('雲端沒有回傳聲音檔');
         try {
-          const cache = await caches.open(ELF_VOICE_CACHE);
-          await cache.put(cacheKey, new Response(audioData.slice(0), { headers: { 'Content-Type': 'audio/mpeg' } }));
+          await Promise.race([
+            (async () => { const cache = await caches.open(ELF_VOICE_CACHE); await cache.put(cacheKey, new Response(audioData.slice(0), { headers: { 'Content-Type': 'audio/mpeg' } })); })(),
+            new Promise((resolve) => window.setTimeout(resolve, 2000)),
+          ]);
         } catch {}
         return audioData;
       } catch (error) {
-        lastError = error;
         if (generation !== elfSpeechGenerationRef.current) throw error;
-        // 快速失敗（連不上/被限流）才重試一次；等很久才失敗就不再疊加等待。
-        if (attempt === 0 && Date.now() - startedAt < 10000) {
+        // 逾時（自己 abort）與連不上要講人話，不丟英文錯誤給使用者。
+        const timedOut = Date.now() - startedAt >= ELF_FISH_TIMEOUT_MS - 500;
+        const humanError = timedOut
+          ? new Error(`雲端聲音逾時（等了 ${Math.round(ELF_FISH_TIMEOUT_MS / 1000)} 秒沒回應）`)
+          : error instanceof TypeError
+            ? new Error('連不上雲端聲音（網路問題）')
+            : error;
+        lastError = humanError;
+        // 逾時或失敗都自動重試一次；仍失敗由呼叫端退回手機內建語音。
+        if (attempt === 0) {
+          setFishVoiceStatus(`雲端聲音${timedOut ? '逾時' : '產生失敗'}，自動重試一次…`);
           await new Promise((resolve) => window.setTimeout(resolve, 1500));
+          if (generation !== elfSpeechGenerationRef.current) throw humanError;
           continue;
         }
-        throw error;
+        throw humanError;
       } finally {
         window.clearTimeout(timeout);
         elfSpeechAbortRef.current.delete(controller);
@@ -1375,11 +1430,28 @@ export default function Home() {
           let settled = false;
           const done = (fn: () => void) => { if (!settled) { settled = true; window.clearInterval(poll); fn(); } };
           el.onended = () => done(resolve);
-          el.onerror = () => done(() => reject(new Error('audio element failed')));
+          el.onerror = () => done(() => reject(new Error('聲音檔播放失敗')));
           // 被 stopVoiceReply 暫停時 onended 不會觸發；世代改變就放行，
           // 否則串行佇列永久卡住、後面的句子全部無聲。
+          // 另外加停滯看門狗：播放位置不再前進或一直沒開始，
+          // 就放行佇列（已播一部分不重念，沒開始才丟給備援）。
+          const playStartedAt = Date.now();
+          let lastTime = -1;
+          let lastAdvanceAt = Date.now();
           const poll = window.setInterval(() => {
-            if (generation !== elfSpeechGenerationRef.current) done(resolve);
+            if (generation !== elfSpeechGenerationRef.current) { done(resolve); return; }
+            const now = Date.now();
+            if (el.currentTime > lastTime + 0.05) { lastTime = el.currentTime; lastAdvanceAt = now; }
+            const durationMs = Number.isFinite(el.duration) && el.duration > 0 ? (el.duration / el.playbackRate) * 1000 + 10000 : 180000;
+            if (now - playStartedAt > Math.min(durationMs, 180000)) {
+              try { el.pause(); } catch {}
+              if (lastTime > 0.2) done(resolve); else done(() => reject(new Error('聲音檔播放逾時')));
+              return;
+            }
+            if (now - lastAdvanceAt > 6000) {
+              try { el.pause(); } catch {}
+              if (lastTime > 0.2) done(resolve); else done(() => reject(new Error('聲音檔播放卡住')));
+            }
           }, 300);
           el.play().catch((error) => done(() => reject(error)));
         });
@@ -1396,7 +1468,13 @@ export default function Home() {
       new Promise((resolve) => window.setTimeout(resolve, 800)),
     ]);
     if (context.state !== 'running') { await playWithElement(); return; }
-    const buffer = await context.decodeAudioData(audioData.slice(0));
+    let buffer: AudioBuffer;
+    try {
+      buffer = await Promise.race([
+        context.decodeAudioData(audioData.slice(0)),
+        new Promise<never>((_resolve, reject) => window.setTimeout(() => reject(new Error('decode timeout')), 5000)),
+      ]);
+    } catch { await playWithElement(); return; }
     if (generation !== elfSpeechGenerationRef.current) return;
     await new Promise<void>((resolve, reject) => {
       const source = context.createBufferSource();
@@ -1412,11 +1490,25 @@ export default function Home() {
       bass.connect(gain);
       gain.connect(context.destination);
       elfAudioSourceRef.current = source;
-      source.onended = () => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.clearInterval(poll);
         if (elfAudioSourceRef.current === source) elfAudioSourceRef.current = null;
         resolve();
       };
-      try { source.start(); } catch (error) { reject(error); }
+      source.onended = finish;
+      // onended 可能永遠不觸發（context 被系統暫停）：依音檔長度加
+      // 緩衝設期限，逾時或世代改變就放行佇列，不可卡死後面全部無聲。
+      const deadline = Date.now() + (buffer.duration / source.playbackRate.value) * 1000 + 5000;
+      const poll = window.setInterval(() => {
+        if (generation !== elfSpeechGenerationRef.current || Date.now() > deadline) {
+          try { source.stop(); } catch {}
+          finish();
+        }
+      }, 300);
+      try { source.start(); } catch (error) { window.clearInterval(poll); reject(error); }
     });
   };
   const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false, forceMode?: 'preset' | 'custom', forceVoiceId = '') => {
@@ -1432,35 +1524,50 @@ export default function Home() {
         .catch(() => {})
         .then(async () => {
           if (generation !== elfSpeechGenerationRef.current) return;
-          if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
+          if (!force && (!voiceReplyRef.current || !soundOnRef.current)) {
+            setFishVoiceStatus((prev) => (prev.includes('正在播放手機內建語音') ? '' : prev));
+            return;
+          }
           await speakWithBrowser(clean, generation);
         });
       return;
     }
     // 平行預抓：句子一進佇列就立刻向 Fish 要音檔，不等上一句播完；
     // 播放仍依序排隊，所以後面的句子多半已備好，不會一句一停頓。
-    setFishVoiceStatus('小精靈聲音產生中…');
+    const progressOwner = startElfVoiceProgress(generation);
     const prefetched = fetchFishSpeech(clean, generation, mode, mode === 'custom' ? forceVoiceId : '');
     prefetched.catch(() => {});
     elfSpeechQueueRef.current = elfSpeechQueueRef.current
       .catch(() => {})
       .then(async () => {
-        if (generation !== elfSpeechGenerationRef.current) return;
-        if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
         try {
-          const audioData = await prefetched;
           if (generation !== elfSpeechGenerationRef.current) return;
-          await playFishBuffer(audioData, generation, mode);
-          if (generation === elfSpeechGenerationRef.current) {
-            setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設雲端小女孩版。');
+          if (!force && (!voiceReplyRef.current || !soundOnRef.current)) {
+            setFishVoiceStatus((prev) => (prev.includes('產生中') ? '' : prev));
+            return;
           }
-          return;
-        } catch (error) {
-          if (generation !== elfSpeechGenerationRef.current) return;
-          const detail = error instanceof Error ? error.message : '';
-          setFishVoiceStatus(`雲端聲音產生失敗${detail ? `（${detail}）` : ''}，先用手機內建語音。`);
+          try {
+            const audioData = await prefetched;
+            if (generation !== elfSpeechGenerationRef.current) return;
+            clearElfVoiceProgress(progressOwner);
+            await playFishBuffer(audioData, generation, mode);
+            if (generation === elfSpeechGenerationRef.current) {
+              setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設雲端小女孩版。');
+            }
+            return;
+          } catch (error) {
+            if (generation !== elfSpeechGenerationRef.current) return;
+            clearElfVoiceProgress(progressOwner);
+            const detail = error instanceof Error ? error.message : '雲端聲音產生失敗';
+            setFishVoiceStatus(`${detail}，改用手機內建語音…`);
+            const spoke = await speakWithBrowser(clean, generation);
+            if (generation === elfSpeechGenerationRef.current && spoke) {
+              setFishVoiceStatus(`${detail}，已改用手機內建語音。`);
+            }
+          }
+        } finally {
+          clearElfVoiceProgress(progressOwner);
         }
-        await speakWithBrowser(clean, generation);
       });
   };
   const speakSentence = (text: string, first: boolean) => {
@@ -1591,11 +1698,19 @@ export default function Home() {
       form.append('train_mode', 'fast');
       form.append('visibility', 'private');
       form.append('voices', new Blob([sample], { type: mime }), `voice-sample.${ext}`);
-      const response = await fetch('https://api.fish.audio/model', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}` },
-        body: form,
-      });
+      const createCtrl = new AbortController();
+      const createTimer = window.setTimeout(() => { try { createCtrl.abort(); } catch {} }, 60000);
+      let response: Response;
+      try {
+        response = await fetch('https://api.fish.audio/model', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}` },
+          body: form,
+          signal: createCtrl.signal,
+        });
+      } catch {
+        throw new Error('建立自訂聲音逾時或連不上雲端，請確認網路後再按「建立並套用自訂聲音」。');
+      } finally { window.clearTimeout(createTimer); }
       const data = await response.json().catch(() => ({} as any));
       const detailText = (value: any): string => {
         if (!value) return '';
@@ -1613,7 +1728,12 @@ export default function Home() {
         if (state === 'failed' || state === 'error') throw new Error('建立失敗：雲端訓練失敗，請換一段清楚的聲音再上傳。');
         setFishVoiceStatus('自訂聲音建立中，雲端還在學習你的聲音…');
         await new Promise((resolve) => window.setTimeout(resolve, 3000));
-        const check = await fetch(`https://api.fish.audio/model/${id}`, { headers: { Authorization: `Bearer ${key}` } });
+        const checkCtrl = new AbortController();
+        const checkTimer = window.setTimeout(() => { try { checkCtrl.abort(); } catch {} }, 15000);
+        let check: Response;
+        try {
+          check = await fetch(`https://api.fish.audio/model/${id}`, { headers: { Authorization: `Bearer ${key}` }, signal: checkCtrl.signal });
+        } catch { continue; } finally { window.clearTimeout(checkTimer); }
         const checkData = await check.json().catch(() => ({} as any));
         if (check.ok) state = String(checkData?.state || state);
       }
