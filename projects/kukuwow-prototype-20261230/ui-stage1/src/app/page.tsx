@@ -14,10 +14,8 @@ const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
 const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
 const ELF_VOICE_MODE_STORAGE = 'kw_elf_voice_mode_v1';
-// 一次性重置（2027-01-02 軒羽建議）：清掉舊版保存的金鑰與聲音模式，
-// 回到未保存金鑰＋預設聲音自動出聲，不必進設定切換才有聲音。
-// 之後使用者重新保存金鑰不會再被清掉。
-const ELF_VOICE_RESET_STORAGE = 'kw_elf_voice_reset_v2';
+// 注意：不可再做清除金鑰的重置，會改變原本正常的出聲路徑。
+// 手機語音本身正常；核心是初始狀態必須自動啟動語音、不需切換。
 const ELF_FISH_PITCH = 1;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
@@ -1162,7 +1160,7 @@ export default function Home() {
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
     .replace(/[*#`>]/g, '')
     .trim()
-    .slice(0, 300);
+    .slice(0, 600);
   // 手機語音備援：只選台灣中文語音，絕不退回 zh-CN 大陸腔；
   // 預設優先台灣女聲接近小女孩；自訂維持年輕男聲備援。
   const primeElfSpeech = () => {
@@ -1230,9 +1228,16 @@ export default function Home() {
         window.setTimeout(done, 1500);
       });
     }
+    if (generation !== elfSpeechGenerationRef.current) return;
     const attempt = (retry: boolean) => new Promise<void>((resolve) => {
       let settled = false; let started = false;
-      const finish = () => { if (!settled) { settled = true; resolve(); } };
+      const startedAt = Date.now();
+      // 預估念完時間放寬；真的還在念就繼續等，不可提早放行下一句，
+      // 否則下一句排進語音佇列、看門狗取消時會連中間句一起取消
+      // （2027-01-02 實機：只聽到前面跟後面、中間空白）。
+      const deadline = startedAt + Math.max(6000, Math.min(90000, clean.length * 700));
+      let poll = 0;
+      const finish = () => { if (!settled) { settled = true; window.clearInterval(poll); resolve(); } };
       try {
         try { window.speechSynthesis.resume(); } catch {}
         const utterance = makeElfUtterance(clean);
@@ -1240,16 +1245,21 @@ export default function Home() {
         utterance.onend = finish;
         utterance.onerror = finish;
         window.speechSynthesis.speak(utterance);
-        // 看門狗：2.5 秒還沒開始念（佇列卡住/被暫停）就取消重念一次，
-        // 不必等使用者進設定切換聲音才出聲。
-        window.setTimeout(() => {
-          if (!started && !settled && generation === elfSpeechGenerationRef.current) {
+        poll = window.setInterval(() => {
+          if (settled) return;
+          if (generation !== elfSpeechGenerationRef.current) { finish(); return; }
+          const now = Date.now();
+          // 看門狗：本句已是佇列最前面（串行佇列保證同時只送一句），
+          // 2.5 秒還沒開始念才取消重念一次，不會誤殺其他句子。
+          if (!started && now - startedAt >= 2500) {
             try { window.speechSynthesis.cancel(); } catch {}
-            if (retry) { void attempt(false).then(finish); return; }
+            window.clearInterval(poll);
+            if (retry) { void attempt(false).then(finish); } else { finish(); }
+            return;
           }
-          if (!started) finish();
-        }, 2500);
-        window.setTimeout(finish, Math.max(4000, Math.min(30000, clean.length * 450)));
+          if (now >= deadline && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish();
+          else if (now >= deadline + 30000) finish();
+        }, 400);
       } catch { finish(); }
     });
     await attempt(true);
@@ -1325,9 +1335,16 @@ export default function Home() {
           elfAudioElementRef.current = el;
           el.playbackRate = mode === 'custom' ? ELF_FISH_CUSTOM_PITCH : 1;
           try { (el as any).preservesPitch = false; } catch {}
-          el.onended = () => resolve();
-          el.onerror = () => reject(new Error('audio element failed'));
-          el.play().catch(reject);
+          let settled = false;
+          const done = (fn: () => void) => { if (!settled) { settled = true; window.clearInterval(poll); fn(); } };
+          el.onended = () => done(resolve);
+          el.onerror = () => done(() => reject(new Error('audio element failed')));
+          // 被 stopVoiceReply 暫停時 onended 不會觸發；世代改變就放行，
+          // 否則串行佇列永久卡住、後面的句子全部無聲。
+          const poll = window.setInterval(() => {
+            if (generation !== elfSpeechGenerationRef.current) done(resolve);
+          }, 300);
+          el.play().catch((error) => done(() => reject(error)));
         });
       } finally {
         if (elfAudioElementRef.current?.src === url) elfAudioElementRef.current = null;
@@ -1372,7 +1389,16 @@ export default function Home() {
     const generation = elfSpeechGenerationRef.current;
     const mode = elfVoiceModeRef.current;
     if (!(lang === 'zh' && getFishVoiceKey())) {
-      if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
+      // 手機語音也必須串行排隊：一句念完才送下一句。舊版每句同時
+      // 送進 speechSynthesis，排隊中的中間句 2.5 秒沒開始就被看門狗
+      // cancel() 整串取消，只剩前面跟後面（2027-01-02 實機）。
+      elfSpeechQueueRef.current = elfSpeechQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          if (generation !== elfSpeechGenerationRef.current) return;
+          if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
+          await speakWithBrowser(clean, generation);
+        });
       return;
     }
     // 平行預抓：句子一進佇列就立刻向 Fish 要音檔，不等上一句播完；
@@ -1451,15 +1477,6 @@ export default function Home() {
     // 預設自動開啟語音：沒存過設定就直接寫入開啟＋預設聲音，
     // 不必先進設定點一次才出聲（2027-01-02 實機）。
     try {
-      if (localStorage.getItem(ELF_VOICE_RESET_STORAGE) !== '1') {
-        localStorage.removeItem(ELF_FISH_KEY_STORAGE);
-        localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset');
-        localStorage.setItem('kw_voice_reply_v1', '1');
-        localStorage.setItem(ELF_VOICE_RESET_STORAGE, '1');
-        setFishVoiceLinked(false); setFishVoiceKeyInput(''); setFishVoiceStatus('');
-        setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset';
-        setVoiceReplyOn(true); voiceReplyRef.current = true;
-      }
       const v = localStorage.getItem('kw_voice_reply_v1');
       if (v === null) { localStorage.setItem('kw_voice_reply_v1', '1'); setVoiceReplyOn(true); voiceReplyRef.current = true; }
       else { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; }
@@ -3628,8 +3645,8 @@ export default function Home() {
                       <p className="setting-label">{lang === 'zh' ? '小精靈專屬聲音' : 'Elf voice'}</p>
                       <p className="setting-desc">
                         {lang === 'zh'
-                          ? '選預設或自訂聲音。貼上 Fish 金鑰只存這台裝置；沒金鑰就用手機語音。'
-                          : 'Preset or custom voice. A Fish key stays on this device; without one, the device voice is used.'}
+                          ? '選預設或自訂聲音，開啟就自動出聲，不必切換。貼上 Fish 金鑰只存這台裝置；沒金鑰就用手機語音。'
+                          : 'Preset or custom voice, speaking automatically without switching. A Fish key stays on this device; without one, the device voice is used.'}
                       </p>
                     </div>
                     <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
@@ -3665,7 +3682,7 @@ export default function Home() {
                     <p className="fish-voice-status" data-testid="fish-voice-status" role="status" aria-live="polite">
                       {fishVoiceStatus || (fishVoiceLinked
                         ? (lang === 'zh' ? '狀態：已保存金鑰。' : 'Status: key saved; elf voice is preferred.')
-                        : (lang === 'zh' ? '狀態：未連結金鑰，用手機語音。' : 'Status: no Fish key linked; using the device voice.'))}
+                        : (lang === 'zh' ? '狀態：未保存金鑰，用手機語音。' : 'Status: no Fish key saved; using the device voice.'))}
                     </p>
                   </div>
 
