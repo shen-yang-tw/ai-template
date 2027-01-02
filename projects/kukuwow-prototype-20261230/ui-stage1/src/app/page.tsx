@@ -822,7 +822,7 @@ async function startOpenRouterOAuth() {
 
 type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance' | 'entertainment' | 'sports' | 'health' | 'life' | 'international' | 'society';
 type NewsItem = { title: string; source: string; date: string; url: string; cat: NewsCat; mood: string };
-const MOOD_ZH: Record<string, string> = { calm: '平靜', alert: '警戒', festive: '節慶', weather: '天氣' };
+const MOOD_ZH: Record<string, string> = { calm: '一般', alert: '警戒', festive: '節慶', weather: '天氣' };
 const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
   { id: 'world', zh: '全球', en: 'World', query: '(world OR international)' },
   { id: 'taiwan', zh: '台灣', en: 'Taiwan', query: 'Taiwan' },
@@ -1303,7 +1303,7 @@ export default function Home() {
     setNewsLoading(false);
     if (results.length > 0) {
       const mood = results[0].mood;
-      pushStream(lang === 'zh' ? `晨報更新 ${results.length} 則，場景氛圍：${mood}` : `Morning news updated: ${results.length} items, mood ${mood}`);
+      pushStream(lang === 'zh' ? `晨報更新 ${results.length} 則，場景氛圍：${MOOD_ZH[mood] || mood}` : `Morning news updated: ${results.length} items, mood ${mood}`);
     }
   };
 
@@ -2794,8 +2794,8 @@ export default function Home() {
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? '新聞會影響家裡的氛圍與小精靈的話題；每則都標來源與日期，讀不到就誠實顯示，不假造。'
-                      : 'News shapes the home mood and elf topics. Every item shows source and date; nothing is fabricated.'}
+                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。'
+                      : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
                   {newsLoading && <div className="simple-panel-text" data-testid="news-loading">{lang === 'zh' ? '小精靈正在讀今天的新聞…' : 'Reading today\'s news…'}</div>}
@@ -2805,7 +2805,7 @@ export default function Home() {
                   <div className="news-list">
                     {newsItems.filter((n) => newsCatsOn[n.cat]).map((n, i) => (
                       <article key={`${n.url}-${i}`} className="news-item" data-testid="news-item">
-                        <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}・{lang === 'zh' ? (MOOD_ZH[n.mood] || n.mood) : n.mood}</div>
+                        <div className="news-item-cat">{lang === 'zh' ? NEWS_CATS.find((c) => c.id === n.cat)?.zh : NEWS_CATS.find((c) => c.id === n.cat)?.en}</div>
                         {lang === 'zh' && newsZh[n.title]
                           ? (<><p className="news-item-title" data-testid="news-title-zh">{newsZh[n.title]}</p><p className="news-item-meta">{n.title}</p></>)
                           : (<p className="news-item-title">{n.title}{lang === 'zh' && !/[\u4e00-\u9fff]/.test(n.title) ? <span className="news-untranslated" data-testid="news-untranslated">（{newsTranslating ? '翻譯中…' : '未翻譯'}）</span> : null}</p>)}
