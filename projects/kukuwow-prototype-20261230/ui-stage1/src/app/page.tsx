@@ -841,6 +841,14 @@ async function startOpenRouterOAuth() {
 type NewsCat = 'world' | 'taiwan' | 'tech' | 'finance' | 'entertainment' | 'sports' | 'health' | 'life' | 'international' | 'society';
 type NewsItem = { title: string; source: string; date: string; url: string; cat: NewsCat; mood: string };
 const MOOD_ZH: Record<string, string> = { calm: '一般', alert: '警戒', festive: '節慶', weather: '天氣' };
+// 新聞依時段分版（軒羽 2027-01-02）：05-11 晨報、11-18 午報、18-05 晚報；換時段自動重新讀取內容。
+type NewsEdition = 'morning' | 'midday' | 'evening';
+function newsEditionOf(d: Date = new Date()): NewsEdition {
+  const h = d.getHours();
+  return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 18 ? 'midday' : 'evening';
+}
+const NEWS_EDITION_ZH: Record<NewsEdition, string> = { morning: '晨報', midday: '午報', evening: '晚報' };
+const NEWS_EDITION_EN: Record<NewsEdition, string> = { morning: 'Morning News', midday: 'Midday News', evening: 'Evening News' };
 const NEWS_CATS: { id: NewsCat; zh: string; en: string; query: string }[] = [
   { id: 'world', zh: '全球', en: 'World', query: '(world OR international)' },
   { id: 'taiwan', zh: '台灣', en: 'Taiwan', query: 'Taiwan' },
@@ -988,6 +996,7 @@ export default function Home() {
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsLoading, setNewsLoading] = useState(false);
   const [newsFetchedAt, setNewsFetchedAt] = useState('');
+  const [newsFetchedEdition, setNewsFetchedEdition] = useState<NewsEdition | ''>('');
   const [newsZh, setNewsZh] = useState<Record<string, string>>({});
   const [newsTranslating, setNewsTranslating] = useState(false);
   const [newsTranslateLeft, setNewsTranslateLeft] = useState(0);
@@ -1429,6 +1438,8 @@ export default function Home() {
   };
 
   const loadNews = async (catsOverride?: Record<NewsCat, boolean>) => {
+    const edition = newsEditionOf();
+    setNewsFetchedEdition(edition);
     setNewsLoading(true);
     const catsOn = catsOverride || newsCatsOn;
     const cats = newsCatOrder.map((id) => NEWS_CATS.find((c) => c.id === id)).filter((c): c is (typeof NEWS_CATS)[number] => !!c && catsOn[c.id]);
@@ -1452,7 +1463,7 @@ export default function Home() {
     setNewsLoading(false);
     if (results.length > 0) {
       const mood = results[0].mood;
-      pushStream(lang === 'zh' ? `晨報更新 ${results.length} 則，場景氛圍：${MOOD_ZH[mood] || mood}` : `Morning news updated: ${results.length} items, mood ${mood}`);
+      pushStream(lang === 'zh' ? `${NEWS_EDITION_ZH[edition]}更新 ${results.length} 則，場景氛圍：${MOOD_ZH[mood] || mood}` : `${NEWS_EDITION_EN[edition]} updated: ${results.length} items, mood ${mood}`);
     }
   };
 
@@ -1974,7 +1985,7 @@ export default function Home() {
     const lines = lang === 'zh' ? [
       hourNow < 11 ? '早安！今天想一起做什麼？' : hourNow < 17 ? '哈囉，我在這裡陪你喔！' : hourNow < 22 ? '晚上好，今天辛苦了，休息一下吧。' : '夜深了，我陪你，記得早點睡喔。',
       '嘿嘿，被你點到了！', '我在聽，說一句話給我吧。', '今天也要一起把家變溫暖喔。',
-      '想看晨報，還是去遊樂場玩一局？', '你點我，我就跳一下給你看！',
+      '想看新聞，還是去遊樂場玩一局？', '你點我，我就跳一下給你看！',
     ] : ['Hello! I am here with you.', 'Hehe, you poked me!', 'I am listening, say something.'];
     showBubble(lines[elfClickCount.current % lines.length], '', 6000);
   };
@@ -2450,6 +2461,13 @@ export default function Home() {
   const daypartLabel = lang === 'zh'
     ? { morning: '早晨', day: '白天', evening: '傍晚', night: '夜晚' }[daypart]
     : { morning: 'Morning', day: 'Daytime', evening: 'Evening', night: 'Night' }[daypart];
+  const newsEdition = newsEditionOf(now ?? new Date());
+  const newsEditionLabel = lang === 'zh' ? NEWS_EDITION_ZH[newsEdition] : NEWS_EDITION_EN[newsEdition];
+  // 換時段（晨報→午報→晚報）時，若新聞面板開著，內容自動跟著更新，不用手動按。
+  useEffect(() => {
+    if (panel === 'news' && newsFetchedEdition && newsFetchedEdition !== newsEdition && !newsLoading) void loadNews();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panel, newsEdition, newsFetchedEdition, newsLoading]);
   const clockDate = now ? now.toLocaleDateString(lang === 'zh' ? 'zh-TW' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }) : '';
   const clockTime = now ? now.toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '';
   const newsMood = newsItems.length > 0 ? newsItems[0].mood : 'calm';
@@ -2517,7 +2535,7 @@ export default function Home() {
         <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
-          <span className="brand-presence" data-testid="presence-home" title={presence.connected ? (lang === 'zh' ? `在線 ${presence.total.toLocaleString()} 人` : `${presence.total.toLocaleString()} online`) : undefined}>{presence.connected ? `🟢 ${lang === 'zh' ? `在線${formatPresenceCount(presence.total, lang)}人` : `${formatPresenceCount(presence.total, lang)} online`}` : (lang === 'zh' ? '🟢 連線中…' : '🟢 Connecting…')}</span>
+          <span className="brand-presence" data-testid="presence-home" title={presence.connected ? (lang === 'zh' ? `總上線 ${presence.total.toLocaleString()} 人（我的家＋遊樂場合計）` : `${presence.total.toLocaleString()} online in total (home + playground)`) : undefined}>{presence.connected ? (lang === 'zh' ? `總上線${formatPresenceCount(presence.total, lang)}人` : `${formatPresenceCount(presence.total, lang)} online total`) : (lang === 'zh' ? '連線中…' : 'Connecting…')}</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
       </button>
@@ -2527,8 +2545,8 @@ export default function Home() {
           <span className="clock-time" data-testid="clock-time">{clockTime}</span>
           <span className="clock-daypart">{daypartLabel}</span>
         </div>
-        <button type="button" className="news-btn" data-testid="news-btn" aria-label={lang === 'zh' ? '小精靈晨報' : 'Morning news'} onClick={() => { openPanel('news'); if (newsItems.length === 0 && !newsLoading) void loadNews(); }}>
-          📰 {lang === 'zh' ? '晨報' : 'News'}
+        <button type="button" className="news-btn" data-testid="news-btn" aria-label={lang === 'zh' ? `小精靈${newsEditionLabel}` : newsEditionLabel} onClick={() => { openPanel('news'); if (!newsLoading && (newsItems.length === 0 || newsFetchedEdition !== newsEdition)) void loadNews(); }}>
+          📰 {newsEditionLabel}
         </button>
       </div>
       <div className="companions">
@@ -2540,6 +2558,7 @@ export default function Home() {
         {sceneCat === 'play' ? (
           <div className="play-topbar" data-testid="play-topbar">
             <h2 className="play-top-title play-top-title-small">🎡 {lang === 'zh' ? '遊樂場・精靈王者棋盤' : 'Playground · Elf King Board'}</h2>
+            <span className="play-presence" data-testid="presence-play" title={presence.connected ? (lang === 'zh' ? `遊樂場裡 ${presence.play.toLocaleString()} 人（只算在遊樂場的人；總上線看左上標誌下方）` : `${presence.play.toLocaleString()} in the playground (playground only; total is under the logo)`) : undefined}>{presence.connected ? (lang === 'zh' ? `遊樂場${formatPresenceCount(presence.play, lang)}人` : `${formatPresenceCount(presence.play, lang)} in playground`) : (lang === 'zh' ? '連線中…' : 'Connecting…')}</span>
             <button type="button" className="play-home-btn" data-testid="play-home-btn" onClick={() => { setSceneCat('home'); setElfHidden(false); if (!reduceMotion) setElfEntering(true); try { localStorage.setItem('kw_stage2_scene_cat_v1', 'home'); } catch {} setSceneMenuOpen(false); }}>🏠 {lang === 'zh' ? '我的家' : 'My Home'}</button>
           </div>
         ) : (<>
@@ -2688,8 +2707,8 @@ export default function Home() {
         <section className="playground-main" data-testid="playground-main" aria-label={lang === 'zh' ? '遊樂場' : 'Playground'}>
           <p className="news-note play-note">{lang === 'zh' ? '擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Dice + cards. Reach tile 20 or KO the elf to win a card.'}</p>
           <div className="game-board" data-testid="game-board">
-            <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-            <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+            <div className="game-side" data-testid="game-side-player"><div className="game-side-avatar" aria-hidden="true">🧑</div><div className="game-side-line">{lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}</div><div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
+            <div className="game-side" data-testid="game-side-elf"><div className="game-side-avatar" aria-hidden="true"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /></div><div className="game-side-line">{lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}</div><div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
           </div>
           <div className="play-track" data-testid="play-track" aria-label={lang === 'zh' ? '棋盤跑道' : 'Board track'}>
             {[0,1,2,3,4,5,6,13,12,11,10,9,8,7,14,15,16,17,18,19,20].map((tile) => (
@@ -2890,7 +2909,7 @@ export default function Home() {
             className="panel-sheet"
             role="dialog"
             aria-modal="true"
-            aria-label={panelTitle(panel, lang)}
+            aria-label={panelTitle(panel, lang, newsEdition)}
             data-testid={`panel-${panel}`}
           >
             <div className="panel-header">
@@ -2916,8 +2935,8 @@ export default function Home() {
                   <div className="panel-title-icon" aria-hidden="true"><IconGift /></div>
                 )}
                 <div>
-                  <h2 className="panel-title">{panelTitle(panel, lang)}</h2>
-                  <p className="panel-sub">{panelSub(panel, lang)}</p>
+                  <h2 className="panel-title">{panelTitle(panel, lang, newsEdition)}</h2>
+                  <p className="panel-sub">{panelSub(panel, lang, newsEdition)}</p>
                 </div>
               </div>
               {panelStack.length > 0 && (
@@ -2955,12 +2974,12 @@ export default function Home() {
                       {newsCatSortMode ? (lang === 'zh' ? '完成排序' : 'Done') : (lang === 'zh' ? '調整順序' : 'Reorder')}
                     </button>
                     <button type="button" className="shop-cat-btn" data-testid="news-refresh" disabled={newsLoading} onClick={() => void loadNews()}>
-                      {newsLoading ? (lang === 'zh' ? '讀取中…' : 'Loading…') : (lang === 'zh' ? '更新晨報' : 'Refresh')}
+                      {newsLoading ? (lang === 'zh' ? '讀取中…' : 'Loading…') : (lang === 'zh' ? `更新${newsEditionLabel}` : 'Refresh')}
                     </button>
                   </div>
                   <p className="news-note">
                     {lang === 'zh'
-                      ? '小精靈會挑今天的新聞跟你聊；每則都標來源與日期，讀不到就誠實顯示，不假造。「全球」就是國際新聞（已合併，不再分國際）；標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。'
+                      ? `小精靈會挑新聞跟你聊；現在是${newsEditionLabel}（早上晨報、中午午報、晚上晚報，換時段內容自動更新）；每則都標來源與日期，讀不到就誠實顯示，不假造。「全球」就是國際新聞（已合併，不再分國際）；標籤可按住拖曳排序，或點「調整順序」用左右箭頭移動，「全部」固定第一個。`
                       : 'The elf picks today\'s news to chat about. Every item shows source and date; nothing is fabricated.'}
                     {newsFetchedAt ? ` ${lang === 'zh' ? '更新於' : 'Updated'} ${newsFetchedAt}` : ''}
                   </p>
@@ -2975,7 +2994,7 @@ export default function Home() {
                   )}
                   {newsLoading && <div className="simple-panel-text" data-testid="news-loading">{lang === 'zh' ? '小精靈正在讀今天的新聞…' : 'Reading today\'s news…'}</div>}
                   {!newsLoading && newsItems.filter((n) => newsCatsOn[n.cat]).length === 0 && (
-                    <div className="simple-panel-text" data-testid="news-empty">{lang === 'zh' ? '目前讀不到新聞（來源忙碌或類別全關）。請稍後按「更新晨報」再試，我不會編造新聞給你。' : 'No news could be read right now. Please refresh later; I will not fabricate news.'}</div>
+                    <div className="simple-panel-text" data-testid="news-empty">{lang === 'zh' ? '目前讀不到新聞（來源忙碌或類別全關）。請稍後按更新再試，我不會編造新聞給你。' : 'No news could be read right now. Please refresh later; I will not fabricate news.'}</div>
                   )}
                   <div className="news-list">
                     {newsItems.filter((n) => newsCatsOn[n.cat]).map((n, i) => (
@@ -3592,8 +3611,8 @@ export default function Home() {
                 <div data-testid="game-panel">
                   <p className="news-note">{lang === 'zh' ? '精靈王者棋盤：擲骰＋出牌，先到第 20 格或打倒小精靈獲勝，贏得收藏卡。' : 'Elf King Board: dice + cards. First to KO or reach tile 20 wins a collectible card.'}</p>
                   <div className="game-board" data-testid="game-board">
-                    <div className="game-side">🧑 {lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}<div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
-                    <div className="game-side"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /> {lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}<div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
+                    <div className="game-side" data-testid="game-side-player"><div className="game-side-avatar" aria-hidden="true">🧑</div><div className="game-side-line">{lang === 'zh' ? '你' : 'You'} ❤️ {game.php}・{lang === 'zh' ? '第' : 'Tile'} {game.ppos} {lang === 'zh' ? '格' : ''}</div><div className="game-bar"><span style={{ width: `${Math.max(0, game.php * 5)}%` }} /></div></div>
+                    <div className="game-side" data-testid="game-side-elf"><div className="game-side-avatar" aria-hidden="true"><img className="game-elf-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="" /></div><div className="game-side-line">{lang === 'zh' ? '小精靈' : 'Elf'} ❤️ {game.ahp}・{lang === 'zh' ? '第' : 'Tile'} {game.apos} {lang === 'zh' ? '格' : ''}</div><div className="game-bar ai"><span style={{ width: `${Math.max(0, game.ahp * 5)}%` }} /></div></div>
                   </div>
                   <div className="game-cards">
                     {GAME_CARDS.map((c) => (
@@ -3778,7 +3797,7 @@ export default function Home() {
     </main>
   );
 }
-function panelTitle(panel: PanelName, lang: Lang): string {
+function panelTitle(panel: PanelName, lang: Lang, edition: NewsEdition = 'morning'): string {
   const t = T[lang];
   switch (panel) {
     case 'shop':
@@ -3796,7 +3815,7 @@ function panelTitle(panel: PanelName, lang: Lang): string {
     case 'cabinet':
       return lang === 'zh' ? '收藏展示櫃' : 'Card Cabinet';
     case 'news':
-      return lang === 'zh' ? '小精靈晨報' : 'Morning News';
+      return lang === 'zh' ? `小精靈${NEWS_EDITION_ZH[edition]}` : NEWS_EDITION_EN[edition];
     case 'vault':
       return lang === 'zh' ? '保險箱' : 'Vault';
     case 'tools':
@@ -3806,7 +3825,7 @@ function panelTitle(panel: PanelName, lang: Lang): string {
   }
 }
 
-function panelSub(panel: PanelName, lang: Lang): string {
+function panelSub(panel: PanelName, lang: Lang, edition: NewsEdition = 'morning'): string {
   const t = T[lang];
   switch (panel) {
     case 'shop':
@@ -3824,7 +3843,7 @@ function panelSub(panel: PanelName, lang: Lang): string {
     case 'cabinet':
       return lang === 'zh' ? '打贏棋盤獲得的收藏卡都在這裡' : 'Collectible cards won from the board game';
     case 'news':
-      return lang === 'zh' ? '全球新聞，同步影響這個家' : 'World news shaping this home';
+      return lang === 'zh' ? `現在是${NEWS_EDITION_ZH[edition]}，內容跟時段更新` : `${NEWS_EDITION_EN[edition]}, updated by time of day`;
     case 'vault':
       return lang === 'zh' ? '私人專案，不公開' : 'Private projects, not public';
     case 'tools':
