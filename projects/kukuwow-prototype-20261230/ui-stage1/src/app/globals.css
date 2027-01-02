@@ -2688,3 +2688,4 @@ html,body{height:100dvh;background:#efe2c8}
   .brand-presence{width:84px;max-width:84px;font-size:9px;letter-spacing:-.3px}
   .play-presence{font-size:11px;padding:5px 8px;max-width:104px}
 }
+@media (max-width:767px){.play-top-title-small{font-size:min(12.5px,3.4vw) !important;letter-spacing:0}}
