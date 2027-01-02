@@ -1019,6 +1019,7 @@ export default function Home() {
   const [voiceSampleName, setVoiceSampleName] = useState('');
   const [voiceCreating, setVoiceCreating] = useState(false);
   const voiceSampleRef = useRef<Blob | null>(null);
+  const voiceCreatingRef = useRef(false);
   const voiceRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceRecordStreamRef = useRef<MediaStream | null>(null);
   const resumeMicAfterRecordRef = useRef(false);
@@ -1299,11 +1300,11 @@ export default function Home() {
     });
     await attempt(true);
   };
-  const fetchFishSpeech = async (clean: string, generation: number, mode: 'preset' | 'custom'): Promise<ArrayBuffer> => {
+  const fetchFishSpeech = async (clean: string, generation: number, mode: 'preset' | 'custom', voiceIdOverride = ''): Promise<ArrayBuffer> => {
     const key = getFishVoiceKey();
     if (!key || lang !== 'zh') throw new Error('Fish voice key not linked');
     // 音檔快取：同一句重播（例如試聽）直接播，不必再等雲端生成。
-    const voiceId = mode === 'custom' ? getCustomVoiceId() : ELF_FISH_DEFAULT_VOICE_ID;
+    const voiceId = voiceIdOverride || (mode === 'custom' ? getCustomVoiceId() : ELF_FISH_DEFAULT_VOICE_ID);
     const cacheKey = `https://kw-elf-voice.local/${mode}/${voiceId}/${encodeURIComponent(clean)}`;
     try {
       const cache = await caches.open(ELF_VOICE_CACHE);
@@ -1418,11 +1419,11 @@ export default function Home() {
       try { source.start(); } catch (error) { reject(error); }
     });
   };
-  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false, forceMode?: 'preset' | 'custom') => {
+  const enqueueElfSpeech = (clean: string, force = false, forceBrowser = false, forceMode?: 'preset' | 'custom', forceVoiceId = '') => {
     // 世代與聲音模式在進佇列時就固定：stopVoiceReply 之後進來的才是新回覆，
     // 舊回覆排隊中的句子世代不同會被略過，不會混進新回覆。
     const generation = elfSpeechGenerationRef.current;
-    const mode = forceMode === 'custom' && customVoiceReady() ? 'custom' : (elfVoiceModeRef.current === 'custom' && customVoiceReady() ? 'custom' : 'preset');
+    const mode = (forceMode === 'custom' && (forceVoiceId || customVoiceReady())) ? 'custom' : (elfVoiceModeRef.current === 'custom' && customVoiceReady() ? 'custom' : 'preset');
     if (forceBrowser || !(lang === 'zh' && getFishVoiceKey())) {
       // 手機語音也必須串行排隊：一句念完才送下一句。舊版每句同時
       // 送進 speechSynthesis，排隊中的中間句 2.5 秒沒開始就被看門狗
@@ -1439,7 +1440,7 @@ export default function Home() {
     // 平行預抓：句子一進佇列就立刻向 Fish 要音檔，不等上一句播完；
     // 播放仍依序排隊，所以後面的句子多半已備好，不會一句一停頓。
     setFishVoiceStatus('小精靈聲音產生中…');
-    const prefetched = fetchFishSpeech(clean, generation, mode);
+    const prefetched = fetchFishSpeech(clean, generation, mode, mode === 'custom' ? forceVoiceId : '');
     prefetched.catch(() => {});
     elfSpeechQueueRef.current = elfSpeechQueueRef.current
       .catch(() => {})
@@ -1454,9 +1455,10 @@ export default function Home() {
             setFishVoiceStatus(mode === 'custom' ? '目前實際聲音：自訂克隆雲端聲。' : '目前實際聲音：預設雲端小女孩版。');
           }
           return;
-        } catch {
+        } catch (error) {
           if (generation !== elfSpeechGenerationRef.current) return;
-          setFishVoiceStatus('Fish 雲端連不上，先用手機內建語音。');
+          const detail = error instanceof Error ? error.message : '';
+          setFishVoiceStatus(`雲端聲音產生失敗${detail ? `（${detail}）` : ''}，先用手機內建語音。`);
         }
         await speakWithBrowser(clean, generation);
       });
@@ -1486,7 +1488,8 @@ export default function Home() {
     setFishVoiceKeyInput('');
     setFishVoiceLinked(true);
     primeElfAudio();
-    setFishVoiceStatus('金鑰已保存，可按試聽確認。');
+    setFishVoiceStatus('金鑰已保存。');
+    if (voiceSampleRef.current) void createCustomVoice(voiceSampleRef.current);
     return true;
   };
   const clearFishVoiceKey = () => {
@@ -1512,7 +1515,14 @@ export default function Home() {
     voiceSampleRef.current = blob;
     setVoiceSampleName(name);
     setVoiceSampleUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
-    setFishVoiceStatus('聲音已準備好，可先試聽，再按「建立自訂聲音」。');
+    if (blob.size > 20 * 1024 * 1024) {
+      setFishVoiceStatus('聲音檔太大了，請用 20MB 以內的聲音檔再上傳。');
+      return;
+    }
+    // 上傳／錄製完成就自動建立並套用，不必再按一次建立
+    // （2027-01-02 實機：上傳後套用沒作用）。
+    if (getFishVoiceKey()) void createCustomVoice(blob);
+    else setFishVoiceStatus('聲音已上傳。保存 Fish 金鑰後會自動建立並套用自訂聲音。');
   };
   const startVoiceRecording = async () => {
     if (voiceRecording) return;
@@ -1555,38 +1565,71 @@ export default function Home() {
     }
   };
   const stopVoiceRecording = () => { try { voiceRecorderRef.current?.stop(); } catch {} };
-  const createCustomVoice = async () => {
+  const createCustomVoice = async (sampleOverride?: Blob) => {
     const key = getFishVoiceKey();
-    const sample = voiceSampleRef.current;
+    const sample = sampleOverride || voiceSampleRef.current;
     if (!key) { setFishVoiceStatus('先貼上並保存 Fish 金鑰，才能建立自訂聲音。'); return; }
     if (!sample) { setFishVoiceStatus('先錄製或上傳聲音，才能建立自訂聲音。'); return; }
+    if (voiceCreatingRef.current) return;
+    voiceCreatingRef.current = true;
     setVoiceCreating(true);
-    setFishVoiceStatus('正在建立自訂聲音…');
+    setFishVoiceStatus('正在建立並套用自訂聲音…');
     try {
+      // 檔名一律英文、格式依副檔名正規化：中文檔名或空格式
+      // 可能讓雲端拒收，上傳看似完成卻沒套用。
+      const nameExt = (voiceSampleName.split('.').pop() || '').toLowerCase();
+      const ext = ['mp3', 'm4a', 'wav', 'ogg', 'webm', 'flac'].includes(nameExt) ? nameExt
+        : sample.type.includes('mp4') || sample.type.includes('m4a') ? 'm4a'
+        : sample.type.includes('mpeg') || sample.type.includes('mp3') ? 'mp3'
+        : sample.type.includes('wav') ? 'wav'
+        : sample.type.includes('ogg') ? 'ogg'
+        : sample.type.includes('flac') ? 'flac' : 'webm';
+      const mime = ext === 'mp3' ? 'audio/mpeg' : ext === 'm4a' ? 'audio/mp4' : ext === 'wav' ? 'audio/wav' : ext === 'ogg' ? 'audio/ogg' : ext === 'flac' ? 'audio/flac' : 'audio/webm';
       const form = new FormData();
       form.append('type', 'tts');
       form.append('title', '小精靈自訂聲音');
       form.append('train_mode', 'fast');
       form.append('visibility', 'private');
-      const ext = sample.type.includes('mp4') || sample.type.includes('m4a') ? 'm4a' : sample.type.includes('mpeg') || sample.type.includes('mp3') ? 'mp3' : sample.type.includes('wav') ? 'wav' : sample.type.includes('ogg') ? 'ogg' : 'webm';
-      form.append('voices', sample, voiceSampleName && voiceSampleName.includes('.') ? voiceSampleName : `voice-sample.${ext}`);
+      form.append('voices', new Blob([sample], { type: mime }), `voice-sample.${ext}`);
       const response = await fetch('https://api.fish.audio/model', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}` },
         body: form,
       });
       const data = await response.json().catch(() => ({} as any));
-      if (!response.ok) throw new Error(`建立失敗（${response.status}）${data?.message || data?.detail || ''}`);
+      const detailText = (value: any): string => {
+        if (!value) return '';
+        if (typeof value === 'string') return value;
+        if (Array.isArray(value)) return value.map(detailText).filter(Boolean).join('；');
+        if (typeof value === 'object') return detailText(value.message || value.msg || value.detail || value.error || '');
+        return String(value);
+      };
+      if (!response.ok) throw new Error(`建立失敗（${response.status}）${detailText(data?.message || data?.detail || data?.error)}`);
       const id = String(data?._id || data?.id || '').trim();
       if (!id) throw new Error('建立失敗：雲端沒有回傳聲音編號。');
+      // 等雲端真的訓練完成才套用，不假裝成功。
+      let state = String(data?.state || '');
+      for (let i = 0; state && state !== 'trained' && i < 20; i += 1) {
+        if (state === 'failed' || state === 'error') throw new Error('建立失敗：雲端訓練失敗，請換一段清楚的聲音再上傳。');
+        setFishVoiceStatus('自訂聲音建立中，雲端還在學習你的聲音…');
+        await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        const check = await fetch(`https://api.fish.audio/model/${id}`, { headers: { Authorization: `Bearer ${key}` } });
+        const checkData = await check.json().catch(() => ({} as any));
+        if (check.ok) state = String(checkData?.state || state);
+      }
+      if (state && state !== 'trained') throw new Error('自訂聲音還在建立中，請稍後再按「建立自訂聲音」。');
       try { localStorage.setItem(ELF_CUSTOM_VOICE_STORAGE, id); } catch {}
       setCustomVoiceId(id);
       setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom';
       try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {}
-      setFishVoiceStatus('自訂聲音建立完成，已選用，可按試聽專屬聲音。');
+      setFishVoiceStatus('自訂聲音建立完成，已套用，正在用你的聲音試聽…');
+      // 立刻用新聲音編號試聽證明已套用（不讀舊快取／舊編號）。
+      primeElfAudio(); primeElfSpeech();
+      stopVoiceReply();
+      enqueueElfSpeech('哈囉哈囉！我是小精靈，這是你的自訂聲音，已經套用成功囉！', true, false, 'custom', id);
     } catch (error) {
       setFishVoiceStatus(error instanceof Error ? error.message : '建立自訂聲音失敗，請再試一次。');
-    } finally { setVoiceCreating(false); }
+    } finally { voiceCreatingRef.current = false; setVoiceCreating(false); }
   };
   const clearCustomVoice = () => {
     stopVoiceReply();
@@ -3825,7 +3868,7 @@ export default function Home() {
                         <input type="file" accept="audio/*" data-testid="elf-voice-upload-input" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) setVoiceSample(f, f.name); e.target.value = ''; }} />
                       </label>
                       <button type="button" disabled={!fishVoiceLinked || !voiceSampleUrl || voiceCreating || voiceRecording} className="task-continue-btn" data-testid="elf-voice-create-btn" onClick={() => void createCustomVoice()}>
-                        {voiceCreating ? (lang === 'zh' ? '建立中…' : 'Creating…') : (lang === 'zh' ? '建立自訂聲音' : 'Create custom voice')}
+                        {voiceCreating ? (lang === 'zh' ? '建立並套用中…' : 'Creating…') : (lang === 'zh' ? '建立並套用自訂聲音' : 'Create and apply custom voice')}
                       </button>
                       {!!customVoiceId && (
                         <button type="button" className="task-done-btn" data-testid="elf-voice-clear-custom-btn" onClick={clearCustomVoice}>{lang === 'zh' ? '清除自訂聲音' : 'Clear custom voice'}</button>
