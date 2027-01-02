@@ -2342,6 +2342,7 @@ img {
 .scene-menu-btn:hover{background:rgba(255,255,255,.22);color:#fff}
 .scene-menu-btn.active{background:#fff;color:#d97706;border-color:#fff;font-weight:800}
 .engineer-section.respec-section{background:transparent;border:none;border-radius:0;padding:0;box-shadow:none}
+@media (max-width:767px){.respec-section>.task-continue-btn{display:block;width:100%}}
 @media (max-width:767px){
   .scene-menu{position:fixed !important;top:auto !important;bottom:calc(158px + env(safe-area-inset-bottom,0px)) !important;left:12px !important;right:12px !important;width:auto !important;max-width:none !important;flex-wrap:wrap !important;overflow:visible !important;padding:10px !important;gap:8px !important}
   .scene-cat-row{gap:8px}
