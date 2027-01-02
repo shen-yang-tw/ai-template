@@ -2517,7 +2517,7 @@ export default function Home() {
         <div className="brand-avatar"><img data-testid="brand-avatar" src={`${BASE}/assets/elves/head-01.png?v=20270102-elfall`} alt="小精靈頭像" /></div>
         <div className="brand-text">
           <span className="brand-name">酷酷窩</span>
-          <span className="brand-presence" data-testid="presence-home">{presence.connected ? `🟢 ${lang === 'zh' ? `在線 ${presence.total} 人` : `${presence.total} online`}` : (lang === 'zh' ? '🟢 在線人數連線中…' : '🟢 Connecting…')}</span>
+          <span className="brand-presence" data-testid="presence-home">{presence.connected ? `🟢 ${lang === 'zh' ? `在線${presence.total}人` : `${presence.total} online`}` : (lang === 'zh' ? '🟢 在線人數連線中…' : '🟢 Connecting…')}</span>
           <span className="brand-sub sr-only">動畫小樣原型</span>
         </div>
       </button>

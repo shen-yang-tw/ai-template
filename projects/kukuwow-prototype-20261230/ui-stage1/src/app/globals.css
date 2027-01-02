@@ -2645,12 +2645,12 @@ html,body{height:100dvh;background:#efe2c8}
 
 /* 遊樂場終點站圖示（軒羽 2027-01-02）：獎盃移到數字下一行並放到格內最大 */
 .play-tile.finish{justify-content:flex-start;padding-top:3px}
-.play-finish-icon{display:block;margin-top:1px;font-size:min(11.5vw,76px);line-height:.95;filter:drop-shadow(0 4px 4px rgba(122,90,58,.35))}
+.play-finish-icon{display:block;margin-top:1px;font-size:min(10.8vw,76px);line-height:.95;filter:drop-shadow(0 4px 4px rgba(122,90,58,.35))}
 .play-tile.finish .play-pieces{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);z-index:2}
 
 /* 真實在線人數（軒羽 2027-01-02）：我的家 Logo 下方、遊樂場標題右邊 */
 .brand-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.brand-presence{font-size:11px;font-weight:700;color:#3f7a3a;white-space:nowrap}
+.brand-presence{font-size:10px;font-weight:700;color:#3f7a3a;white-space:nowrap}
 .play-presence{flex:none;background:rgba(255,250,241,.94);border:1px solid rgba(232,207,168,.85);border-radius:999px;box-shadow:var(--shadow-soft);padding:5px 10px;font-size:12px;font-weight:800;color:#3f7a3a;white-space:nowrap}
 .play-top-title-small{font-size:20px !important}
 @media (max-width:767px){.play-top-title-small{font-size:min(16px,4.6vw) !important}.play-presence{font-size:11px;padding:4px 8px}}
