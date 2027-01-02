@@ -631,7 +631,7 @@ async function streamChatReply(text: string, lang: Lang, onDelta: (chunk: string
     } catch {}
   }
   const prompt = (lang === 'zh'
-    ? '你是酷酷窩小精靈，住在使用者家裡陪他生活。用繁體中文自然聊天，最多3句，先講重點，不要列清單，不要提自己是模型。'
+    ? '你是酷酷窩小精靈，住在使用者家裡陪他生活。用繁體中文自然聊天，最多3句，每句要短並用句號分句，先講重點，不要列清單，不要提自己是模型。'
     : 'You are the Kukuwow elf living with the user. Chat naturally in English, max 3 sentences, lead with the point, no lists.')
     + (weatherData ? (lang === 'zh' ? ` 即時天氣資料：${weatherData}，請依此回答。` : ` Live weather: ${weatherData}. Use it.`) : '')
     + `\nUser: ${text}`;
@@ -1023,7 +1023,9 @@ export default function Home() {
     try {
       const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*#`>]/g, '').trim().slice(0, 300);
       if (!clean || !('speechSynthesis' in window)) return;
-      if (first) window.speechSynthesis.cancel();
+      // voice-stream-early-v2：第一句不再 cancel 後同 tick speak（手機 Chrome 會卡住等到最後），
+      // 取消舊朗讀改在送出當下做；這裡只 resume 確保引擎沒被暫停，後續句子原生排隊接念。
+      if (first) { try { window.speechSynthesis.resume(); } catch {} }
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
       u.rate = 1; u.pitch = 1.1;
@@ -1819,6 +1821,7 @@ export default function Home() {
     showBubble(lang === 'zh' ? '收到，我想想喔…' : 'Got it, let me think…', '', 0);
     if (looksLikeChatOnly(text)) {
       // 串流聊天：泡泡邊產生邊顯示，語音分句朗讀（軒羽 2027-01-02）
+      stopVoiceReply();
       pushStream(lang === 'zh' ? '收到訊息，串流回答中…' : 'Message received, streaming reply…');
       setMessages((prev) => [...prev, { role: 'assistant', text: '' }]);
       let acc = ''; let spokenUpTo = 0; let firstSentence = true; let lastPaint = 0; let paintTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1833,10 +1836,25 @@ export default function Home() {
         if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = null; doPaint(); }, wait);
       };
       const speakReady = (flush: boolean) => {
-        const rest = acc.slice(spokenUpTo);
-        const re = /[^。！？.!?\n]+[。！？.!?]/g; let m: RegExpExecArray | null; let consumed = 0;
-        while ((m = re.exec(rest)) !== null) { speakSentence(m[0], firstSentence); firstSentence = false; consumed = re.lastIndex; }
-        spokenUpTo += consumed;
+        // 邊想邊說：第一句完整（。！？）立刻念；若整段只有逗號、句尾才有句號，
+        // 累積到一個子句（，、；：）或夠長就先念，不等全文（軒羽 2027-01-02 實機：文字全出語音才念）。
+        for (;;) {
+          const rest = acc.slice(spokenUpTo);
+          if (!rest.trim()) break;
+          const end = rest.search(/[。！？.!?\n]/);
+          if (end >= 0) {
+            const seg = rest.slice(0, end + 1);
+            if (seg.replace(/[。！？.!?\n\s]/g, '').length >= 1) { speakSentence(seg, firstSentence); firstSentence = false; }
+            spokenUpTo += end + 1;
+            continue;
+          }
+          if (rest.length >= 12) {
+            const clause = Math.max(rest.lastIndexOf('，'), rest.lastIndexOf('、'), rest.lastIndexOf('；'), rest.lastIndexOf('：'), rest.lastIndexOf(','));
+            if (clause >= 6) { speakSentence(rest.slice(0, clause + 1), firstSentence); firstSentence = false; spokenUpTo += clause + 1; continue; }
+            if (rest.length >= 36) { speakSentence(rest.slice(0, 36), firstSentence); firstSentence = false; spokenUpTo += 36; continue; }
+          }
+          break;
+        }
         if (flush && acc.slice(spokenUpTo).trim()) { speakSentence(acc.slice(spokenUpTo), firstSentence); firstSentence = false; spokenUpTo = acc.length; }
       };
       try {
