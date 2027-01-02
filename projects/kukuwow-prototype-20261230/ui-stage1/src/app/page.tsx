@@ -1073,6 +1073,11 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const userMutedRef = useRef(false);
   const recognitionRef = useRef<any>(null);
+  const micWantedRef = useRef(false);
+  const micRestartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chatBusyRef = useRef(false);
+  const sendChatRef = useRef<((text?: string) => Promise<void>) | null>(null);
+  const micPendingRef = useRef<string[]>([]);
   const voiceReplyRef = useRef(true);
   const elfAudioContextRef = useRef<AudioContext | null>(null);
   const elfAudioSourceRef = useRef<AudioBufferSourceNode | null>(null);
@@ -1080,6 +1085,7 @@ export default function Home() {
   const elfSpeechGenerationRef = useRef(0);
   const elfSpeechAbortRef = useRef<Set<AbortController>>(new Set());
   const t = T[lang];
+  chatBusyRef.current = chatBusy;
 
   const showHint = (text: string) => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -1185,8 +1191,8 @@ export default function Home() {
     const picked = pickElfVoice();
     try { if (picked.voice) u.voice = picked.voice; } catch {}
     if (lang === 'zh') {
-      u.rate = 1.03;
-      u.pitch = picked.boyLike ? 1.18 : 1.32;
+      u.rate = 1.06;
+      u.pitch = picked.boyLike ? 1.25 : 1.55;
       u.volume = 1;
     } else {
       u.rate = 1;
@@ -1267,8 +1273,9 @@ export default function Home() {
   };
   const enqueueElfSpeech = (clean: string, force = false) => {
     const generation = elfSpeechGenerationRef.current;
-    // 預設聲音直接同步用手機語音出聲，不排隊等雲端（自訂聲音才走 Fish）。
-    if (!(lang === 'zh' && elfVoiceMode === 'custom' && getFishVoiceKey())) {
+    // 預設聲音＝選定的台灣年輕男聲調高版（Fish 預設聲）；自訂＝克隆聲。
+    // 有金鑰就走 Fish 選定聲音，絕不退回手機女人聲；沒金鑰才用手機年輕男聲調高備援。
+    if (!(lang === 'zh' && getFishVoiceKey())) {
       if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
       return;
     }
@@ -1277,7 +1284,7 @@ export default function Home() {
       .then(async () => {
         if (generation !== elfSpeechGenerationRef.current) return;
         if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
-        if (lang === 'zh' && elfVoiceMode === 'custom' && getFishVoiceKey()) {
+        if (lang === 'zh' && getFishVoiceKey()) {
           try {
             await playFishSpeech(clean, generation);
             if (generation === elfSpeechGenerationRef.current) {
@@ -1346,52 +1353,80 @@ export default function Home() {
     const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} };
     preloadVoices();
     try { window.speechSynthesis?.addEventListener?.('voiceschanged', preloadVoices); } catch {}
-    const stopAll = () => { stopVoiceReply(); try { recognitionRef.current?.stop(); } catch {} };
+    const stopAll = () => { stopVoiceReply(); micWantedRef.current = false; setListening(false); try { recognitionRef.current?.stop(); } catch {} };
     const onVis = () => { if (document.hidden) stopAll(); };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', stopAll);
     return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', stopAll); try { window.speechSynthesis?.removeEventListener?.('voiceschanged', preloadVoices); } catch {} stopAll(); };
   }, []);
+  const drainMicPending = () => {
+    if (chatBusyRef.current) return;
+    const next = micPendingRef.current.shift();
+    if (next) void sendChatRef.current?.(next);
+  };
   const startVoiceInput = () => {
-    if (listening) { try { recognitionRef.current?.stop(); } catch {} setListening(false); setVoiceStatus(lang === 'zh' ? '已停止聆聽' : 'Stopped listening'); return; }
+    // 麥克風一直開啟：點一次開啟後持續聆聽，只有使用者再點一次才關閉。
+    if (micWantedRef.current) {
+      micWantedRef.current = false;
+      if (micRestartTimerRef.current) { clearTimeout(micRestartTimerRef.current); micRestartTimerRef.current = null; }
+      try { recognitionRef.current?.stop(); } catch {}
+      setListening(false);
+      setVoiceStatus(lang === 'zh' ? '已停止聆聽' : 'Stopped listening');
+      return;
+    }
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       const msg = lang === 'zh' ? '這個瀏覽器不支援語音辨識，請改用 Chrome，或用打字跟我說。' : 'Speech recognition is not supported in this browser. Please use Chrome or type instead.';
       setVoiceStatus(msg); showBubble(msg, '', 10000); showHint(msg); return;
     }
+    micWantedRef.current = true;
     stopVoiceReply();
     setElfHidden(false); setElfSad(false); lastInteractRef.current = Date.now();
-    const rec = new SR();
-    recognitionRef.current = rec;
-    rec.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
-    rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    let finalText = '';
-    rec.onstart = () => { setListening(true); const msg = lang === 'zh' ? '正在聽你說，請說話…' : 'Listening, please speak…'; setVoiceStatus(msg); showBubble(msg, '', 0); };
-    rec.onresult = (e: any) => {
-      let interim = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0]?.transcript || '';
-        if (e.results[i].isFinal) finalText += t; else interim += t;
+    const launch = () => {
+      if (!micWantedRef.current) return;
+      const rec = new SR();
+      recognitionRef.current = rec;
+      rec.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
+      rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+      rec.onstart = () => { setListening(true); const msg = lang === 'zh' ? '麥克風開啟中，隨時說話；再點一次麥克風才關閉' : 'Microphone on. Speak anytime; tap again to turn off.'; setVoiceStatus(msg); };
+      rec.onresult = (e: any) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = (e.results[i][0]?.transcript || '').trim();
+          if (!t) continue;
+          if (e.results[i].isFinal) {
+            setChatInput(t);
+            setVoiceStatus((lang === 'zh' ? '聽到：' : 'Heard: ') + t);
+            micPendingRef.current.push(t);
+            drainMicPending();
+          } else interim += t;
+        }
+        if (interim) { setChatInput(interim); showBubble(lang === 'zh' ? '正在聽你說…' : 'Listening…', interim, 0); }
+      };
+      rec.onerror = (e: any) => {
+        const code = e?.error || '';
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          micWantedRef.current = false;
+          setListening(false);
+          const msg = lang === 'zh' ? '麥克風權限被拒絕。請在瀏覽器設定允許麥克風，再點一次麥克風。' : 'Microphone permission denied. Allow it in browser settings and tap again.';
+          setVoiceStatus(msg); showBubble(msg, '', 10000); showHint(msg);
+        }
+        // no-speech / aborted / network 等暫時錯誤：onend 會自動重新開啟，不用使用者再點。
+      };
+      rec.onend = () => {
+        if (!micWantedRef.current) { setListening(false); return; }
+        // 瀏覽器自動結束就立刻重開，保持一直開啟，直到使用者點擊關閉。
+        if (micRestartTimerRef.current) clearTimeout(micRestartTimerRef.current);
+        micRestartTimerRef.current = setTimeout(launch, 250);
+      };
+      try { rec.start(); } catch {
+        if (micWantedRef.current) {
+          if (micRestartTimerRef.current) clearTimeout(micRestartTimerRef.current);
+          micRestartTimerRef.current = setTimeout(launch, 600);
+        }
       }
-      const shown = (finalText + interim).trim();
-      if (shown) { setChatInput(shown); setVoiceStatus((lang === 'zh' ? '聽到：' : 'Heard: ') + shown); showBubble(lang === 'zh' ? '正在聽你說…' : 'Listening…', shown, 0); }
     };
-    rec.onerror = (e: any) => {
-      setListening(false);
-      const code = e?.error || '';
-      const msg = code === 'not-allowed' || code === 'service-not-allowed'
-        ? (lang === 'zh' ? '麥克風權限被拒絕。請在瀏覽器設定允許麥克風，再點一次麥克風。' : 'Microphone permission denied. Allow it in browser settings and tap again.')
-        : code === 'no-speech'
-        ? (lang === 'zh' ? '沒有聽到聲音，請靠近一點再說一次。' : 'No speech heard. Please try again.')
-        : (lang === 'zh' ? '語音辨識出錯了，請再試一次，或用打字跟我說。' : 'Speech recognition error. Please try again or type.');
-      setVoiceStatus(msg); showBubble(msg, '', 10000); showHint(msg);
-    };
-    rec.onend = () => {
-      setListening(false);
-      const text = finalText.trim();
-      if (text) { setVoiceStatus((lang === 'zh' ? '聽到：' : 'Heard: ') + text); void sendChat(text); }
-    };
-    try { rec.start(); } catch { setListening(false); const msg = lang === 'zh' ? '麥克風啟動失敗，請再點一次。' : 'Microphone failed to start. Tap again.'; setVoiceStatus(msg); showHint(msg); }
+    launch();
   };
   const pushStream = (line: string) => {
     const ts = new Date().toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-US', { hour12: false });
@@ -2349,7 +2384,7 @@ export default function Home() {
         const err = lang === 'zh' ? '我剛剛處理時出錯了，請再說一次，我不會假裝沒事。' : 'Something went wrong; please say it again.';
         setMessages((prev) => { const next = [...prev]; if (next.length && next[next.length - 1].role === 'assistant') next[next.length - 1] = { role: 'assistant', text: err }; return next; });
         showBubble(err, '', 20000); speakReply(err);
-      } finally { setChatBusy(false); }
+      } finally { setChatBusy(false); chatBusyRef.current = false; setTimeout(drainMicPending, 80); }
       return;
     }
     pushStream(lang === 'zh' ? `收到訊息，判斷意圖中…` : 'Message received, classifying intent…');
@@ -2371,9 +2406,10 @@ export default function Home() {
       showBubble(err, '', 20000); speakReply(err);
       pushStream(lang === 'zh' ? '對話處理錯誤，已白話告知使用者' : 'Chat error surfaced to user');
     } finally {
-      setChatBusy(false);
+      setChatBusy(false); chatBusyRef.current = false; setTimeout(drainMicPending, 80);
     }
   };
+  sendChatRef.current = sendChat;
 
   const updateTaskStatus = (id: number, status: string) => {
     setTasks((prev) => {
