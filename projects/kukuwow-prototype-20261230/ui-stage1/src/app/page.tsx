@@ -1048,6 +1048,43 @@ export default function Home() {
     }
   };
   const stopVoiceReply = () => { try { window.speechSynthesis?.cancel(); } catch {} };
+  // elf-voice-boy-tw-v1：只選台灣中文語音，絕不退回 zh-CN 大陸腔；
+  // 優先年輕男聲（例如 YunJhe），避開已知成熟女聲，再以音高/語速接近可愛小男孩。
+  const pickElfVoice = () => {
+    const voices = window.speechSynthesis.getVoices();
+    if (lang !== 'zh') return { voice: voices.find((x) => x.lang?.toLowerCase().startsWith('en')), boyLike: false };
+    const taiwanVoices = voices.filter((x) => {
+      const voiceLang = (x.lang || '').toLowerCase().replace(/_/g, '-');
+      const name = (x.name || '').toLowerCase();
+      return voiceLang === 'zh-tw' || voiceLang.startsWith('zh-tw-') || voiceLang === 'zh-hant-tw' || voiceLang.startsWith('zh-hant-tw-') || (voiceLang.startsWith('zh') && /taiwan|臺灣|台灣/.test(name));
+    });
+    const scored = taiwanVoices.map((voice) => {
+      const name = (voice.name || '').toLowerCase();
+      let score = 0;
+      if (/yun[- ]?jhe/.test(name)) score += 120;
+      if (/boy|child|kid|young|男孩|少年|小男孩/.test(name)) score += 90;
+      if (/male|man|男聲|男生|男性/.test(name)) score += 70;
+      if (/google/.test(name)) score += 8;
+      if (voice.localService) score += 4;
+      if (/female|woman|girl|女聲|女生|女性|hsiao[- ]?(chen|yu)|meijia|ting[- ]?ting|xiaoxiao|yaoyao/.test(name)) score -= 100;
+      return { voice, score, boyLike: score >= 70 };
+    }).sort((a, b) => b.score - a.score);
+    return scored[0] || { voice: undefined, boyLike: false };
+  };
+  const makeElfUtterance = (clean: string) => {
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
+    const picked = pickElfVoice();
+    try { if (picked.voice) u.voice = picked.voice; } catch {}
+    if (lang === 'zh') {
+      u.rate = 1.03;
+      u.pitch = picked.boyLike ? 1.28 : 1.42;
+    } else {
+      u.rate = 1;
+      u.pitch = 1.1;
+    }
+    return u;
+  };
   const speakSentence = (text: string, first: boolean) => {
     if (!voiceReplyRef.current || !soundOnRef.current) return;
     try {
@@ -1056,11 +1093,7 @@ export default function Home() {
       // voice-stream-early-v2：第一句不再 cancel 後同 tick speak（手機 Chrome 會卡住等到最後），
       // 取消舊朗讀改在送出當下做；這裡只 resume 確保引擎沒被暫停，後續句子原生排隊接念。
       if (first) { try { window.speechSynthesis.resume(); } catch {} }
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
-      u.rate = 1; u.pitch = 1.1;
-      const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh-tw' : 'en')) || window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh' : 'en'));
-      try { if (v) u.voice = v; } catch {}
+      const u = makeElfUtterance(clean);
       window.speechSynthesis.speak(u);
     } catch {}
   };
@@ -1070,21 +1103,20 @@ export default function Home() {
       const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*#`>]/g, '').trim().slice(0, 300);
       if (!clean || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
-      u.rate = 1; u.pitch = 1.1;
-      const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh-tw' : 'en')) || window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(lang === 'zh' ? 'zh' : 'en'));
-      try { if (v) u.voice = v; } catch {}
+      const u = makeElfUtterance(clean);
       window.speechSynthesis.speak(u);
     } catch {}
   };
   useEffect(() => {
     try { const v = localStorage.getItem('kw_voice_reply_v1'); if (v !== null) { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; } } catch {}
+    const preloadVoices = () => { try { window.speechSynthesis?.getVoices(); } catch {} };
+    preloadVoices();
+    try { window.speechSynthesis?.addEventListener?.('voiceschanged', preloadVoices); } catch {}
     const stopAll = () => { stopVoiceReply(); try { recognitionRef.current?.stop(); } catch {} };
     const onVis = () => { if (document.hidden) stopAll(); };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', stopAll);
-    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', stopAll); stopAll(); };
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', stopAll); try { window.speechSynthesis?.removeEventListener?.('voiceschanged', preloadVoices); } catch {} stopAll(); };
   }, []);
   const startVoiceInput = () => {
     if (listening) { try { recognitionRef.current?.stop(); } catch {} setListening(false); setVoiceStatus(lang === 'zh' ? '已停止聆聽' : 'Stopped listening'); return; }
@@ -2967,7 +2999,7 @@ export default function Home() {
                   <div className="setting-card setting-row" data-testid="setting-voice-reply">
                     <div>
                       <p className="setting-label">{lang === 'zh' ? '語音回覆朗讀' : 'Voice reply'}</p>
-                      <p className="setting-desc">{lang === 'zh' ? '小精靈用聲音唸出回覆（聲音靜音時不唸）' : 'Elf reads replies aloud (silent when muted)'}</p>
+                      <p className="setting-desc">{lang === 'zh' ? '小精靈用可愛小男孩台灣腔唸出回覆（依手機可用語音，靜音時不唸）' : 'Elf reads replies aloud (silent when muted)'}</p>
                     </div>
                     <button type="button" className={`toggle ${voiceReplyOn ? 'on' : ''}`} data-testid="voice-reply-toggle" aria-label={lang === 'zh' ? '語音回覆朗讀' : 'Voice reply'} aria-pressed={voiceReplyOn} onClick={() => { const next = !voiceReplyOn; setVoiceReplyOn(next); voiceReplyRef.current = next; try { localStorage.setItem('kw_voice_reply_v1', next ? '1' : '0'); } catch {} if (!next) stopVoiceReply(); }}>
                       <span className="toggle-knob" />
