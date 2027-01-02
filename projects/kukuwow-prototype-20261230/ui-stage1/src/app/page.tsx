@@ -846,6 +846,30 @@ async function fetchJson(url: string): Promise<any | null> {
 }
 function stripHtml(x: string): string { return x.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
 
+// 新聞來源可能混有簡體字；顯示前一律轉成台灣繁體（含台灣慣用詞）。
+// OpenCC 字典較大，只在讀新聞時動態載入，不拖慢主畫面。
+let zhTwConverterPromise: Promise<(text: string) => string> | null = null;
+async function toZhTw(text: string): Promise<string> {
+  if (!text || !/[\u3400-\u9fff]/.test(text)) return text;
+  if (!zhTwConverterPromise) {
+    zhTwConverterPromise = import('opencc-js/cn2t').then((mod) => mod.default.Converter({ from: 'cn', to: 'twp' }));
+  }
+  try {
+    const convert = await zhTwConverterPromise;
+    return convert(text);
+  } catch {
+    zhTwConverterPromise = null;
+    return text;
+  }
+}
+async function convertNewsItems(items: NewsItem[]): Promise<NewsItem[]> {
+  return Promise.all(items.map(async (item) => ({
+    ...item,
+    title: await toZhTw(item.title),
+    source: await toZhTw(item.source),
+  })));
+}
+
 // 真實來源（皆可瀏覽器直連、CORS 開放）：全球=英文維基 In the news、科技/財經=Hacker News、台灣=中文維基最新更新。
 // 讀不到就回空陣列，介面誠實顯示，不假造新聞。之後可換成正式新聞 API，接口不變。
 async function fetchNewsCat(cat: (typeof NEWS_CATS)[number]): Promise<NewsItem[]> {
@@ -1208,11 +1232,17 @@ export default function Home() {
       const items = await fetchNewsCat(c);
       results.push(...items);
     }
+    const convertedResults = await convertNewsItems(results);
+    results.splice(0, results.length, ...convertedResults);
     setNewsItems(results);
     // 英文標題中文翻譯：免費 AI 批次翻譯 + 快取；失敗誠實顯示原文並標示未翻譯
     if (lang === 'zh') {
       let cache: Record<string, string> = {};
       try { cache = JSON.parse(localStorage.getItem('kw_stage2_news_zh_v1') || '{}'); } catch {}
+      // 舊快取的中文翻譯也可能有簡體字，顯示前先轉台灣繁體。
+      await Promise.all(Object.entries(cache).map(async ([key, value]) => {
+        if (typeof value === 'string') cache[key] = await toZhTw(value);
+      }));
       setNewsZh(cache);
       const need = results.map((r) => r.title).filter((t) => t && !/[\u4e00-\u9fff]/.test(t) && !cache[t]);
       if (need.length > 0) {
@@ -1223,7 +1253,9 @@ export default function Home() {
             const m = ai.text.match(/\[[\s\S]*\]/);
             const arr = JSON.parse(m ? m[0] : ai.text);
             if (Array.isArray(arr)) {
-              need.slice(0, 8).forEach((t, i) => { if (typeof arr[i] === 'string' && arr[i].trim()) cache[t] = arr[i].trim(); });
+              await Promise.all(need.slice(0, 8).map(async (t, i) => {
+                if (typeof arr[i] === 'string' && arr[i].trim()) cache[t] = await toZhTw(arr[i].trim());
+              }));
               setNewsZh({ ...cache });
               try { localStorage.setItem('kw_stage2_news_zh_v1', JSON.stringify(cache)); } catch {}
             }
