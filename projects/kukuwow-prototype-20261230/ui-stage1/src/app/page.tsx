@@ -1196,15 +1196,6 @@ export default function Home() {
   };
   const speakWithBrowser = async (clean: string, generation: number) => {
     if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return;
-    // Android 語音清單常非同步載入；先等 voiceschanged，避免拿到空清單而無聲。
-    if (window.speechSynthesis.getVoices().length === 0) {
-      await new Promise<void>((resolve) => {
-        const done = () => { try { window.speechSynthesis.removeEventListener('voiceschanged', done); } catch {} resolve(); };
-        try { window.speechSynthesis.addEventListener('voiceschanged', done); } catch {}
-        window.setTimeout(done, 1500);
-      });
-    }
-    if (generation !== elfSpeechGenerationRef.current) return;
     return new Promise<void>((resolve) => {
     let settled = false;
     const finish = () => { if (!settled) { settled = true; resolve(); } };
@@ -1223,7 +1214,7 @@ export default function Home() {
     if (!key || lang !== 'zh') throw new Error('Fish voice key not linked');
     const controller = new AbortController();
     elfSpeechAbortRef.current.add(controller);
-    const timeout = window.setTimeout(() => { try { controller.abort(); } catch {} }, 45000);
+    const timeout = window.setTimeout(() => { try { controller.abort(); } catch {} }, 8000);
     try {
       const response = await fetch('https://api.fish.audio/v1/tts', {
         method: 'POST',
@@ -1276,12 +1267,17 @@ export default function Home() {
   };
   const enqueueElfSpeech = (clean: string, force = false) => {
     const generation = elfSpeechGenerationRef.current;
+    // 預設聲音直接同步用手機語音出聲，不排隊等雲端（自訂聲音才走 Fish）。
+    if (!(lang === 'zh' && elfVoiceMode === 'custom' && getFishVoiceKey())) {
+      if (force || (voiceReplyRef.current && soundOnRef.current)) void speakWithBrowser(clean, generation);
+      return;
+    }
     elfSpeechQueueRef.current = elfSpeechQueueRef.current
       .catch(() => {})
       .then(async () => {
         if (generation !== elfSpeechGenerationRef.current) return;
         if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
-        if (lang === 'zh' && getFishVoiceKey()) {
+        if (lang === 'zh' && elfVoiceMode === 'custom' && getFishVoiceKey()) {
           try {
             await playFishSpeech(clean, generation);
             if (generation === elfSpeechGenerationRef.current) {
@@ -3467,9 +3463,9 @@ export default function Home() {
                           : 'Preset or custom voice. A Fish key stays on this device; without one, the device voice is used.'}
                       </p>
                     </div>
-                    <div className="fish-voice-actions">
-                      <button type="button" className="task-continue-btn" data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
-                      <button type="button" className="task-continue-btn" data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
+                    <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceMode === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
                     </div>
                     <input
                       className="engineer-input fish-voice-input"
