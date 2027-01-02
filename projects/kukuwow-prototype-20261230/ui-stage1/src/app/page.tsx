@@ -14,6 +14,10 @@ const ELF_FISH_DEFAULT_VOICE_ID = '377a9c25d9dc45df8218c0fd52cac26c';
 const ELF_FISH_CUSTOM_VOICE_ID = 'c80754fd49f54e7dab879b814988445f';
 const ELF_FISH_KEY_STORAGE = 'kw_fish_voice_key_v1';
 const ELF_VOICE_MODE_STORAGE = 'kw_elf_voice_mode_v1';
+// 一次性重置（2027-01-02 軒羽建議）：清掉舊版保存的金鑰與聲音模式，
+// 回到未保存金鑰＋預設聲音自動出聲，不必進設定切換才有聲音。
+// 之後使用者重新保存金鑰不會再被清掉。
+const ELF_VOICE_RESET_STORAGE = 'kw_elf_voice_reset_v2';
 const ELF_FISH_PITCH = 1;
 const ELF_FISH_CUSTOM_PITCH = 0.99;
 const ELF_FISH_BASS_DB = 1.5;
@@ -1217,18 +1221,38 @@ export default function Home() {
   };
   const speakWithBrowser = async (clean: string, generation: number) => {
     if (generation !== elfSpeechGenerationRef.current || !('speechSynthesis' in window)) return;
-    return new Promise<void>((resolve) => {
-    let settled = false;
-    const finish = () => { if (!settled) { settled = true; resolve(); } };
-    try {
-      try { window.speechSynthesis.resume(); } catch {}
-      const utterance = makeElfUtterance(clean);
-      utterance.onend = finish;
-      utterance.onerror = finish;
-      window.speechSynthesis.speak(utterance);
-      window.setTimeout(finish, Math.max(4000, Math.min(30000, clean.length * 450)));
-    } catch { finish(); }
+    // 語音清單尚未載入時先等 voiceschanged（最多 1.5 秒），
+    // 否則指定 zh-TW 卻沒有實際 voice，Android Chrome 會直接無聲。
+    if (window.speechSynthesis.getVoices().length === 0) {
+      await new Promise<void>((resolve) => {
+        const done = () => { try { window.speechSynthesis.removeEventListener?.('voiceschanged', done); } catch {} resolve(); };
+        try { window.speechSynthesis.addEventListener?.('voiceschanged', done); } catch {}
+        window.setTimeout(done, 1500);
+      });
+    }
+    const attempt = (retry: boolean) => new Promise<void>((resolve) => {
+      let settled = false; let started = false;
+      const finish = () => { if (!settled) { settled = true; resolve(); } };
+      try {
+        try { window.speechSynthesis.resume(); } catch {}
+        const utterance = makeElfUtterance(clean);
+        utterance.onstart = () => { started = true; };
+        utterance.onend = finish;
+        utterance.onerror = finish;
+        window.speechSynthesis.speak(utterance);
+        // 看門狗：2.5 秒還沒開始念（佇列卡住/被暫停）就取消重念一次，
+        // 不必等使用者進設定切換聲音才出聲。
+        window.setTimeout(() => {
+          if (!started && !settled && generation === elfSpeechGenerationRef.current) {
+            try { window.speechSynthesis.cancel(); } catch {}
+            if (retry) { void attempt(false).then(finish); return; }
+          }
+          if (!started) finish();
+        }, 2500);
+        window.setTimeout(finish, Math.max(4000, Math.min(30000, clean.length * 450)));
+      } catch { finish(); }
     });
+    await attempt(true);
   };
   const fetchFishSpeech = async (clean: string, generation: number, mode: 'preset' | 'custom'): Promise<ArrayBuffer> => {
     const key = getFishVoiceKey();
@@ -1427,6 +1451,15 @@ export default function Home() {
     // 預設自動開啟語音：沒存過設定就直接寫入開啟＋預設聲音，
     // 不必先進設定點一次才出聲（2027-01-02 實機）。
     try {
+      if (localStorage.getItem(ELF_VOICE_RESET_STORAGE) !== '1') {
+        localStorage.removeItem(ELF_FISH_KEY_STORAGE);
+        localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset');
+        localStorage.setItem('kw_voice_reply_v1', '1');
+        localStorage.setItem(ELF_VOICE_RESET_STORAGE, '1');
+        setFishVoiceLinked(false); setFishVoiceKeyInput(''); setFishVoiceStatus('');
+        setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset';
+        setVoiceReplyOn(true); voiceReplyRef.current = true;
+      }
       const v = localStorage.getItem('kw_voice_reply_v1');
       if (v === null) { localStorage.setItem('kw_voice_reply_v1', '1'); setVoiceReplyOn(true); voiceReplyRef.current = true; }
       else { setVoiceReplyOn(v === '1'); voiceReplyRef.current = v === '1'; }
@@ -3600,8 +3633,8 @@ export default function Home() {
                       </p>
                     </div>
                     <div className="elf-voice-toggle" role="group" aria-label={lang === 'zh' ? '小精靈聲音選擇' : 'Elf voice choice'}>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
-                      <button type="button" className={'elf-voice-option' + (elfVoiceModeRef.current === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceModeRef.current === 'custom'} onClick={() => { setElfVoiceMode('custom'); try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceModeRef.current === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'preset' ? ' selected' : '')} data-testid="elf-voice-preset-btn" aria-pressed={elfVoiceMode === 'preset'} onClick={() => { setElfVoiceMode('preset'); elfVoiceModeRef.current = 'preset'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'preset'); } catch {} setFishVoiceStatus('已選預設聲音。'); }}>{elfVoiceMode === 'preset' ? '● ' : '○ '}{lang === 'zh' ? '預設聲音' : 'Preset voice'}</button>
+                      <button type="button" className={'elf-voice-option' + (elfVoiceMode === 'custom' ? ' selected' : '')} data-testid="elf-voice-custom-btn" aria-pressed={elfVoiceMode === 'custom'} onClick={() => { setElfVoiceMode('custom'); elfVoiceModeRef.current = 'custom'; try { localStorage.setItem(ELF_VOICE_MODE_STORAGE, 'custom'); } catch {} setFishVoiceStatus('已選自訂聲音（需 Fish 金鑰）。'); }}>{elfVoiceMode === 'custom' ? '● ' : '○ '}{lang === 'zh' ? '自訂聲音' : 'Custom voice'}</button>
                     </div>
                     <input
                       className="engineer-input fish-voice-input"
