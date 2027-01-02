@@ -2695,7 +2695,7 @@ html,body{height:100dvh;background:#efe2c8}
 
 .scene-bg{touch-action:pan-y;will-change:transform;}
 
-/* 小精靈專屬聲音（軒羽克隆中間版）：Fish 金鑰只存本機瀏覽器，設定卡手機可完整操作 */
+/* 小精靈專屬聲音：Fish 金鑰只存本機瀏覽器，設定卡手機可完整操作 */
 .fish-voice-card{display:flex;flex-direction:column;gap:12px}
 .fish-voice-input{width:100%;box-sizing:border-box;min-height:46px}
 .fish-voice-actions{display:flex;gap:10px;flex-wrap:wrap}
