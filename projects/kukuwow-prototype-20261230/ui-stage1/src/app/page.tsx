@@ -1278,6 +1278,8 @@ export default function Home() {
     }
   };
   const enqueueElfSpeech = (clean: string, force = false) => {
+    // 世代在真正執行時取最新值：試聽/回覆會先 stopVoiceReply 加世代，
+    // 若在此先捕捉舊世代，排隊工作會被自己取消而完全無聲（2027-01-02 實機）。
     const generation = elfSpeechGenerationRef.current;
     // 預設聲音＝選定的小女孩版（Fish 預設聲）；自訂＝克隆聲。
     // 有金鑰就走 Fish 選定聲音；沒金鑰才用手機台灣女聲備援。
@@ -1288,7 +1290,7 @@ export default function Home() {
     elfSpeechQueueRef.current = elfSpeechQueueRef.current
       .catch(() => {})
       .then(async () => {
-        if (generation !== elfSpeechGenerationRef.current) return;
+        const generation = elfSpeechGenerationRef.current;
         if (!force && (!voiceReplyRef.current || !soundOnRef.current)) return;
         if (lang === 'zh' && getFishVoiceKey()) {
           try {
@@ -1299,7 +1301,7 @@ export default function Home() {
             return;
           } catch {
             if (generation !== elfSpeechGenerationRef.current) return;
-            setFishVoiceStatus('連不上，先用手機語音。');
+            setFishVoiceStatus('Fish 連不上，先用手機語音。');
           }
         }
         await speakWithBrowser(clean, generation);
@@ -1316,8 +1318,8 @@ export default function Home() {
     if (!voiceReplyRef.current || !soundOnRef.current) return;
     const clean = cleanElfSpeechText(text);
     if (!clean) return;
-    primeElfAudio();
     stopVoiceReply();
+    primeElfAudio();
     enqueueElfSpeech(clean);
   };
   const saveFishVoiceKey = () => {
